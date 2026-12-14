@@ -15,6 +15,7 @@ export type TaxBridgeErrorCode =
   | "TAX_DOMAIN_TOOL_MISSING"
   | "TAX_DOMAIN_SCHEMA_MISMATCH"
   | "TAX_DOMAIN_TOOL_UNKNOWN"
+  | "TAX_DOMAIN_OPTION_UNSUPPORTED"
   | "TAX_DOMAIN_CONFIG_INVALID";
 
 export interface TaxBridgeError {
@@ -66,6 +67,7 @@ const SAFE_MESSAGES: Record<TaxBridgeErrorCode, string> = {
   TAX_DOMAIN_TOOL_MISSING: "Tax domain server is missing a required tool.",
   TAX_DOMAIN_SCHEMA_MISMATCH: "Tax domain tool input does not match the supported contract.",
   TAX_DOMAIN_TOOL_UNKNOWN: "Tax domain tool is not supported by this bridge.",
+  TAX_DOMAIN_OPTION_UNSUPPORTED: "The connected tax domain server does not support a requested option; omit it or upgrade the tax domain server.",
   TAX_DOMAIN_CONFIG_INVALID: "Tax domain configuration is invalid.",
 };
 
@@ -118,6 +120,27 @@ interface Generation {
   client: Client;
   transport: StdioClientTransport;
   verified: Set<string>;
+  supportedOptionalInputs: Map<string, Set<string>>;
+}
+
+/**
+ * Drop unsupported optional inputs whose value is the "off" default (undefined, null or false) so an
+ * older child behaves exactly as before; reject any other value instead of silently ignoring it.
+ */
+export function forwardableArgs(
+  contract: ToolContract,
+  supported: ReadonlySet<string> | undefined,
+  args: Record<string, unknown>,
+): Record<string, unknown> | null {
+  if (contract.optionalInputSchemas === undefined) return args;
+  const forwarded = { ...args };
+  for (const key of Object.keys(contract.optionalInputSchemas)) {
+    if (supported?.has(key) || !Object.hasOwn(forwarded, key)) continue;
+    const value = forwarded[key];
+    if (value !== undefined && value !== null && value !== false) return null;
+    delete forwarded[key];
+  }
+  return forwarded;
 }
 
 function mappedCode(error: unknown, connecting: boolean): TaxBridgeErrorCode {
@@ -247,7 +270,8 @@ export class TaxDomainClient implements TaxDomainClientLike {
       if (discoveryTimeout <= 0) throw new DiscoveryFailure("DOMAIN_TIMEOUT");
       const tools = await discoverAndVerifyTools(client, this.contracts, discoveryTimeout);
       if (this.terminal || this.pending?.id !== id) throw new Error("closed");
-      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()) };
+      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()),
+        supportedOptionalInputs: new Map([...tools].map(([name, tool]) => [name, new Set(tool.supportedOptionalInputs ?? [])])) };
       this.generation = generation;
       this.publish({ configured: true, state: "ready", verified_tool_names: [...tools.keys()].map((name) => this.contracts.find((contract) => contract.domainName === name)?.publicName ?? name), verified_tool_count: tools.size });
       return generation;
@@ -279,8 +303,10 @@ export class TaxDomainClient implements TaxDomainClientLike {
     try { generation = await this.ensureGeneration(); }
     catch (error) { return errorResult(this.status.error_code ?? mappedCode(error, true)); }
     if (!generation.verified.has(name)) return errorResult("TAX_DOMAIN_TOOL_MISSING");
+    const forwarded = forwardableArgs(contract, generation.supportedOptionalInputs.get(name), args);
+    if (forwarded === null) return errorResult("TAX_DOMAIN_OPTION_UNSUPPORTED");
     try {
-      const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
+      const result: unknown = await generation.client.callTool({ name, arguments: forwarded }, undefined, { timeout: this.timeoutMs });
       if (isRecord(result) && result.isError === true) return errorResult("TAX_DOMAIN_TOOL_ERROR");
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) || Array.isArray(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) {

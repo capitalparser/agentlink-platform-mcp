@@ -25,9 +25,20 @@ const registered = registerTaxDomainTools(schemaServer, {
 
 const server = new McpServer({ name: 'fake-tax', version: '0' });
 const ok = (structuredContent) => ({ content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent });
+// legacy-tax-options mimics a tax domain server released before as_of/include_addenda,
+// include_calc_crosscheck and verify_citations existed.
+const legacyOptions = process.argv[3] === 'legacy-tax-options';
 for (let index = 0; index < registered.contracts.length; index++) {
-  const { domainName } = registered.contracts[index];
-  server.registerTool(domainName, { inputSchema: registered.handles[index].inputSchema }, async (args) => {
+  const { domainName, optionalInputSchemas } = registered.contracts[index];
+  if (legacyOptions && domainName === 'verify_citations') continue;
+  let inputSchema = registered.handles[index].inputSchema;
+  if (legacyOptions && optionalInputSchemas) {
+    inputSchema = z.object(Object.fromEntries(Object.entries(inputSchema.shape)
+      .filter(([key]) => !Object.hasOwn(optionalInputSchemas, key))));
+  }
+  // verify_citations is an optional contract with exact annotations; advertise them so it can verify.
+  const annotations = domainName === 'verify_citations' ? { annotations: registered.handles[index].annotations } : {};
+  server.registerTool(domainName, { inputSchema, ...annotations }, async (args) => {
     if (domainName === 'health') {
       if (process.argv[3] === 'health-timeout') await new Promise((resolve) => setTimeout(resolve, 15_000));
       return ok({ status: 'ok', version: 'fixture-1', workflows: 3, credentials: { law_go_kr_oc: false } });
