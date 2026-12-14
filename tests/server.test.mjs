@@ -100,6 +100,7 @@ test('default assembly hides demo/subsidy tools and keeps a safe diagnostic tool
     assert.equal(status.tax.state, 'invalid');
     assert.equal(status.subsidy.state, 'not_configured');
     assert.equal(status.subsidy.configured, false);
+    for (const key of ['pfv', 'funds']) assert.deepEqual(status[key], { configured: false, state: 'not_configured', verified_tool_names: [], verified_tool_count: 0 });
   } finally {
     await client.close();
     await server.close();

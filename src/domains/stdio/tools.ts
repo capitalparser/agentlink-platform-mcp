@@ -1,0 +1,100 @@
+/** Shared read-only tool registration for optional stdio domains (PFV, funds). */
+import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
+import { z } from "zod";
+import type { ToolContract } from "../discovery.js";
+import { isStdioBridgeError, type StdioDomainClientLike, type StdioDomainSpec } from "./client.js";
+
+export const READ_ONLY_ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
+const MAX_CONTAINER_DEPTH = 20;
+const MAX_ARGUMENT_BYTES = 262_144;
+
+export function wellFormed(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const unit = value.charCodeAt(i);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = value.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      i++;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return false;
+  }
+  return true;
+}
+
+/** Depth, size, Unicode and own-__proto__ guard applied to every argument object before forwarding. */
+export function validPayload(args: Record<string, unknown>): boolean {
+  const pending: Array<{ value: unknown; depth: number }> = [{ value: args, depth: 0 }];
+  while (pending.length) {
+    const { value, depth } = pending.pop()!;
+    if (typeof value === "string") { if (!wellFormed(value)) return false; continue; }
+    if (typeof value === "number" && !Number.isFinite(value)) return false;
+    if (value === null || typeof value !== "object") continue;
+    if (depth > MAX_CONTAINER_DEPTH) return false;
+    if (Object.prototype.propertyIsEnumerable.call(value, "__proto__")) return false;
+    for (const key of Object.keys(value)) {
+      if (!wellFormed(key)) return false;
+      pending.push({ value: (value as Record<string, unknown>)[key], depth: depth + 1 });
+    }
+  }
+  try { return Buffer.byteLength(JSON.stringify(args), "utf8") <= MAX_ARGUMENT_BYTES; }
+  catch { return false; }
+}
+
+/** Python len(str) counts Unicode code points, unlike JavaScript string.length. */
+export const text = (max: number, min = 0) => z.string().refine(
+  (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
+  { message: `Expected ${min}–${max} Unicode code points.` },
+);
+/** A JSON object forwarded as-is; the domain validates its own input schema (e.g. pf-deal-input.v1). */
+export const jsonObject = (description: string) => z.record(z.string(), z.unknown()).describe(description);
+export const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional();
+
+export interface StdioToolDefinition {
+  name: string;
+  description: string;
+  shape: z.ZodRawShape;
+}
+
+export interface RegisteredStdioTools {
+  contracts: ToolContract[];
+  handles: RegisteredTool[];
+}
+
+/**
+ * Register `<publicPrefix><name>` for every definition. Tools start disabled and are enabled only
+ * while the client reports a verified ready child.
+ */
+export function registerStdioDomainTools<P extends string>(
+  server: McpServer,
+  client: StdioDomainClientLike<P>,
+  spec: StdioDomainSpec<P>,
+  publicPrefix: string,
+  notice: string,
+  definitions: readonly StdioToolDefinition[],
+): RegisteredStdioTools {
+  const contracts: ToolContract[] = [];
+  const handles: RegisteredTool[] = [];
+  for (const { name, description, shape } of definitions) {
+    const publicName = `${publicPrefix}${name}`;
+    const handle = server.registerTool(publicName, {
+      description: description + notice, inputSchema: z.object(shape).strict(), annotations: READ_ONLY_ANNOTATIONS,
+    }, async (args) => {
+      if (!validPayload(args)) return {
+        isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
+      };
+      const result = await client.callToolResult(name, args);
+      return { ...result, ...(isStdioBridgeError(spec, result.structuredContent) ? { isError: true } : {}) };
+    });
+    handle.disable();
+    handles.push(handle);
+    contracts.push({
+      publicName, domainName: name, expectedAnnotations: READ_ONLY_ANNOTATIONS,
+      inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+    });
+  }
+  client.setStatusListener((status) => {
+    for (const handle of handles) status.state === "ready" ? handle.enable() : handle.disable();
+  });
+  return { contracts, handles };
+}
