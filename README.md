@@ -103,6 +103,8 @@ npm run dev
 
 선택적 child 계약과 네 개의 annotation 값까지 검증되면 `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff`도 표시됩니다. owned invoice 준비 도구는 구조화된 사실과 출처를 로컬 프로필 기반으로 준비하고 저장하며, 외부 세금계산서 제공처에 연결하거나 발급하지 않습니다. 홈택스 전달 결과는 준비된 필드 매핑만 제공하고 브라우저를 제어하거나 제출하지 않습니다.
 
+child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax_verify_citations`(인용 검증 게이트: 답변 초안 속 조문·문서번호가 국가법령정보센터에 실제로 있는지 확인)도 표시됩니다. `tax_get_law_article`의 `as_of`·`include_addenda`와 `tax_plan_work`의 `include_calc_crosscheck`는 child schema가 그 속성을 지원할 때만 전달됩니다. 이전 child에서는 기존 도구가 그대로 동작하고, 값이 `null`/`false`이면 빼고 전달하며, 그 밖의 값은 `TAX_DOMAIN_OPTION_UNSUPPORTED`로 거부합니다(조용히 무시하지 않음).
+
 프로토콜에 맞는 `tools/list`에서 선택 도구의 schema·annotation 계약이 다르면 그 도구만 숨기고, 응답 자체가 MCP 프로토콜 검증에 실패하면 tax 도메인 전체를 fail-closed 처리합니다.
 
 세무 도메인 wheel에는 해당 릴리스의 canonical 레지스트리가 포함됩니다. 지원되는 설치 조합에서는 `AGENTLINK_TAX_REGISTRY`와 source-tree `PYTHONPATH`를 설정하지 않습니다. 휠 설치, MCP 클라이언트 설정, 상태 확인과 실통합 시험은 [세무 전용 설정 안내](docs/TAX_ONLY_SETUP.md)를 참고하세요. 기본 시작은 세무 도메인 도구를 검증하지만 세무 도메인이 없거나 계약이 다르면 상태 도구만 표시합니다.

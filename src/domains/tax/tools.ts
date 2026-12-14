@@ -144,8 +144,10 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     description: string,
     shape: z.ZodRawShape,
     openWorld = false,
+    optionalShape: z.ZodRawShape = {},
   ) => {
-    const handle = server.tool(name, description + NOTICE, shape, annotations(openWorld), async (args) => {
+    const publicShape = { ...shape, ...optionalShape };
+    const handle = server.tool(name, description + NOTICE, publicShape, annotations(openWorld), async (args) => {
       const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
       if (domainTool === "answer_practitioner_question") {
         const projected = projectPractitionerResult(result, contracts);
@@ -155,7 +157,16 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     });
     handle.disable();
     handles.push(handle);
-    contracts.push({ publicName: name, domainName: domainTool, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }) });
+    const optionalKeys = Object.keys(optionalShape);
+    contracts.push({
+      publicName: name,
+      domainName: domainTool,
+      inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      ...(optionalKeys.length ? {
+        optionalInputSchemas: Object.fromEntries(optionalKeys.map((key) => [key,
+          toJsonSchemaCompat(z.object({ ...shape, [key]: optionalShape[key] }), { pipeStrategy: "input" })])),
+      } : {}),
+    });
   };
 
   reg("tax_route_question", "route_tax_question",
@@ -183,7 +194,9 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       matter: z.object({}).passthrough().describe("TaxMatter object (matter_id, workflow_id, as_of, taxpayer, facts)"),
       include_evidence: z.boolean().optional().describe("Attach current law text, official form links and evidence candidates from law.go.kr; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default true, 현행 법령 본문·서식 원본·근거 후보 첨부; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)"),
       include_filling_guide: z.boolean().optional().describe("Attach a draft filling guide mapping payments to form fields; not a tax computation (default true, 작성 안내 초안 첨부)"),
-    }, true);
+    }, true, {
+      include_calc_crosscheck: z.boolean().optional().describe("Compare per-payment national tax of calculation candidates against an operator-configured external calculator MCP and attach calculation_crosscheck; rows stay unverified when it is not configured. Needs a tax domain server that supports it; true on an older server returns TAX_DOMAIN_OPTION_UNSUPPORTED (default false, 외부 계산기 교차검증 첨부)"),
+    });
 
   reg("tax_create_draft_bundle", "create_tax_draft_bundle",
     "Create an offline, response-only review bundle from explicitly supplied VAT purchase rows, corporate ledger/return rows, user-paired income source and ledger rows with collected expense and prepaid-tax amounts, or existing withholding payment facts. Returns pending JSON and CSV workpapers with traceable input values; income amounts are not aggregated across sources or used for tax computation. It does not fetch sources, decide tax treatment, calculate filing liability, persist artifacts, or file (사용자가 명시적으로 제공한 부가세 매입 행·법인 장부/신고 행·대응 관계를 사용자가 지정한 소득 자료와 장부 행 및 수집 경비·기납부세액 또는 기존 원천징수 지급 사실로 오프라인 검토용 번들을 생성합니다. 추적 가능한 입력 값이 포함된 검토 대기 JSON·CSV 작업표를 반환합니다. 소득 금액을 자료 간 합산하거나 세액 계산에 사용하지 않으며 자료 조회, 세무 판단, 신고세액 계산, 저장 또는 신고는 수행하지 않습니다).",
@@ -228,7 +241,12 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       law_id: z.string().max(10).nullable().optional().describe("Optional law ID from tax_search_law (법령 ID)"),
       lookup_basis: z.enum(["promulgation", "effective"]).optional()
         .describe("Optional lookup basis; omitted preserves the child default (promulgation). effective requires a numeric law_id (조회 기준, 생략 시 하위 도구의 공포 기준 기본값 유지; 시행 기준에는 숫자 법령 ID 필요)"),
-    }, true);
+    }, true, {
+      as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional()
+        .describe("Reference date YYYY-MM-DD; selects the version in force on that date and takes precedence over lookup_basis. Needs a tax domain server that supports it, otherwise TAX_DOMAIN_OPTION_UNSUPPORTED (기준일, 그날 시행본 조회)"),
+      include_addenda: z.boolean().optional()
+        .describe("Attach addenda (부칙) excerpts that mention this article in the selected version; defaults to today when as_of is omitted. Needs a tax domain server that supports it (부칙 발췌 첨부, 기본 false)"),
+    });
 
   reg("tax_check_business_status", "check_business_status",
     "Check NTS business registration status (국세청 사업자등록 상태 조회: 계속/휴업/폐업).",
@@ -294,14 +312,40 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       limit: z.number().int().min(1).max(50).default(20).describe("Max tips (1-50)"),
     });
 
+  // Optional: enabled only when the connected tax domain server advertises a compatible verify_citations.
+  const citationShape: z.ZodRawShape = {
+    text: z.string().max(20000).nullable().optional().describe("Answer draft whose statute articles and ruling/decision numbers are checked, at most 20000 characters (검증할 답변 초안)"),
+    citations: z.array(z.object({}).passthrough()).max(20).nullable().optional()
+      .describe("Explicit citations: [{law_name, article}] or [{number}], at most 20 (명시 인용 목록)"),
+    as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().describe("Check articles in the version in force on YYYY-MM-DD (기준일)"),
+    default_law_name: z.string().max(100).nullable().optional().describe("Law name for bare article references (법령명 생략 조문의 기본 법령명)"),
+  };
+  const citationAnnotations = annotations(true);
+  const citationHandle = server.tool("tax_verify_citations",
+    "Citation gate: check that statute articles and NTS/tribunal/court document numbers in an answer draft or explicit citations exist on law.go.kr before exporting them. evidence is confirmed (원문 확인) or unlinked (원문 미연결); when gate is not pass, fix or drop the citation. Checks existence only, not content or applicability (인용 검증 게이트, 번호 실존만 확인)." + NOTICE,
+    citationShape, citationAnnotations, async (args) => {
+      const result = await client.callToolResult("verify_citations", args as Record<string, unknown>);
+      return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
+    });
+  citationHandle.disable();
+  const citationContract: ToolContract = {
+    publicName: "tax_verify_citations",
+    domainName: "verify_citations",
+    inputSchema: toJsonSchemaCompat(z.object(citationShape), { pipeStrategy: "input" }),
+    optional: true,
+    expectedAnnotations: citationAnnotations,
+  };
+
   const invoiceTools = registerInvoiceTools(server, client);
-  const allContracts = [...contracts, ...invoiceTools.contracts];
-  const allHandles = [...handles, ...invoiceTools.handles];
+  const optionalContracts = [citationContract, ...invoiceTools.contracts];
+  const optionalHandles = [citationHandle, ...invoiceTools.handles];
+  const allContracts = [...contracts, ...optionalContracts];
+  const allHandles = [...handles, ...optionalHandles];
 
   client.setStatusListener((status) => {
     for (const handle of handles) status.state === "ready" ? handle.enable() : handle.disable();
-    invoiceTools.handles.forEach((handle, index) => {
-      const verified = status.state === "ready" && status.verified_tool_names.includes(invoiceTools.contracts[index].publicName);
+    optionalHandles.forEach((handle, index) => {
+      const verified = status.state === "ready" && status.verified_tool_names.includes(optionalContracts[index].publicName);
       verified ? handle.enable() : handle.disable();
     });
   });

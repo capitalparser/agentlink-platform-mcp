@@ -120,7 +120,7 @@ function registeredContracts() {
 
 test("three owned-invoice contracts are optional and verify their pinned schemas and annotations", async () => {
   const contracts = registeredContracts();
-  const invoiceContracts = contracts.filter((contract) => contract.optional);
+  const invoiceContracts = contracts.filter((contract) => contract.optional && Object.hasOwn(annotations, contract.publicName));
   assert.deepEqual(invoiceContracts.map((contract) => [contract.publicName, contract.domainName]), [
     ["tax_prepare_invoice", "prepare_invoice"],
     ["tax_get_invoice_status", "get_invoice_status"],
