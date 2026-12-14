@@ -11,12 +11,20 @@ export interface ToolContract {
     idempotentHint: boolean;
     openWorldHint: boolean;
   };
+  /**
+   * Optional input properties gated per child version. Each value is the full contract input schema
+   * extended with that one property; the property is supported only when that schema is compatible.
+   * Unsupported optional inputs never fail discovery of the base contract.
+   */
+  optionalInputSchemas?: Record<string, Record<string, unknown>>;
 }
 
 export interface ListedTool {
   name: string;
   inputSchema: Record<string, unknown>;
   annotations?: unknown;
+  /** Optional input properties (from the contract) that the child schema supports. */
+  supportedOptionalInputs?: string[];
 }
 
 export interface DiscoveryClient {
@@ -505,7 +513,14 @@ export async function discoverAndVerifyTools(
       if (contract.optional) continue;
       throw new DiscoveryFailure("DOMAIN_SCHEMA_MISMATCH");
     }
-    verified.set(contract.domainName, child);
+    if (contract.optionalInputSchemas === undefined) {
+      verified.set(contract.domainName, child);
+      continue;
+    }
+    const supportedOptionalInputs = Object.entries(contract.optionalInputSchemas)
+      .filter(([, schema]) => inputSchemasCompatible(schema, child.inputSchema))
+      .map(([key]) => key);
+    verified.set(contract.domainName, { ...child, supportedOptionalInputs });
   }
   return verified;
 }
