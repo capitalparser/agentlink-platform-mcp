@@ -1,0 +1,26 @@
+// Stdio fixture whose tools/list schemas come from the public rnd registrations.
+import { appendFileSync } from 'node:fs';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { registerRndDomainTools } from '../../../dist/domains/rnd/tools.js';
+
+if (process.argv[2]) appendFileSync(process.argv[2], `${process.pid}\n`);
+const omit = new Set((process.argv[3] || '').split(',').filter(Boolean));
+const ready = { configured: true, state: 'ready', verified_tool_names: [], verified_tool_count: 0 };
+const schemaServer = new McpServer({ name: 'rnd-schema-source', version: '0' });
+const registered = registerRndDomainTools(schemaServer, {
+  setStatusListener(listener) { listener(ready); },
+  async initialize() { return ready; }, async refresh() { return ready; }, getStatus() { return ready; },
+  async callTool() { return {}; }, async callToolResult() { return { content: [{ type: 'text', text: '{}' }], structuredContent: {} }; },
+  async close() {},
+});
+const server = new McpServer({ name: 'fake-rnd', version: '0' });
+const ok = (structuredContent) => ({ content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent });
+for (let index = 0; index < registered.contracts.length; index++) {
+  const { domainName, expectedAnnotations } = registered.contracts[index];
+  if (omit.has(domainName)) continue;
+  server.registerTool(domainName, { inputSchema: registered.handles[index].inputSchema, annotations: expectedAnnotations },
+    async (args) => ok({ name: domainName, args, decision_use_allowed: false, env_root: process.env.AGENTLINK_SOURCE_MAINTENANCE_ROOT ?? null,
+      leaked_secret: process.env.SECRET_TOKEN ?? null }));
+}
+await server.connect(new StdioServerTransport());

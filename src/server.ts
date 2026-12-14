@@ -7,6 +7,9 @@ import type { SubsidyDomainClientLike, SubsidyDomainStatus } from "./domains/sub
 import { SubsidyDomainClient, subsidyConfigFromEnv, subsidyDomainConfigured } from "./domains/subsidy/bridge.js";
 import { registerTaxDomainTools } from "./domains/tax/tools.js";
 import { registerSubsidyDomainTools } from "./domains/subsidy/tools.js";
+import type { RndDomainClientLike, RndDomainStatus } from "./domains/rnd/bridge.js";
+import { RndDomainClient, rndConfigFromEnv, rndDomainConfigured } from "./domains/rnd/bridge.js";
+import { registerRndDomainTools } from "./domains/rnd/tools.js";
 import { StubDataProvider } from "./types/index.js";
 import type { DataProvider } from "./types/index.js";
 import { registerTaxTools } from "./tools/tax.js";
@@ -23,11 +26,17 @@ export interface CreateServerOptions {
   demo?: boolean;
   taxDomainClient?: TaxDomainClientLike;
   subsidyDomainClient?: SubsidyDomainClientLike;
+  /** Opt-in national R&D domain; otherwise enabled only by AGENTLINK_RND_MCP_* variables. */
+  rndDomainClient?: RndDomainClientLike;
   /** Receives cleanup ownership before configured domain discovery begins. */
   onServerCreated?: (server: McpServer) => void;
 }
 
 function emptySubsidyStatus(): SubsidyDomainStatus {
+  return { configured: false, state: "not_configured", verified_tool_names: [], verified_tool_count: 0 };
+}
+
+function emptyRndStatus(): RndDomainStatus {
   return { configured: false, state: "not_configured", verified_tool_names: [], verified_tool_count: 0 };
 }
 
@@ -49,6 +58,9 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
   const subsidyClient = options.subsidyDomainClient ?? (subsidyConfigured ? new SubsidyDomainClient(subsidyConfigFromEnv()) : undefined);
   const taxTools = registerTaxDomainTools(server, taxClient);
   const subsidyTools = subsidyClient ? registerSubsidyDomainTools(server, subsidyClient) : undefined;
+  const rndConfigured = options.rndDomainClient !== undefined || rndDomainConfigured();
+  const rndClient = options.rndDomainClient ?? (rndConfigured ? new RndDomainClient(rndConfigFromEnv()) : undefined);
+  const rndTools = rndClient ? registerRndDomainTools(server, rndClient) : undefined;
 
   server.tool("agentlink_bridge_status", "Show which optional domain tools passed MCP discovery, or refresh unavailable domains.",
     { refresh: z.boolean().optional().describe("Retry configured domains that are unavailable or invalid.") },
@@ -58,12 +70,14 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
         await Promise.all([
           taxClient.refresh(taxTools.contracts),
           ...(subsidyClient && subsidyTools ? [subsidyClient.refresh(subsidyTools.contracts)] : []),
+          ...(rndClient && rndTools ? [rndClient.refresh(rndTools.contracts)] : []),
         ]);
       }
       const status = {
         schema_version: "agentlink-bridge-status.v1",
         tax: taxClient.getStatus(),
         subsidy: subsidyClient?.getStatus() ?? emptySubsidyStatus(),
+        rnd: rndClient?.getStatus() ?? emptyRndStatus(),
       };
       return { content: [{ type: "text" as const, text: JSON.stringify(status) }], structuredContent: status };
     });
@@ -77,6 +91,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
       domainClosePromise = Promise.allSettled([
         Promise.resolve().then(() => taxClient.close()),
         ...(subsidyClient ? [Promise.resolve().then(() => subsidyClient.close())] : []),
+        ...(rndClient ? [Promise.resolve().then(() => rndClient.close())] : []),
       ]).then(() => undefined);
     }
     return domainClosePromise;
@@ -111,6 +126,9 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
       ...(subsidyClient && subsidyTools ? [subsidyClient.initialize(subsidyTools.contracts).catch(() => ({
         configured: true, state: "unavailable", error_code: "SUBSIDY_DOMAIN_UNAVAILABLE", verified_tool_names: [], verified_tool_count: 0,
       } satisfies SubsidyDomainStatus))] : []),
+      ...(rndClient && rndTools ? [rndClient.initialize(rndTools.contracts).catch(() => ({
+        configured: true, state: "unavailable", error_code: "RND_DOMAIN_UNAVAILABLE", verified_tool_names: [], verified_tool_count: 0,
+      } satisfies RndDomainStatus))] : []),
     ]);
 
     return server;
