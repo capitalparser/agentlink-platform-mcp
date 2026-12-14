@@ -1,0 +1,137 @@
+/** Read-only national R&D (agentlink-domain-rnd) tools exposed with the rnd_ prefix. */
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
+import { isBridgeError, type RndDomainClientLike } from "./bridge.js";
+import type { ToolContract } from "../discovery.js";
+
+const NOTICE =
+  " Results are offline drafts for review; no approval, expense recognition, deadline, or refund decision is made (decision_use_allowed=false)." +
+  " (결과는 검토용 초안이며 승인·비용 인정·기한·반납액을 판단하지 않습니다.)";
+const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
+const MAX_CONTAINER_DEPTH = 20;
+// Settlement requests carry up to 200 expense and supporting-amount rows.
+const MAX_ARGUMENT_BYTES = 262_144;
+function wellFormed(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const unit = value.charCodeAt(i);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = value.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      i++;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return false;
+  }
+  return true;
+}
+function validPayload(args: Record<string, unknown>, rootDepth = 0): boolean {
+  const pending: Array<{ value: unknown; depth: number }> = [{ value: args, depth: rootDepth }];
+  while (pending.length) {
+    const { value, depth } = pending.pop()!;
+    if (typeof value === "string") { if (!wellFormed(value)) return false; continue; }
+    if (value === null || typeof value !== "object") continue;
+    if (depth > MAX_CONTAINER_DEPTH) return false;
+    for (const key of Object.keys(value)) {
+      if (!wellFormed(key)) return false;
+      pending.push({ value: (value as Record<string, unknown>)[key], depth: depth + 1 });
+    }
+  }
+  try { return Buffer.byteLength(JSON.stringify(args), "utf8") <= MAX_ARGUMENT_BYTES; }
+  catch { return false; }
+}
+const unknownPayload = z.unknown().superRefine((value, ctx) => {
+  if (!validPayload({ value }, 1)) ctx.addIssue({ code: "custom", message: "Invalid nested payload." });
+});
+const recordKey = z.string().refine(wellFormed);
+const rejectOwnProtoKey = <T extends z.ZodType>(schema: T) => {
+  const metadata = toJsonSchemaCompat(schema, { pipeStrategy: "input" });
+  delete metadata.$schema;
+  return z.preprocess((value, ctx) => {
+    if (value !== null && typeof value === "object" && Object.prototype.propertyIsEnumerable.call(value, "__proto__")) {
+      ctx.addIssue({ code: "custom", message: "Invalid nested payload." });
+      return z.NEVER;
+    }
+    return value;
+  }, schema).meta(metadata);
+};
+// Python len(str) counts Unicode code points, unlike JavaScript string.length.
+const text = (max: number, min = 0) => z.string().refine(
+  (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
+  { message: `Expected ${min}–${max} Unicode code points.` },
+);
+const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional();
+const limit = (max: number) => z.number().int().min(1).max(max).optional();
+const offset = z.number().int().min(0).optional();
+const request = rejectOwnProtoKey(z.record(recordKey, unknownPayload));
+
+export interface RegisteredRndTools {
+  contracts: ToolContract[];
+  handles: RegisteredTool[];
+}
+
+export const RND_DOMAIN_TOOLS = [
+  "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
+  "get_source_evidence", "list_review_tasks", "review_settlement_finances", "precheck_equipment_purchase",
+] as const;
+
+export function registerRndDomainTools(server: McpServer, client: RndDomainClientLike): RegisteredRndTools {
+  const contracts: ToolContract[] = [];
+  const handles: RegisteredTool[] = [];
+  const reg = (name: (typeof RND_DOMAIN_TOOLS)[number], description: string, shape: z.ZodRawShape) => {
+    const publicName = `rnd_${name}`;
+    const handle = server.registerTool(publicName, {
+      description: description + NOTICE, inputSchema: z.object(shape).strict(), annotations: ANNOTATIONS,
+    }, async (args) => {
+      if (!validPayload(args)) return {
+        isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
+      };
+      const result = await client.callToolResult(name, args);
+      return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
+    });
+    handle.disable();
+    handles.push(handle);
+    contracts.push({
+      publicName, domainName: name, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      expectedAnnotations: name === "review_settlement_finances" || name === "precheck_equipment_purchase" ? ANNOTATIONS : undefined,
+    });
+  };
+  reg("status", "Show the national R&D catalog snapshot status and available domain tools.", {});
+  reg("search_sources", "Search national R&D source catalog metadata; matches are routing candidates, not legal applicability.", {
+    query: text(500).optional(), filters: nullable(rejectOwnProtoKey(z.record(recordKey, text(200)))), limit: limit(100),
+  });
+  reg("get_source", "Get one national R&D catalog source record or its external-owner reference.", { source_id: text(200, 1) });
+  reg("list_programs", "List national R&D program groupings from explicit legacy IDs; groupings remain unverified.", { limit: limit(500) });
+  reg("list_review_queue", "List national R&D sources awaiting identity or owner review.", { limit: limit(500), offset });
+  reg("get_rule", "Get one national R&D rule card with its source evidence and blocked decision-use status.", { card_id: text(200, 1) });
+  reg("search_rules", "Search national R&D rule cards; all cards remain blocked for decision use.", {
+    query: text(500).optional(), limit: limit(100),
+  });
+  reg("get_source_evidence", "Get hash-bound evidence records for one national R&D source.", {
+    source_id: text(200, 1), limit: limit(200),
+  });
+  reg("list_review_tasks", "List open national R&D review tasks (legal, rights, applicability).", {
+    status: nullable(text(80)), kind: nullable(text(80)), limit: limit(500), offset,
+  });
+  reg("review_settlement_finances",
+    "Compute an offline national R&D settlement-review workpaper. Pass one request object: schema_version " +
+    "\"rnd-settlement-review-input.v1\", workflow_id (rnd.recipient.execution | rnd.recipient.settlement | " +
+    "rnd.agency.settlement_review), award_terms, budget_categories, current, and optional evidence_kinds, settlement_inputs, " +
+    "include_report_draft. category_code is one of PERSONNEL (인건비), RESEARCH_ACTIVITY (연구활동비), RESEARCH_MATERIAL " +
+    "(연구재료비), EQUIPMENT (연구시설·장비비), INDIRECT (간접비). Multi-year agreements: call once per agreement year " +
+    "with that year's amounts and period (snapshot at most 366 days; no cross-year totals). Use opaque ASCII IDs and " +
+    "whole-KRW integers only; no names, URLs, paths, or document bodies.",
+    { request });
+  reg("precheck_equipment_purchase",
+    "Build an offline equipment purchase precheck checklist for a national R&D agreement. Pass one request object: " +
+    "schema_version \"rnd-equipment-precheck-input.v1\", as_of_date (YYYY-MM-DD), and optional prior_approval_facts and " +
+    "completion_facts keyed by evaluator field names. Returns Article 73(1)5 prior-approval branch candidates, a " +
+    "completion-deadline candidate, a fixed Korean checklist and information requests; final_decision is not_issued. " +
+    "Do not supply planned delivery or contract dates as completion events.",
+    { request });
+
+  client.setStatusListener((status) => {
+    for (const handle of handles) status.state === "ready" ? handle.enable() : handle.disable();
+  });
+  return { contracts, handles };
+}
