@@ -10,7 +10,7 @@ import { inputSchemasCompatible } from '../../dist/domains/discovery.js';
 import {
   LaborHrDomainClient, laborHrConfigFromEnv, laborHrDomainConfigured, withNoLedgerInput,
 } from '../../dist/domains/labor-hr/bridge.js';
-import { registerLaborHrDomainTools } from '../../dist/domains/labor-hr/tools.js';
+import { MAX_PAYROLL_DOCUMENT_BYTES, registerLaborHrDomainTools } from '../../dist/domains/labor-hr/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
@@ -130,11 +130,12 @@ for (const mode of ['mismatch', 'missing']) {
 }
 
 test('child gets --no-ledger-input and only allowlisted env; crash resets and refresh recovers; close reports closed', async t => {
-  const parent = { PATH: process.env.PATH, HOME: '/home/agentlink', LABOR_HR_LEDGER_DIR: '/secret/ledgers', AGENTLINK_CORE_TOKEN: 'CORE_SECRET' };
+  const parent = { PATH: process.env.PATH, HOME: '/home/agentlink', LABOR_HR_LEDGER_DIR: '/secret/ledgers', AGENTLINK_CORE_TOKEN: 'CORE_SECRET', LABOR_HR_MCP_LEDGER_INPUT: 'on' };
   const client = await open(t, { laborHrDomainClient: fakeClient('ok', parent) });
   const probe = (await client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { x: 'FAKE_ARGV' } } })).structuredContent;
   assert.deepEqual(probe.argv, ['ok', '--no-ledger-input']);
   assert.equal('LABOR_HR_LEDGER_DIR' in probe.env, false);
+  assert.equal(probe.env.LABOR_HR_MCP_LEDGER_INPUT, 'off', 'fixed child env overrides the parent');
   assert.ok(!JSON.stringify(probe.env).includes('SECRET'));
   const crashed = await client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { x: 'FAKE_CRASH' } } });
   assert.match(crashed.structuredContent.error_code, /^LABOR_HR_DOMAIN_(UNAVAILABLE|ERROR)$/);
@@ -146,4 +147,27 @@ test('child gets --no-ledger-input and only allowlisted env; crash resets and re
   assert.equal(direct.getStatus().state, 'ready');
   await server.close();
   assert.equal(direct.getStatus().state, 'closed');
+});
+
+
+test('check_payroll_facts document has an explicit size cap; oversized documents are not forwarded', async t => {
+  const client = await open(t, { laborHrDomainClient: fakeClient() });
+  const sized = (bytes) => ({ schema_version: 'payroll-payment-facts.v2', pad: 'x'.repeat(bytes - 50) });
+  const under = sized(MAX_PAYROLL_DOCUMENT_BYTES - 1000);
+  const ok = await client.callTool({ name: 'labor_check_payroll_facts', arguments: { document: under } });
+  assert.equal(ok.isError, undefined);
+  assert.equal(ok.structuredContent.tool, 'check_payroll_facts');
+  for (const document of [sized(MAX_PAYROLL_DOCUMENT_BYTES + 10), { text: '\udfff' }]) {
+    let result;
+    try { result = await client.callTool({ name: 'labor_check_payroll_facts', arguments: { document } }); } catch (error) { result = { isError: true, error: String(error) }; }
+    assert.equal(result.isError, true);
+    assert.equal(result.structuredContent?.tool, undefined, 'not forwarded');
+  }
+});
+
+test('other stdio domains get no fixed child env', async t => {
+  const { FundsDomainClient } = await import('../../dist/domains/funds/bridge.js');
+  const { FUNDS_DOMAIN_SPEC } = await import('../../dist/domains/funds/bridge.js');
+  assert.equal(FUNDS_DOMAIN_SPEC.fixedChildEnv, undefined);
+  assert.ok(FundsDomainClient);
 });
