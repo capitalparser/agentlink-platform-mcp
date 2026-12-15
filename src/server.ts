@@ -16,6 +16,9 @@ import { registerPfvDomainTools } from "./domains/pfv/tools.js";
 import type { FundsDomainClientLike, FundsDomainStatus } from "./domains/funds/bridge.js";
 import { FundsDomainClient, fundsConfigFromEnv, fundsDomainConfigured } from "./domains/funds/bridge.js";
 import { registerFundsDomainTools } from "./domains/funds/tools.js";
+import type { LaborHrDomainClientLike, LaborHrDomainStatus } from "./domains/labor-hr/bridge.js";
+import { LaborHrDomainClient, laborHrConfigFromEnv, laborHrDomainConfigured } from "./domains/labor-hr/bridge.js";
+import { registerLaborHrDomainTools } from "./domains/labor-hr/tools.js";
 import { StubDataProvider } from "./types/index.js";
 import type { DataProvider } from "./types/index.js";
 import { registerTaxTools } from "./tools/tax.js";
@@ -38,6 +41,8 @@ export interface CreateServerOptions {
   pfvDomainClient?: PfvDomainClientLike;
   /** Optional funds domain; otherwise created only when AGENTLINK_FUNDS_MCP_* is set. */
   fundsDomainClient?: FundsDomainClientLike;
+  /** Optional labor-hr domain; otherwise created only when AGENTLINK_LABOR_HR_MCP_* is set. */
+  laborHrDomainClient?: LaborHrDomainClientLike;
   /** Receives cleanup ownership before configured domain discovery begins. */
   onServerCreated?: (server: McpServer) => void;
 }
@@ -50,7 +55,7 @@ function emptyRndStatus(): RndDomainStatus {
   return { configured: false, state: "not_configured", verified_tool_names: [], verified_tool_count: 0 };
 }
 
-function notConfigured(): PfvDomainStatus & FundsDomainStatus {
+function notConfigured(): PfvDomainStatus & FundsDomainStatus & LaborHrDomainStatus {
   return { configured: false, state: "not_configured", verified_tool_names: [], verified_tool_count: 0 };
 }
 
@@ -72,6 +77,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
   const subsidyClient = options.subsidyDomainClient ?? (subsidyConfigured ? new SubsidyDomainClient(subsidyConfigFromEnv()) : undefined);
   const pfvClient = options.pfvDomainClient ?? (pfvDomainConfigured() ? new PfvDomainClient(pfvConfigFromEnv()) : undefined);
   const fundsClient = options.fundsDomainClient ?? (fundsDomainConfigured() ? new FundsDomainClient(fundsConfigFromEnv()) : undefined);
+  const laborHrClient = options.laborHrDomainClient ?? (laborHrDomainConfigured() ? new LaborHrDomainClient(laborHrConfigFromEnv()) : undefined);
   const taxTools = registerTaxDomainTools(server, taxClient);
   const subsidyTools = subsidyClient ? registerSubsidyDomainTools(server, subsidyClient) : undefined;
   const rndConfigured = options.rndDomainClient !== undefined || rndDomainConfigured();
@@ -79,6 +85,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
   const rndTools = rndClient ? registerRndDomainTools(server, rndClient) : undefined;
   const pfvTools = pfvClient ? registerPfvDomainTools(server, pfvClient) : undefined;
   const fundsTools = fundsClient ? registerFundsDomainTools(server, fundsClient) : undefined;
+  const laborHrTools = laborHrClient ? registerLaborHrDomainTools(server, laborHrClient) : undefined;
 
   server.tool("agentlink_bridge_status", "Show which optional domain tools passed MCP discovery, or refresh unavailable domains.",
     { refresh: z.boolean().optional().describe("Retry configured domains that are unavailable or invalid.") },
@@ -91,6 +98,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
           ...(rndClient && rndTools ? [rndClient.refresh(rndTools.contracts)] : []),
           ...(pfvClient && pfvTools ? [pfvClient.refresh(pfvTools.contracts)] : []),
           ...(fundsClient && fundsTools ? [fundsClient.refresh(fundsTools.contracts)] : []),
+          ...(laborHrClient && laborHrTools ? [laborHrClient.refresh(laborHrTools.contracts)] : []),
         ]);
       }
       const status = {
@@ -100,6 +108,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
         rnd: rndClient?.getStatus() ?? emptyRndStatus(),
         pfv: pfvClient?.getStatus() ?? notConfigured(),
         funds: fundsClient?.getStatus() ?? notConfigured(),
+        labor_hr: laborHrClient?.getStatus() ?? notConfigured(),
       };
       return { content: [{ type: "text" as const, text: JSON.stringify(status) }], structuredContent: status };
     });
@@ -116,6 +125,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
         ...(rndClient ? [Promise.resolve().then(() => rndClient.close())] : []),
         ...(pfvClient ? [Promise.resolve().then(() => pfvClient.close())] : []),
         ...(fundsClient ? [Promise.resolve().then(() => fundsClient.close())] : []),
+        ...(laborHrClient ? [Promise.resolve().then(() => laborHrClient.close())] : []),
       ]).then(() => undefined);
     }
     return domainClosePromise;
@@ -159,6 +169,9 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
       ...(fundsClient && fundsTools ? [fundsClient.initialize(fundsTools.contracts).catch(() => ({
         configured: true, state: "unavailable", error_code: "FUNDS_DOMAIN_UNAVAILABLE", verified_tool_names: [], verified_tool_count: 0,
       } satisfies FundsDomainStatus))] : []),
+      ...(laborHrClient && laborHrTools ? [laborHrClient.initialize(laborHrTools.contracts).catch(() => ({
+        configured: true, state: "unavailable", error_code: "LABOR_HR_DOMAIN_UNAVAILABLE", verified_tool_names: [], verified_tool_count: 0,
+      } satisfies LaborHrDomainStatus))] : []),
     ]);
 
     return server;
