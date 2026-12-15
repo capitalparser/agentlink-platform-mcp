@@ -1,167 +1,164 @@
 # AgentLink Korea MCP Server
 
-**AI agents' gateway to Korean public & financial data**
-**AI 에이전트를 위한 한국 공공·재무 데이터 게이트웨이**
+> **English summary.** An MCP server that lets Claude and other MCP clients use Korean tax, subsidy, national R&D, labor/HR and PFV/fund workpaper tools on your own computer. Domain tools appear only after their separately installed domain package passes a contract check. Results are review drafts: the server suggests candidates and leaves the decision to a person.
 
-An [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server that provides AI agents with structured access to Korean government and financial data sources — including HomeTax (홈택스), KONEPS (나라장터), Supreme Court (대법원), and more.
+AgentLink Korea MCP 서버는 Claude 같은 AI 도구에 한국 세무·보조금·국가연구개발·인사노무·PFV 실무 도구를 붙여 주는 [MCP(Model Context Protocol)](https://modelcontextprotocol.io) 서버입니다. 회사 실무자, 세무·노무 담당자, 그리고 이런 도구를 AI에 연결하려는 분을 위해 만들었습니다. 내 컴퓨터에서 실행되고(로컬 stdio), 원격 호스팅은 지원하지 않습니다. 실무 도구가 내는 결과는 사람이 검토할 초안입니다.
 
-## Available Tools
+## 목차
 
-### Demo data tools (데모 데이터, 명시적 opt-in 필요)
-| Tool | Description |
-|------|-------------|
-| `get_vat_data` | Retrieve VAT data for a business (부가가치세 데이터 조회) |
-| `get_tax_invoice` | Look up electronic tax invoices (전자세금계산서 조회) |
-| `get_income_tax_summary` | Retrieve income tax summary (소득세 요약 조회) |
+- [할 수 있는 일](#할-수-있는-일)
+- [빠른 시작](#빠른-시작)
+- [도메인별 연결 방법](#도메인별-연결-방법)
+- [안전 원칙](#안전-원칙)
+- [자주 묻는 질문과 문제 해결](#자주-묻는-질문과-문제-해결)
+- [라이선스와 기여](#라이선스와-기여)
 
-### Business Registration (사업자 정보)
-| Tool | Description |
-|------|-------------|
-| `verify_business_registration` | Verify a business registration number (사업자등록번호 진위 확인) |
-| `get_business_info` | Retrieve detailed business info (사업자 상세 정보 조회) |
+## 할 수 있는 일
 
-### Public Data (공공 데이터)
-| Tool | Description |
-|------|-------------|
-| `search_public_notices` | Search government notices (공공 고시/공고 검색) |
-| `get_procurement_data` | Retrieve procurement/bidding data from KONEPS (조달청 입찰/계약 데이터 조회) |
+도메인 도구는 해당 도메인 패키지를 설치하고 연결했을 때만 나타납니다. 도메인 패키지는 이 저장소에 들어 있지 않으며 따로 제공받아 설치합니다.
 
-### Legal Data (법률 데이터)
-| Tool | Description |
-|------|-------------|
-| `search_court_precedents` | Search court precedents (대법원 판례 검색) |
+| 도메인 | 도구 이름 앞부분 | 대표 업무 |
+|---|---|---|
+| 세무 | `tax_` | 질문에 맞는 업무 흐름 후보 찾기, 현행 법령 조문·해석·서식 조회, 부가세 매입·법인세 대사·원천세 검토용 작업표 만들기, 강의료·인적용역 등 일부 지급 건의 원천징수 계산 초안 |
+| 보조금 | `subsidy_` | 보조금 관련 공식 원문(국가법령정보센터 로컬 사본) 검색과 조회, 실무 질문에 대한 근거 묶음과 답변 초안 |
+| 국가연구개발 | `rnd_` | 연구개발 출처·규칙 검색, 과제 목록 확인, 연구비 정산 검토, 장비 구매 사전점검 |
+| 인사노무 | `labor_` | 급여 지급 사실 점검, 4대보험 취득·상실·보수총액 신고 준비, 임금 구성 검토, 퇴직금·연차 작업표, 노무 점검 작업표. 도메인이 지원하면 근로계약서·입퇴사 체크리스트·임금명세서 초안도 |
+| PFV·펀드 | `pfv_`, `funds_` | PF 딜 자료 누락 점검, 딜 지표 계산, 상환 순서(워터폴) 정리, PFV 요건 입력 점검, 펀드 연결·공정가치·손상 징후·감사 포인트 검토 자료 |
 
-### Disaster & Safety (재난 안전)
-| Tool | Description |
-|------|-------------|
-| `get_disaster_alerts` | Retrieve disaster alerts from MOIS (행정안전부 재난 알림 조회) |
+도메인을 하나도 연결하지 않으면 연결 상태를 보여 주는 `agentlink_bridge_status` 도구 하나만 보입니다. 전체 도구 표와 표시 규칙은 [도구 목록](docs/TOOLS.md)에 있습니다.
 
-세무 도메인 도구는 설치된 도메인 MCP가 발견 및 계약 검증을 통과한 뒤에만 표시됩니다. 보조금·R&D 실무자 도구 7개는 별도로 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 기존 세무 도메인 계산 도구는 검토용 초안이며 적용 여부를 판단하지 않습니다. 보조금 도메인 도구는 공식 원문 로컬 사본을 사용하며 개정 여부는 결과의 `public_url`에서 확인하세요. 국가연구개발 도구 11개(`rnd_` 접두사)는 `AGENTLINK_RND_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 설정과 한계는 [세무 전용 설정 안내](docs/TAX_ONLY_SETUP.md), [보조금 도메인 브리지 문서](docs/SUBSIDY_DOMAIN_BRIDGE.md), [국가연구개발 도메인 브리지 문서](docs/RND_DOMAIN_BRIDGE.md)를 참고하세요. PFV·PF 딜 도구(`pfv_`)와 펀드 회계·감사 도구(`funds_`)도 `AGENTLINK_PFV_MCP_*`·`AGENTLINK_FUNDS_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시됩니다([PFV·펀드 도메인 브리지 문서](docs/FUNDS_PFV_DOMAIN_BRIDGE.md)). 인사노무 workpaper 도구 9개(`labor_`)는 `AGENTLINK_LABOR_HR_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시되며, 자식은 `--no-ledger-input`으로 실행되어 급여대장 원본 입력 도구는 노출되지 않습니다([인사노무 도메인 브리지 문서](docs/LABOR_HR_DOMAIN_BRIDGE.md)). 데모 스텁 도구는 기본적으로 숨겨지며 `AGENTLINK_DEMO_TOOLS=1`로 명시적으로 켤 수 있습니다.
+## 빠른 시작
 
-## Quick Start
+### 1. 설치
 
-### Installation
+Node.js 18 이상이 필요합니다. 이 저장소를 내려받은 폴더에서 실행합니다.
 
 ```bash
-npm install
+npm ci
 npm run build
 ```
 
-### Usage with Claude Desktop
+빌드가 끝나면 `dist/index.js`가 생깁니다. 아래 설정에서는 이 파일의 전체 경로(예: `/path/to/agentlink-platform-mcp/dist/index.js`)를 씁니다.
 
-Add to your `claude_desktop_config.json`:
+### 2. Claude Desktop에 연결
+
+`claude_desktop_config.json`에 아래 항목을 추가하고 Claude Desktop을 다시 시작합니다. `/path/to/...`는 내 컴퓨터의 실제 경로로 바꿉니다.
 
 ```json
 {
   "mcpServers": {
     "agentlink-korea": {
       "command": "node",
-      "args": ["/path/to/agentlink-mcp-server/dist/index.js"]
+      "args": ["/path/to/agentlink-platform-mcp/dist/index.js"]
     }
   }
 }
 ```
 
-### Usage with Claude Code
+세무 도메인 패키지를 설치했다면 `env`에 그 Python 경로를 넣습니다. 자세한 내용은 [세무 전용 설정 안내](docs/TAX_ONLY_SETUP.md)를 보세요.
 
-```bash
-claude mcp add agentlink-korea node /path/to/agentlink-mcp-server/dist/index.js
+```json
+{
+  "mcpServers": {
+    "agentlink-korea": {
+      "command": "node",
+      "args": ["/path/to/agentlink-platform-mcp/dist/index.js"],
+      "env": {
+        "AGENTLINK_TAX_MCP_COMMAND": "/path/to/tax-venv/bin/python",
+        "AGENTLINK_TAX_MCP_ARGS": "[\"-I\",\"-B\",\"-m\",\"agentlink_tax.server\"]"
+      }
+    }
+  }
+}
 ```
 
-### Direct Execution
+### 3. Claude Code에 연결
 
 ```bash
-npx agentlink-mcp-server
+claude mcp add agentlink-korea -- node /path/to/agentlink-platform-mcp/dist/index.js
 ```
 
-## Development
+환경 변수는 `-e`로 넘깁니다.
 
 ```bash
-# Install dependencies
-npm install
-
-# Build
-npm run build
-
-# Watch mode
-npm run dev
+claude mcp add agentlink-korea \
+  -e AGENTLINK_TAX_MCP_COMMAND=/path/to/tax-venv/bin/python \
+  -- node /path/to/agentlink-platform-mcp/dist/index.js
 ```
 
-## 세무 도메인 연결
+### 4. 첫 질문
 
-설치된 세무 도메인 MCP 서버를 로컬 stdio 브리지로 연결합니다. 시작 시 자식 서버의 `tools/list`를 페이지 제한과 시간 제한 안에서 읽고, 공개 도구 계약과 맞는 경우에만 해당 도메인의 도구를 표시합니다. 초기 검증이 끝난 뒤 상위 stdio 연결을 시작합니다. `agentlink_bridge_status`는 준비 상태와 검증된 도구 이름을 보여주며 `refresh: true`로 재검증을 시도할 수 있습니다.
+먼저 연결 상태를 확인합니다.
 
-| 환경 변수 | 설명 | 기본값 |
+> agentlink_bridge_status로 지금 어떤 도메인이 연결됐는지 알려줘.
+
+도메인별 상태가 `ready`, `unavailable`, `not_configured` 중 하나로 나옵니다. 연결된 도메인이 있으면 이런 식으로 물어볼 수 있습니다.
+
+> 외부 강사에게 강의료를 한 번 지급했어. 원천징수 검토에 어떤 사실이 필요한지 정리해줘. (세무)
+
+> 국가연구개발 과제 연구비 정산 때 확인할 규칙을 찾아줘. (국가연구개발)
+
+> 합성 급여 자료로 4대보험 취득 신고 준비 자료를 만들어줘. (인사노무)
+
+도메인 없이 동작만 확인하려면 `AGENTLINK_DEMO_TOOLS=1`을 설정합니다. 고정 데모 데이터를 돌려주는 도구 9개가 추가로 보입니다. 실제 기관 자료가 아니므로 실무에는 쓰지 마세요.
+
+## 도메인별 연결 방법
+
+각 도메인은 선택 사항입니다. 해당 환경 변수를 하나도 설정하지 않으면 그 도메인은 꺼진 상태(`not_configured`)로 시작하고, 다른 도메인에는 영향이 없습니다. 세무 도메인만 기본으로 연결을 시도합니다.
+
+| 도메인 | 켜는 환경 변수 | 자세한 문서 |
 |---|---|---|
-| `AGENTLINK_TAX_MCP_COMMAND` | 실행 명령 | `python3` |
-| `AGENTLINK_TAX_MCP_ARGS` | 인자 (JSON 배열) | `["-m","agentlink_tax.server"]` |
-| `AGENTLINK_TAX_MCP_PYTHONPATH` | 자식 프로세스 `PYTHONPATH` (선택) | - |
-| `AGENTLINK_TAX_REGISTRY` | 지원 설치에서는 사용하지 않음; 필수 설치 검증에서 override 금지 | - |
-| `AGENTLINK_TAX_INVOICE_PROFILE` | owned invoice 준비용 로컬 프로필 파일 경로 (선택) | - |
+| 세무 | `AGENTLINK_TAX_MCP_COMMAND`, `AGENTLINK_TAX_MCP_ARGS` | [세무 전용 설정 안내](docs/TAX_ONLY_SETUP.md), [세무 도메인 브리지](docs/TAX_DOMAIN_BRIDGE.md) |
+| 보조금 | `AGENTLINK_SUBSIDY_MCP_*` | [보조금 도메인 브리지](docs/SUBSIDY_DOMAIN_BRIDGE.md) |
+| 국가연구개발 | `AGENTLINK_RND_MCP_*` | [국가연구개발 도메인 브리지](docs/RND_DOMAIN_BRIDGE.md) |
+| 인사노무 | `AGENTLINK_LABOR_HR_MCP_*` | [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md) |
+| PFV·펀드 | `AGENTLINK_PFV_MCP_*`, `AGENTLINK_FUNDS_MCP_*` | [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md) |
 
-자식 프로세스에는 `PATH, HOME, LANG, LC_ALL, TZ, TMPDIR, PYTHONPATH, AGENTLINK_CREDENTIALS_PATH, AGENTLINK_TAX_REGISTRY, AGENTLINK_AUTOMATION_OFFER_PATH, AGENTLINK_TAX_INVOICE_PROFILE, HTTPS_PROXY, HTTP_PROXY, NO_PROXY`(소문자 변형 포함), `SSL_CERT_FILE, REQUESTS_CA_BUNDLE`만 전달됩니다.
+공통 흐름은 같습니다.
 
-선택적 child 계약과 네 개의 annotation 값까지 검증되면 `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff`도 표시됩니다. owned invoice 준비 도구는 구조화된 사실과 출처를 로컬 프로필 기반으로 준비하고 저장하며, 외부 세금계산서 제공처에 연결하거나 발급하지 않습니다. 홈택스 전달 결과는 준비된 필드 매핑만 제공하고 브라우저를 제어하거나 제출하지 않습니다.
+1. 도메인 패키지를 Python 가상환경에 설치합니다(세무·인사노무·PFV·펀드는 Python 3.12).
+2. `..._MCP_COMMAND`에 그 가상환경의 Python 경로를 넣습니다.
+3. 서버를 다시 시작하고 `agentlink_bridge_status`로 `ready`인지 확인합니다.
 
-child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax_verify_citations`(인용 검증 게이트: 답변 초안 속 조문·문서번호가 국가법령정보센터에 실제로 있는지 확인)도 표시됩니다. `tax_get_law_article`의 `as_of`·`include_addenda`와 `tax_plan_work`의 `include_calc_crosscheck`는 child schema가 그 속성을 지원할 때만 전달됩니다. 이전 child에서는 기존 도구가 그대로 동작하고, 값이 `null`/`false`이면 빼고 전달하며, 그 밖의 값은 `TAX_DOMAIN_OPTION_UNSUPPORTED`로 거부합니다(조용히 무시하지 않음).
+서버는 시작할 때 도메인이 내놓는 도구 목록을 읽고, 미리 정한 계약(입력 형식과 읽기 전용 표시)과 맞는 도구만 보여 줍니다. 맞지 않으면 그 도메인 도구를 숨기고 상태에 오류 코드를 남깁니다.
 
-같은 방식으로 child가 `build_tax_calendar`, `prepare_vat_return_worksheet`를 같은 schema와 읽기 전용·open-world annotation으로 노출하면 `tax_build_tax_calendar`(회사 조건으로 1년치 세무 기한 후보 목록)와 `tax_prepare_vat_return_worksheet`(대사한 매출·매입 행을 부가세 신고서 칸에 매핑하는 작업표, 불공제 후보·카드매입 분리, 세액 계산·제출 없음)도 표시됩니다. 두 도구 모두 입력은 불투명 ID만 받고, 기한·칸 번호 규칙 파일이 다루지 않는 연도는 `status=stopped`로 멈추며, `decision_use_allowed`는 항상 false입니다. 이전 child에서는 두 도구가 표시되지 않고 호출하면 `TAX_DOMAIN_TOOL_MISSING`입니다.
+## 안전 원칙
 
-프로토콜에 맞는 `tools/list`에서 선택 도구의 schema·annotation 계약이 다르면 그 도구만 숨기고, 응답 자체가 MCP 프로토콜 검증에 실패하면 tax 도메인 전체를 fail-closed 처리합니다.
+- **판단하지 않고 후보만 냅니다.** 결과는 사람이 검토할 초안입니다. 세무 적용 여부, PFV 해당 여부, 딜 적정성 같은 결론을 내지 않습니다. 인사노무·PFV·펀드 결과와 일부 세무 결과에는 `decision_use_allowed=false`가 붙습니다. 신고서를 제출하거나 홈택스를 조작하지 않습니다.
+- **법정 숫자는 사람이 확인합니다.** 인사노무 결과의 법정 숫자는 사람이 확인하기 전까지 `legal_figures_status=pending_human_check`로 표시됩니다. 세무 기한도 후보로만 나옵니다.
+- **개인정보와 급여 값을 남기지 않습니다.** 연결 서버는 도구 입력을 로그에 남기거나 저장하지 않습니다(인사노무는 출력도 남기지 않습니다). 인사노무 도메인은 급여대장 원본을 읽는 도구를 연결하지 않으며, 입력에는 성명·주민등록번호 대신 가명 `payee_ref`만 넣습니다. 다만 임금명세서 초안처럼 결과 자체에 입력 금액이 들어가는 경우가 있으므로, 결과를 어디에 남길지는 쓰는 쪽이 정합니다.
+- **합성 데이터로 시험합니다.** README 예시와 이 저장소에 넣는 시험 자료는 합성 데이터만 씁니다. 처음 써 볼 때도 실제 고객·직원 자료 대신 합성 값을 쓰세요.
+- **오류 메시지에 내부 정보를 싣지 않습니다.** 도메인이 실패하면 경로나 오류 원문 대신 고정된 오류 코드만 돌려줍니다.
 
-세무 도메인 wheel에는 해당 릴리스의 canonical 레지스트리가 포함됩니다. 지원되는 설치 조합에서는 `AGENTLINK_TAX_REGISTRY`와 source-tree `PYTHONPATH`를 설정하지 않습니다. 휠 설치, MCP 클라이언트 설정, 상태 확인과 실통합 시험은 [세무 전용 설정 안내](docs/TAX_ONLY_SETUP.md)를 참고하세요. 기본 시작은 세무 도메인 도구를 검증하지만 세무 도메인이 없거나 계약이 다르면 상태 도구만 표시합니다.
+보조금 도메인은 도메인 쪽에서 로컬 사용 신호(수요 집계)를 기록할 수 있고 `REGULATION_USAGE_SIGNALS=off`로 끌 수 있습니다. 자세한 내용은 [보조금 도메인 브리지](docs/SUBSIDY_DOMAIN_BRIDGE.md)를 보세요.
 
-상위 패키지 설치 때 `PATH`에 추가된 `agentlink-tax-doctor` 실행 파일로 연결, 브리지, 필수 도구, 도메인 상태와 workflow catalog를 확인할 수 있습니다. 이 검사는 자격증명 존재 여부만 확인하며 제공처 호출은 하지 않습니다. `live_provider_status`는 `not_checked`, 신고 상태는 `not_supported`로 반환됩니다.
+## 자주 묻는 질문과 문제 해결
 
-`tax_create_draft_bundle`은 부가세 매입 내역, 법인세 장부·신고 금액 대사, 원천세 작성 안내를 검토용 JSON·CSV로 제공합니다. 누락 값과 0원을 구분하고 입력 행·증빙 참조를 유지합니다. 서버에 파일을 저장하지 않으며 세액 확정이나 신고 제출을 수행하지 않습니다. 자세한 입력·설치 검증은 [세무 전용 설정 안내](docs/TAX_ONLY_SETUP.md)를 참고하세요.
+**`agentlink_bridge_status`에서 `tax`가 `unavailable`(`TAX_DOMAIN_UNAVAILABLE`)로 나옵니다.**
+세무 도메인 패키지를 찾지 못했다는 뜻입니다. 도메인을 설치하지 않았다면 정상이며 다른 기능에는 영향이 없습니다. 설치했다면 `AGENTLINK_TAX_MCP_COMMAND`가 패키지를 설치한 가상환경의 Python을 가리키는지 확인하고 서버를 다시 시작하세요. 경로를 고친 뒤 잠깐의 시작 문제였다면 `agentlink_bridge_status`를 `{"refresh": true}`로 호출해 다시 연결할 수 있습니다. `agentlink-tax-doctor`(저장소에서 빌드했다면 `node dist/tax-doctor.js`)로 연결과 필수 도구를 한 번에 점검할 수도 있습니다. 이 점검은 외부 제공처를 호출하지 않습니다.
 
-기존 세무 도구 (읽기 전용): `tax_route_question`, `tax_health`, `tax_create_draft_bundle`, `tax_list_workflows`, `tax_get_workflow_contract`, `tax_plan_work`, `tax_get_automation_offer`, `tax_list_rule_cards`, `tax_search_law`, `tax_get_law_article`, `tax_check_business_status`, `tax_list_practice_cards`, `tax_list_holidays`, `tax_get_schedule`, `tax_find_office`, `tax_search_interpretations`, `tax_get_tribunal_decision`, `tax_search_forms`, `tax_list_form_guides`, `tax_get_form_field_tips`, `tax_answer_practitioner_question`, `tax_export_rule_cards`. `tax_plan_work`는 선택 인자 `include_evidence`(현행 법령 본문, 해석 후보와 서식 원본 조회)와 `include_filling_guide`(작성 안내 초안 첨부)를 받습니다. `tax_get_law_article`은 법령의 현재 조문 본문과 조회 정보를 반환합니다. `tax_answer_practitioner_question`은 기본적으로 현행 법령 본문·해석 후보·서식 원본을 조회하지 않으며, `include_evidence=true`일 때만 `source_evidence`와 `evidence_lookup` 섹션에 근거 조회 결과를 추가합니다. 현행 본문은 과거 시점 법령이나 사건에 대한 적용 판단이 아니며, 원문 대조 전 상태로 표시됩니다. 성공 결과는 도메인 서버의 `structuredContent`를 그대로 반환하며(오류 결과의 원문은 전달하지 않고 고정된 안전한 메시지의 `TAX_DOMAIN_TOOL_ERROR`로 대체), 검토 대기 초안입니다. 계속·반복하는 독립 강의 지급의 `business_lecture`, 일시적인 강의 지급의 `other_lecture`, 열 가지로 한정한 계속적 독립 인적용역 지급의 `business_personal_service`, 그리고 세 가지로 한정한 일시적 기타 인적용역 지급의 `other_personal_service`에 대해 완전한 사용자 사실과 대조된 현행 법령 근거가 있을 때만 지급별 계산을 제공합니다. `other_personal_service`는 사용자가 유형과 아래의 세부 조건을 모두 확인한 경우에만 검토합니다. `manuscript_fee`는 문예·학술·미술·음악·사진 창작품의 원작자에게 지급하는 소득세법 제21조 제1항 제15호 가목의 원고료이며, 법률상 포함되는 삽화와 창작품·고전의 번역은 포함하지만 인세인 나목이나 창작품 판매 등 다목의 대가는 포함하지 않습니다. `expert_advisory`는 제19호 다목의 전문지식 또는 특별한 기능을 가진 사람이 그 지식·기능을 활용해 일시적으로 제공하고 보수를 받는 용역이며, 제15호부터 제17호까지의 용역이나 전문직업·계속 사업 수입은 포함하지 않습니다. `broadcast_commentary`는 제19호 나목의 라디오·텔레비전 방송 등 방송 매체를 통한 일시적인 해설·계몽·연기 심사 용역이며, 일반 위원회 심사·온라인 콘텐츠·공연·자문은 포함하지 않습니다. 세 유형 모두 이자·배당·사업·근로·연금·퇴직·양도소득, 전문직업 또는 계속 사업의 수입, 인세·라이선스·권리 사용·양도 대가 및 그러한 대가와 분리할 수 없는 혼합 지급이 아니라고 사용자가 확인해야 합니다. 한 번 지급됐다는 사실만으로 기타소득으로 자동 분류하지 않습니다. 지원하는 기타소득 유형은 법령상 60% 표준 필요경비를 넘는 실제 필요경비도 반영할 수 있습니다. 계산된 actual 행은 `expense_method=actual`로 표시하고 `expense_amount`에 실제 필요경비 총액을 담으며, 실제 금액이므로 `expense_rate`는 `null`입니다. 총수입 초과분은 `expense_excess_amount`에 따로 표시합니다. 필요경비가 지급액을 넘으면 지급 건별 기타소득 차액은 음수 `income_amount`로 보존하고, 해당 지급의 원천징수 계산용 과세표준과 원천징수액은 0원, 순지급액은 지급액으로 표시합니다. 이 결과는 지급 한 건의 원천징수 계산이며 연간 기타소득 합산, 다른 소득과의 상계, 결손금 이월 또는 환급을 계산하거나 그 자격을 결정하지 않습니다. 사용자가 이번 지급의 해당 과세기간 수입에 대응하는 통상적·공제 가능한 필요경비의 총액(원 단위 정수)을 입력하고, 총액은 60% 표준액을 넘어야 하며 총수입보다 커도 기존 1,000,000,000,000,000원 상한까지 입력할 수 있고, 지급자가 확인할 수 있는 기록을 갖추었다고 확인한 경우에만 계산합니다. 이는 검증되지 않은 사용자 진술이며 기록을 확인하거나 인증하지 않습니다. 배분, 감가상각, 법정 한도, 시기, 중복 공제 또는 환급·제3자 부담 여부는 별도 검토가 필요합니다. 이 확인은 사용자 진술이며 검증된 법률 분류가 아닙니다. 기존 인적용역 하위 유형은 저술 용역(`authorship`), 도안 용역(`artwork_design`), 삽화 용역(`illustration`), 작곡 용역(`composition`), 성우 용역(`voice_acting`), 연예에 관한 연출 용역(`entertainment_direction`), 연예에 관한 촬영 용역(`entertainment_filming`), 교정 용역(`proofreading`), 번역 용역(`translation`), 속기 용역(`shorthand`)입니다. 인적용역 계산은 거주 개인이 국내에서 계속·독립적으로 제공한 선택 유형의 용역이고, 고용관계가 없으며 사업용 물적 시설을 갖추지 않고 근로자를 고용하지 않으며 고용 외의 형태로 해당 용역의 주된 업무에 대해 타인의 노무 등을 제공받지 않고 특별 세금 처리가 없으며 지급이 완결된 경우만 검토합니다. 일반 프리랜서 활동 전체를 이 유형으로 분류하지 않습니다. 계산을 위해 `include_evidence=true`가 필요하며, 그 외 유형·불완전한 사실·근거 미확인 상태에서는 금액을 제시하지 않습니다. 전체 사안의 적용 여부는 `not_determined`이고 최종 신고 판단이나 제출을 대행하지 않습니다. 입력한 실제 `withheld_amount`는 계산 결과와 별도 값으로 유지됩니다. 호출 제한시간은 30초이며, 실패 시 `tax-bridge-error.v1` (`TAX_DOMAIN_UNAVAILABLE` / `TAX_DOMAIN_TIMEOUT` / `TAX_DOMAIN_TOOL_ERROR` / `TAX_DOMAIN_ERROR`)을 반환합니다.
+**`labor_health`에서 `legal_figures_registry`가 `unavailable_...`로 나옵니다.**
+법정 숫자 등록부(Core 0.9.0)가 없거나 버전이 다릅니다. 이때 법정 숫자를 쓰는 도구만 값 없이 멈추고 나머지는 동작합니다. 조치 방법은 [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md)의 표를 보세요.
 
-### 오프라인 검사와 필수 라이브 검사
+**도메인을 설정했는데 도구가 안 보입니다.**
+`agentlink_bridge_status`의 오류 코드를 보세요. `..._TOOL_MISSING`이나 `..._SCHEMA_MISMATCH`는 설치한 도메인 버전이 이 서버가 기대하는 도구 목록과 다르다는 뜻입니다. 인사노무·PFV·펀드에서 `..._CONFIG_INVALID`는 `..._MCP_ARGS`가 JSON 문자열 배열 형식이 아닐 때 나옵니다.
 
-`npm test`와 `npm run test:integration`은 오프라인 회귀 검사입니다. 두 번째 명령은 설치된 wheel을 실제 upper MCP stdio 경로로 실행하지만 외부 법령 조회를 끄고 존재하지 않는 자격증명 경로를 사용합니다. 라이브 승인에 쓸 새 wheel은 세무 도메인 저장소에서 외부 scratch에 빌드하고 새 Python 환경에 비편집 설치합니다.
-`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다.
+**법령 조회용 자격증명이 없으면 못 쓰나요?**
+세무 도메인은 자격증명이 없어도 오프라인 준비 작업을 계속합니다. 현행 법령 본문 조회만 멈춥니다.
 
-```sh
-TASK_SCRATCH=/path/to/external-scratch
-mkdir -p "$TASK_SCRATCH/egg-info" "$TASK_SCRATCH/build" "$TASK_SCRATCH/wheels" "$TASK_SCRATCH/tmp"
-# 세무 도메인 저장소에서:
-cd /path/to/tax-repo/services/tax-mcp
-python3.12 setup.py egg_info --egg-base "$TASK_SCRATCH/egg-info" \
-  build --build-base "$TASK_SCRATCH/build/tax" \
-  bdist_wheel --bdist-dir "$TASK_SCRATCH/build/bdist" --dist-dir "$TASK_SCRATCH/wheels"
-python3.12 -m venv "$TASK_SCRATCH/installed"
-"$TASK_SCRATCH/installed/bin/python" -m pip install \
-  "$TASK_SCRATCH/wheels/agentlink_domain_tax-0.1.0-py3-none-any.whl"
-# 이 저장소에서:
-cd /path/to/upper-mcp
+**상태 결과에 내 경로나 자격증명이 나오나요?**
+나오지 않습니다. `agentlink_bridge_status`는 연결 여부, 상태, 검증된 도구 이름만 돌려줍니다.
+
+## 라이선스와 기여
+
+- 라이선스: Apache-2.0 (`package.json` 기준)
+- 개발과 시험:
+
+```bash
+npm ci
 npm run build
-AGENTLINK_TEST_TAX_PYTHON="$TASK_SCRATCH/installed/bin/python" TMPDIR="$TASK_SCRATCH/tmp" npm run test:integration
-AGENTLINK_TEST_TAX_PYTHON="$TASK_SCRATCH/installed/bin/python" TMPDIR="$TASK_SCRATCH/tmp" npm run test:integration:live
+npm test
+npm run dev   # 파일이 바뀔 때마다 다시 빌드
 ```
 
-`test:integration:live`는 건너뛰기나 모의 응답 대체가 없는 필수 검사로, 실제 법령정보센터 자격증명과 네트워크를 사용해 전체 조회가 성공해야 합니다. 기본 자격증명 저장소를 쓰려면 `HOME`을 유지하고, 이미 있는 외부 자격증명 파일을 선택할 때는 파일 경로만 `AGENTLINK_CREDENTIALS_PATH`로 전달하세요. 키 값은 브리지 환경, 설정 파일, 로그에 복사하지 않습니다. 라이브 검사는 `PYTHONPATH`, `PYTHONHOME`, `AGENTLINK_TEST_TAX_REGISTRY`, `AGENTLINK_TAX_REGISTRY`, `AGENTLINK_TAX_MCP_PYTHONPATH`가 설정되어 있으면 실패하며, 자격증명·제공처 오류와 부분 조회도 실패로 처리합니다. 세무 도메인 응답의 `evidence_lookup`은 조회 상태·수·안전한 오류 코드를, `legal_evidence`는 현행 본문과 출처·해시·날짜·범위를 담습니다. 본문은 `fetched_text_not_compared`와 `current_law_not_historical` 범위로 남아 적용 판단이나 과거 시점 법령을 확정하지 않습니다.
-
-`automation_offer`는 법률 내용이 아닌 별도 섹션이며, 연락 채널은 `not_configured`일 수 있습니다.
-
-상태: 로컬 stdio 브리지 (원격/호스팅 미지원).
-
-## Architecture
-
-```
-agentlink-mcp-server
-├── MCP tool definitions & schemas
-├── Transport layer (stdio / HTTP)
-└── Optional installed domain MCP servers
-        │
-        ▼
-Verified tool contracts are required before domain tools are advertised.
-```
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-## License
-
-[Apache-2.0](LICENSE)
+실제 도메인과 붙여 보는 시험은 각 도메인 문서와 [세무 도메인 브리지](docs/TAX_DOMAIN_BRIDGE.md)의 검사 절차를 따릅니다. 이슈와 풀 리퀘스트를 환영합니다. 시험 자료에는 합성 데이터만 넣어 주세요.
