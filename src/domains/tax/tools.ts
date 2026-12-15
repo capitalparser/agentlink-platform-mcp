@@ -312,33 +312,53 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       limit: z.number().int().min(1).max(50).default(20).describe("Max tips (1-50)"),
     });
 
-  // Optional: enabled only when the connected tax domain server advertises a compatible verify_citations.
-  const citationShape: z.ZodRawShape = {
-    text: z.string().max(20000).nullable().optional().describe("Answer draft whose statute articles and ruling/decision numbers are checked, at most 20000 characters (검증할 답변 초안)"),
-    citations: z.array(z.object({}).passthrough()).max(20).nullable().optional()
-      .describe("Explicit citations: [{law_name, article}] or [{number}], at most 20 (명시 인용 목록)"),
-    as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().describe("Check articles in the version in force on YYYY-MM-DD (기준일)"),
-    default_law_name: z.string().max(100).nullable().optional().describe("Law name for bare article references (법령명 생략 조문의 기본 법령명)"),
-  };
-  const citationAnnotations = annotations(true);
-  const citationHandle = server.tool("tax_verify_citations",
-    "Citation gate: check that statute articles and NTS/tribunal/court document numbers in an answer draft or explicit citations exist on law.go.kr before exporting them. evidence is confirmed (원문 확인) or unlinked (원문 미연결); when gate is not pass, fix or drop the citation. Checks existence only, not content or applicability (인용 검증 게이트, 번호 실존만 확인)." + NOTICE,
-    citationShape, citationAnnotations, async (args) => {
-      const result = await client.callToolResult("verify_citations", args as Record<string, unknown>);
+  // Optional tools: each is enabled only when the connected tax domain server advertises it with a
+  // compatible schema and the exact read-only, open-world annotations. Older children keep working without them.
+  const optionalAnnotations = annotations(true);
+  const optionalContracts: ToolContract[] = [];
+  const optionalHandles: RegisteredTool[] = [];
+  const optionalTool = (name: string, domainTool: string, description: string, shape: z.ZodRawShape) => {
+    const handle = server.tool(name, description + NOTICE, shape, optionalAnnotations, async (args) => {
+      const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
       return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
     });
-  citationHandle.disable();
-  const citationContract: ToolContract = {
-    publicName: "tax_verify_citations",
-    domainName: "verify_citations",
-    inputSchema: toJsonSchemaCompat(z.object(citationShape), { pipeStrategy: "input" }),
-    optional: true,
-    expectedAnnotations: citationAnnotations,
+    handle.disable();
+    optionalHandles.push(handle);
+    optionalContracts.push({
+      publicName: name,
+      domainName: domainTool,
+      inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      optional: true,
+      expectedAnnotations: optionalAnnotations,
+    });
   };
 
+  optionalTool("tax_verify_citations", "verify_citations",
+    "Citation gate: check that statute articles and NTS/tribunal/court document numbers in an answer draft or explicit citations exist on law.go.kr before exporting them. evidence is confirmed (원문 확인) or unlinked (원문 미연결); when gate is not pass, fix or drop the citation. Checks existence only, not content or applicability (인용 검증 게이트, 번호 실존만 확인).",
+    {
+      text: z.string().max(20000).nullable().optional().describe("Answer draft whose statute articles and ruling/decision numbers are checked, at most 20000 characters (검증할 답변 초안)"),
+      citations: z.array(z.object({}).passthrough()).max(20).nullable().optional()
+        .describe("Explicit citations: [{law_name, article}] or [{number}], at most 20 (명시 인용 목록)"),
+      as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().describe("Check articles in the version in force on YYYY-MM-DD (기준일)"),
+      default_law_name: z.string().max(100).nullable().optional().describe("Law name for bare article references (법령명 생략 조문의 기본 법령명)"),
+    });
+
+  optionalTool("tax_build_tax_calendar", "build_tax_calendar",
+    "Company tax calendar: from a company profile (entity_type corporation|individual, vat_type general|simplified|exempt, withholding_cycle none|monthly|semiannual, has_employees, has_daily_workers, pays_business_income, fiscal_year_end_month, vat_preliminary_notice, sincerity_confirmation, optional opaque company_ref; no names or registration numbers) list the year's withholding, VAT, corporate or income tax, local tax and statement deadline candidates, rolled over weekends and holidays. Deadline figures come from a human-checked rule file; years it does not cover return status=stopped. Candidates only: applicability and exemptions are not decided (회사별 세무 달력: 기한 후보 목록, 적용·면제 판단 없음, 규칙 파일 밖 연도는 중단).",
+    {
+      profile: z.object({}).passthrough().describe("Company profile with opaque ids only (회사 조건, 불투명 ID만)"),
+      year: z.number().int().min(2000).max(2100).describe("Year (2000-2100)"),
+    });
+
+  optionalTool("tax_prepare_vat_return_worksheet", "prepare_vat_return_worksheet",
+    "VAT return worksheet for preliminary or final filing: maps reconciled sales/purchase rows (opaque row_ref, counterparty_ref) to the general-taxpayer VAT return boxes (1)-(17), card purchases (41)(42) and non-deductible (50); separates card purchases, lists non-deductible candidates and open questions, an evidence checklist, and the period's deadline candidates from the company tax calendar. request.schema_version is tax-vat-return-worksheet-input.v1. Box amounts only add user values: no tax payable, penalty or bad-debt computation. Only user-marked rows enter non-deductible boxes; tool-found signals stay candidates. decision_use_allowed and submission_ready are always false; years outside the form map return status=stopped (부가세 신고서 칸 매핑 작업표, 불공제 후보·카드매입 분리, 세액 계산·제출 없음).",
+    {
+      request: z.object({}).passthrough().describe("Worksheet request (작업표 입력, tax-vat-return-worksheet-input.v1)"),
+    });
+
   const invoiceTools = registerInvoiceTools(server, client);
-  const optionalContracts = [citationContract, ...invoiceTools.contracts];
-  const optionalHandles = [citationHandle, ...invoiceTools.handles];
+  optionalContracts.push(...invoiceTools.contracts);
+  optionalHandles.push(...invoiceTools.handles);
   const allContracts = [...contracts, ...optionalContracts];
   const allHandles = [...handles, ...optionalHandles];
 
