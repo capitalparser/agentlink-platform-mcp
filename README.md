@@ -105,6 +105,8 @@ npm run dev
 
 child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax_verify_citations`(인용 검증 게이트: 답변 초안 속 조문·문서번호가 국가법령정보센터에 실제로 있는지 확인)도 표시됩니다. `tax_get_law_article`의 `as_of`·`include_addenda`와 `tax_plan_work`의 `include_calc_crosscheck`는 child schema가 그 속성을 지원할 때만 전달됩니다. 이전 child에서는 기존 도구가 그대로 동작하고, 값이 `null`/`false`이면 빼고 전달하며, 그 밖의 값은 `TAX_DOMAIN_OPTION_UNSUPPORTED`로 거부합니다(조용히 무시하지 않음).
 
+같은 방식으로 child가 `build_tax_calendar`, `prepare_vat_return_worksheet`를 같은 schema와 읽기 전용·open-world annotation으로 노출하면 `tax_build_tax_calendar`(회사 조건으로 1년치 세무 기한 후보 목록)와 `tax_prepare_vat_return_worksheet`(대사한 매출·매입 행을 부가세 신고서 칸에 매핑하는 작업표, 불공제 후보·카드매입 분리, 세액 계산·제출 없음)도 표시됩니다. 두 도구 모두 입력은 불투명 ID만 받고, 기한·칸 번호 규칙 파일이 다루지 않는 연도는 `status=stopped`로 멈추며, `decision_use_allowed`는 항상 false입니다. 이전 child에서는 두 도구가 표시되지 않고 호출하면 `TAX_DOMAIN_TOOL_MISSING`입니다.
+
 프로토콜에 맞는 `tools/list`에서 선택 도구의 schema·annotation 계약이 다르면 그 도구만 숨기고, 응답 자체가 MCP 프로토콜 검증에 실패하면 tax 도메인 전체를 fail-closed 처리합니다.
 
 세무 도메인 wheel에는 해당 릴리스의 canonical 레지스트리가 포함됩니다. 지원되는 설치 조합에서는 `AGENTLINK_TAX_REGISTRY`와 source-tree `PYTHONPATH`를 설정하지 않습니다. 휠 설치, MCP 클라이언트 설정, 상태 확인과 실통합 시험은 [세무 전용 설정 안내](docs/TAX_ONLY_SETUP.md)를 참고하세요. 기본 시작은 세무 도메인 도구를 검증하지만 세무 도메인이 없거나 계약이 다르면 상태 도구만 표시합니다.
