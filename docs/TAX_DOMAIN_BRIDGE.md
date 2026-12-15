@@ -20,6 +20,32 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 같은 방식으로 child가 `build_tax_calendar`, `prepare_vat_return_worksheet`를 같은 schema와 읽기 전용·open-world annotation으로 노출하면 `tax_build_tax_calendar`(회사 조건으로 1년치 세무 기한 후보 목록)와 `tax_prepare_vat_return_worksheet`(대사한 매출·매입 행을 부가세 신고서 칸에 매핑하는 작업표, 불공제 후보·카드매입 분리, 세액 계산·제출 없음)도 표시됩니다. 두 도구 모두 입력은 불투명 ID만 받고, 기한·칸 번호 규칙 파일이 다루지 않는 연도는 `status=stopped`로 멈추며, `decision_use_allowed`는 항상 false입니다. 이전 child에서는 두 도구가 표시되지 않고 호출하면 `TAX_DOMAIN_TOOL_MISSING`입니다.
 
+### 회사 세무 달력의 휴업·폐업·변경 입력
+
+`tax_build_tax_calendar`의 `profile`에는 `has_closure_or_change_in_year`(참/거짓, 선택)를 넣을 수 있습니다. 그해에 휴업·폐업·사업연도 변경·과세유형 전환이 있었는지에 대한 사용자의 답입니다. 도구가 확인한 사실은 아닙니다.
+
+| 값 | 뜻 | 결과 |
+|---|---|---|
+| `true` | 올해 폐업·사업 변경이 있음 | 달력은 그 변경을 반영하지 않습니다. 변경 종류와 날짜를 묻는 질문(`closure_or_change_details`)이 열려 있습니다. |
+| `false` | 없음(사용자가 확인함) | 휴업·폐업·변경 확인 질문(`closure_or_change`)이 닫힙니다. |
+| 생략 | 모름 | 확인 질문(`closure_or_change`)이 열립니다. |
+
+아직 모르면 `false`로 넣지 말고 생략하세요. 기한 후보는 세 경우 모두 같습니다. 숫자(`0`, `1`)나 문자열(`"no"`)은 `status: "invalid_input"`, `code: "invalid_profile"`로 거부됩니다. 다른 확인 질문이 남아 있거나 그해 공휴일 자료가 없으면(예: 공휴일 조회를 못 한 오프라인 환경) `false`를 넣어도 최상위 `status`는 `needs_information`입니다.
+
+### 부가세 작업표의 증빙 입력
+
+`tax_prepare_vat_return_worksheet`의 `request.evidence` 항목은 이제 더 엄격하게 읽습니다. 값은 `true`/`false`, 상태 문자열, `{ "status": ... }` 중 하나입니다.
+
+- 보유로 셉니다: `true`, `"provided"`, `"verified"`, `{ "status": "provided" }`
+- 보유가 아닙니다(자료 요청이 열리고 `ok`가 아님): `"missing"`, `"unverified"`, `"conflict"`, `"unknown"`, `"not_applicable"`, `false`, `null`
+- 입력 오류입니다(`status: "invalid_input"`, `code: "invalid_evidence"`): 숫자(`0`, `1`), 값이 숫자인 상태(`{ "status": "verified", "value": 0 }`), 모르는 문자열(`"yes"` 등)
+
+결과의 `evidence_status`에 항목별로 어떻게 읽었는지(`state`, `label_ko`)가 붙습니다.
+
+### 기준이 된 세무 도메인 버전
+
+도구 정의는 세무 도메인 main `4bfb369`(Core `agentlink-processing` 0.11.0)의 `tools/list`와 맞춰 두었습니다. 이 커밋은 이전 main(`8c189a6`, Core 0.10.0)과 비교해 25개 도구의 입력 스키마와 annotation이 같고, `build_tax_calendar`·`prepare_vat_return_worksheet`의 설명 문구만 바뀌었습니다. 그래서 도구 계약과 테스트용 가짜 자식 서버는 그대로 두었습니다.
+
 프로토콜에 맞는 `tools/list`에서 선택 도구의 schema·annotation 계약이 다르면 그 도구만 숨기고, 응답 자체가 MCP 프로토콜 검증에 실패하면 tax 도메인 전체를 fail-closed 처리합니다.
 
 세무 도메인 wheel에는 해당 릴리스의 canonical 레지스트리가 포함됩니다. 지원되는 설치 조합에서는 `AGENTLINK_TAX_REGISTRY`와 source-tree `PYTHONPATH`를 설정하지 않습니다. 휠 설치, MCP 클라이언트 설정, 상태 확인과 실통합 시험은 [세무 전용 설정 안내](TAX_ONLY_SETUP.md)를 참고하세요. 기본 시작은 세무 도메인 도구를 검증하지만 세무 도메인이 없거나 계약이 다르면 상태 도구만 표시합니다.

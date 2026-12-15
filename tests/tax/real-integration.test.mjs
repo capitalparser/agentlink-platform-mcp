@@ -273,23 +273,51 @@ test("installed tax child matches the native and upper review matrix over MCP st
       assert.ok(names.includes(publicName), `the installed child has ${publicName} but the upper bridge did not expose it`);
     }
     if (nativeNames.includes("build_tax_calendar")) {
-      const calendar = await call("tax_build_tax_calendar", { profile: {
-        company_ref: "co-demo-01", entity_type: "corporation", vat_type: "general", withholding_cycle: "monthly" }, year: 2027 });
-      assert.equal(calendar.status, "ok");
+      const profile = { company_ref: "co-demo-01", entity_type: "corporation", vat_type: "general", withholding_cycle: "monthly" };
+      const calendar = await call("tax_build_tax_calendar", { profile, year: 2027 });
+      // Since domain-tax Core 0.10.0 the top-level status is result_state.state: open confirmation questions
+      // (and missing holiday data offline) keep it at needs_information. It is never a decision.
+      assert.ok(["ok", "needs_information"].includes(calendar.status), `calendar status ${calendar.status}`);
       assert.equal(calendar.decision_use_allowed, false);
       assert.ok(calendar.candidates.length > 0);
+      const questionIds = (result) => result.open_questions.map((question) => question.id);
+      // domain-tax 4bfb369 added profile.has_closure_or_change_in_year: false closes the closure question,
+      // true swaps it for a details question; omitting it keeps the original question (older children too).
+      assert.ok(questionIds(calendar).includes("closure_or_change"));
+      const confirmedNone = await call("tax_build_tax_calendar", {
+        profile: { ...profile, has_closure_or_change_in_year: false }, year: 2027 });
+      if (!questionIds(confirmedNone).includes("closure_or_change")) {
+        assert.equal(confirmedNone.candidates.length, calendar.candidates.length);
+        const reported = await call("tax_build_tax_calendar", {
+          profile: { ...profile, has_closure_or_change_in_year: true }, year: 2027 });
+        assert.ok(questionIds(reported).includes("closure_or_change_details"));
+        assert.notEqual(reported.status, "ok");
+      }
     }
     if (nativeNames.includes("prepare_vat_return_worksheet")) {
-      const worksheet = await call("tax_prepare_vat_return_worksheet", { request: {
+      const request = {
         schema_version: "tax-vat-return-worksheet-input.v1", as_of_date: "2027-04-10",
         period: { year: 2027, term: 1, stage: "preliminary" },
         taxpayer: { entity_type: "corporation", vat_type: "general" },
         rows: [{ row_ref: "p-001", direction: "purchase", document: "tax_invoice", supply_value_krw: 100, vat_krw: 10,
-                 reconciliation: "matched", issue_date: "2027-02-10" }] } });
-      assert.equal(worksheet.status, "ok");
+                 reconciliation: "matched", issue_date: "2027-02-10" }] };
+      const worksheet = await call("tax_prepare_vat_return_worksheet", { request });
+      // Open document requests keep the result at needs_information since domain-tax Core 0.10.0.
+      assert.ok(["ok", "needs_information"].includes(worksheet.status), `worksheet status ${worksheet.status}`);
       assert.equal(worksheet.decision_use_allowed, false);
       assert.equal(worksheet.submission_ready, false);
       assert.equal(worksheet.boxes.find((box) => box.number === "(10)").vat_krw, 10);
+      if (worksheet.evidence_status !== undefined) {
+        // domain-tax 4bfb369 (Core 0.11.0) reads evidence as evidence-status.v1: a status string is not
+        // "held" by itself, and a number is an input error rather than a guess.
+        const missing = await call("tax_prepare_vat_return_worksheet", {
+          request: { ...request, evidence: { purchase_summary_reconciled: "missing" } } });
+        assert.notEqual(missing.status, "ok");
+        assert.equal(missing.evidence_status.purchase_summary_reconciled.state, "missing");
+        const numeric = await call("tax_prepare_vat_return_worksheet", {
+          request: { ...request, evidence: { purchase_summary_reconciled: 1 } } });
+        assert.equal(numeric.code, "invalid_evidence");
+      }
     }
     for (const name of ["tax_route_question", "tax_health"]) {
       assert.ok(names.includes(name), `missing required ${name}`);
