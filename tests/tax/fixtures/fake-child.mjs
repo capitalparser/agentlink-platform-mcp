@@ -26,18 +26,20 @@ const registered = registerTaxDomainTools(schemaServer, {
 const server = new McpServer({ name: 'fake-tax', version: '0' });
 const ok = (structuredContent) => ({ content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent });
 // legacy-tax-options mimics a tax domain server released before as_of/include_addenda,
-// include_calc_crosscheck and verify_citations existed.
+// include_calc_crosscheck and the optional verify_citations, build_tax_calendar and
+// prepare_vat_return_worksheet tools existed.
 const legacyOptions = process.argv[3] === 'legacy-tax-options';
+const OPTIONAL_PRACTITIONER_TOOLS = new Set(['verify_citations', 'build_tax_calendar', 'prepare_vat_return_worksheet']);
 for (let index = 0; index < registered.contracts.length; index++) {
   const { domainName, optionalInputSchemas } = registered.contracts[index];
-  if (legacyOptions && domainName === 'verify_citations') continue;
+  if (legacyOptions && OPTIONAL_PRACTITIONER_TOOLS.has(domainName)) continue;
   let inputSchema = registered.handles[index].inputSchema;
   if (legacyOptions && optionalInputSchemas) {
     inputSchema = z.object(Object.fromEntries(Object.entries(inputSchema.shape)
       .filter(([key]) => !Object.hasOwn(optionalInputSchemas, key))));
   }
-  // verify_citations is an optional contract with exact annotations; advertise them so it can verify.
-  const annotations = domainName === 'verify_citations' ? { annotations: registered.handles[index].annotations } : {};
+  // Optional practitioner tools carry exact annotations; advertise them so they can verify.
+  const annotations = OPTIONAL_PRACTITIONER_TOOLS.has(domainName) ? { annotations: registered.handles[index].annotations } : {};
   server.registerTool(domainName, { inputSchema, ...annotations }, async (args) => {
     if (domainName === 'health') {
       if (process.argv[3] === 'health-timeout') await new Promise((resolve) => setTimeout(resolve, 15_000));
