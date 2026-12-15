@@ -116,3 +116,42 @@ test("relay handles are enabled only when the child verified each one", () => {
   assert.equal(calendar.enabled, false);
   assert.equal(worksheet.enabled, false);
 });
+
+test("public handlers strip top-level extra keys and keep nested request content", async () => {
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
+  const calls = [];
+  let listener;
+  const server = new McpServer({ name: "tax-strip-extra-keys", version: "0" });
+  const reg = registerTaxDomainTools(server, {
+    setStatusListener(next) { listener = next; },
+    async callToolResult(name, args) {
+      calls.push({ name, args });
+      return { content: [{ type: "text", text: "{}" }], structuredContent: {} };
+    },
+  });
+  const names = reg.contracts.map((contract) => contract.publicName);
+  listener({ configured: true, state: "ready", verified_tool_names: names, verified_tool_count: names.length });
+  const client = new Client({ name: "tax-strip-extra-keys-client", version: "0" });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  try {
+    const nestedRequest = { ...request, nested_extra: "kept-for-domain-validation" };
+    const cases = [
+      ["tax_prepare_vat_return_worksheet", { request: nestedRequest }],
+      ["tax_build_tax_calendar", { profile, year: 2027 }],
+      ["tax_verify_citations", { text: "소득세법 제21조" }],
+      ["tax_list_holidays", { year: 2027 }],
+    ];
+    for (const [name, args] of cases) {
+      calls.length = 0;
+      const response = await client.callTool({ name, arguments: { ...args, top_extra: "dropped", decision_use_allowed: true } });
+      assert.notEqual(response.isError, true, name);
+      assert.equal(calls.length, 1, name);
+      assert.deepEqual(Object.keys(calls[0].args).sort(), Object.keys(args).sort(), name);
+      assert.deepEqual(calls[0].args, args, name);
+    }
+  } finally {
+    await Promise.allSettled([client.close(), server.close()]);
+  }
+});
