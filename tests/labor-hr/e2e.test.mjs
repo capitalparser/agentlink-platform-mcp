@@ -13,12 +13,12 @@ const PY = process.env.AGENTLINK_LABOR_HR_E2E_PYTHON;
 // agentlink-domain-labor-hr, or point it at services/labor-hr-mcp/src (optionally followed by Core's
 // packages/agentlink-processing/src) to run from a source checkout.
 const SRC = process.env.AGENTLINK_LABOR_HR_E2E_PYTHONPATH || undefined;
-// Optional Pythons that run the same labor-hr code without Core, or with a Core version other than 0.10.0.
+// Optional Pythons that run the same labor-hr code without Core, or with a Core version older than 0.11.0 (e.g. 0.10.0).
 const NO_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON;
 const MISMATCH_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON;
 const srcInvalid = SRC !== undefined && !SRC.split(delimiter).some((entry) => existsSync(join(entry, 'agentlink_labor_hr')));
 const skip = !PY || !existsSync(PY) || srcInvalid
-  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr and agentlink-processing 0.10.0 (Core 19dd6f0) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
+  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr and agentlink-processing 0.11.0 (Core 42a9d1c) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
 const skipFor = (python, name) => !python || !existsSync(python) || srcInvalid ? `Set ${name} to run this check.` : false;
 
 // Synthetic pseudonymous input only.
@@ -63,7 +63,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   const { client, status } = await connect(t, PY);
   assert.equal(status.labor_hr.verified_tool_count, 12);
   const health = await client.callTool({ name: 'labor_health', arguments: {} });
-  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.10.0');
+  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.11.0');
   const names = (await client.listTools()).tools.map((tool) => tool.name);
   assert.equal(names.some((name) => /payroll_facts$/.test(name) && name !== 'labor_check_payroll_facts'), false);
 
@@ -81,7 +81,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   assert.equal(days?.registry, 'legal-figures.v1');
   // Core 0.9.0+ adds a Markdown table of the figures used (labor-hr 70b80f1).
   assert.match(severance.structuredContent.legal_figures_table_md, /severance\\_days\\_per\\_year/);
-  // Core 0.10.0 result-state.v1 is attached to every check result (labor-hr e3cf0d5).
+  // Core 0.10.0+ result-state.v1 is attached to every check result (labor-hr e3cf0d5).
   assert.equal(severance.structuredContent.result_state.contract, 'result-state.v1');
   assert.equal(severance.structuredContent.result_state.decision_use_allowed, false);
   const facts = await client.callTool({ name: 'labor_check_payroll_facts', arguments: { document: PAYMENT_FACTS } });
@@ -107,17 +107,36 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   assert.equal(contract.structuredContent.decision_use_allowed, false);
   assert.match(contract.structuredContent.markdown, /2,156,880원/);
 
-  // Without as_of_date the overdue check cannot run, so the result asks for it instead of reporting ok.
+  // Every open document (not given, unknown, missing) is an empty input in the '증빙' section (labor-hr 3e02e41), so
+  // without as_of_date and documents the result asks for both instead of reporting ok.
   const CHECKLIST_REQUEST = { kind: 'onboarding', employee_ref: 'ee-1111111111111111', employment_type: 'regular', event_date: '2026-03-02' };
+  const ONBOARDING_DOCUMENTS = {
+    signed_contract_copy: '근로계약서 서명본과 사본 교부 확인',
+    si_acquisition_receipt: '4대보험 취득신고 접수증',
+    withholding_deduction_form: '근로소득자 소득·세액 공제신고서',
+    withholding_rate_request: '원천징수세액 비율 신청서(선택한 경우)',
+    payroll_account_confirmation: '급여 입금 계좌 확인 자료',
+    previous_employer_withholding_receipt: '전 근무지 근로소득 원천징수영수증(중도 입사)',
+  };
   const openChecklist = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: CHECKLIST_REQUEST } });
   assert.notEqual(openChecklist.isError, true, JSON.stringify(openChecklist));
   assert.equal(openChecklist.structuredContent.status, 'needs_information');
   assert.equal(openChecklist.structuredContent.result_state.state, 'needs_information');
-  assert.deepEqual(openChecklist.structuredContent.result_state.missing_inputs, ['as_of_date']);
-  const checklist = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: { ...CHECKLIST_REQUEST, as_of_date: '2026-03-03' } } });
+  assert.deepEqual(openChecklist.structuredContent.result_state.missing_inputs, ['as_of_date', ...Object.values(ONBOARDING_DOCUMENTS)]);
+  assert.deepEqual(openChecklist.structuredContent.open_documents, Object.keys(ONBOARDING_DOCUMENTS));
+  // as_of_date alone is not enough: the documents stay open.
+  const datedChecklist = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: { ...CHECKLIST_REQUEST, as_of_date: '2026-03-03' } } });
+  assert.notEqual(datedChecklist.isError, true, JSON.stringify(datedChecklist));
+  assert.equal(datedChecklist.structuredContent.status, 'needs_information');
+  assert.deepEqual(datedChecklist.structuredContent.result_state.missing_inputs, Object.values(ONBOARDING_DOCUMENTS));
+  // With as_of_date and every document received, the checklist is ok.
+  const received = Object.fromEntries(Object.keys(ONBOARDING_DOCUMENTS).map((id) => [id, 'received']));
+  const checklist = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: { ...CHECKLIST_REQUEST, as_of_date: '2026-03-03', documents: received } } });
   assert.notEqual(checklist.isError, true, JSON.stringify(checklist));
-  assert.equal(checklist.structuredContent.status, 'ok');
+  assert.equal(checklist.structuredContent.status, 'ok', JSON.stringify(checklist.structuredContent.result_state));
   assert.equal(checklist.structuredContent.result_state.state, 'ok');
+  assert.deepEqual(checklist.structuredContent.result_state.missing_inputs, []);
+  assert.deepEqual(checklist.structuredContent.open_documents, []);
   assert.equal(checklist.structuredContent.decision_use_allowed, false);
   assert.ok(checklist.structuredContent.steps.length > 0);
 
@@ -142,7 +161,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
 
 const CORE_STOPS = [
   { name: 'without Core', python: NO_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON', registry: 'unavailable_core_package_missing', reason: 'core_package_missing', coreCode: 'CORE_PACKAGE_UNAVAILABLE' },
-  { name: 'with a Core version other than 0.10.0', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch', coreCode: 'CORE_VERSION_MISMATCH' },
+  { name: 'with a Core older than 0.11.0', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch', coreCode: 'CORE_VERSION_MISMATCH' },
 ];
 
 for (const stop of CORE_STOPS) {
@@ -169,7 +188,7 @@ for (const stop of CORE_STOPS) {
     assert.equal(severance.structuredContent.legal_figure_stop.stop_reason, stop.reason);
     assert.equal(severance.structuredContent.legal_figure_stop.decision_use_allowed, false);
     assert.equal(severance.structuredContent.severance, undefined, 'no value substitutes for an unusable registry');
-    // Other check tools stop on Core itself (result-state needs Core 0.10.0).
+    // Other check tools stop on Core itself (result-state and workpaper helpers need Core 0.11.0).
     for (const [name, args] of [
       ['labor_check_payroll_facts', { document: PAYMENT_FACTS }],
       ['labor_draft_pay_statements', { payment_facts: PAYMENT_FACTS }],
