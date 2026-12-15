@@ -1,0 +1,371 @@
+/**
+ * Verified stdio bridge shared by the optional Python domain MCP servers that only differ by
+ * environment prefix, default module and error-code prefix (PFV and funds).
+ */
+
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
+import type { DomainState } from "../tax/bridge.js";
+
+export type BridgeErrorSuffix =
+  | "UNAVAILABLE"
+  | "TIMEOUT"
+  | "TOOL_ERROR"
+  | "ERROR"
+  | "TOOL_MISSING"
+  | "SCHEMA_MISMATCH"
+  | "TOOL_UNKNOWN"
+  | "CONFIG_INVALID";
+
+export type BridgeErrorCode<P extends string> = `${P}_DOMAIN_${BridgeErrorSuffix}`;
+
+export interface StdioBridgeError<P extends string> {
+  schema_version: string;
+  error_code: BridgeErrorCode<P>;
+  message: string;
+  /** Fixed domain error token (for example "pf_deal_invalid"), only when it is on the bridge allowlist. */
+  domain_error_code?: string;
+}
+
+export interface StdioDomainStatus<P extends string> {
+  configured: boolean;
+  state: DomainState;
+  error_code?: BridgeErrorCode<P>;
+  verified_tool_names: string[];
+  verified_tool_count: number;
+}
+
+export interface StdioDomainClientLike<P extends string> {
+  initialize(contracts: readonly ToolContract[]): Promise<StdioDomainStatus<P>>;
+  refresh(contracts?: readonly ToolContract[]): Promise<StdioDomainStatus<P>>;
+  getStatus(): StdioDomainStatus<P>;
+  setStatusListener(listener: (status: StdioDomainStatus<P>) => void): void;
+  callTool(name: string, args: Record<string, unknown>): Promise<Record<string, unknown>>;
+  callToolResult(name: string, args: Record<string, unknown>): Promise<CallToolResult>;
+  close(): Promise<void>;
+}
+
+export interface StdioDomainConfig {
+  command: string;
+  args: string[];
+  pythonPath?: string;
+  timeoutMs?: number;
+  configInvalid?: boolean;
+}
+
+/** Static description of one optional domain. */
+export interface StdioDomainSpec<P extends string> {
+  /** Error-code prefix, e.g. "PFV". */
+  codePrefix: P;
+  /** Human label used in safe messages, e.g. "PFV". */
+  label: string;
+  /** Environment prefix, e.g. "AGENTLINK_PFV_MCP". */
+  envPrefix: string;
+  /** Module arguments used when <envPrefix>_ARGS is unset. */
+  defaultArgs: readonly string[];
+  /** MCP client name announced to the child. */
+  clientName: string;
+  /** Error schema version written on every bridge error. */
+  errorSchema: string;
+  /** Domain error tokens that may be passed through (the raw text never is). */
+  domainErrorCodes: ReadonlySet<string>;
+}
+
+const ENV_ALLOWLIST = ["PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH"];
+const DEFAULT_TIMEOUT_MS = 30_000;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function safeMessage(label: string, suffix: BridgeErrorSuffix): string {
+  switch (suffix) {
+    case "UNAVAILABLE": return `${label} domain server is unavailable.`;
+    case "TIMEOUT": return `${label} domain server did not respond in time.`;
+    case "TOOL_ERROR": return `${label} domain tool reported an error.`;
+    case "ERROR": return `${label} domain server returned an invalid result.`;
+    case "TOOL_MISSING": return `${label} domain server is missing a required tool.`;
+    case "SCHEMA_MISMATCH": return `${label} domain tool input does not match the supported contract.`;
+    case "TOOL_UNKNOWN": return `${label} domain tool is not supported by this bridge.`;
+    case "CONFIG_INVALID": return `${label} domain configuration is invalid.`;
+  }
+}
+
+export function makeBridgeError<P extends string>(spec: StdioDomainSpec<P>, suffix: BridgeErrorSuffix, domainErrorCode?: string): StdioBridgeError<P> {
+  return {
+    schema_version: spec.errorSchema,
+    error_code: `${spec.codePrefix}_DOMAIN_${suffix}`,
+    message: safeMessage(spec.label, suffix),
+    ...(domainErrorCode ? { domain_error_code: domainErrorCode } : {}),
+  };
+}
+
+export function isStdioBridgeError(spec: StdioDomainSpec<string>, value: unknown): boolean {
+  return isRecord(value) && value.schema_version === spec.errorSchema && typeof value.error_code === "string";
+}
+
+export function stdioDomainConfigured(spec: StdioDomainSpec<string>, env: NodeJS.ProcessEnv = process.env): boolean {
+  return env[`${spec.envPrefix}_COMMAND`] !== undefined || env[`${spec.envPrefix}_ARGS`] !== undefined ||
+    env[`${spec.envPrefix}_PYTHONPATH`] !== undefined;
+}
+
+export function stdioConfigFromEnv(spec: StdioDomainSpec<string>, env: NodeJS.ProcessEnv = process.env): StdioDomainConfig {
+  let args = [...spec.defaultArgs];
+  let configInvalid = false;
+  const raw = env[`${spec.envPrefix}_ARGS`];
+  if (raw !== undefined) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.every((item) => typeof item === "string")) args = parsed as string[];
+      else configInvalid = true;
+    } catch {
+      configInvalid = true;
+    }
+  }
+  const command = env[`${spec.envPrefix}_COMMAND`] ?? "python3";
+  if (!command.trim() || command.includes("\0")) configInvalid = true;
+  const config: StdioDomainConfig = { command, args, pythonPath: env[`${spec.envPrefix}_PYTHONPATH`] || undefined };
+  return configInvalid ? { ...config, configInvalid: true } : config;
+}
+
+function childEnv(config: StdioDomainConfig, env: NodeJS.ProcessEnv): Record<string, string | undefined> {
+  const out: Record<string, string | undefined> = {};
+  for (const key of DEFAULT_INHERITED_ENV_VARS) out[key] = undefined;
+  for (const key of ENV_ALLOWLIST) {
+    const value = env[key];
+    if (value !== undefined) out[key] = value;
+  }
+  if (config.pythonPath) out.PYTHONPATH = config.pythonPath;
+  return out;
+}
+
+interface Generation {
+  id: number;
+  client: Client;
+  transport: StdioClientTransport;
+  verified: Set<string>;
+}
+
+function mappedSuffix(error: unknown, connecting: boolean): BridgeErrorSuffix {
+  if (error instanceof DiscoveryFailure) {
+    if (error.code === "DOMAIN_TOOL_MISSING") return "TOOL_MISSING";
+    if (error.code === "DOMAIN_SCHEMA_MISMATCH") return "SCHEMA_MISMATCH";
+    if (error.code === "DOMAIN_TIMEOUT") return "TIMEOUT";
+    return "ERROR";
+  }
+  if (error instanceof McpError) {
+    if (error.code === ErrorCode.RequestTimeout) return "TIMEOUT";
+    if (error.code === ErrorCode.ConnectionClosed) return "UNAVAILABLE";
+    return "ERROR";
+  }
+  return connecting ? "UNAVAILABLE" : "ERROR";
+}
+
+/**
+ * Extract a fixed domain error token from a FastMCP error result. Only the exact form
+ * "Error executing tool <name>: <token>" with an allowlisted token is accepted; anything else
+ * (tracebacks, paths, user input) is dropped.
+ */
+function domainErrorToken(spec: StdioDomainSpec<string>, name: string, result: Record<string, unknown>): string | undefined {
+  if (!Array.isArray(result.content) || result.content.length !== 1) return undefined;
+  const [item] = result.content;
+  if (!isRecord(item) || item.type !== "text" || typeof item.text !== "string") return undefined;
+  const prefix = `Error executing tool ${name}: `;
+  if (!item.text.startsWith(prefix)) return undefined;
+  const token = item.text.slice(prefix.length);
+  return spec.domainErrorCodes.has(token) ? token : undefined;
+}
+
+export class StdioDomainClient<P extends string> implements StdioDomainClientLike<P> {
+  private generation: Generation | null = null;
+  private connecting: Promise<Generation> | null = null;
+  private pending: { client: Client; transport: StdioClientTransport; abort: AbortController; id: number } | null = null;
+  private contracts: readonly ToolContract[] = [];
+  private readonly timeoutMs: number;
+  private readonly configInvalid: boolean;
+  private terminal = false;
+  private nextGeneration = 1;
+  private status: StdioDomainStatus<P> = { configured: true, state: "uninitialized", verified_tool_names: [], verified_tool_count: 0 };
+  private statusListener: ((status: StdioDomainStatus<P>) => void) | null = null;
+
+  constructor(
+    private readonly spec: StdioDomainSpec<P>,
+    private readonly config: StdioDomainConfig = stdioConfigFromEnv(spec),
+    private readonly env: NodeJS.ProcessEnv = process.env,
+  ) {
+    this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.configInvalid = config.configInvalid === true || typeof config.command !== "string" || !config.command.trim() ||
+      config.command.includes("\0") || !Array.isArray(config.args) || !config.args.every((arg) => typeof arg === "string") ||
+      !Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0;
+    if (this.configInvalid) this.publish({ ...this.status, state: "invalid", error_code: this.code("CONFIG_INVALID") });
+  }
+
+  private code(suffix: BridgeErrorSuffix): BridgeErrorCode<P> {
+    return `${this.spec.codePrefix}_DOMAIN_${suffix}`;
+  }
+
+  private errorResult(suffix: BridgeErrorSuffix, domainErrorCode?: string): CallToolResult {
+    const error = makeBridgeError(this.spec, suffix, domainErrorCode);
+    return { isError: true, content: [{ type: "text", text: error.message }], structuredContent: { ...error } };
+  }
+
+  private failed(state: DomainState, suffix: BridgeErrorSuffix): StdioDomainStatus<P> {
+    return { configured: true, state, error_code: this.code(suffix), verified_tool_names: [], verified_tool_count: 0 };
+  }
+
+  setStatusListener(listener: (status: StdioDomainStatus<P>) => void): void {
+    this.statusListener = listener;
+    listener(this.getStatus());
+  }
+
+  getStatus(): StdioDomainStatus<P> {
+    return { ...this.status, verified_tool_names: [...this.status.verified_tool_names] };
+  }
+
+  private publish(next: StdioDomainStatus<P>): void {
+    this.status = { ...next, verified_tool_names: [...next.verified_tool_names] };
+    try { this.statusListener?.(this.getStatus()); } catch { /* listener failures cannot affect bridge state */ }
+  }
+
+  async initialize(contracts: readonly ToolContract[]): Promise<StdioDomainStatus<P>> {
+    if (contracts.length) this.contracts = contracts;
+    if (this.terminal) return this.getStatus();
+    if (this.configInvalid) {
+      this.publish(this.failed("invalid", "CONFIG_INVALID"));
+      return this.getStatus();
+    }
+    try { await this.ensureGeneration(); } catch { /* status contains the safe failure */ }
+    return this.getStatus();
+  }
+
+  async refresh(contracts?: readonly ToolContract[]): Promise<StdioDomainStatus<P>> {
+    if (contracts) this.contracts = contracts;
+    if (this.terminal || this.configInvalid) return this.getStatus();
+    if (this.generation && this.status.state === "ready") return this.getStatus();
+    try { await this.ensureGeneration(); } catch { /* status contains the safe failure */ }
+    return this.getStatus();
+  }
+
+  private async ensureGeneration(): Promise<Generation> {
+    if (this.terminal) throw new Error("closed");
+    if (this.generation) return this.generation;
+    if (!this.contracts.length) throw new DiscoveryFailure("DOMAIN_SCHEMA_MISMATCH");
+    if (!this.connecting) {
+      const id = this.nextGeneration++;
+      this.connecting = this.openAndVerify(id).finally(() => {
+        if (this.connecting) this.connecting = null;
+      });
+    }
+    return this.connecting;
+  }
+
+  private async openAndVerify(id: number): Promise<Generation> {
+    const deadline = Date.now() + this.timeoutMs;
+    const transport = new StdioClientTransport({
+      command: this.config.command,
+      args: this.config.args,
+      env: childEnv(this.config, this.env) as Record<string, string>,
+      stderr: "ignore",
+    });
+    const originalTransportClose = transport.close.bind(transport);
+    let transportClosePromise: Promise<void> | undefined;
+    transport.close = (): Promise<void> => {
+      if (!transportClosePromise) transportClosePromise = Promise.resolve().then(originalTransportClose);
+      return transportClosePromise;
+    };
+    const client = new Client({ name: this.spec.clientName, version: "0.1.0" });
+    const abort = new AbortController();
+    this.pending = { client, transport, abort, id };
+    client.onerror = () => {};
+    client.onclose = () => {
+      if (this.generation?.client === client) {
+        this.generation = null;
+        this.publish(this.failed("unavailable", "UNAVAILABLE"));
+      }
+    };
+    try {
+      const connectionTimeout = deadline - Date.now();
+      if (connectionTimeout <= 0) throw new DiscoveryFailure("DOMAIN_TIMEOUT");
+      await client.connect(transport, { timeout: connectionTimeout, signal: abort.signal });
+      if (this.terminal) throw new Error("closed");
+      const discoveryTimeout = deadline - Date.now();
+      if (discoveryTimeout <= 0) throw new DiscoveryFailure("DOMAIN_TIMEOUT");
+      const tools = await discoverAndVerifyTools(client, this.contracts, discoveryTimeout);
+      if (this.terminal || this.pending?.id !== id) throw new Error("closed");
+      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()) };
+      this.generation = generation;
+      this.publish({
+        configured: true, state: "ready",
+        verified_tool_names: [...tools.keys()].map((name) => this.contracts.find((contract) => contract.domainName === name)?.publicName ?? name),
+        verified_tool_count: tools.size,
+      });
+      return generation;
+    } catch (error) {
+      const suffix = this.terminal ? "UNAVAILABLE" : mappedSuffix(error, true);
+      if (!this.terminal) this.publish(this.failed(suffix === "UNAVAILABLE" || suffix === "TIMEOUT" ? "unavailable" : "invalid", suffix));
+      abort.abort();
+      try { await transport.close(); } catch { /* ignore */ }
+      try { await client.close(); } catch { /* ignore */ }
+      throw error;
+    } finally {
+      if (this.pending?.id === id) this.pending = null;
+    }
+  }
+
+  async callTool(name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const result = await this.callToolResult(name, args);
+    return isRecord(result.structuredContent) ? result.structuredContent : { ...makeBridgeError(this.spec, "ERROR") };
+  }
+
+  async callToolResult(name: string, args: Record<string, unknown>): Promise<CallToolResult> {
+    if (this.terminal) return this.errorResult("UNAVAILABLE");
+    if (!this.contracts.some((candidate) => candidate.domainName === name)) return this.errorResult("TOOL_UNKNOWN");
+    let generation: Generation;
+    try { generation = await this.ensureGeneration(); }
+    catch (error) {
+      const code = this.status.error_code;
+      const suffix = code ? code.slice(`${this.spec.codePrefix}_DOMAIN_`.length) as BridgeErrorSuffix : mappedSuffix(error, true);
+      return this.errorResult(suffix);
+    }
+    if (!generation.verified.has(name)) return this.errorResult("TOOL_MISSING");
+    try {
+      const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
+      if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorToken(this.spec, name, result));
+      if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) ||
+        !CallToolResultSchema.safeParse(result).success) return this.errorResult("ERROR");
+      return result as unknown as CallToolResult;
+    } catch (error) {
+      const suffix = mappedSuffix(error, false);
+      if (suffix !== "TIMEOUT") await this.reset(generation);
+      return this.errorResult(suffix);
+    }
+  }
+
+  private async reset(expected: Generation): Promise<void> {
+    if (this.generation !== expected) return;
+    this.generation = null;
+    this.publish(this.failed("unavailable", "UNAVAILABLE"));
+    try { await expected.client.close(); } catch { /* ignore */ }
+  }
+
+  async close(): Promise<void> {
+    if (this.terminal) return;
+    this.terminal = true;
+    const pending = this.pending;
+    pending?.abort.abort();
+    if (pending) {
+      try { await pending.transport.close(); } catch { /* ignore */ }
+    }
+    const generation = this.generation;
+    this.generation = null;
+    if (generation) {
+      try { await generation.client.close(); } catch { /* ignore */ }
+    }
+    if (this.connecting) {
+      try { await this.connecting; } catch { /* ignore */ }
+    }
+    this.publish({ configured: true, state: "closed", verified_tool_names: [], verified_tool_count: 0 });
+  }
+}

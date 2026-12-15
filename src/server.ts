@@ -10,6 +10,12 @@ import { registerSubsidyDomainTools } from "./domains/subsidy/tools.js";
 import type { RndDomainClientLike, RndDomainStatus } from "./domains/rnd/bridge.js";
 import { RndDomainClient, rndConfigFromEnv, rndDomainConfigured } from "./domains/rnd/bridge.js";
 import { registerRndDomainTools } from "./domains/rnd/tools.js";
+import type { PfvDomainClientLike, PfvDomainStatus } from "./domains/pfv/bridge.js";
+import { PfvDomainClient, pfvConfigFromEnv, pfvDomainConfigured } from "./domains/pfv/bridge.js";
+import { registerPfvDomainTools } from "./domains/pfv/tools.js";
+import type { FundsDomainClientLike, FundsDomainStatus } from "./domains/funds/bridge.js";
+import { FundsDomainClient, fundsConfigFromEnv, fundsDomainConfigured } from "./domains/funds/bridge.js";
+import { registerFundsDomainTools } from "./domains/funds/tools.js";
 import { StubDataProvider } from "./types/index.js";
 import type { DataProvider } from "./types/index.js";
 import { registerTaxTools } from "./tools/tax.js";
@@ -28,6 +34,10 @@ export interface CreateServerOptions {
   subsidyDomainClient?: SubsidyDomainClientLike;
   /** Opt-in national R&D domain; otherwise enabled only by AGENTLINK_RND_MCP_* variables. */
   rndDomainClient?: RndDomainClientLike;
+  /** Optional PFV domain; otherwise created only when AGENTLINK_PFV_MCP_* is set. */
+  pfvDomainClient?: PfvDomainClientLike;
+  /** Optional funds domain; otherwise created only when AGENTLINK_FUNDS_MCP_* is set. */
+  fundsDomainClient?: FundsDomainClientLike;
   /** Receives cleanup ownership before configured domain discovery begins. */
   onServerCreated?: (server: McpServer) => void;
 }
@@ -37,6 +47,10 @@ function emptySubsidyStatus(): SubsidyDomainStatus {
 }
 
 function emptyRndStatus(): RndDomainStatus {
+  return { configured: false, state: "not_configured", verified_tool_names: [], verified_tool_count: 0 };
+}
+
+function notConfigured(): PfvDomainStatus & FundsDomainStatus {
   return { configured: false, state: "not_configured", verified_tool_names: [], verified_tool_count: 0 };
 }
 
@@ -56,11 +70,15 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
   const taxClient = options.taxDomainClient ?? new TaxDomainClient();
   const subsidyConfigured = options.subsidyDomainClient !== undefined || subsidyDomainConfigured();
   const subsidyClient = options.subsidyDomainClient ?? (subsidyConfigured ? new SubsidyDomainClient(subsidyConfigFromEnv()) : undefined);
+  const pfvClient = options.pfvDomainClient ?? (pfvDomainConfigured() ? new PfvDomainClient(pfvConfigFromEnv()) : undefined);
+  const fundsClient = options.fundsDomainClient ?? (fundsDomainConfigured() ? new FundsDomainClient(fundsConfigFromEnv()) : undefined);
   const taxTools = registerTaxDomainTools(server, taxClient);
   const subsidyTools = subsidyClient ? registerSubsidyDomainTools(server, subsidyClient) : undefined;
   const rndConfigured = options.rndDomainClient !== undefined || rndDomainConfigured();
   const rndClient = options.rndDomainClient ?? (rndConfigured ? new RndDomainClient(rndConfigFromEnv()) : undefined);
   const rndTools = rndClient ? registerRndDomainTools(server, rndClient) : undefined;
+  const pfvTools = pfvClient ? registerPfvDomainTools(server, pfvClient) : undefined;
+  const fundsTools = fundsClient ? registerFundsDomainTools(server, fundsClient) : undefined;
 
   server.tool("agentlink_bridge_status", "Show which optional domain tools passed MCP discovery, or refresh unavailable domains.",
     { refresh: z.boolean().optional().describe("Retry configured domains that are unavailable or invalid.") },
@@ -71,6 +89,8 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
           taxClient.refresh(taxTools.contracts),
           ...(subsidyClient && subsidyTools ? [subsidyClient.refresh(subsidyTools.contracts)] : []),
           ...(rndClient && rndTools ? [rndClient.refresh(rndTools.contracts)] : []),
+          ...(pfvClient && pfvTools ? [pfvClient.refresh(pfvTools.contracts)] : []),
+          ...(fundsClient && fundsTools ? [fundsClient.refresh(fundsTools.contracts)] : []),
         ]);
       }
       const status = {
@@ -78,6 +98,8 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
         tax: taxClient.getStatus(),
         subsidy: subsidyClient?.getStatus() ?? emptySubsidyStatus(),
         rnd: rndClient?.getStatus() ?? emptyRndStatus(),
+        pfv: pfvClient?.getStatus() ?? notConfigured(),
+        funds: fundsClient?.getStatus() ?? notConfigured(),
       };
       return { content: [{ type: "text" as const, text: JSON.stringify(status) }], structuredContent: status };
     });
@@ -92,6 +114,8 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
         Promise.resolve().then(() => taxClient.close()),
         ...(subsidyClient ? [Promise.resolve().then(() => subsidyClient.close())] : []),
         ...(rndClient ? [Promise.resolve().then(() => rndClient.close())] : []),
+        ...(pfvClient ? [Promise.resolve().then(() => pfvClient.close())] : []),
+        ...(fundsClient ? [Promise.resolve().then(() => fundsClient.close())] : []),
       ]).then(() => undefined);
     }
     return domainClosePromise;
@@ -129,6 +153,12 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
       ...(rndClient && rndTools ? [rndClient.initialize(rndTools.contracts).catch(() => ({
         configured: true, state: "unavailable", error_code: "RND_DOMAIN_UNAVAILABLE", verified_tool_names: [], verified_tool_count: 0,
       } satisfies RndDomainStatus))] : []),
+      ...(pfvClient && pfvTools ? [pfvClient.initialize(pfvTools.contracts).catch(() => ({
+        configured: true, state: "unavailable", error_code: "PFV_DOMAIN_UNAVAILABLE", verified_tool_names: [], verified_tool_count: 0,
+      } satisfies PfvDomainStatus))] : []),
+      ...(fundsClient && fundsTools ? [fundsClient.initialize(fundsTools.contracts).catch(() => ({
+        configured: true, state: "unavailable", error_code: "FUNDS_DOMAIN_UNAVAILABLE", verified_tool_names: [], verified_tool_count: 0,
+      } satisfies FundsDomainStatus))] : []),
     ]);
 
     return server;
