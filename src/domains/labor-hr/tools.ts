@@ -2,6 +2,8 @@
  * labor_* tools: read-only labor-hr workpapers forwarded to the labor-hr domain server.
  * Not bridged: extract_payroll_facts (raw ledger input; the child runs with --no-ledger-input) and
  * build_payroll_facts (needs a job and reviewed facts that exist only in a direct local session).
+ * draft_employment_contract, build_onboarding_offboarding_checklist and draft_pay_statements are optional:
+ * they take already reviewed facts (never a ledger file) and appear only when the child lists them exactly.
  */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -55,6 +57,17 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   } },
   { name: "prepare_labor_audit_workpaper", description: "Severance provision estimate (liquidation basis, not actuarial), unpaid wages and unused leave totals reconciled with ledger balances.", shape: {
     request: jsonObject("Labor audit request object."),
+  } },
+  // Optional relays (labor-hr main bf4dab5 and later): shown only when the child lists them with the same schema and annotations.
+  { name: "draft_employment_contract", optional: true, description: "Employment contract Markdown draft from an opaque employee_ref and terms; missing inputs become blanks and confirmation questions, and gaps such as below-minimum-wage pay become workpapers. Party names are left for the company to fill in.", shape: {
+    request: jsonObject("Employment contract request object (employee_ref, employment_type, schedule, wage terms; no names, resident numbers, contacts or account numbers)."),
+  } },
+  { name: "build_onboarding_offboarding_checklist", optional: true, description: "Onboarding or offboarding checklist with deadline candidates (before holiday adjustment), evidence list and Markdown checklist for one opaque employee_ref.", shape: {
+    request: jsonObject("Onboarding/offboarding request object (kind, employee_ref, event_date, completed_steps, documents)."),
+  } },
+  { name: "draft_pay_statements", optional: true, description: "Pay statement Markdown drafts laid out in the Labor Standards Act Article 48 fields from reviewed payroll-payment-facts.v2 and per-payee components and deductions. Deductions are not calculated; total or income tax differences from the ledger become workpapers. Employee names are left for the company to fill in.", shape: {
+    payment_facts: jsonObject("Reviewed payroll-payment-facts.v2 document."),
+    statements: records(0, 5000, "Per payee-month statements with pseudonymous payee_ref, components and deductions.").default([]),
   } },
 ];
 

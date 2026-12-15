@@ -26,6 +26,25 @@ const SEVERANCE_REQUEST = {
   annual_bonus_krw: '0', annual_leave_allowance_krw: '0', attendance_80_percent_each_year: 'yes',
 };
 
+// Synthetic payroll-payment-facts.v2 with one pseudonymous payee (no names or resident numbers).
+const PAYMENT_FACTS = {
+  schema_version: 'payroll-payment-facts.v2',
+  producer: { adapter_id: 'labor_hr.payroll_ledger', adapter_version: '1.0.0', owner_note: 'core_transitional_move_to_agentlink-domain-labor-hr' },
+  job_id: 'job_00000000000000000000000000000001',
+  source_attachments: [{ attachment_id: 'att_00000000000000000000000000000001', sha256: '0'.repeat(64) }],
+  lines: [{
+    line_id: 'att_00000000000000000000000000000001:r2', payee_ref: 'py-0000000000000001', payee_residency: 'resident',
+    pay_category: 'employment_wage', attributable_month: '2026-12', payment_date: '2026-12-24',
+    gross_pay_krw: '3500000', income_tax_withheld_krw: '85000',
+    field_fact_ids: Object.fromEntries(['payee_ref', 'payee_residency', 'pay_category', 'attributable_month', 'payment_date',
+      'gross_pay_krw', 'income_tax_withheld_krw', 'settlement_kind'].map((key, i) => [key, [`fct_${(i + 1).toString(16).padStart(32, '0')}`]])),
+    edited_fields: [], settlement_kind: 'none', employment_end_date: null,
+  }],
+  excluded_lines: [], issues: [],
+  pii: { resident_id_columns_read: false, payee_names_included: false, payee_ref_method: 'hmac_sha256_job_secret_16hex' },
+  review_basis: 'accepted_or_edited_facts_only', calculation_status: 'not_computed',
+};
+
 async function connect(t, python) {
   const labor = new LaborHrDomainClient(laborHrConfigFromEnv({ AGENTLINK_LABOR_HR_MCP_COMMAND: python, AGENTLINK_LABOR_HR_MCP_PYTHONPATH: SRC }), { PATH: process.env.PATH });
   const server = await createServer({ taxDomainClient: memoryDomainClient(), laborHrDomainClient: labor });
@@ -35,12 +54,12 @@ async function connect(t, python) {
   t.after(async () => { await client.close(); await server.close(); });
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.labor_hr.state, 'ready', JSON.stringify(status.labor_hr));
-  assert.equal(status.labor_hr.verified_tool_count, 9);
-  return client;
+  return { client, status };
 }
 
 test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger input off', { skip }, async t => {
-  const client = await connect(t, PY);
+  const { client, status } = await connect(t, PY);
+  assert.equal(status.labor_hr.verified_tool_count, 12);
   const health = await client.callTool({ name: 'labor_health', arguments: {} });
   assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.8.0');
   const names = (await client.listTools()).tools.map((tool) => tool.name);
@@ -60,11 +79,53 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   const invalid = await client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { unexpected: 'VALUE_MUST_NOT_ECHO' } } });
   assert.equal(invalid.structuredContent.status, 'invalid');
   assert.equal(invalid.structuredContent.error_code, 'LABOR_AUDIT_REQUEST_INVALID');
+
+  // Optional relays added in labor-hr bf4dab5, one real call each with synthetic input.
+  const contract = await client.callTool({ name: 'labor_draft_employment_contract', arguments: { request: {
+    employee_ref: 'ee-1111111111111111', employment_type: 'regular', workplace_size: 'five_or_more', start_date: '2026-03-02',
+    workplace_location: '본사 사무실(합성)', job_description: '총무 사무(합성)',
+    work_schedule: ['mon', 'tue', 'wed', 'thu', 'fri'].map((day) => ({ day, scheduled_hours: '8', start_time: '09:00', end_time: '18:00', break_minutes: 60 })),
+    weekly_paid_holiday: 'sun', wage_type: 'monthly', base_pay_krw: '2156880', minimum_wage_hours_basis: '209',
+    allowances: [{ label: '식대', amount_krw: '200000', calculation_method: '매월 정액', minimum_wage_included: 'no' }],
+    payment_day: '25', payment_method: 'bank_transfer', annual_leave_terms: 'statutory',
+    social_insurance: ['national_pension', 'health', 'employment', 'industrial_accident'],
+  } } });
+  assert.notEqual(contract.isError, true, JSON.stringify(contract));
+  assert.equal(contract.structuredContent.status, 'ok');
+  assert.equal(contract.structuredContent.result_kind, 'employment_contract_draft');
+  assert.equal(contract.structuredContent.decision_use_allowed, false);
+  assert.match(contract.structuredContent.markdown, /2,156,880원/);
+
+  const checklist = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: {
+    kind: 'onboarding', employee_ref: 'ee-1111111111111111', employment_type: 'regular', event_date: '2026-03-02',
+  } } });
+  assert.notEqual(checklist.isError, true, JSON.stringify(checklist));
+  assert.equal(checklist.structuredContent.status, 'ok');
+  assert.equal(checklist.structuredContent.decision_use_allowed, false);
+  assert.ok(checklist.structuredContent.steps.length > 0);
+
+  const statements = await client.callTool({ name: 'labor_draft_pay_statements', arguments: { payment_facts: PAYMENT_FACTS, statements: [{
+    payee_ref: 'py-0000000000000001', attributable_month: '2026-12',
+    components: [{ component_kind: 'base', amount_krw: '3000000' }, { component_kind: 'fixed_allowance', label: '식대', amount_krw: '200000' },
+      { component_kind: 'overtime', amount_krw: '300000', hours: '10', calculation_method: '통상시급 20,000원 × 10시간 × 1.5' }],
+    deductions: [{ deduction_kind: 'income_tax', amount_krw: '85000' }, { deduction_kind: 'local_income_tax', amount_krw: '8500' }],
+  }] } });
+  assert.notEqual(statements.isError, true, JSON.stringify(statements));
+  assert.equal(statements.structuredContent.status, 'ok', JSON.stringify(statements.structuredContent).slice(0, 500));
+  assert.equal(statements.structuredContent.result_kind, 'pay_statement_draft');
+  assert.equal(statements.structuredContent.deductions_computed, false);
+  assert.equal(statements.structuredContent.statements[0].gross_pay_krw, '3500000');
+  assert.equal(statements.structuredContent.statements[0].net_pay_candidate_krw, '3406500');
+  const badPay = await client.callTool({ name: 'labor_draft_pay_statements', arguments: {
+    payment_facts: { ...PAYMENT_FACTS, lines: [{ ...PAYMENT_FACTS.lines[0], gross_pay_krw: 'PAY_SENTINEL_9876543' }] } } });
+  assert.equal(badPay.structuredContent.status, 'invalid');
+  assert.ok(!JSON.stringify(badPay).includes('PAY_SENTINEL_9876543'), 'domain errors carry paths, not pay values');
   assert.ok(!JSON.stringify(invalid).includes('VALUE_MUST_NOT_ECHO'), 'errors carry paths, not values');
 });
 
 test('E2E: without Core only legal-figure tools stop with LEGAL_FIGURE_REGISTRY_UNAVAILABLE', { skip: skipNoCore }, async t => {
-  const client = await connect(t, NO_CORE_PY);
+  const { client, status } = await connect(t, NO_CORE_PY);
+  assert.equal(status.labor_hr.verified_tool_count, 12);
   const health = await client.callTool({ name: 'labor_health', arguments: {} });
   assert.equal(health.structuredContent.legal_figures_registry, 'unavailable_core_package_missing');
   const workflows = await client.callTool({ name: 'labor_list_labor_hr_workflows', arguments: {} });

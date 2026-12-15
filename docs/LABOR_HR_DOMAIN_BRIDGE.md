@@ -11,6 +11,7 @@
 - `build_payroll_facts`도 연결하지 않습니다. 이 도구는 로컬 세션에서 만든 작업 ID와 검토된 사실이 필요하므로 직접 연결된 로컬 세션에서만 씁니다.
 - 자식에게는 `PATH, HOME, LANG, LC_ALL, TZ, TMPDIR, PYTHONPATH`만 전달합니다. `LABOR_HR_LEDGER_DIR`도 전달하지 않습니다.
 - 인자와 별도로 자식 환경에 `LABOR_HR_MCP_LEDGER_INPUT=off`를 항상 넣습니다(부모 값보다 우선). 인자나 환경 중 하나만 지켜져도 자식은 급여대장 입력 도구를 등록하지 않습니다.
+- 위 인자와 환경은 자식 프로세스 단위이므로 `labor_draft_pay_statements`를 포함한 모든 `labor_` 도구 호출에 똑같이 적용됩니다(테스트로 확인).
 
 ## 도구
 
@@ -27,12 +28,15 @@
 | `labor_review_pay_components` | `review_pay_components` | `workplace_size` (`five_or_more`·`under_five`·`unknown`), `workers` 객체 배열 1–5000, 선택 `difference_tolerance_krw` (`0`–`99999`, 기본 `"0"`) |
 | `labor_prepare_severance_leave_workpaper` | `prepare_severance_leave_workpaper` | `request` 객체 |
 | `labor_prepare_labor_audit_workpaper` | `prepare_labor_audit_workpaper` | `request` 객체 |
+| `labor_draft_employment_contract` (선택) | `draft_employment_contract` | `request` 객체 |
+| `labor_build_onboarding_offboarding_checklist` (선택) | `build_onboarding_offboarding_checklist` | `request` 객체 |
+| `labor_draft_pay_statements` (선택) | `draft_pay_statements` | `payment_facts` 객체(검토를 마친 payroll-payment-facts.v2), 선택 `statements` 객체 배열(최대 5000, 기본 `[]`) |
 
-`document`·`request`·`payment_facts`의 내부 스키마는 도메인이 검증하고, 실패하면 값 없이 코드와 경로만 담은 `status: invalid` 결과를 돌려줍니다. 브리지는 최상위 필드와 공용 인수 검사(짝 없는 surrogate, 깊이 20, 262,144바이트, own `__proto__`)만 합니다.
+(선택) 도구는 선택 릴레이입니다. 자식 `tools/list`에 같은 이름으로 있고, 입력 스키마가 계약과 호환되며, annotation이 위 읽기 전용 값과 정확히 같을 때만 표시합니다. 없거나 다르면 그 도구만 숨기고 나머지 9개 도구와 `labor_hr` 상태(`ready`)는 그대로입니다. 그래서 labor-hr `bf4dab5` 이전 자식에서도 기존 도구는 계속 동작합니다. 세 도구 모두 사용자가 넣은 값이나 검토를 마친 사실만 받고 급여대장 파일이나 작업 ID를 받지 않습니다.
 
-계약은 [`tests/labor-hr/fixtures/domain-tools.2fabb03.json`](../tests/labor-hr/fixtures/domain-tools.2fabb03.json)에 기록한 labor-hr main `2fabb03`의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
+`document`·`request`·`payment_facts`·`statements` 항목의 내부 스키마는 도메인이 검증하고, 실패하면 값 없이 코드와 경로만 담은 `status: invalid` 결과를 돌려줍니다. 브리지는 최상위 필드와 공용 인수 검사(짝 없는 surrogate, 깊이 20, 262,144바이트, own `__proto__`)만 합니다.
 
-labor-hr main `bf4dab5`(Core 법정 숫자 레지스트리 전환)에서도 위 10개 도구의 입력 스키마와 annotation은 기록과 같습니다. 이 커밋은 `draft_employment_contract`, `build_onboarding_offboarding_checklist`, `draft_pay_statements`를 더 내놓지만 브리지 계약에 없으므로 표시하지 않습니다. `health` 결과에는 `legal_figures_registry` 키가 추가됐고, 브리지는 이 값을 그대로 전달합니다.
+계약은 [`tests/labor-hr/fixtures/domain-tools.bf4dab5.json`](../tests/labor-hr/fixtures/domain-tools.bf4dab5.json)에 기록한 labor-hr main `bf4dab5`의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. 기존 9개 도구와 `build_payroll_facts`의 스키마·annotation은 이전 기록(`2fabb03`)과 같습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요. `health` 결과에는 `legal_figures_registry` 키가 있고, 브리지는 이 값을 그대로 전달합니다.
 
 ## 설치와 설정
 
@@ -66,10 +70,10 @@ Core는 법정 숫자를 처음 조회할 때 import됩니다. Core가 없어도
 AGENTLINK_LABOR_HR_MCP_COMMAND=/path/to/venv/bin/python node dist/index.js
 ```
 
-실제 서버 E2E는 `AGENTLINK_LABOR_HR_E2E_PYTHON`(위 패키지와 Core를 설치한 Python)과 `AGENTLINK_LABOR_HR_E2E_PYTHONPATH`(labor-hr `src`, 필요하면 Core `src`를 이어 붙임)를 설정하면 `node --test tests/labor-hr/e2e.test.mjs`로 실행됩니다. 이 테스트는 `legal_figures_registry=available`과 퇴직금 후보 값을 확인하므로 Core가 없는 Python에서는 실패합니다. `AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON`에 Core 없는 Python을 지정하면 법정 숫자 도구만 `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`로 멈추는지도 확인합니다. 설정하지 않은 테스트는 건너뜁니다. CI는 Python 자식을 띄우지 않으므로 이 E2E는 로컬에서 실행합니다.
+실제 서버 E2E는 `AGENTLINK_LABOR_HR_E2E_PYTHON`(위 패키지와 Core를 설치한 Python)과 `AGENTLINK_LABOR_HR_E2E_PYTHONPATH`(labor-hr `src`, 필요하면 Core `src`를 이어 붙임)를 설정하면 `node --test tests/labor-hr/e2e.test.mjs`로 실행됩니다. 이 테스트는 12개 도구가 모두 표시되는지, `legal_figures_registry=available`과 퇴직금 후보 값, 선택 도구 3개의 실제 호출 결과(합성 입력)를 확인하므로 Core가 없는 Python에서는 실패합니다. `AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON`에 Core 없는 Python을 지정하면 법정 숫자 도구만 `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`로 멈추는지도 확인합니다. 설정하지 않은 테스트는 건너뜁니다. CI는 Python 자식을 띄우지 않으므로 이 E2E는 로컬에서 실행합니다.
 
 ## 응답·오류
 
 성공하면 도메인의 `structuredContent`와 text를 그대로 반환합니다. 프로세스·프로토콜 실패는 `labor-hr-bridge-error.v1` 오류(`LABOR_HR_DOMAIN_UNAVAILABLE`·`TIMEOUT`·`TOOL_ERROR`·`ERROR`·`TOOL_MISSING`·`SCHEMA_MISMATCH`·`TOOL_UNKNOWN`·`CONFIG_INVALID`, `isError:true`)로 반환합니다. 메시지는 고정 문구이며 경로·stderr·예외 원문은 노출하지 않습니다. 인사노무 도구는 입력 오류를 예외 대신 값 없는 결과로 돌려주므로 `domain_error_code` 허용 목록은 비어 있습니다.
 
-호출 제한시간은 30초입니다. 크래시가 나면 도구를 비활성화하고 다음 호출이나 `agentlink_bridge_status {"refresh": true}`로 다시 연결합니다. 서버를 종료하면 자식도 닫습니다. 브리지는 입력을 로그에 남기거나 저장하지 않습니다.
+호출 제한시간은 30초입니다. 크래시가 나면 도구를 비활성화하고 다음 호출이나 `agentlink_bridge_status {"refresh": true}`로 다시 연결합니다. 서버를 종료하면 자식도 닫습니다. 브리지는 입력과 출력을 로그에 남기거나 저장하지 않고, 자식 stderr는 읽지 않습니다. 상위 입력 검증 오류와 도메인 도구 오류에는 입력값이 들어가지 않습니다. 도메인 도구가 예외로 끝나면 원문 대신 고정 문구의 `LABOR_HR_DOMAIN_TOOL_ERROR`만 돌려줍니다. `labor_draft_pay_statements`에 급여 값을 넣어 이를 테스트로 확인합니다. 성공 결과의 임금명세서 초안에는 입력한 금액이 들어가므로 호출한 쪽이 결과를 다룹니다.
