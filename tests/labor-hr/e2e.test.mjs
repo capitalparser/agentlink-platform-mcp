@@ -13,12 +13,12 @@ const PY = process.env.AGENTLINK_LABOR_HR_E2E_PYTHON;
 // agentlink-domain-labor-hr, or point it at services/labor-hr-mcp/src (optionally followed by Core's
 // packages/agentlink-processing/src) to run from a source checkout.
 const SRC = process.env.AGENTLINK_LABOR_HR_E2E_PYTHONPATH || undefined;
-// Optional Pythons that run the same labor-hr code without Core, or with a Core version other than 0.9.0.
+// Optional Pythons that run the same labor-hr code without Core, or with a Core version other than 0.10.0.
 const NO_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON;
 const MISMATCH_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON;
 const srcInvalid = SRC !== undefined && !SRC.split(delimiter).some((entry) => existsSync(join(entry, 'agentlink_labor_hr')));
 const skip = !PY || !existsSync(PY) || srcInvalid
-  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr and agentlink-processing 0.9.0 (Core 0357e38) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
+  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr and agentlink-processing 0.10.0 (Core 19dd6f0) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
 const skipFor = (python, name) => !python || !existsSync(python) || srcInvalid ? `Set ${name} to run this check.` : false;
 
 // Synthetic pseudonymous input only.
@@ -63,7 +63,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   const { client, status } = await connect(t, PY);
   assert.equal(status.labor_hr.verified_tool_count, 12);
   const health = await client.callTool({ name: 'labor_health', arguments: {} });
-  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.9.0');
+  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.10.0');
   const names = (await client.listTools()).tools.map((tool) => tool.name);
   assert.equal(names.some((name) => /payroll_facts$/.test(name) && name !== 'labor_check_payroll_facts'), false);
 
@@ -79,8 +79,14 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   const days = severance.structuredContent.legal_figures.find((figure) => figure.figure === 'severance_days_per_year');
   assert.equal(days?.value, '30', JSON.stringify(severance.structuredContent.legal_figures));
   assert.equal(days?.registry, 'legal-figures.v1');
-  // Core 0.9.0 adds a Markdown table of the figures used (labor-hr 70b80f1).
+  // Core 0.9.0+ adds a Markdown table of the figures used (labor-hr 70b80f1).
   assert.match(severance.structuredContent.legal_figures_table_md, /severance\\_days\\_per\\_year/);
+  // Core 0.10.0 result-state.v1 is attached to every check result (labor-hr e3cf0d5).
+  assert.equal(severance.structuredContent.result_state.contract, 'result-state.v1');
+  assert.equal(severance.structuredContent.result_state.decision_use_allowed, false);
+  const facts = await client.callTool({ name: 'labor_check_payroll_facts', arguments: { document: PAYMENT_FACTS } });
+  assert.equal(facts.structuredContent.status, 'ok', JSON.stringify(facts.structuredContent).slice(0, 500));
+  assert.equal(facts.structuredContent.result_state.state, 'ok');
   const invalid = await client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { unexpected: 'VALUE_MUST_NOT_ECHO' } } });
   assert.equal(invalid.structuredContent.status, 'invalid');
   assert.equal(invalid.structuredContent.error_code, 'LABOR_AUDIT_REQUEST_INVALID');
@@ -101,11 +107,17 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   assert.equal(contract.structuredContent.decision_use_allowed, false);
   assert.match(contract.structuredContent.markdown, /2,156,880원/);
 
-  const checklist = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: {
-    kind: 'onboarding', employee_ref: 'ee-1111111111111111', employment_type: 'regular', event_date: '2026-03-02',
-  } } });
+  // Without as_of_date the overdue check cannot run, so the result asks for it instead of reporting ok.
+  const CHECKLIST_REQUEST = { kind: 'onboarding', employee_ref: 'ee-1111111111111111', employment_type: 'regular', event_date: '2026-03-02' };
+  const openChecklist = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: CHECKLIST_REQUEST } });
+  assert.notEqual(openChecklist.isError, true, JSON.stringify(openChecklist));
+  assert.equal(openChecklist.structuredContent.status, 'needs_information');
+  assert.equal(openChecklist.structuredContent.result_state.state, 'needs_information');
+  assert.deepEqual(openChecklist.structuredContent.result_state.missing_inputs, ['as_of_date']);
+  const checklist = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: { ...CHECKLIST_REQUEST, as_of_date: '2026-03-03' } } });
   assert.notEqual(checklist.isError, true, JSON.stringify(checklist));
   assert.equal(checklist.structuredContent.status, 'ok');
+  assert.equal(checklist.structuredContent.result_state.state, 'ok');
   assert.equal(checklist.structuredContent.decision_use_allowed, false);
   assert.ok(checklist.structuredContent.steps.length > 0);
 
@@ -129,25 +141,45 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
 });
 
 const CORE_STOPS = [
-  { name: 'without Core', python: NO_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON', registry: 'unavailable_core_package_missing', reason: 'core_package_missing' },
-  { name: 'with a Core version other than 0.9.0', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch' },
+  { name: 'without Core', python: NO_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON', registry: 'unavailable_core_package_missing', reason: 'core_package_missing', coreCode: 'CORE_PACKAGE_UNAVAILABLE' },
+  { name: 'with a Core version other than 0.10.0', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch', coreCode: 'CORE_VERSION_MISMATCH' },
 ];
 
 for (const stop of CORE_STOPS) {
-  test(`E2E: ${stop.name} only legal-figure tools stop with LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, { skip: skipFor(stop.python, stop.env) }, async t => {
+  test(`E2E: ${stop.name} check tools stop and basic tools still work`, { skip: skipFor(stop.python, stop.env) }, async t => {
     const { client, status } = await connect(t, stop.python);
     assert.equal(status.labor_hr.verified_tool_count, 12);
+    // Basic tools keep working.
     const health = await client.callTool({ name: 'labor_health', arguments: {} });
+    assert.equal(health.structuredContent.status, 'ok');
     assert.equal(health.structuredContent.legal_figures_registry, stop.registry);
     const workflows = await client.callTool({ name: 'labor_list_labor_hr_workflows', arguments: {} });
     assert.notEqual(workflows.isError, true);
     assert.ok(workflows.structuredContent.workflows.length > 0);
+    const workflowContract = await client.callTool({ name: 'labor_get_workflow_contract', arguments: { workflow_id: 'payroll-facts' } });
+    assert.notEqual(workflowContract.isError, true, JSON.stringify(workflowContract));
+    assert.notEqual(workflowContract.structuredContent.status, 'stopped');
+    const sources = await client.callTool({ name: 'labor_list_external_labor_sources', arguments: {} });
+    assert.notEqual(sources.isError, true, JSON.stringify(sources));
+    // Legal-figure tools stop on the registry.
     const severance = await client.callTool({ name: 'labor_prepare_severance_leave_workpaper', arguments: { request: SEVERANCE_REQUEST } });
     assert.notEqual(severance.isError, true, JSON.stringify(severance));
-    assert.equal(severance.structuredContent.status, 'invalid');
+    assert.equal(severance.structuredContent.status, 'stopped');
     assert.equal(severance.structuredContent.error_code, 'LEGAL_FIGURE_REGISTRY_UNAVAILABLE');
     assert.equal(severance.structuredContent.legal_figure_stop.stop_reason, stop.reason);
     assert.equal(severance.structuredContent.legal_figure_stop.decision_use_allowed, false);
     assert.equal(severance.structuredContent.severance, undefined, 'no value substitutes for an unusable registry');
+    // Other check tools stop on Core itself (result-state needs Core 0.10.0).
+    for (const [name, args] of [
+      ['labor_check_payroll_facts', { document: PAYMENT_FACTS }],
+      ['labor_draft_pay_statements', { payment_facts: PAYMENT_FACTS }],
+    ]) {
+      const result = await client.callTool({ name, arguments: args });
+      assert.notEqual(result.isError, true, JSON.stringify(result));
+      assert.equal(result.structuredContent.status, 'stopped', name);
+      assert.equal(result.structuredContent.error_code, stop.coreCode, name);
+      assert.equal(result.structuredContent.core_stop.stop_reason, stop.reason, name);
+      assert.equal(result.structuredContent.statements, undefined, `${name} returns no values`);
+    }
   });
 }
