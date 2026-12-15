@@ -155,3 +155,47 @@ test("public handlers strip top-level extra keys and keep nested request content
     await Promise.allSettled([client.close(), server.close()]);
   }
 });
+
+test("calendar and worksheet descriptions follow domain-tax 4bfb369 inputs, and the closure answer is forwarded", async () => {
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
+  const calls = [];
+  let listener;
+  const server = new McpServer({ name: "tax-calendar-closure", version: "0" });
+  const reg = registerTaxDomainTools(server, {
+    setStatusListener(next) { listener = next; },
+    async callToolResult(name, args) {
+      calls.push({ name, args });
+      return { content: [{ type: "text", text: "{}" }], structuredContent: {} };
+    },
+  });
+  const names = reg.contracts.map((contract) => contract.publicName);
+  listener({ configured: true, state: "ready", verified_tool_names: names, verified_tool_count: names.length });
+  const client = new Client({ name: "tax-calendar-closure-client", version: "0" });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  try {
+    const { tools } = await client.listTools();
+    const calendar = tools.find((tool) => tool.name === "tax_build_tax_calendar");
+    // true / false / omitted carry three different meanings; the agent must not send false for "unknown".
+    assert.match(calendar.description, /has_closure_or_change_in_year/);
+    assert.match(calendar.description, /true = yes/);
+    assert.match(calendar.description, /false = no, the user checked/);
+    assert.match(calendar.description, /omit when unknown/);
+    assert.match(calendar.description, /true: 올해 휴업·폐업·사업 변경 있음 \/ false: 없음\(확인함\) \/ 생략: 모름/);
+    assert.match(calendar.inputSchema.properties.profile.description, /has_closure_or_change_in_year/);
+    const worksheet = tools.find((tool) => tool.name === "tax_prepare_vat_return_worksheet");
+    assert.match(worksheet.description, /'missing', 'unverified', 'conflict'/);
+    assert.match(worksheet.description, /numbers .* invalid_evidence/);
+
+    for (const answer of [true, false]) {
+      calls.length = 0;
+      const args = { profile: { ...profile, has_closure_or_change_in_year: answer }, year: 2027 };
+      const response = await client.callTool({ name: "tax_build_tax_calendar", arguments: args });
+      assert.notEqual(response.isError, true);
+      assert.deepEqual(calls, [{ name: "build_tax_calendar", args }]);
+    }
+  } finally {
+    await Promise.allSettled([client.close(), server.close()]);
+  }
+});
