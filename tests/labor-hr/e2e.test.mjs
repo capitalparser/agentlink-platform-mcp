@@ -9,15 +9,17 @@ import { LaborHrDomainClient, laborHrConfigFromEnv } from '../../dist/domains/la
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 
 const PY = process.env.AGENTLINK_LABOR_HR_E2E_PYTHON;
-const SRC = process.env.AGENTLINK_LABOR_HR_E2E_PYTHONPATH;
-// Optional: a Python with mcp/pydantic/jsonschema but without agentlink-processing, to check the no-Core stop.
+// Optional since labor-hr 70b80f1 (registry and vendor data ship in the package): leave unset for an installed
+// agentlink-domain-labor-hr, or point it at services/labor-hr-mcp/src (optionally followed by Core's
+// packages/agentlink-processing/src) to run from a source checkout.
+const SRC = process.env.AGENTLINK_LABOR_HR_E2E_PYTHONPATH || undefined;
+// Optional Pythons that run the same labor-hr code without Core, or with a Core version other than 0.9.0.
 const NO_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON;
-// SRC may list several entries, e.g. the labor-hr src followed by Core's packages/agentlink-processing/src.
-const srcMissing = !SRC || !SRC.split(delimiter).some((entry) => existsSync(join(entry, 'agentlink_labor_hr')));
-const skip = !PY || !existsSync(PY) || srcMissing
-  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-processing 0.8.0 (Core adbc133) and mcp/pydantic/jsonschema, and AGENTLINK_LABOR_HR_E2E_PYTHONPATH to agentlink-domain-labor-hr/services/labor-hr-mcp/src.' : false;
-const skipNoCore = !NO_CORE_PY || !existsSync(NO_CORE_PY) || srcMissing
-  ? 'Set AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON to a Python without agentlink-processing, and AGENTLINK_LABOR_HR_E2E_PYTHONPATH.' : false;
+const MISMATCH_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON;
+const srcInvalid = SRC !== undefined && !SRC.split(delimiter).some((entry) => existsSync(join(entry, 'agentlink_labor_hr')));
+const skip = !PY || !existsSync(PY) || srcInvalid
+  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr and agentlink-processing 0.9.0 (Core 0357e38) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
+const skipFor = (python, name) => !python || !existsSync(python) || srcInvalid ? `Set ${name} to run this check.` : false;
 
 // Synthetic pseudonymous input only.
 const SEVERANCE_REQUEST = {
@@ -46,7 +48,7 @@ const PAYMENT_FACTS = {
 };
 
 async function connect(t, python) {
-  const labor = new LaborHrDomainClient(laborHrConfigFromEnv({ AGENTLINK_LABOR_HR_MCP_COMMAND: python, AGENTLINK_LABOR_HR_MCP_PYTHONPATH: SRC }), { PATH: process.env.PATH });
+  const labor = new LaborHrDomainClient(laborHrConfigFromEnv({ AGENTLINK_LABOR_HR_MCP_COMMAND: python, ...(SRC ? { AGENTLINK_LABOR_HR_MCP_PYTHONPATH: SRC } : {}) }), { PATH: process.env.PATH });
   const server = await createServer({ taxDomainClient: memoryDomainClient(), laborHrDomainClient: labor });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'labor-hr-e2e', version: '0' });
@@ -61,7 +63,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   const { client, status } = await connect(t, PY);
   assert.equal(status.labor_hr.verified_tool_count, 12);
   const health = await client.callTool({ name: 'labor_health', arguments: {} });
-  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.8.0');
+  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.9.0');
   const names = (await client.listTools()).tools.map((tool) => tool.name);
   assert.equal(names.some((name) => /payroll_facts$/.test(name) && name !== 'labor_check_payroll_facts'), false);
 
@@ -76,6 +78,9 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   assert.equal(severance.structuredContent.severance.candidate_krw, '8812388');
   const days = severance.structuredContent.legal_figures.find((figure) => figure.figure === 'severance_days_per_year');
   assert.equal(days?.value, '30', JSON.stringify(severance.structuredContent.legal_figures));
+  assert.equal(days?.registry, 'legal-figures.v1');
+  // Core 0.9.0 adds a Markdown table of the figures used (labor-hr 70b80f1).
+  assert.match(severance.structuredContent.legal_figures_table_md, /severance\\_days\\_per\\_year/);
   const invalid = await client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { unexpected: 'VALUE_MUST_NOT_ECHO' } } });
   assert.equal(invalid.structuredContent.status, 'invalid');
   assert.equal(invalid.structuredContent.error_code, 'LABOR_AUDIT_REQUEST_INVALID');
@@ -123,18 +128,26 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   assert.ok(!JSON.stringify(invalid).includes('VALUE_MUST_NOT_ECHO'), 'errors carry paths, not values');
 });
 
-test('E2E: without Core only legal-figure tools stop with LEGAL_FIGURE_REGISTRY_UNAVAILABLE', { skip: skipNoCore }, async t => {
-  const { client, status } = await connect(t, NO_CORE_PY);
-  assert.equal(status.labor_hr.verified_tool_count, 12);
-  const health = await client.callTool({ name: 'labor_health', arguments: {} });
-  assert.equal(health.structuredContent.legal_figures_registry, 'unavailable_core_package_missing');
-  const workflows = await client.callTool({ name: 'labor_list_labor_hr_workflows', arguments: {} });
-  assert.notEqual(workflows.isError, true);
-  assert.ok(workflows.structuredContent.workflows.length > 0);
-  const severance = await client.callTool({ name: 'labor_prepare_severance_leave_workpaper', arguments: { request: SEVERANCE_REQUEST } });
-  assert.notEqual(severance.isError, true, JSON.stringify(severance));
-  assert.equal(severance.structuredContent.status, 'invalid');
-  assert.equal(severance.structuredContent.error_code, 'LEGAL_FIGURE_REGISTRY_UNAVAILABLE');
-  assert.equal(severance.structuredContent.legal_figure_stop.stop_reason, 'core_package_missing');
-  assert.equal(severance.structuredContent.severance, undefined, 'no value substitutes for a missing registry');
-});
+const CORE_STOPS = [
+  { name: 'without Core', python: NO_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON', registry: 'unavailable_core_package_missing', reason: 'core_package_missing' },
+  { name: 'with a Core version other than 0.9.0', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch' },
+];
+
+for (const stop of CORE_STOPS) {
+  test(`E2E: ${stop.name} only legal-figure tools stop with LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, { skip: skipFor(stop.python, stop.env) }, async t => {
+    const { client, status } = await connect(t, stop.python);
+    assert.equal(status.labor_hr.verified_tool_count, 12);
+    const health = await client.callTool({ name: 'labor_health', arguments: {} });
+    assert.equal(health.structuredContent.legal_figures_registry, stop.registry);
+    const workflows = await client.callTool({ name: 'labor_list_labor_hr_workflows', arguments: {} });
+    assert.notEqual(workflows.isError, true);
+    assert.ok(workflows.structuredContent.workflows.length > 0);
+    const severance = await client.callTool({ name: 'labor_prepare_severance_leave_workpaper', arguments: { request: SEVERANCE_REQUEST } });
+    assert.notEqual(severance.isError, true, JSON.stringify(severance));
+    assert.equal(severance.structuredContent.status, 'invalid');
+    assert.equal(severance.structuredContent.error_code, 'LEGAL_FIGURE_REGISTRY_UNAVAILABLE');
+    assert.equal(severance.structuredContent.legal_figure_stop.stop_reason, stop.reason);
+    assert.equal(severance.structuredContent.legal_figure_stop.decision_use_allowed, false);
+    assert.equal(severance.structuredContent.severance, undefined, 'no value substitutes for an unusable registry');
+  });
+}
