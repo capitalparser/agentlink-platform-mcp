@@ -165,9 +165,18 @@ test('check_payroll_facts document has an explicit size cap; oversized documents
   }
 });
 
-test('other stdio domains get no fixed child env', async t => {
-  const { FundsDomainClient } = await import('../../dist/domains/funds/bridge.js');
-  const { FUNDS_DOMAIN_SPEC } = await import('../../dist/domains/funds/bridge.js');
+test('other stdio domains get no fixed child env: the spawned funds child sees only the allowlist', async t => {
+  const { FundsDomainClient, FUNDS_DOMAIN_SPEC } = await import('../../dist/domains/funds/bridge.js');
+  const { registerFundsDomainTools } = await import('../../dist/domains/funds/tools.js');
   assert.equal(FUNDS_DOMAIN_SPEC.fixedChildEnv, undefined);
-  assert.ok(FundsDomainClient);
+  const fundsFake = fileURLToPath(new URL('../funds-pfv/fixtures/fake-child.mjs', import.meta.url));
+  const parent = { PATH: process.env.PATH, HOME: '/home/agentlink', LABOR_HR_MCP_LEDGER_INPUT: 'on' };
+  const funds = new FundsDomainClient({ command: process.execPath, args: [fundsFake, 'funds'], timeoutMs: 10_000 }, parent);
+  t.after(() => funds.close());
+  const { contracts } = registerFundsDomainTools(new McpServer({ name: 'env', version: '0' }), memoryDomainClient());
+  assert.equal((await funds.initialize(contracts)).state, 'ready');
+  const env = (await funds.callToolResult('reconcile_fund_valuation', { request: { x: 'FAKE_ENV' } })).structuredContent.env;
+  assert.equal('LABOR_HR_MCP_LEDGER_INPUT' in env, false, 'no fixed or inherited labor-hr switch in other children');
+  const allowed = new Set(['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'TMPDIR', 'PYTHONPATH', '__CF_USER_TEXT_ENCODING']);
+  assert.deepEqual(Object.keys(env).filter((key) => !allowed.has(key)), []);
 });
