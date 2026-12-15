@@ -6,7 +6,19 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { LABOR_HR_DOMAIN_SPEC, type LaborHrDomainClientLike } from "./bridge.js";
-import { jsonObject, registerStdioDomainTools, type RegisteredStdioTools, type StdioToolDefinition } from "../stdio/tools.js";
+import { jsonObject, registerStdioDomainTools, wellFormed, type RegisteredStdioTools, type StdioToolDefinition } from "../stdio/tools.js";
+
+/** Explicit cap for one payroll-payment-facts document (UTF-8 bytes of its JSON form). */
+export const MAX_PAYROLL_DOCUMENT_BYTES = 262_144;
+
+function documentWithinLimit(value: unknown): boolean {
+  try {
+    const serialized = JSON.stringify(value);
+    return serialized !== undefined && wellFormed(serialized) && Buffer.byteLength(serialized, "utf8") <= MAX_PAYROLL_DOCUMENT_BYTES;
+  } catch {
+    return false;
+  }
+}
 
 const NOTICE =
   " Results are workpaper drafts for human review with decision_use_allowed=false; legal figures stay pending until a person confirms them." +
@@ -23,7 +35,8 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     workflow_id: z.string().min(1).max(80),
   } },
   { name: "check_payroll_facts", description: "Validate a payroll-payment-facts v1/v2 document, list differences between payments as workpapers and give simple totals.", shape: {
-    document: z.unknown().describe("payroll-payment-facts.v1 or v2 document."),
+    document: z.unknown().refine(documentWithinLimit, { message: "Document exceeds 262,144 UTF-8 bytes or is not JSON." })
+      .describe("payroll-payment-facts.v1 or v2 document, at most 262,144 UTF-8 bytes as JSON."),
   } },
   { name: "prepare_social_insurance_report", description: "Acquisition, loss or annual remuneration field candidates from reviewed payroll-payment-facts.v2 and user events. Form layout unverified; no premium calculation or filing.", shape: {
     report_kind: z.enum(["acquisition", "loss", "annual_remuneration"]),

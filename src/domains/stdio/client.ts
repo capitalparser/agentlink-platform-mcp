@@ -72,6 +72,8 @@ export interface StdioDomainSpec<P extends string> {
   errorSchema: string;
   /** Domain error tokens that may be passed through (the raw text never is). */
   domainErrorCodes: ReadonlySet<string>;
+  /** Fixed variables always set in the child environment; they override inherited values. */
+  fixedChildEnv?: Readonly<Record<string, string>>;
 }
 
 const ENV_ALLOWLIST = ["PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH"];
@@ -266,7 +268,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     const transport = new StdioClientTransport({
       command: this.config.command,
       args: this.config.args,
-      env: childEnv(this.config, this.env) as Record<string, string>,
+      env: { ...childEnv(this.config, this.env), ...this.spec.fixedChildEnv } as Record<string, string>,
       stderr: "ignore",
     });
     const originalTransportClose = transport.close.bind(transport);
