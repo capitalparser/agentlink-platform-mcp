@@ -1,0 +1,268 @@
+{
+ "source": "agentlink-domain-labor-hr main @ 2fabb03 (python -m agentlink_labor_hr.server --no-ledger-input, tools/list)",
+ "tools": [
+  {
+   "name": "health",
+   "inputSchema": {
+    "properties": {},
+    "title": "healthArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_labor_hr_workflows",
+   "inputSchema": {
+    "properties": {},
+    "title": "list_labor_hr_workflowsArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_workflow_contract",
+   "inputSchema": {
+    "properties": {
+     "workflow_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Workflow Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "workflow_id"
+    ],
+    "title": "get_workflow_contractArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "check_payroll_facts",
+   "inputSchema": {
+    "properties": {
+     "document": {
+      "title": "Document"
+     }
+    },
+    "required": [
+     "document"
+    ],
+    "title": "check_payroll_factsArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "build_payroll_facts",
+   "inputSchema": {
+    "properties": {
+     "job_id": {
+      "title": "Job Id"
+     },
+     "facts": {
+      "title": "Facts"
+     },
+     "issues": {
+      "title": "Issues"
+     }
+    },
+    "required": [
+     "job_id",
+     "facts",
+     "issues"
+    ],
+    "title": "build_payroll_factsArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "prepare_social_insurance_report",
+   "inputSchema": {
+    "properties": {
+     "report_kind": {
+      "enum": [
+       "acquisition",
+       "loss",
+       "annual_remuneration"
+      ],
+      "title": "Report Kind",
+      "type": "string"
+     },
+     "payment_facts": {
+      "additionalProperties": true,
+      "title": "Payment Facts",
+      "type": "object"
+     },
+     "events": {
+      "default": [],
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "maxItems": 5000,
+      "title": "Events",
+      "type": "array"
+     },
+     "report_year": {
+      "anyOf": [
+       {
+        "maximum": 2100,
+        "minimum": 2000,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Report Year"
+     }
+    },
+    "required": [
+     "report_kind",
+     "payment_facts"
+    ],
+    "title": "prepare_social_insurance_reportArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_external_labor_sources",
+   "inputSchema": {
+    "properties": {},
+    "title": "list_external_labor_sourcesArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "review_pay_components",
+   "inputSchema": {
+    "properties": {
+     "workplace_size": {
+      "enum": [
+       "five_or_more",
+       "under_five",
+       "unknown"
+      ],
+      "title": "Workplace Size",
+      "type": "string"
+     },
+     "workers": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "maxItems": 5000,
+      "minItems": 1,
+      "title": "Workers",
+      "type": "array"
+     },
+     "difference_tolerance_krw": {
+      "default": "0",
+      "pattern": "^(0|[1-9][0-9]{0,4})$",
+      "title": "Difference Tolerance Krw",
+      "type": "string"
+     }
+    },
+    "required": [
+     "workplace_size",
+     "workers"
+    ],
+    "title": "review_pay_componentsArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "prepare_severance_leave_workpaper",
+   "inputSchema": {
+    "properties": {
+     "request": {
+      "additionalProperties": true,
+      "title": "Request",
+      "type": "object"
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "title": "prepare_severance_leave_workpaperArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "prepare_labor_audit_workpaper",
+   "inputSchema": {
+    "properties": {
+     "request": {
+      "additionalProperties": true,
+      "title": "Request",
+      "type": "object"
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "title": "prepare_labor_audit_workpaperArguments",
+    "type": "object"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}

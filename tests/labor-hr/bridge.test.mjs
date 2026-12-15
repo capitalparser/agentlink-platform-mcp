@@ -1,0 +1,149 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { createServer } from '../../dist/server.js';
+import { inputSchemasCompatible } from '../../dist/domains/discovery.js';
+import {
+  LaborHrDomainClient, laborHrConfigFromEnv, laborHrDomainConfigured, withNoLedgerInput,
+} from '../../dist/domains/labor-hr/bridge.js';
+import { registerLaborHrDomainTools } from '../../dist/domains/labor-hr/tools.js';
+import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
+
+const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.2fabb03.json', import.meta.url), 'utf8')).tools;
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const NAMES = ['health', 'list_labor_hr_workflows', 'get_workflow_contract', 'check_payroll_facts', 'prepare_social_insurance_report',
+  'list_external_labor_sources', 'review_pay_components', 'prepare_severance_leave_workpaper', 'prepare_labor_audit_workpaper'];
+const NOT_BRIDGED = ['build_payroll_facts', 'extract_payroll_facts'];
+const NOT_CONFIGURED = { configured: false, state: 'not_configured', verified_tool_names: [], verified_tool_count: 0 };
+
+const fakeClient = (mode = 'ok', env = { PATH: process.env.PATH }) =>
+  new LaborHrDomainClient({ command: process.execPath, args: [FAKE, mode], timeoutMs: 10_000 }, env);
+
+async function open(t, options) {
+  const server = await createServer({ taxDomainClient: memoryDomainClient(), ...options });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'labor-hr-tests', version: '0' });
+  await Promise.all([server.connect(a), client.connect(b)]);
+  t.after(async () => { await client.close(); await server.close(); });
+  return client;
+}
+const bridgeStatus = async (client, args = {}) => (await client.callTool({ name: 'agentlink_bridge_status', arguments: args })).structuredContent;
+
+test('contracts match the recorded agentlink-domain-labor-hr tools/list; ledger tools are not bridged', () => {
+  const { contracts } = registerLaborHrDomainTools(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
+  assert.deepEqual(contracts.map((c) => c.domainName), NAMES);
+  assert.deepEqual(RECORDED.map((tool) => tool.name).filter((name) => !NAMES.includes(name)), ['build_payroll_facts']);
+  assert.equal(RECORDED.some((tool) => tool.name === 'extract_payroll_facts'), false, 'recorded with --no-ledger-input');
+  for (const contract of contracts) {
+    const child = RECORDED.find((tool) => tool.name === contract.domainName);
+    assert.equal(contract.publicName, `labor_${contract.domainName}`);
+    assert.ok(inputSchemasCompatible(contract.inputSchema, child.inputSchema), `${contract.publicName} schema`);
+    assert.deepEqual(child.annotations, READ_ONLY);
+    assert.deepEqual(contract.expectedAnnotations, READ_ONLY);
+  }
+});
+
+test('opt-in only: AGENTLINK_LABOR_HR_MCP_* decides configuration; --no-ledger-input is always passed', () => {
+  assert.equal(laborHrDomainConfigured({}), false);
+  assert.equal(laborHrDomainConfigured({ AGENTLINK_FUNDS_MCP_COMMAND: 'python3' }), false);
+  for (const suffix of ['COMMAND', 'ARGS', 'PYTHONPATH']) assert.equal(laborHrDomainConfigured({ [`AGENTLINK_LABOR_HR_MCP_${suffix}`]: '' }), true);
+  assert.deepEqual(laborHrConfigFromEnv({ AGENTLINK_LABOR_HR_MCP_PYTHONPATH: '/x/src' }),
+    { command: 'python3', args: ['-m', 'agentlink_labor_hr.server', '--no-ledger-input'], pythonPath: '/x/src' });
+  assert.deepEqual(laborHrConfigFromEnv({ AGENTLINK_LABOR_HR_MCP_ARGS: '["-m","agentlink_labor_hr.server"]' }).args,
+    ['-m', 'agentlink_labor_hr.server', '--no-ledger-input']);
+  assert.deepEqual(withNoLedgerInput({ command: 'x', args: ['--no-ledger-input', 'a'] }).args, ['--no-ledger-input', 'a']);
+  assert.equal(laborHrConfigFromEnv({ AGENTLINK_LABOR_HR_MCP_ARGS: 'not json' }).configInvalid, true);
+});
+
+test('default assembly is unchanged: no labor_ tools and labor_hr reports not_configured', async t => {
+  const client = await open(t, {});
+  const { tools } = await client.listTools();
+  assert.equal(tools.some((tool) => tool.name.startsWith('labor_')), false);
+  assert.equal(tools.filter((tool) => tool.name.startsWith('tax_')).length, 22);
+  const status = await bridgeStatus(client, { refresh: true });
+  assert.deepEqual(status.labor_hr, NOT_CONFIGURED);
+  for (const key of ['pfv', 'funds']) assert.deepEqual(status[key], NOT_CONFIGURED);
+});
+
+test('verified over stdio: labor_ read-only tools, passthrough, no ledger tool even if the child offers one', async t => {
+  for (const mode of ['ok', 'ledger']) {
+    const client = await open(t, { laborHrDomainClient: fakeClient(mode) });
+    const { tools } = await client.listTools();
+    const names = tools.map((tool) => tool.name);
+    const publicNames = NAMES.map((name) => `labor_${name}`);
+    assert.deepEqual(names.filter((name) => name.startsWith('labor_')).sort(), [...publicNames].sort(), mode);
+    for (const hidden of NOT_BRIDGED) assert.equal(names.some((name) => name.includes(hidden)), false, `${mode} ${hidden}`);
+    assert.equal(names.filter((name) => name.startsWith('tax_')).length, 22);
+    const status = await bridgeStatus(client);
+    assert.equal(status.labor_hr.state, 'ready');
+    assert.deepEqual([...status.labor_hr.verified_tool_names].sort(), [...publicNames].sort());
+    for (const name of publicNames) {
+      const tool = tools.find((x) => x.name === name);
+      assert.deepEqual(tool.annotations, READ_ONLY);
+      assert.match(tool.description, /decision_use_allowed=false/);
+      assert.equal(tool.inputSchema.additionalProperties, false);
+    }
+    const request = { payee_ref: 'py-0000000000000001', start_date: '2024-01-01', last_working_day: '2025-12-31' };
+    const ok = await client.callTool({ name: 'labor_prepare_severance_leave_workpaper', arguments: { request } });
+    assert.equal(ok.isError, undefined);
+    assert.deepEqual(ok.structuredContent.args, { request });
+    const review = await client.callTool({ name: 'labor_review_pay_components', arguments: { workplace_size: 'unknown', workers: [{ payee_ref: 'py-0000000000000001' }] } });
+    assert.deepEqual(review.structuredContent.args, { workplace_size: 'unknown', workers: [{ payee_ref: 'py-0000000000000001' }], difference_tolerance_krw: '0' });
+    const raw = await client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { x: 'FAKE_RAW_ERROR' } } });
+    assert.equal(raw.isError, true);
+    assert.equal(raw.structuredContent.error_code, 'LABOR_HR_DOMAIN_TOOL_ERROR');
+    assert.equal('domain_error_code' in raw.structuredContent, false);
+    assert.ok(!JSON.stringify(raw).includes('RAW_DOMAIN_SECRET') && !JSON.stringify(raw).includes('900101'));
+  }
+});
+
+test('input guard: bad enum, pattern, empty workers and extra keys are rejected before forwarding', async t => {
+  const client = await open(t, { laborHrDomainClient: fakeClient() });
+  const cases = [
+    ['review_pay_components', { workplace_size: 'big', workers: [{}] }],
+    ['review_pay_components', { workplace_size: 'unknown', workers: [] }],
+    ['review_pay_components', { workplace_size: 'unknown', workers: [{}], difference_tolerance_krw: '1.5' }],
+    ['prepare_social_insurance_report', { report_kind: 'acquisition', payment_facts: {}, report_year: 1999 }],
+    ['get_workflow_contract', { workflow_id: '' }],
+    ['health', { ledger_path: 'x.csv' }],
+  ];
+  for (const [name, args] of cases) {
+    let result;
+    try { result = await client.callTool({ name: `labor_${name}`, arguments: args }); } catch (error) { result = { isError: true, error: String(error) }; }
+    assert.equal(result.isError, true, `${name} ${JSON.stringify(args)}`);
+  }
+});
+
+for (const mode of ['mismatch', 'missing']) {
+  test(`child with ${mode} tools stays hidden with a safe status`, async t => {
+    const client = await open(t, { laborHrDomainClient: fakeClient(mode) });
+    assert.equal((await client.listTools()).tools.some((tool) => tool.name.startsWith('labor_')), false);
+    const status = await bridgeStatus(client);
+    assert.equal(status.labor_hr.state, 'invalid');
+    assert.equal(status.labor_hr.error_code, mode === 'missing' ? 'LABOR_HR_DOMAIN_TOOL_MISSING' : 'LABOR_HR_DOMAIN_SCHEMA_MISMATCH');
+  });
+}
+
+test('child gets --no-ledger-input and only allowlisted env; crash resets and refresh recovers; close reports closed', async t => {
+  const parent = { PATH: process.env.PATH, HOME: '/home/agentlink', LABOR_HR_LEDGER_DIR: '/secret/ledgers', AGENTLINK_CORE_TOKEN: 'CORE_SECRET' };
+  const client = await open(t, { laborHrDomainClient: fakeClient('ok', parent) });
+  const probe = (await client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { x: 'FAKE_ARGV' } } })).structuredContent;
+  assert.deepEqual(probe.argv, ['ok', '--no-ledger-input']);
+  assert.equal('LABOR_HR_LEDGER_DIR' in probe.env, false);
+  assert.ok(!JSON.stringify(probe.env).includes('SECRET'));
+  const crashed = await client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { x: 'FAKE_CRASH' } } });
+  assert.match(crashed.structuredContent.error_code, /^LABOR_HR_DOMAIN_(UNAVAILABLE|ERROR)$/);
+  assert.equal((await bridgeStatus(client)).labor_hr.state, 'unavailable');
+  assert.equal((await bridgeStatus(client, { refresh: true })).labor_hr.state, 'ready');
+
+  const direct = fakeClient();
+  const server = await createServer({ taxDomainClient: memoryDomainClient(), laborHrDomainClient: direct });
+  assert.equal(direct.getStatus().state, 'ready');
+  await server.close();
+  assert.equal(direct.getStatus().state, 'closed');
+});
