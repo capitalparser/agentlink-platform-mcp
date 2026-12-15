@@ -260,8 +260,37 @@ test("installed tax child matches the native and upper review matrix over MCP st
     const nativeNames = nativeTools.map((tool) => tool.name);
     const taxNames = names.filter((name) => name.startsWith("tax_"));
     const bridgeStatus = await call("agentlink_bridge_status");
-    assert.equal(taxNames.length, 22,
+    // Optional practitioner relays appear only when the installed child has them (verify_citations from
+    // domain-tax #48, build_tax_calendar from #50, prepare_vat_return_worksheet from #51); an older child
+    // keeps the 22 base tools.
+    const optionalPractitioner = [["verify_citations", "tax_verify_citations"],
+      ["build_tax_calendar", "tax_build_tax_calendar"],
+      ["prepare_vat_return_worksheet", "tax_prepare_vat_return_worksheet"]]
+      .filter(([nativeName]) => nativeNames.includes(nativeName));
+    assert.equal(taxNames.length, 22 + optionalPractitioner.length,
       `all mapped tax tools should be exposed after real child discovery; status=${JSON.stringify(bridgeStatus)}; tools=${names.join(",")}`);
+    for (const [, publicName] of optionalPractitioner) {
+      assert.ok(names.includes(publicName), `the installed child has ${publicName} but the upper bridge did not expose it`);
+    }
+    if (nativeNames.includes("build_tax_calendar")) {
+      const calendar = await call("tax_build_tax_calendar", { profile: {
+        company_ref: "co-demo-01", entity_type: "corporation", vat_type: "general", withholding_cycle: "monthly" }, year: 2027 });
+      assert.equal(calendar.status, "ok");
+      assert.equal(calendar.decision_use_allowed, false);
+      assert.ok(calendar.candidates.length > 0);
+    }
+    if (nativeNames.includes("prepare_vat_return_worksheet")) {
+      const worksheet = await call("tax_prepare_vat_return_worksheet", { request: {
+        schema_version: "tax-vat-return-worksheet-input.v1", as_of_date: "2027-04-10",
+        period: { year: 2027, term: 1, stage: "preliminary" },
+        taxpayer: { entity_type: "corporation", vat_type: "general" },
+        rows: [{ row_ref: "p-001", direction: "purchase", document: "tax_invoice", supply_value_krw: 100, vat_krw: 10,
+                 reconciliation: "matched", issue_date: "2027-02-10" }] } });
+      assert.equal(worksheet.status, "ok");
+      assert.equal(worksheet.decision_use_allowed, false);
+      assert.equal(worksheet.submission_ready, false);
+      assert.equal(worksheet.boxes.find((box) => box.number === "(10)").vat_krw, 10);
+    }
     for (const name of ["tax_route_question", "tax_health"]) {
       assert.ok(names.includes(name), `missing required ${name}`);
     }
