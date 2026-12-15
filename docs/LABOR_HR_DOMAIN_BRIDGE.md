@@ -32,9 +32,29 @@
 
 계약은 [`tests/labor-hr/fixtures/domain-tools.2fabb03.json`](../tests/labor-hr/fixtures/domain-tools.2fabb03.json)에 기록한 labor-hr main `2fabb03`의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
 
+labor-hr main `bf4dab5`(Core 법정 숫자 레지스트리 전환)에서도 위 10개 도구의 입력 스키마와 annotation은 기록과 같습니다. 이 커밋은 `draft_employment_contract`, `build_onboarding_offboarding_checklist`, `draft_pay_statements`를 더 내놓지만 브리지 계약에 없으므로 표시하지 않습니다. `health` 결과에는 `legal_figures_registry` 키가 추가됐고, 브리지는 이 값을 그대로 전달합니다.
+
 ## 설치와 설정
 
-도메인 패키지(Python 3.12, `mcp`, `pydantic`, `jsonschema`)를 접근 가능한 Python 환경에 설치하거나 `AGENTLINK_LABOR_HR_MCP_PYTHONPATH`로 `services/labor-hr-mcp/src`를 지정합니다. 브리지는 패키지를 설치하거나 데이터를 내려받지 않습니다.
+도메인 코드는 `AGENTLINK_LABOR_HR_MCP_PYTHONPATH`로 `services/labor-hr-mcp/src`를 지정해 실행합니다. 실행 Python(`AGENTLINK_LABOR_HR_MCP_COMMAND`)은 Python 3.12이고 다음 패키지가 필요합니다.
+
+- `mcp>=1.30,<2`, `pydantic>=2.7`, `jsonschema>=4.23`
+- Core `agentlink-processing==0.8.0`. [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `adbc133`의 `packages/agentlink-processing`에서 설치합니다. 같은 이름의 다른 패키지는 쓰지 않습니다.
+
+```sh
+python3.12 -m venv /path/to/labor-venv
+git -C /path/to/agentlink-platform-core archive adbc133 packages/agentlink-processing | tar -xf - -C /path/to/core-src
+/path/to/labor-venv/bin/python -m pip install /path/to/core-src/packages/agentlink-processing \
+  "mcp>=1.30,<2" "pydantic>=2.7" "jsonschema>=4.23"
+```
+
+Core를 설치하는 대신 `AGENTLINK_LABOR_HR_MCP_PYTHONPATH`에 Core의 `packages/agentlink-processing/src`를 경로 구분자(`:`)로 이어 붙여도 됩니다. 이때 Core 의존성 `referencing>=0.37.0`은 Python에 있어야 합니다(`jsonschema`가 함께 설치함).
+
+labor-hr 패키지 자체를 일반(non-editable) 설치해 `-m agentlink_labor_hr.server`로 띄우는 방식은 쓰지 않습니다. labor-hr main `bf4dab5` 기준으로 업무 등록부(`services/labor-hr-mcp/registry`)가 패키지에 포함되지 않아 자식이 시작하지 못하고, 브리지는 `labor_hr`를 사용 불가로 표시합니다.
+
+Core는 법정 숫자를 처음 조회할 때 import됩니다. Core가 없어도 자식은 뜨고 브리지 상태도 `ready`지만, 법정 숫자를 쓰는 도구(예: `labor_prepare_severance_leave_workpaper`)는 값 없이 `status: invalid`, `error_code: LEGAL_FIGURE_REGISTRY_UNAVAILABLE`로 멈춥니다. `labor_health`의 `legal_figures_registry`가 `available`이면 Core가 연결된 것이고, `unavailable_core_package_missing`이면 Core 설치나 PYTHONPATH를 확인합니다.
+
+브리지는 패키지를 설치하거나 데이터를 내려받지 않습니다.
 
 | 환경 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -46,7 +66,7 @@
 AGENTLINK_LABOR_HR_MCP_COMMAND=/path/to/venv/bin/python node dist/index.js
 ```
 
-실제 서버 E2E는 `AGENTLINK_LABOR_HR_E2E_PYTHON`과 `AGENTLINK_LABOR_HR_E2E_PYTHONPATH`를 설정하면 `node --test tests/labor-hr/e2e.test.mjs`로 실행됩니다. 설정하지 않으면 건너뜁니다.
+실제 서버 E2E는 `AGENTLINK_LABOR_HR_E2E_PYTHON`(위 패키지와 Core를 설치한 Python)과 `AGENTLINK_LABOR_HR_E2E_PYTHONPATH`(labor-hr `src`, 필요하면 Core `src`를 이어 붙임)를 설정하면 `node --test tests/labor-hr/e2e.test.mjs`로 실행됩니다. 이 테스트는 `legal_figures_registry=available`과 퇴직금 후보 값을 확인하므로 Core가 없는 Python에서는 실패합니다. `AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON`에 Core 없는 Python을 지정하면 법정 숫자 도구만 `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`로 멈추는지도 확인합니다. 설정하지 않은 테스트는 건너뜁니다. CI는 Python 자식을 띄우지 않으므로 이 E2E는 로컬에서 실행합니다.
 
 ## 응답·오류
 
