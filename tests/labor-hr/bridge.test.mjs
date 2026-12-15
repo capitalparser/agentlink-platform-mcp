@@ -14,10 +14,12 @@ import { MAX_PAYROLL_DOCUMENT_BYTES, registerLaborHrDomainTools } from '../../di
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.2fabb03.json', import.meta.url), 'utf8')).tools;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.bf4dab5.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const NAMES = ['health', 'list_labor_hr_workflows', 'get_workflow_contract', 'check_payroll_facts', 'prepare_social_insurance_report',
   'list_external_labor_sources', 'review_pay_components', 'prepare_severance_leave_workpaper', 'prepare_labor_audit_workpaper'];
+const OPTIONAL = ['draft_employment_contract', 'build_onboarding_offboarding_checklist', 'draft_pay_statements'];
+const ALL = [...NAMES, ...OPTIONAL];
 const NOT_BRIDGED = ['build_payroll_facts', 'extract_payroll_facts'];
 const NOT_CONFIGURED = { configured: false, state: 'not_configured', verified_tool_names: [], verified_tool_count: 0 };
 
@@ -36,8 +38,9 @@ const bridgeStatus = async (client, args = {}) => (await client.callTool({ name:
 
 test('contracts match the recorded agentlink-domain-labor-hr tools/list; ledger tools are not bridged', () => {
   const { contracts } = registerLaborHrDomainTools(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
-  assert.deepEqual(contracts.map((c) => c.domainName), NAMES);
-  assert.deepEqual(RECORDED.map((tool) => tool.name).filter((name) => !NAMES.includes(name)), ['build_payroll_facts']);
+  assert.deepEqual(contracts.map((c) => c.domainName), ALL);
+  assert.deepEqual(contracts.filter((c) => c.optional).map((c) => c.domainName), OPTIONAL);
+  assert.deepEqual(RECORDED.map((tool) => tool.name).filter((name) => !ALL.includes(name)), ['build_payroll_facts']);
   assert.equal(RECORDED.some((tool) => tool.name === 'extract_payroll_facts'), false, 'recorded with --no-ledger-input');
   for (const contract of contracts) {
     const child = RECORDED.find((tool) => tool.name === contract.domainName);
@@ -75,7 +78,7 @@ test('verified over stdio: labor_ read-only tools, passthrough, no ledger tool e
     const client = await open(t, { laborHrDomainClient: fakeClient(mode) });
     const { tools } = await client.listTools();
     const names = tools.map((tool) => tool.name);
-    const publicNames = NAMES.map((name) => `labor_${name}`);
+    const publicNames = ALL.map((name) => `labor_${name}`);
     assert.deepEqual(names.filter((name) => name.startsWith('labor_')).sort(), [...publicNames].sort(), mode);
     for (const hidden of NOT_BRIDGED) assert.equal(names.some((name) => name.includes(hidden)), false, `${mode} ${hidden}`);
     assert.equal(names.filter((name) => name.startsWith('tax_')).length, 22);
@@ -179,4 +182,85 @@ test('other stdio domains get no fixed child env: the spawned funds child sees o
   assert.equal('LABOR_HR_MCP_LEDGER_INPUT' in env, false, 'no fixed or inherited labor-hr switch in other children');
   const allowed = new Set(['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'TMPDIR', 'PYTHONPATH', '__CF_USER_TEXT_ENCODING']);
   assert.deepEqual(Object.keys(env).filter((key) => !allowed.has(key)), []);
+});
+
+const PUBLIC_OPTIONAL = OPTIONAL.map((name) => `labor_${name}`);
+const listedLabor = async (client) => (await client.listTools()).tools.map((tool) => tool.name).filter((name) => name.startsWith('labor_'));
+
+test('optional relays: an older child without them keeps the 9 tools ready and hides only the optional ones', async t => {
+  const client = await open(t, { laborHrDomainClient: fakeClient('legacy') });
+  assert.deepEqual((await listedLabor(client)).sort(), NAMES.map((name) => `labor_${name}`).sort());
+  const status = await bridgeStatus(client);
+  assert.equal(status.labor_hr.state, 'ready');
+  assert.equal(status.labor_hr.verified_tool_count, 9);
+  let hidden;
+  try { hidden = await client.callTool({ name: 'labor_draft_pay_statements', arguments: { payment_facts: {} } }); } catch (error) { hidden = { isError: true, error: String(error) }; }
+  assert.equal(hidden.isError, true);
+  assert.equal(hidden.structuredContent?.tool, undefined, 'not forwarded');
+});
+
+for (const mode of ['optional-annotations', 'optional-schema']) {
+  test(`optional relay stays off unless schema and annotations match exactly (${mode})`, async t => {
+    const client = await open(t, { laborHrDomainClient: fakeClient(mode) });
+    const listed = await listedLabor(client);
+    assert.equal(listed.includes('labor_draft_pay_statements'), false);
+    assert.ok(listed.includes('labor_draft_employment_contract') && listed.includes('labor_build_onboarding_offboarding_checklist'));
+    const status = await bridgeStatus(client);
+    assert.equal(status.labor_hr.state, 'ready');
+    assert.equal(status.labor_hr.verified_tool_count, 11);
+    assert.equal(status.labor_hr.verified_tool_names.includes('labor_draft_pay_statements'), false);
+  });
+}
+
+test('optional relays forward exact arguments, reject extra keys and apply the statements default', async t => {
+  const client = await open(t, { laborHrDomainClient: fakeClient() });
+  const request = { employee_ref: 'ee-0000000000000001', kind: 'onboarding' };
+  for (const name of ['draft_employment_contract', 'build_onboarding_offboarding_checklist']) {
+    const ok = await client.callTool({ name: `labor_${name}`, arguments: { request } });
+    assert.equal(ok.isError, undefined, name);
+    assert.deepEqual(ok.structuredContent, { schema_version: 'labor-hr-echo.v1', tool: name, args: { request }, decision_use_allowed: false });
+  }
+  const facts = { schema_version: 'payroll-payment-facts.v2' };
+  const pay = await client.callTool({ name: 'labor_draft_pay_statements', arguments: { payment_facts: facts } });
+  assert.deepEqual(pay.structuredContent.args, { payment_facts: facts, statements: [] });
+  const cases = [
+    ['draft_pay_statements', { payment_facts: facts, ledger_path: 'x.csv' }],
+    ['draft_pay_statements', { payment_facts: 'x' }],
+    ['draft_pay_statements', { payment_facts: facts, statements: [1] }],
+    ['draft_pay_statements', { payment_facts: facts, statements: Array.from({ length: 5001 }, () => ({})) }],
+    ['draft_employment_contract', { request, job_id: 'j' }],
+    ['build_onboarding_offboarding_checklist', {}],
+  ];
+  for (const [name, args] of cases) {
+    let result;
+    try { result = await client.callTool({ name: `labor_${name}`, arguments: args }); } catch (error) { result = { isError: true, error: String(error) }; }
+    assert.equal(result.isError, true, `${name} ${Object.keys(args)}`);
+    assert.equal(result.structuredContent?.tool, undefined, 'not forwarded');
+  }
+});
+
+test('draft_pay_statements: pay values never appear in bridge errors; ledger input stays off for its child', async t => {
+  const parent = { PATH: process.env.PATH, LABOR_HR_LEDGER_DIR: '/secret/ledgers', LABOR_HR_MCP_LEDGER_INPUT: 'on' };
+  const client = await open(t, { laborHrDomainClient: fakeClient('ok', parent) });
+  const PII = 'PAY_PII_3456789_KRW';
+  const invalidInputs = [
+    { payment_facts: { pay: PII }, statements: [{ payee_ref: PII }], extra: PII },
+    { payment_facts: PII, statements: [] },
+    { payment_facts: {}, statements: [PII] },
+    { payment_facts: { text: `\udfff${PII}` } },
+  ];
+  for (const args of invalidInputs) {
+    let result;
+    try { result = await client.callTool({ name: 'labor_draft_pay_statements', arguments: args }); } catch (error) { result = { isError: true, error: String(error) }; }
+    assert.equal(result.isError, true);
+    assert.ok(!JSON.stringify(result).includes(PII), `validation error echoes input: ${JSON.stringify(result)}`);
+  }
+  const raw = await client.callTool({ name: 'labor_draft_pay_statements', arguments: { payment_facts: { pay: PII, x: 'FAKE_RAW_ERROR' } } });
+  assert.equal(raw.isError, true);
+  assert.equal(raw.structuredContent.error_code, 'LABOR_HR_DOMAIN_TOOL_ERROR');
+  for (const leaked of [PII, 'RAW_DOMAIN_SECRET', '900101']) assert.ok(!JSON.stringify(raw).includes(leaked), leaked);
+  const probe = (await client.callTool({ name: 'labor_draft_pay_statements', arguments: { payment_facts: { x: 'FAKE_ARGV' } } })).structuredContent;
+  assert.deepEqual(probe.argv, ['ok', '--no-ledger-input']);
+  assert.equal(probe.env.LABOR_HR_MCP_LEDGER_INPUT, 'off');
+  assert.equal('LABOR_HR_LEDGER_DIR' in probe.env, false);
 });
