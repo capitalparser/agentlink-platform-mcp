@@ -1,0 +1,50 @@
+/**
+ * labor_* tools: read-only labor-hr workpapers forwarded to the labor-hr domain server.
+ * Not bridged: extract_payroll_facts (raw ledger input; the child runs with --no-ledger-input) and
+ * build_payroll_facts (needs a job and reviewed facts that exist only in a direct local session).
+ */
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { LABOR_HR_DOMAIN_SPEC, type LaborHrDomainClientLike } from "./bridge.js";
+import { jsonObject, registerStdioDomainTools, type RegisteredStdioTools, type StdioToolDefinition } from "../stdio/tools.js";
+
+const NOTICE =
+  " Results are workpaper drafts for human review with decision_use_allowed=false; legal figures stay pending until a person confirms them." +
+  " Send pseudonymous payee_ref values only, never names or resident registration numbers." +
+  " (결과는 사람 검토용 workpaper 초안이며 decision_use_allowed=false입니다. 성명·주민등록번호 대신 가명 payee_ref만 보내세요.)";
+
+const records = (min: number, max: number, description: string) =>
+  z.array(z.record(z.string(), z.unknown())).min(min).max(max).describe(description);
+
+export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
+  { name: "health", description: "Labor-hr domain server status and registry summary.", shape: {} },
+  { name: "list_labor_hr_workflows", description: "Labor-hr workflows with their status (contract_only or workpaper_draft) and tools.", shape: {} },
+  { name: "get_workflow_contract", description: "Required facts, intake questions and tools for one labor-hr workflow.", shape: {
+    workflow_id: z.string().min(1).max(80),
+  } },
+  { name: "check_payroll_facts", description: "Validate a payroll-payment-facts v1/v2 document, list differences between payments as workpapers and give simple totals.", shape: {
+    document: z.unknown().describe("payroll-payment-facts.v1 or v2 document."),
+  } },
+  { name: "prepare_social_insurance_report", description: "Acquisition, loss or annual remuneration field candidates from reviewed payroll-payment-facts.v2 and user events. Form layout unverified; no premium calculation or filing.", shape: {
+    report_kind: z.enum(["acquisition", "loss", "annual_remuneration"]),
+    payment_facts: jsonObject("payroll-payment-facts.v2 document."),
+    events: records(0, 5000, "Events with payee_ref, event_kind and event_date only.").default([]),
+    report_year: z.number().int().min(2000).max(2100).nullable().default(null),
+  } },
+  { name: "list_external_labor_sources", description: "External labor law sources the user may connect separately (official law.go.kr MCP first). This server never calls them.", shape: {} },
+  { name: "review_pay_components", description: "Per payee-month minimum-wage and premium-pay candidates compared with ledger amounts; differences become workpapers.", shape: {
+    workplace_size: z.enum(["five_or_more", "under_five", "unknown"]),
+    workers: records(1, 5000, "Payee-month rows with pseudonymous payee_ref."),
+    difference_tolerance_krw: z.string().regex(/^(0|[1-9][0-9]{0,4})$/).default("0"),
+  } },
+  { name: "prepare_severance_leave_workpaper", description: "Service period (last_working_day; separation is the next day), average wage period checks, severance and annual leave candidates and differences from paid amounts.", shape: {
+    request: jsonObject("Severance and leave request object."),
+  } },
+  { name: "prepare_labor_audit_workpaper", description: "Severance provision estimate (liquidation basis, not actuarial), unpaid wages and unused leave totals reconciled with ledger balances.", shape: {
+    request: jsonObject("Labor audit request object."),
+  } },
+];
+
+export function registerLaborHrDomainTools(server: McpServer, client: LaborHrDomainClientLike): RegisteredStdioTools {
+  return registerStdioDomainTools(server, client, LABOR_HR_DOMAIN_SPEC, "labor_", NOTICE, LABOR_HR_TOOL_DEFINITIONS);
+}
