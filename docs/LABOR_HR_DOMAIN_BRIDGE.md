@@ -10,6 +10,7 @@
 - 자식이 그 도구를 내놓더라도 브리지 계약에 없으므로 상위 서버에 표시되지 않습니다(테스트로 확인).
 - `build_payroll_facts`도 연결하지 않습니다. 이 도구는 로컬 세션에서 만든 작업 ID와 검토된 사실이 필요하므로 직접 연결된 로컬 세션에서만 씁니다.
 - 자식에게는 `PATH, HOME, LANG, LC_ALL, TZ, TMPDIR, PYTHONPATH`만 전달합니다. `LABOR_HR_LEDGER_DIR`도 전달하지 않습니다.
+- 인자와 별도로 자식 환경에 `LABOR_HR_MCP_LEDGER_INPUT=off`를 항상 넣습니다(부모 값보다 우선). 인자나 환경 중 하나만 지켜져도 자식은 급여대장 입력 도구를 등록하지 않습니다.
 
 ## 도구
 
@@ -20,7 +21,7 @@
 | `labor_health` | `health` | 없음 |
 | `labor_list_labor_hr_workflows` | `list_labor_hr_workflows` | 없음 |
 | `labor_get_workflow_contract` | `get_workflow_contract` | `workflow_id` 1–80자 |
-| `labor_check_payroll_facts` | `check_payroll_facts` | `document` (payroll-payment-facts v1/v2) |
+| `labor_check_payroll_facts` | `check_payroll_facts` | `document` (payroll-payment-facts v1/v2, JSON UTF-8 262,144바이트 이하) |
 | `labor_prepare_social_insurance_report` | `prepare_social_insurance_report` | `report_kind` (`acquisition`·`loss`·`annual_remuneration`), `payment_facts` 객체, 선택 `events` 객체 배열(최대 5000, 기본 `[]`), 선택 nullable `report_year` 2000–2100 |
 | `labor_list_external_labor_sources` | `list_external_labor_sources` | 없음 |
 | `labor_review_pay_components` | `review_pay_components` | `workplace_size` (`five_or_more`·`under_five`·`unknown`), `workers` 객체 배열 1–5000, 선택 `difference_tolerance_krw` (`0`–`99999`, 기본 `"0"`) |

@@ -21,6 +21,8 @@ export const LABOR_HR_DOMAIN_SPEC: StdioDomainSpec<"LABOR_HR"> = {
   // The labor-hr tools return value-free {status: "invalid", code} results instead of raising, so no
   // raw error token is passed through.
   domainErrorCodes: new Set<string>(),
+  // Second switch next to --no-ledger-input: the child also turns ledger input off from its env.
+  fixedChildEnv: { LABOR_HR_MCP_LEDGER_INPUT: "off" },
 };
 
 export type LaborHrDomainStatus = StdioDomainStatus<"LABOR_HR">;
