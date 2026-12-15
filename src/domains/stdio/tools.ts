@@ -1,4 +1,4 @@
-/** Shared read-only tool registration for optional stdio domains (PFV, funds). */
+/** Shared read-only tool registration for optional stdio domains (PFV, funds, labor-hr). */
 import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { z } from "zod";
@@ -54,6 +54,12 @@ export interface StdioToolDefinition {
   name: string;
   description: string;
   shape: z.ZodRawShape;
+  /**
+   * Optional relay: verified only when the child lists the tool with a compatible input schema and
+   * exactly the read-only annotations. A missing or mismatched optional tool stays hidden without
+   * failing the domain.
+   */
+  optional?: boolean;
 }
 
 export interface RegisteredStdioTools {
@@ -75,7 +81,7 @@ export function registerStdioDomainTools<P extends string>(
 ): RegisteredStdioTools {
   const contracts: ToolContract[] = [];
   const handles: RegisteredTool[] = [];
-  for (const { name, description, shape } of definitions) {
+  for (const { name, description, shape, optional } of definitions) {
     const publicName = `${publicPrefix}${name}`;
     const handle = server.registerTool(publicName, {
       description: description + notice, inputSchema: z.object(shape).strict(), annotations: READ_ONLY_ANNOTATIONS,
@@ -91,10 +97,15 @@ export function registerStdioDomainTools<P extends string>(
     contracts.push({
       publicName, domainName: name, expectedAnnotations: READ_ONLY_ANNOTATIONS,
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      ...(optional ? { optional: true } : {}),
     });
   }
   client.setStatusListener((status) => {
-    for (const handle of handles) status.state === "ready" ? handle.enable() : handle.disable();
+    const verified = new Set(status.verified_tool_names);
+    handles.forEach((handle, index) => {
+      const contract = contracts[index];
+      status.state === "ready" && (!contract.optional || verified.has(contract.publicName)) ? handle.enable() : handle.disable();
+    });
   });
   return { contracts, handles };
 }
