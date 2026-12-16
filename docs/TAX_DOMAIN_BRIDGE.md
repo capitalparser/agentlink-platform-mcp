@@ -34,17 +34,22 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 부가세 작업표의 증빙 입력
 
-`tax_prepare_vat_return_worksheet`의 `request.evidence` 항목은 이제 더 엄격하게 읽습니다. 값은 `true`/`false`, 상태 문자열, `{ "status": ... }` 중 하나입니다.
+`tax_prepare_vat_return_worksheet`의 `request.evidence` 항목은 엄격하게 읽습니다. 값은 `true`/`false`, 상태 문자열, `{ "status": ..., "value": ... }`(`value`는 생략 가능) 중 하나입니다.
 
-- 보유로 셉니다: `true`, `"provided"`, `"verified"`, `{ "status": "provided" }`
+- 보유로 셉니다: `true`, `"provided"`, `"verified"`, `{ "status": "provided" }`, `{ "status": "verified", "value": true }`
 - 보유가 아닙니다(자료 요청이 열리고 `ok`가 아님): `"missing"`, `"unverified"`, `"conflict"`, `"unknown"`, `"not_applicable"`, `false`, `null`
-- 입력 오류입니다(`status: "invalid_input"`, `code: "invalid_evidence"`): 숫자(`0`, `1`), 값이 숫자인 상태(`{ "status": "verified", "value": 0 }`), 모르는 문자열(`"yes"` 등)
+- 입력 오류입니다(`status: "invalid_input"`, `code: "invalid_evidence"`):
+  - 숫자(`0`, `1`)와 모르는 문자열(`"yes"` 등)
+  - `value`가 `true`/`false`가 아닌 상태. 숫자(`{ "status": "verified", "value": 0 }`)와 문자열(`{ "status": "provided", "value": "no" }`, `"없음"`, `"파일A"` 등)은 상태와 상관없이 거부됩니다.
+  - 있다는 상태와 없다는 값이 함께 온 항목(`{ "status": "provided", "value": false }`, `{ "status": "verified", "value": false }`)
+
+`value`는 자료가 있는지만 나타내므로 `true`/`false`만 씁니다. 파일 이름이나 건수를 넣지 마세요. 자료가 없으면 `false`나 `"missing"`을 넣고, 아직 모르면 항목을 생략하세요.
 
 결과의 `evidence_status`에 항목별로 어떻게 읽었는지(`state`, `label_ko`)가 붙습니다.
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 main `4bfb369`(Core `agentlink-processing` 0.11.0)의 `tools/list`와 맞춰 두었습니다. 이 커밋은 이전 main(`8c189a6`, Core 0.10.0)과 비교해 25개 도구의 입력 스키마와 annotation이 같고, `build_tax_calendar`·`prepare_vat_return_worksheet`의 설명 문구만 바뀌었습니다. 그래서 도구 계약과 테스트용 가짜 자식 서버는 그대로 두었습니다.
+도구 정의는 세무 도메인 main `9580737`(Core `agentlink-processing` 0.11.2)의 `tools/list`와 맞춰 두었습니다. 이 커밋은 이전 기준(`4bfb369`, Core 0.11.0)과 비교해 25개 도구의 입력 스키마와 annotation이 같고, `prepare_vat_return_worksheet`의 설명 문구(위 증빙 `value` 규칙)만 바뀌었습니다. `4bfb369`도 그 앞 main(`8c189a6`, Core 0.10.0)과 비교해 `build_tax_calendar`·`prepare_vat_return_worksheet`의 설명 문구만 바뀌었습니다. 그래서 도구 계약과 테스트용 가짜 자식 서버는 그대로 두었습니다.
 
 프로토콜에 맞는 `tools/list`에서 선택 도구의 schema·annotation 계약이 다르면 그 도구만 숨기고, 응답 자체가 MCP 프로토콜 검증에 실패하면 tax 도메인 전체를 fail-closed 처리합니다.
 

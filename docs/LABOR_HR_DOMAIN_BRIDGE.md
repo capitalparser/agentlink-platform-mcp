@@ -36,28 +36,28 @@
 
 `document`·`request`·`payment_facts`·`statements` 항목의 내부 스키마는 도메인이 검증하고, 실패하면 값 없이 코드와 경로만 담은 `status: invalid` 결과를 돌려줍니다. 브리지는 최상위 필드와 공용 인수 검사(짝 없는 surrogate, 깊이 20, 262,144바이트, own `__proto__`)만 합니다.
 
-계약은 [`tests/labor-hr/fixtures/domain-tools.bf4dab5.json`](../tests/labor-hr/fixtures/domain-tools.bf4dab5.json)에 기록한 labor-hr main `bf4dab5`의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. 기존 9개 도구와 `build_payroll_facts`의 스키마·annotation은 이전 기록(`2fabb03`)과 같습니다. labor-hr main `70b80f1`(Core 0.9.0), `e3cf0d5`(Core 0.10.0), `3e02e41`(Core 0.11.0), `040805f`(Core 0.11.1)의 `tools/list`도 이 기록과 바이트 단위로 같습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요. `health` 결과에는 `legal_figures_registry` 키가 있고, 브리지는 이 값을 그대로 전달합니다.
+계약은 [`tests/labor-hr/fixtures/domain-tools.bf4dab5.json`](../tests/labor-hr/fixtures/domain-tools.bf4dab5.json)에 기록한 labor-hr main `bf4dab5`의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. 기존 9개 도구와 `build_payroll_facts`의 스키마·annotation은 이전 기록(`2fabb03`)과 같습니다. labor-hr main `70b80f1`(Core 0.9.0), `e3cf0d5`(Core 0.10.0), `3e02e41`(Core 0.11.0), `040805f`(Core 0.11.1), `274a6e6`(Core 0.11.2)의 `tools/list`도 이 기록과 바이트 단위로 같습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요. `health` 결과에는 `legal_figures_registry` 키가 있고, 브리지는 이 값을 그대로 전달합니다.
 
 ## 설치와 설정
 
 실행 Python(`AGENTLINK_LABOR_HR_MCP_COMMAND`)은 Python 3.12입니다. labor-hr main `70b80f1`부터 업무 등록부와 vendor 데이터가 패키지 데이터에 들어 있으므로, 도메인 패키지를 일반(non-editable) 설치해 그대로 실행합니다. 도메인 패키지는 다음에 의존합니다.
 
 - `mcp>=1.30,<2`, `pydantic>=2.7`, `jsonschema>=4.23`
-- Core `agentlink-processing==0.11.1`. [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `7ad7ee8`의 `packages/agentlink-processing`에서 설치합니다. 같은 이름의 다른 패키지는 쓰지 않습니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다.
+- Core `agentlink-processing==0.11.2`. [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `c5dbc8a`의 `packages/agentlink-processing`에서 설치합니다. 같은 이름의 다른 패키지는 쓰지 않습니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다.
 
 ```sh
 python3.12 -m venv /path/to/labor-venv
-git -C /path/to/agentlink-platform-core archive 7ad7ee8 packages/agentlink-processing | tar -xf - -C /path/to/core-src
-git -C /path/to/agentlink-domain-labor-hr archive 040805f services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
+git -C /path/to/agentlink-platform-core archive c5dbc8a packages/agentlink-processing | tar -xf - -C /path/to/core-src
+git -C /path/to/agentlink-domain-labor-hr archive 274a6e6 services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
 /path/to/labor-venv/bin/python -m pip install /path/to/core-src/packages/agentlink-processing
 /path/to/labor-venv/bin/python -m pip install /path/to/labor-src/services/labor-hr-mcp
 ```
 
 이렇게 설치하면 `AGENTLINK_LABOR_HR_MCP_PYTHONPATH`는 설정하지 않습니다. 소스 체크아웃에서 실행하려면 대신 `AGENTLINK_LABOR_HR_MCP_PYTHONPATH`로 `services/labor-hr-mcp/src`를 지정하고, 같은 의존 패키지와 Core를 Python에 설치합니다. Core를 설치하지 않고 PYTHONPATH에 Core의 `packages/agentlink-processing/src`를 경로 구분자(`:`)로 이어 붙여도 됩니다. 이때 Core 의존성 `referencing>=0.37.0`은 Python에 있어야 합니다(`jsonschema`가 함께 설치함).
 
-Core가 없거나 0.11.1보다 옛 버전(예: 0.11.0)이어도 자식은 뜨고 브리지 상태도 `ready`입니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 기본 도구는 그대로 동작합니다. 정지 결과는 오류(`isError`)가 아니라 정상 응답이며, 브리지는 이를 그대로 전달합니다.
+Core가 없거나 0.11.2보다 옛 버전(예: 0.11.1)이어도 자식은 뜨고 브리지 상태도 `ready`입니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 기본 도구는 그대로 동작합니다. 정지 결과는 오류(`isError`)가 아니라 정상 응답이며, 브리지는 이를 그대로 전달합니다.
 
-| 도구 | Core 0.11.1 | Core 없음 | Core 버전 불일치(0.11.1보다 옛 Core, 예: 0.11.0) |
+| 도구 | Core 0.11.2 | Core 없음 | Core 버전 불일치(0.11.2보다 옛 Core, 예: 0.11.1) |
 |---|---|---|---|
 | 기본 도구: `labor_health`, `labor_list_labor_hr_workflows`, `labor_get_workflow_contract`, `labor_list_external_labor_sources` | 동작 | 동작 | 동작 |
 | 법정 숫자를 쓰는 점검 도구(예: `labor_prepare_severance_leave_workpaper`, `labor_build_onboarding_offboarding_checklist`) | 동작 | `stopped`, `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, `legal_figure_stop.stop_reason=core_package_missing` | `stopped`, `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, `legal_figure_stop.stop_reason=core_version_mismatch` |
@@ -67,9 +67,9 @@ Core가 없거나 0.11.1보다 옛 버전(예: 0.11.0)이어도 자식은 뜨고
 
 | 값 | 뜻 | 조치 |
 |---|---|---|
-| `available` | Core 0.11.1이 연결됨 | 없음 |
+| `available` | Core 0.11.2가 연결됨 | 없음 |
 | `unavailable_core_package_missing` | Core가 설치되지 않음 | Core 설치나 PYTHONPATH 확인 |
-| `unavailable_core_version_mismatch` | 설치된 Core가 0.11.1보다 옛 버전(예: 0.11.0)임 | Core를 `7ad7ee8`의 0.11.1로 교체 |
+| `unavailable_core_version_mismatch` | 설치된 Core가 0.11.2보다 옛 버전(예: 0.11.1)임 | Core를 `c5dbc8a`의 0.11.2로 교체 |
 
 법정 숫자를 쓰는 결과에는 사용한 숫자를 정리한 `legal_figures_table_md`가 들어갑니다.
 
@@ -96,7 +96,7 @@ Core 0.10.0부터 점검 결과에는 Core `result-state.v1` 계약의 `result_s
 AGENTLINK_LABOR_HR_MCP_COMMAND=/path/to/venv/bin/python node dist/index.js
 ```
 
-실제 서버 E2E는 `AGENTLINK_LABOR_HR_E2E_PYTHON`(도메인 패키지와 Core 0.11.1을 설치한 Python)을 설정하면 `node --test tests/labor-hr/e2e.test.mjs`로 실행됩니다. 소스 체크아웃으로 실행할 때만 `AGENTLINK_LABOR_HR_E2E_PYTHONPATH`(labor-hr `src`, 필요하면 Core `src`를 이어 붙임)를 함께 설정합니다. 이 테스트는 12개 도구가 모두 표시되는지, `legal_figures_registry=available`, 퇴직금 후보 값과 `legal_figures_table_md`, `result_state`, 체크리스트가 `as_of_date`와 서류 입력이 없을 때 `needs_information`(빈 입력에 서류 이름 포함), `as_of_date`와 서류를 모두 받음으로 넣었을 때 `ok`인지, 선택 도구 3개의 실제 호출 결과(합성 입력)를 확인합니다. 그래서 Core가 없거나 버전이 다른 Python에서는 실패합니다. `AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON`(Core 없음)과 `AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON`(0.11.1보다 옛 Core, 예: 0.11.0)을 지정하면, 위 표대로 점검 도구는 멈추고 기본 도구는 동작하며 health가 맞는 값을 보이는지도 확인합니다. 이런 Python은 Core 없이 도메인 패키지를 `pip install --no-deps`로 설치하고 `mcp`·`pydantic`·`jsonschema`를 따로 설치해 만듭니다. 설정하지 않은 테스트는 건너뜁니다. CI는 Python 자식을 띄우지 않으므로 이 E2E는 로컬에서 실행합니다.
+실제 서버 E2E는 `AGENTLINK_LABOR_HR_E2E_PYTHON`(도메인 패키지와 Core 0.11.2를 설치한 Python)을 설정하면 `node --test tests/labor-hr/e2e.test.mjs`로 실행됩니다. 소스 체크아웃으로 실행할 때만 `AGENTLINK_LABOR_HR_E2E_PYTHONPATH`(labor-hr `src`, 필요하면 Core `src`를 이어 붙임)를 함께 설정합니다. 이 테스트는 12개 도구가 모두 표시되는지, `legal_figures_registry=available`, 퇴직금 후보 값과 `legal_figures_table_md`, `result_state`, 체크리스트가 `as_of_date`와 서류 입력이 없을 때 `needs_information`(빈 입력에 서류 이름 포함), `as_of_date`와 서류를 모두 받음으로 넣었을 때 `ok`인지, 선택 도구 3개의 실제 호출 결과(합성 입력)를 확인합니다. 그래서 Core가 없거나 버전이 다른 Python에서는 실패합니다. `AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON`(Core 없음)과 `AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON`(0.11.2보다 옛 Core, 예: 0.11.1)을 지정하면, 위 표대로 점검 도구는 멈추고 기본 도구는 동작하며 health가 맞는 값을 보이는지도 확인합니다. 이런 Python은 Core 없이 도메인 패키지를 `pip install --no-deps`로 설치하고 `mcp`·`pydantic`·`jsonschema`를 따로 설치해 만듭니다. 설정하지 않은 테스트는 건너뜁니다. CI는 Python 자식을 띄우지 않으므로 이 E2E는 로컬에서 실행합니다.
 
 ## 응답·오류
 

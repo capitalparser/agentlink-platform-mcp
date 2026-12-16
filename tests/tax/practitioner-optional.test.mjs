@@ -187,6 +187,9 @@ test("calendar and worksheet descriptions follow domain-tax 4bfb369 inputs, and 
     const worksheet = tools.find((tool) => tool.name === "tax_prepare_vat_return_worksheet");
     assert.match(worksheet.description, /'missing', 'unverified', 'conflict'/);
     assert.match(worksheet.description, /numbers .* invalid_evidence/);
+    // domain-tax 9580737: value is true/false only; a number or string value, or provided/verified with false, is rejected.
+    assert.match(worksheet.description, /value may only be true or false/);
+    assert.match(worksheet.description, /'provided'\/'verified' with value false, is invalid_evidence/);
 
     for (const answer of [true, false]) {
       calls.length = 0;
