@@ -142,9 +142,9 @@ claude mcp add agentlink-korea \
 
 - **판단하지 않고 후보만 냅니다.** 결과는 사람이 검토할 초안입니다. 세무 적용 여부, PFV 해당 여부, 딜 적정성 같은 결론을 내지 않습니다. 인사노무·PFV·펀드 결과와 일부 세무 결과에는 `decision_use_allowed=false`가 붙습니다. 신고서를 제출하거나 홈택스를 조작하지 않습니다.
 - **법정 숫자는 사람이 확인합니다.** 인사노무 결과의 법정 숫자는 사람이 확인하기 전까지 `legal_figures_status=pending_human_check`로 표시됩니다. 세무 기한도 후보로만 나옵니다.
-- **개인정보와 급여 값을 남기지 않습니다.** 연결 서버는 도구 입력을 로그에 남기거나 저장하지 않습니다(인사노무는 출력도 남기지 않습니다). 인사노무 도메인은 급여대장 원본을 읽는 도구를 연결하지 않으며, 입력에는 성명·주민등록번호 대신 가명 `payee_ref`만 넣습니다. 국가연구개발 인건비 점검(`rnd_review_researcher_payroll`)과 연구비 집행 점검도 가명 ID(`researcher_ref`, `counterparty_ref`)와 숫자만 받습니다. 도메인은 주민등록번호·계좌·전화번호처럼 번호 모양인 값과 `name` 같은 이름 필드를 값을 되풀이하지 않고 거부합니다. 이 서버는 고정된 오류 문구와 거부 종류(`domain_error_code`), 그리고 거부된 칸의 위치(`domain_error_locations`, 예: `/researchers/0/researcher_ref`)만 돌려주고 값은 돌려주지 않습니다. Core 0.11.4부터는 사람·거래처 ID 칸에 넣은 로마자 이름(예: `HONG-GILDONG`)도 `NAME_SHAPED_ID`로 거부합니다(국가연구개발 `researcher_ref`·`counterparty_ref`, PFV `counterparty_ref`와 딜·당사자 ID, 세무 `payee_id`·`recipient_id`). 다만 모양만 보는 검사라 `hongkd01`처럼 짧은 이름에 숫자를 붙인 값은 통과합니다. ID에는 `R-001`처럼 기관 안에서만 뜻이 통하는 코드를 쓰고, ID와 실제 사람의 대조는 기관 안에서 하며 대화에 옮기지 마세요. 다만 임금명세서 초안처럼 결과 자체에 입력 금액이 들어가는 경우가 있으므로, 결과를 어디에 남길지는 쓰는 쪽이 정합니다.
+- **개인정보와 급여 값을 남기지 않습니다.** 연결 서버는 도구 입력을 로그에 남기거나 저장하지 않습니다(인사노무는 출력도 남기지 않습니다). 인사노무 도메인은 급여대장 원본을 읽는 도구를 연결하지 않으며, 입력에는 성명·주민등록번호 대신 가명 `payee_ref`만 넣습니다. 국가연구개발 인건비 점검(`rnd_review_researcher_payroll`)과 연구비 집행 점검도 가명 ID(`researcher_ref`, `counterparty_ref`)와 숫자만 받습니다. 도메인은 주민등록번호·계좌·전화번호처럼 번호 모양인 값과 `name` 같은 이름 필드를 값을 되풀이하지 않고 거부합니다. 이 서버는 고정된 오류 문구와 거부 종류(`domain_error_code`), 그리고 거부된 칸의 위치(`domain_error_locations`, 예: `/researchers/0/researcher_ref`)만 돌려주고 값은 돌려주지 않습니다. 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치는 버리고 코드만 남깁니다. 다만 소문자 snake_case 키(`hong_gildong`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요. Core 0.11.4부터는 사람·거래처 ID 칸에 넣은 로마자 이름(예: `HONG-GILDONG`)도 `NAME_SHAPED_ID`로 거부합니다(국가연구개발 `researcher_ref`·`counterparty_ref`, PFV `counterparty_ref`와 딜·당사자 ID, 세무 `payee_id`·`recipient_id`). 다만 모양만 보는 검사라 `hongkd01`처럼 짧은 이름에 숫자를 붙인 값은 통과합니다. ID에는 `R-001`처럼 기관 안에서만 뜻이 통하는 코드를 쓰고, ID와 실제 사람의 대조는 기관 안에서 하며 대화에 옮기지 마세요. 다만 임금명세서 초안처럼 결과 자체에 입력 금액이 들어가는 경우가 있으므로, 결과를 어디에 남길지는 쓰는 쪽이 정합니다.
 - **합성 데이터로 시험합니다.** README 예시와 이 저장소에 넣는 시험 자료는 합성 데이터만 씁니다. 처음 써 볼 때도 실제 고객·직원 자료 대신 합성 값을 쓰세요.
-- **오류 메시지에 내부 정보를 싣지 않습니다.** 도메인이 실패하면 경로나 오류 원문 대신 고정된 오류 코드만 돌려줍니다.
+- **오류 메시지에 내부 정보를 싣지 않습니다.** 도메인이 실패하면 파일 경로, stderr, 예외 원문 대신 고정된 오류 코드만 돌려줍니다. 예외는 입력 안에서 거부된 칸의 위치(`domain_error_locations`)로, 필드 이름과 배열 번호만 담고 넣은 값은 담지 않습니다.
 
 ## 바뀐 입력 형식 (Core 0.11.4)
 
@@ -165,7 +165,7 @@ claude mcp add agentlink-korea \
 | `py-e545e86321bae63b`(영문 접두어 + 16진 8자 이상) | `R-001-HONG`, `researcher-001`, `P-BANK1` | 숫자 뒤나 앞에 낱말이 붙음 |
 | 영문으로 시작하는 uuid | `2026-001`, `20261201` | 숫자만(PFV 딜 ID) |
 
-거부되면 결과 대신 오류가 나오고, 국가연구개발·PFV 인출 점검은 어느 칸이 문제인지 `domain_error_locations`(예: `{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}`)로 알려 줍니다. PFV 딜 도구는 `pf_deal_invalid` 같은 고정 코드만, 세무는 `invalid_input`만 돌려줍니다. 어느 경우에도 넣은 값은 돌아오지 않습니다. 알려진 한계: Core 0.11.4는 숫자로 시작하는 uuid와, 9자리 이상 숫자가 이어지는 일부 16진 ID(무작위 16진 16자의 약 5%)도 거부합니다. Core 0.11.5에서 고칠 예정입니다.
+거부되면 결과 대신 오류가 나오고, Core 불투명 ID 경계에서 거부된 경우(국가연구개발, 보조금, PFV 인출 점검·월간 모니터링, 펀드, 인사노무)에는 어느 칸이 문제인지 `domain_error_locations`(예: `{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}`)로 알려 줍니다. 형식 오류는 `pf_deal_invalid` 같은 고정 코드만, 세무는 `invalid_input`만 돌려줍니다. 어느 경우에도 넣은 값은 돌아오지 않습니다. 다만 소문자 snake_case 키(`hong_gildong`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요. 알려진 한계: Core 0.11.4는 숫자로 시작하는 uuid와, 9자리 이상 숫자가 이어지는 일부 16진 ID(무작위 16진 16자의 약 5%)도 거부합니다. Core 0.11.5에서 고칠 예정입니다.
 
 **2. PFV 상환 배분에서 트랜치 금액을 비우지 않습니다.**
 

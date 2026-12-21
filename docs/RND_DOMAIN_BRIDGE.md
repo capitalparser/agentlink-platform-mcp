@@ -46,7 +46,7 @@
 
 `rnd_review_researcher_payroll`과 `rnd_precheck_rnd_expense`는 사람과 거래처를 가명 ID(`researcher_ref`, `counterparty_ref`, `case_ref`)와 숫자로만 받습니다. 도메인은 Core 불투명 ID 경계(`opaque-input-boundary.v1`)로 이름 필드, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값을 거부하며, 거부할 때 값을 되풀이하지 않습니다. 이 서버는 그 거부를 고정 문구의 `RND_DOMAIN_TOOL_ERROR`로 바꾸므로, 도메인이 오류 문구에 무엇을 적든 대화(LLM 문맥)로 돌아가지 않습니다. 거부 종류는 `domain_error_code`로 붙습니다. 개인정보 모양 입력이면 `OPAQUE_INPUT_BOUNDARY_VIOLATION`, 형식 오류면 `rnd_expense_precheck_invalid`·`rnd_researcher_payroll_invalid`·`rnd_settlement_review_invalid`·`rnd_equipment_precheck_invalid`·`rnd_workflow_guide_invalid`입니다. 그 밖의 오류 문구는 버립니다.
 
-`OPAQUE_INPUT_BOUNDARY_VIOLATION`에는 어느 칸이 왜 거부됐는지가 `domain_error_locations`로 붙습니다(예: `[{ "path": "/researchers/0/researcher_ref", "reason": "NAME_SHAPED_ID" }]`). 경로의 모든 마디가 영문 소문자 필드 이름이나 배열 번호일 때만 붙이고, 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌아가지 않습니다.
+`OPAQUE_INPUT_BOUNDARY_VIOLATION`에는 어느 칸이 왜 거부됐는지가 `domain_error_locations`로 붙습니다(예: `[{ "path": "/researchers/0/researcher_ref", "reason": "NAME_SHAPED_ID" }]`). 경로의 모든 마디가 영문 소문자 필드 이름이나 배열 번호일 때만 붙이고, 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자 snake_case 키(`hong_gildong`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요.
 
 ### 연구원·거래처 ID 형식
 
