@@ -25,7 +25,11 @@ function documentWithinLimit(value: unknown): boolean {
 const NOTICE =
   " Results are workpaper drafts for human review with decision_use_allowed=false; legal figures stay pending until a person confirms them." +
   " Send pseudonymous payee_ref values only, never names or resident registration numbers." +
-  " (결과는 사람 검토용 workpaper 초안이며 decision_use_allowed=false입니다. 성명·주민등록번호 대신 가명 payee_ref만 보내세요.)";
+  " payee_ref and employee_ref are py- or ee- plus 16 hex characters; since labor-hr 98b842e a reference whose digits" +
+  " hold a resident-registration or phone number (ee-1111111111111111 reads as 111111-1111111) is invalid, with the" +
+  " field path only and never the value." +
+  " (결과는 사람 검토용 workpaper 초안이며 decision_use_allowed=false입니다. 성명·주민등록번호 대신 가명 payee_ref만 보내세요." +
+  " 참조 안의 숫자가 주민등록번호·휴대전화·유선전화 번호로 읽히면 invalid입니다.)";
 
 const records = (min: number, max: number, description: string) =>
   z.array(z.record(z.string(), z.unknown())).min(min).max(max).describe(description);

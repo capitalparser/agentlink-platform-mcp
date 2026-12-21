@@ -12,7 +12,8 @@ const DEAL_IDS =
   " deal_id and party IDs (parties[].party_id, trustee_party_id, provider_party_id, lender_party_ids) take a letter prefix of" +
   " 1-8 letters and a number (DEV-01, BANK-01, SYNPF-001, PF-2026-001) or a random token; digits only (2026-001), a" +
   " multi-part prefix (KB-PF-2026-001) or letters only (LENDER-A, HANGANG-CNT) are rejected with the fixed code only." +
-  " Never put names in IDs: the check is by shape, so a short name plus digits still passes.";
+  " Since funds-pfv 1eff285 (Core 0.11.5) a name plus digits (GILDONG7, hongkd01) is rejected too. Never put names in IDs:" +
+  " the check is by shape, so a surname plus a number (KIM01) still passes.";
 
 const searchShape = {
   query: text(200, 1).describe("Space-separated words; every word must appear in the source."),

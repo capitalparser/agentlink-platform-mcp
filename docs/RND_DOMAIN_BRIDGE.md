@@ -46,19 +46,19 @@
 
 `rnd_review_researcher_payroll`과 `rnd_precheck_rnd_expense`는 사람과 거래처를 가명 ID(`researcher_ref`, `counterparty_ref`, `case_ref`)와 숫자로만 받습니다. 도메인은 Core 불투명 ID 경계(`opaque-input-boundary.v1`)로 이름 필드, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값을 거부하며, 거부할 때 값을 되풀이하지 않습니다. 이 서버는 그 거부를 고정 문구의 `RND_DOMAIN_TOOL_ERROR`로 바꾸므로, 도메인이 오류 문구에 무엇을 적든 대화(LLM 문맥)로 돌아가지 않습니다. 거부 종류는 `domain_error_code`로 붙습니다. 개인정보 모양 입력이면 `OPAQUE_INPUT_BOUNDARY_VIOLATION`, 형식 오류면 `rnd_expense_precheck_invalid`·`rnd_researcher_payroll_invalid`·`rnd_settlement_review_invalid`·`rnd_equipment_precheck_invalid`·`rnd_workflow_guide_invalid`입니다. 그 밖의 오류 문구는 버립니다.
 
-`OPAQUE_INPUT_BOUNDARY_VIOLATION`에는 어느 칸이 왜 거부됐는지가 `domain_error_locations`로 붙습니다(예: `[{ "path": "/researchers/0/researcher_ref", "reason": "NAME_SHAPED_ID" }]`). 경로의 모든 마디가 영문 소문자 필드 이름이나 배열 번호일 때만 붙이고, 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자 snake_case 키(`hong_gildong`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요.
+`OPAQUE_INPUT_BOUNDARY_VIOLATION`에는 어느 칸이 왜 거부됐는지가 `domain_error_locations`로 붙습니다(예: `[{ "path": "/researchers/0/researcher_ref", "reason": "NAME_SHAPED_ID" }]`). 경로의 모든 마디가 영문 소문자 필드 이름이나 배열 번호일 때만 붙이고, 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요.
 
 ### 연구원·거래처 ID 형식
 
-domain-rnd `f4e3542`(Core 0.11.4)부터 `researcher_ref`와 `counterparty_ref`는 엄격 ID 칸입니다. 받는 모양과 거부하는 모양은 다음과 같습니다.
+domain-rnd `f4e3542`(Core 0.11.4)부터 `researcher_ref`와 `counterparty_ref`는 엄격 ID 칸입니다. domain-rnd `3b8ea06`(Core 0.11.5)부터는 이 칸이 구조가 아니라 "이름으로 읽히는지"를 봅니다. 그래서 0.11.4가 거부하던 낱말 접두어 코드(`researcher-001`, `ext-expert-3`, `LG-ELEC-01`)는 이제 받고, 0.11.4가 통과시키던 이름 + 숫자(`GILDONG7`, `hongkd01`)는 거부합니다. 지금 받는 모양과 거부하는 모양은 다음과 같습니다.
 
-| 받음 | 거부(`NAME_SHAPED_ID`) |
+| 받음 | 거부(`NAME_SHAPED_ID`, 값은 오류에 나오지 않음) |
 |---|---|
-| 영문 접두어 1~8자 + 숫자로 시작하는 부분: `R-001`, `R001`, `EMP-0001`, `V-0007`, `CP-2026-0001` | 로마자 이름: `HONG-GILDONG`, `kim_cheolsu` |
-| 영문 접두어 + 16진 8자 이상: `py-e545e86321bae63b` | 숫자 뒤에 낱말: `R-001-HONG` |
-| 영문으로 시작하는 uuid | 접두어가 낱말인 코드: `researcher-001`, `ext-expert-3`, `LG-ELEC-01` |
+| 영문 접두어 + 선택 구분자(`-` `_` `.` `:`) + 숫자가 든 부분: `R-001`, `R001`, `EMP-0001`, `V-0007`, `CP-2026-0001`, `researcher-001`, `ext-expert-3`, `LG-ELEC-01` | 로마자 이름: `HONG-GILDONG`, `kim_cheolsu`, `HongGildong` |
+| 접두어 + 구분자 + 16진 8자 이상(`py-e545e86321bae63b`), uuid(숫자로 시작해도 받음) | 이름 + 숫자: `GILDONG7`, `hongkd01`, `kim-1-bae` |
+| | 숫자 뒤의 이름 `R-001-HONG`, 다른 낱말 뒤의 성 `emp-kim-01`·`vendor-park-2`, 한국어 음절처럼 읽히는 회사 이름 `CPTY_SAMSUNG_01`·`HANA-BANK` |
 
-모양만 보는 검사라서 `hongkd01`처럼 짧은 이름에 숫자를 붙인 값은 여전히 통과합니다. ID에는 `R-001`처럼 기관 안에서만 뜻이 통하는 코드를 쓰세요. Core 0.11.4에는 접두어+16진 16자 참조의 약 5%(9자리 이상 숫자가 이어지는 경우)를 잘못 거부하는 알려진 한계가 있고, Core 0.11.5에서 고칠 예정입니다. 입력과 출력은 로그에 남기지 않습니다. 결과에는 가명 ID와 금액만 들어 있으므로, ID와 실제 사람의 대조는 기관 안 급여대장에서 하고 대화에 옮기지 마세요. 이 동작은 `tests/rnd/bridge.test.mjs`(R9 값을 되풀이하는 가짜 도메인, R10 위치 전달과 호출자 키 경로 버림)와 `tests/rnd/e2e.test.mjs`(실제 도메인에 주민등록번호 모양 ID, 이름 필드, 로마자 이름 ID를 넣어 봄)로 확인합니다.
+모양만 보는 검사라서 성만 붙인 번호(`KIM01`), 이니셜(`hkd01`), 한국어 음절로 읽히지 않는 회사 이름(`HYUNDAI-01`, `KAKAO-01`, `LG-ELEC-01`)은 통과합니다. 이런 값도 넣지 말고 `R-001`처럼 기관 안에서만 뜻이 통하는 번호를 쓰세요. Core 0.11.4가 접두어 + 16진 16자 참조의 약 5%를 잘못 거부하던 한계는 0.11.5에서 약 3%로 줄었습니다(숫자 10자리 이상이 이어지는 무작위 16진은 계좌번호와 모양으로 구별할 수 없어 여전히 거부). 거부를 피해야 하면 16진 32자 이상이나 uuid를 쓰세요. 입력과 출력은 로그에 남기지 않습니다. 결과에는 가명 ID와 금액만 들어 있으므로, ID와 실제 사람의 대조는 기관 안 급여대장에서 하고 대화에 옮기지 마세요. 이 동작은 `tests/rnd/bridge.test.mjs`(R9 값을 되풀이하는 가짜 도메인, R10 위치 전달과 호출자 키 경로 버림)와 `tests/rnd/e2e.test.mjs`(실제 도메인에 주민등록번호 모양 ID, 이름 필드, 로마자 이름 ID를 넣어 봄)로 확인합니다.
 
 `request`의 필드 규칙(연구개발 비목 코드 12개, 다년 과제는 연차마다 한 번 호출 등)은 도메인 리포가 검증합니다. 브리지는 객체 여부, 잘못된 UTF-16, 중첩 깊이 20, 인수 크기 256 KiB만 먼저 거부합니다. 정산 요청은 비용 행이 최대 200개라 보조금 브리지(64 KiB)보다 크게 잡았습니다.
 
@@ -66,7 +66,7 @@ domain-rnd `f4e3542`(Core 0.11.4)부터 `researcher_ref`와 `counterparty_ref`�
 
 연결 시 `tools/list`로 위 13개 필수 도메인 도구가 모두 있고 입력 스키마가 호환되는지 확인합니다. 네 계산 도구는 annotation(`readOnlyHint:true`, `destructiveHint:false`, `idempotentHint:true`, `openWorldHint:false`)도 일치해야 합니다. 하나라도 빠지거나 맞지 않으면 `RND_DOMAIN_TOOL_MISSING` 또는 `RND_DOMAIN_SCHEMA_MISMATCH`로 표시하고 모든 `rnd_` 도구를 비활성으로 둡니다. 따라서 자식은 정산 검토·장비 사전점검·연구비 집행 사전점검·인건비 점검 도구가 모두 있는 `agentlink-domain-rnd`(main `bd75ea8` 이상)여야 합니다. 계산 도구가 두 개뿐인 이전 버전은 연결되지 않습니다.
 
-`rnd_get_workflow_guide`는 선택 도구입니다. 자식 `tools/list`에 같은 이름으로 있고 입력 스키마가 호환되며 annotation이 위 읽기 전용 값과 같을 때만 보입니다. 없으면 이 도구만 숨기고 나머지 13개는 그대로 씁니다. 검증한 기준은 domain-rnd main `f4e3542`(Core `agentlink-processing` 0.11.4, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `7311df5`)이고, 이때 14개 도구가 모두 보입니다.
+`rnd_get_workflow_guide`는 선택 도구입니다. 자식 `tools/list`에 같은 이름으로 있고 입력 스키마가 호환되며 annotation이 위 읽기 전용 값과 같을 때만 보입니다. 없으면 이 도구만 숨기고 나머지 13개는 그대로 씁니다. 이 도구는 domain-rnd main `f4e3542`부터 있습니다. 지금 검증한 기준은 domain-rnd main `3b8ea06`(Core `agentlink-processing` 0.11.5, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `ab9e2ec`)이고, 이때 14개 도구가 모두 보입니다. `3b8ea06`의 `tools/list` 입력 스키마와 annotation은 브리지 계약과 맞습니다(실제 자식으로 확인).
 
 ## 설정
 
@@ -104,7 +104,13 @@ domain-rnd `f4e3542`(Core 0.11.4)부터 달라진 점은 다음과 같습니다.
 - `researcher_ref`·`counterparty_ref` 엄격 ID(위 '연구원·거래처 ID 형식').
 - `rnd_get_workflow_guide` 추가(위 '일상 실무 흐름').
 
+domain-rnd `3b8ea06`(Core 0.11.5)부터 달라진 점은 다음과 같습니다.
+
+- `researcher_ref`·`counterparty_ref`: 낱말 접두어 + 번호는 받고 이름 + 숫자는 거부(위 '연구원·거래처 ID 형식').
+- `rnd_precheck_equipment_purchase`: 늘어난 완료 기한에 기대고 그 근거가 `verified`이면 검토할 점(`review_point_count`)이 1건 붙고 '사람 확인 필요'에 `completion_deadline` 줄이 생깁니다. 상태는 `ok`일 수 있지만 사람이 근거를 확인해야 한다는 표시입니다.
+- 결과가 `ok`일 때 `result_state.next_action_ko`는 Core 문장("결과를 원문·증빙과 대조하세요. 이 결과는 판정이 아닙니다.")입니다.
+
 ## 시험
 
 - `tests/rnd/bridge.test.mjs`: 옵트인, 설정 파싱, 가짜 stdio 자식 발견·전달, 도구 누락 시 비활성, 자식 불가 시 세무 유지, 인수 거부, 오류 위치 전달(R10), 업무 안내가 없는 옛 자식(R11), 업무 안내 설명과 전달(R12), 엄격 ID 안내(R13)
-- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(main `f4e3542` 이상)와 Core 0.11.4를 설치한 Python을 지정하면 실제 자식으로 14개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름 ID(`NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지도 봅니다. 지정하지 않으면 건너뜁니다.
+- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(main `3b8ea06` 이상)와 Core 0.11.5를 설치한 Python을 지정하면 실제 자식으로 14개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름·이름 + 숫자 ID(`HONG-GILDONG`, `GILDONG7`, `hongkd01`: `NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되고 낱말 접두어 ID(`researcher-001`)는 통과하는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지도 봅니다. 지정하지 않으면 건너뜁니다.

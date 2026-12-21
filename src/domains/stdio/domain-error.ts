@@ -5,7 +5,7 @@
  * snake_case field name, an array index or a "#keyN" placeholder. Paths with any other
  * segment (caller-chosen keys such as "HONG-GILDONG" or "홍길동") or any unknown location
  * code make the whole list drop and only the bare code is returned. Rejected values are
- * never part of the text. A lowercase snake_case key ("hong_gildong") still looks like a
+ * never part of the text. A lowercase key ("hong_gildong", "gildong7") still looks like a
  * field name and is passed; that residual matches the opaque-ID limit documented for Core.
  */
 
@@ -26,7 +26,8 @@ const SEGMENT = /^(?:[a-z][a-z0-9_]{0,63}|[0-9]{1,6}|#key[0-9]{1,6})$/;
 const REASONS: ReadonlySet<string> = new Set([
   "FORBIDDEN_FIELD", "INVALID_OPAQUE_ID", "KEY_NOT_IDENTIFIER", "LONG_DIGIT_RUN_PATTERN", "LONG_NUMBER_VALUE",
   "NON_STRING_KEY", "NUMERIC_FIELD_NOT_DECIMAL", "PAYLOAD_TOO_DEEP", "PAYLOAD_TOO_LARGE", "STRING_TOO_LONG",
-  // Core 0.11.4 strict ID fields: a person or counterparty ID shaped like a romanised name or a bare word.
+  // Core 0.11.4 strict ID fields: a person or counterparty ID shaped like a romanised name or a bare word
+  // (Core 0.11.5 also reads a name plus digits, such as GILDONG7, and words in romanised Korean syllables, such as SAMSUNG-01).
   "NAME_SHAPED_ID",
   // Value-pattern codes: they name the kind of value found, never the value itself.
   "RESIDENT_REGISTRATION_NUMBER_PATTERN", "BUSINESS_REGISTRATION_NUMBER_PATTERN", "PHONE_NUMBER_PATTERN",

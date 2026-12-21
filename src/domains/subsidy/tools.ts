@@ -86,7 +86,10 @@ export interface RegisteredSubsidyTools {
   handles: RegisteredTool[];
 }
 
-/** agentlink-domain-subsidy main 55d0095 (0.2.0, Core 0.11.4) stdio tools, all required (same tools/list schemas as b7624a3). */
+// Core 0.11.5 catalog list tools (subsidy 43cf0a8): an empty result list is not proof that nothing exists.
+const EMPTY_LIST = " An empty list means nothing matched in the bundled catalog, not that no such source or rule exists.";
+
+/** agentlink-domain-subsidy main 43cf0a8 (0.2.0, Core 0.11.5) stdio tools, all required (same tools/list schemas as b7624a3 apart from the schema titles of six list tools). */
 export const SUBSIDY_DOMAIN_TOOLS = [
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
   "get_source_evidence", "list_review_tasks", "query_edition_history", "get_workflow_guide", "check_workflow_readiness",
@@ -131,20 +134,20 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
   };
 
   reg("status", "Show the subsidy catalog snapshot status and available domain tools." + DAILY_FLOW, {});
-  reg("search_sources", "Search subsidy source catalog metadata; topic and funding labels are routing hints, not legal applicability.", {
+  reg("search_sources", "Search subsidy source catalog metadata; topic and funding labels are routing hints, not legal applicability." + EMPTY_LIST, {
     query: text(500).optional(), filters: nullable(rejectOwnProtoKey(z.record(recordKey, text(200)))), limit: limit(100),
   });
   reg("get_source", "Get one subsidy catalog source record or its external-owner reference.", { source_id: text(200, 1) });
-  reg("list_programs", "List subsidy program groupings from explicit legacy IDs; groupings remain unverified.", { limit: limit(500) });
-  reg("list_review_queue", "List subsidy sources awaiting identity or owner review.", { limit: limit(500), offset });
+  reg("list_programs", "List subsidy program groupings from explicit legacy IDs; groupings remain unverified." + EMPTY_LIST, { limit: limit(500) });
+  reg("list_review_queue", "List subsidy sources awaiting identity or owner review." + EMPTY_LIST, { limit: limit(500), offset });
   reg("get_rule", "Get one subsidy rule card with its source evidence; all cards remain blocked for decision use.", { card_id: text(200, 1) });
-  reg("search_rules", "Search subsidy rule cards; all cards remain blocked for decision use.", {
+  reg("search_rules", "Search subsidy rule cards; all cards remain blocked for decision use." + EMPTY_LIST, {
     query: text(500).optional(), limit: limit(100),
   });
-  reg("get_source_evidence", "Get hash-bound official article excerpts for one subsidy source.", {
+  reg("get_source_evidence", "Get hash-bound official article excerpts for one subsidy source." + EMPTY_LIST, {
     source_id: text(200, 1), limit: limit(200),
   });
-  reg("list_review_tasks", "List open subsidy review tasks (legal, rights, applicability).", {
+  reg("list_review_tasks", "List open subsidy review tasks (legal, rights, applicability)." + EMPTY_LIST, {
     status: nullable(text(80)), kind: nullable(text(80)), limit: limit(500), offset,
   });
   reg("query_edition_history",
@@ -194,6 +197,10 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "Counterparties and people are opaque IDs only; names, registration, phone, account or card numbers are rejected " +
     "without echoing them; the bridge error then carries domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION and, " +
     "when every path segment is a plain field name or index, domain_error_locations (path and reason, never the value). " +
+    "case.counterparty_ref is a strict ID (subsidy 43cf0a8 and later): a short letter prefix and a number (V-017, V-1, " +
+    "VENDOR-001, CP-0001) passes, while a romanised name, a name plus digits, or a company name that reads as romanised " +
+    "Korean syllables (HONG-GILDONG, GILDONG7, SAMSUNG-01, HANA-BANK) is rejected with reason NAME_SHAPED_ID. Company " +
+    "names are not recognised as such (HYUNDAI-01 or KAKAO-01 passes), so never put company names in IDs; use CP-0001. " +
     "It does not decide allowability or " +
     "prior-approval need.",
     { request });

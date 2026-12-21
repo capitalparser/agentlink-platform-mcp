@@ -14,7 +14,7 @@ import { registerFundsDomainTools } from '../../dist/domains/funds/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.1791b28.json', import.meta.url), 'utf8')).domains;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.1eff285.json', import.meta.url), 'utf8')).domains;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const PFV = ['status', 'get_workflow_guide', 'check_pf_deal_completeness', 'compute_pf_deal_metrics', 'build_repayment_waterfall',
   'review_pf_structure', 'check_pfv_requirement_inputs', 'precheck_loan_drawdown', 'build_project_monitoring_pack',
@@ -65,7 +65,7 @@ async function open(t, options) {
 }
 const bridgeStatus = async (client, args = {}) => (await client.callTool({ name: 'agentlink_bridge_status', arguments: args })).structuredContent;
 
-test('contracts match the recorded agentlink-domain-funds-pfv 1791b28 tools/list schemas and annotations', () => {
+test('contracts match the recorded agentlink-domain-funds-pfv 1eff285 tools/list schemas and annotations', () => {
   for (const [key, spec] of Object.entries(DOMAINS)) {
     const { contracts } = spec.register(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
     assert.deepEqual(contracts.map((c) => c.domainName), spec.names);

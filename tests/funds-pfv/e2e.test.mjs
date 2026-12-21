@@ -83,8 +83,9 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   assert.equal(blank.structuredContent.result_state.state, 'needs_information');
   assert.ok(blank.structuredContent.result_state.information_requests.length > 0);
   // counterparty_ref is a strict ID field: letters glued to the number (P-BANK1) or a romanised name is NAME_SHAPED_ID.
+  // funds-pfv 1eff285 (Core 0.11.5) also refuses a romanised name plus digits (GILDONG7, hongkd01).
   // The bridge passes the field location and never the value.
-  for (const named of ['P-BANK1', 'HONG-GILDONG']) {
+  for (const named of ['P-BANK1', 'HONG-GILDONG', 'GILDONG7', 'hongkd01']) {
     const rejected = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: {
       schema_version: 'pfv-loan-drawdown-precheck-input.v1', as_of_date: '2026-12-15',
       case: { case_ref: 'SYN-DD-00', category_id: 'construction', amount_krw: 1, occurred_on: '2026-12-20', counterparty_ref: named },

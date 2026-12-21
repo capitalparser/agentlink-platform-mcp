@@ -15,7 +15,7 @@ import { registerSubsidyDomainTools, SUBSIDY_DOMAIN_TOOLS } from '../../dist/dom
 import { memoryDomainClient, genericContracts } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.55d0095.json', import.meta.url), 'utf8')).tools;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.43cf0a8.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const SUBSIDY = [...SUBSIDY_DOMAIN_TOOLS];
 const CATALOG = ['status', 'search_sources', 'get_source', 'list_programs', 'list_review_queue', 'get_rule', 'search_rules',
@@ -95,7 +95,7 @@ const recorder = () => {
   return { calls, callTool: async (name, args) => { calls.push([name, args]); return {}; } };
 };
 
-test('C1: contracts match the recorded agentlink-domain-subsidy 55d0095 tools/list', () => {
+test('C1: contracts match the recorded agentlink-domain-subsidy 43cf0a8 tools/list', () => {
   assert.deepEqual(DOMAIN_CONTRACTS.map((c) => c.domainName), SUBSIDY);
   assert.deepEqual(RECORDED.map((tool) => tool.name).sort(), [...SUBSIDY].sort());
   for (const contract of DOMAIN_CONTRACTS) {
@@ -167,6 +167,14 @@ test('T1b: descriptions carry the day-to-day work flow and never present empty o
     assert.match(describe(name), /not 'no exception'/, name);
   }
   assert.match(describe('check_workflow_readiness'), /submission_ready is always false/);
+  // subsidy 43cf0a8 (Core 0.11.5): counterparty_ref is a strict ID that also refuses company names read as Korean syllables,
+  // and an empty catalog list is not proof that nothing exists.
+  assert.match(describe('precheck_subsidy_expense'), /NAME_SHAPED_ID/);
+  assert.match(describe('precheck_subsidy_expense'), /SAMSUNG-01, HANA-BANK/);
+  assert.match(describe('precheck_subsidy_expense'), /HYUNDAI-01 or KAKAO-01 passes/);
+  for (const name of ['search_sources', 'list_programs', 'list_review_queue', 'search_rules', 'get_source_evidence', 'list_review_tasks']) {
+    assert.match(describe(name), /An empty list means nothing matched in the bundled catalog/, name);
+  }
   assert.match(describe('query_edition_history'), /no_records_in_bundled_scope/);
 });
 
