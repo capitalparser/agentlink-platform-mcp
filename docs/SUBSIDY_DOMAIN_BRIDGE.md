@@ -22,7 +22,7 @@
 ### 결과 읽기: "문제 없음"이 아닌 경우
 
 - `subsidy_precheck_subsidy_expense`: `result_state`(`ok`·`needs_information`·`stopped`)를 먼저 봅니다. 빈 입력이나 멈춘 점검이 있으면 `ok`가 아닙니다.
-- `subsidy_reconcile_workflow_finances`·`subsidy_review_settlement_finances`: `result_state`가 없습니다. `report_status`를 먼저 봅니다. 집행 내역을 하나도 넣지 않으면 `population_empty`, `population_state`를 `partial`이나 `unknown`으로 보고하면 `population_incomplete`입니다. 둘 다 기간 일부만 본 결과이므로 "예외 없음"으로 읽으면 안 됩니다. 예외가 0건이어도 넣은 숫자끼리 차이가 없다는 뜻일 뿐, 증빙 내용·승인·비용 인정을 확인한 것은 아닙니다.
+- `subsidy_reconcile_workflow_finances`·`subsidy_review_settlement_finances`: `result_state`가 없습니다. `report_status`를 먼저 봅니다. 넣은 목록 중 하나라도 0행이면 `population_empty`입니다. 대조는 `budgets`·`expenses`·`supporting_amounts`를 보고, 정산은 `current`의 `budgets`·`expenses`를 봅니다. 어느 목록이 비었는지는 예외 작업표의 `empty_collections`에 나옵니다. 그래서 집행이 있어도 `supporting_amounts`가 비어 있으면 대조 결과는 `population_empty`입니다. `population_state`를 `partial`이나 `unknown`으로 보고하면 `population_incomplete`입니다. 둘 다 기간 일부만 본 결과이므로 "예외 없음"으로 읽으면 안 됩니다. 예외가 0건이어도 넣은 숫자끼리 차이가 없다는 뜻일 뿐, 증빙 내용·승인·비용 인정을 확인한 것은 아닙니다.
 - `subsidy_check_workflow_readiness`: 보고하지 않은 항목은 `unknown`으로 셉니다. 아무것도 보고하지 않으면 `follow_up_needed`입니다. 모두 `provided`라고 보고해도(`all_items_reported_present`) 호출한 쪽의 말을 되풀이할 뿐이며 `submission_ready`는 항상 `false`입니다.
 - `subsidy_query_edition_history`: `no_records_in_bundled_scope`는 번들에 든 범위에서 찾지 못했다는 뜻이고, 그런 지침이 없다는 뜻이 아닙니다. 어느 판이 적용되는지(`selected_governing_edition`)는 고르지 않습니다.
 - 모든 결과는 `decision_use_allowed=false`입니다. 자격, 비용 인정, 사전 승인 필요 여부, 기한, 제출 가능 여부를 판단하지 않습니다.
@@ -111,7 +111,7 @@ node dist/index.js
 | 도메인 오류 | 브리지 응답 |
 |---|---|
 | `workflow_invalid`, `workflow_evidence_invalid`, `workflow_finance_invalid`, `settlement_review_invalid`, `subsidy_expense_precheck_invalid`, `domain_rule_pack_unknown_rule` | `domain_error_code`에 그 코드 |
-| Core 불투명 ID 거부 `OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID` | `domain_error_code: "OPAQUE_INPUT_BOUNDARY_VIOLATION"`와 `domain_error_locations: [{ "path": "/case/counterparty_ref", "reason": "INVALID_OPAQUE_ID" }]` |
+| Core 불투명 ID 거부 `OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID` | `domain_error_code: "OPAQUE_INPUT_BOUNDARY_VIOLATION"`와 `domain_error_locations: [{ "path": "/case/counterparty_ref", "reason": "INVALID_OPAQUE_ID" }]`. `reason`은 Core의 고정 사유 코드입니다. 일반 필드에 개인정보 모양 값을 넣으면 `RESIDENT_REGISTRATION_NUMBER_PATTERN`, `BUSINESS_REGISTRATION_NUMBER_PATTERN`, `PHONE_NUMBER_PATTERN`, `EMAIL_ADDRESS_PATTERN`, `CARD_NUMBER_PATTERN` 중 하나가 나옵니다(예: `/execution_facts/stage`의 `PHONE_NUMBER_PATTERN`). 값의 종류만 알려 주고 값은 담지 않습니다 |
 | 위 거부인데 경로에 소문자 snake_case 필드 이름·배열 번호·`#key2` 같은 자리표시가 아닌 조각이 있음(예: `/HONG-GILDONG/ref`) | `domain_error_code`만, 위치는 뺌 |
 | 입력 값을 되풀이할 수 있는 문구(`source_catalog_unknown_source:<id>`, 자유 문장 오류) | 고정 문구만 |
 
@@ -122,4 +122,4 @@ node dist/index.js
 ## 시험
 
 - `tests/subsidy/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인과 설정, 가짜 stdio 자식으로 발견·전달, 도구 누락(예전 도메인 포함) 시 비활성, 인수 거부, 개인정보 값을 되풀이하는 도메인 오류의 차단, 자식 환경 변수 제한, 재연결·제한시간
-- `tests/subsidy/e2e.test.mjs`: `AGENTLINK_SUBSIDY_E2E_PYTHON`에 `agentlink-domain-subsidy[mcp]`와 Core 0.11.3을 설치한 Python을 지정하면 실제 자식으로 16개 도구 연결, 업무 안내와 준비 대조, 빈 지출 점검(`needs_information`), 집행 0건 대조·정산(`population_empty`), 점검 보고서, 개정 이력 요약과 0건, 잘못된 입력의 `domain_error_code`, 주민등록번호 모양 거래처 ID 거부의 위치(`/case/counterparty_ref`)와 값 미노출, 개인정보를 키로 넣은 경우 키 미노출을 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/subsidy/e2e.test.mjs`: `AGENTLINK_SUBSIDY_E2E_PYTHON`에 `agentlink-domain-subsidy[mcp]`와 Core 0.11.3을 설치한 Python을 지정하면 실제 자식으로 16개 도구 연결, 업무 안내와 준비 대조, 빈 지출 점검(`needs_information`), 집행 0건 대조·정산(`population_empty`), 점검 보고서, 개정 이력 요약과 0건, 잘못된 입력의 `domain_error_code`, 주민등록번호 모양 거래처 ID 거부의 위치(`/case/counterparty_ref`)와 값 미노출, 일반 필드의 전화번호 모양 값 거부 위치(`PHONE_NUMBER_PATTERN`), 집행이 있어도 보조 금액 목록이 비면 `population_empty`, 개인정보를 키로 넣은 경우 키 미노출을 확인합니다. 지정하지 않으면 건너뜁니다.

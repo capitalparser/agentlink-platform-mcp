@@ -155,6 +155,8 @@ test('T1b: descriptions carry the day-to-day work flow and never present empty o
   assert.match(describe('reconcile_workflow_finances'), /population_empty/);
   for (const name of ['reconcile_workflow_finances', 'review_settlement_finances']) {
     assert.match(describe(name), /population_incomplete/, name);
+    assert.match(describe(name), /empty_collections/, name);
+    assert.doesNotMatch(describe(name), /no expenses (were )?supplied/, name);
     assert.match(describe(name), /not 'no exception'/, name);
   }
   assert.match(describe('check_workflow_readiness'), /submission_ready is always false/);
@@ -288,6 +290,10 @@ test('T2e: value-free domain errors keep code and safe paths; echoed values and 
     ['FAKE_TOKEN', { ...base, domain_error_code: 'workflow_finance_invalid' }],
     ['FAKE_OPAQUE_SAFE', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
       { path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }, { path: '/#key2', reason: 'KEY_NOT_IDENTIFIER' }] }],
+    ['FAKE_OPAQUE_PATTERNS', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
+      { path: '/case/note', reason: 'RESIDENT_REGISTRATION_NUMBER_PATTERN' }, { path: '/execution_facts/stage', reason: 'PHONE_NUMBER_PATTERN' },
+      { path: '/a/0', reason: 'BUSINESS_REGISTRATION_NUMBER_PATTERN' }, { path: '/a/1', reason: 'EMAIL_ADDRESS_PATTERN' },
+      { path: '/a/2', reason: 'CARD_NUMBER_PATTERN' }] }],
     ['FAKE_OPAQUE_KEY', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' }],
     ['FAKE_OPAQUE_FORGED', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' }],
     ['FAKE_ECHO_TOKEN', base],
