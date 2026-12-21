@@ -64,7 +64,7 @@ test('R3: stdio child passes discovery; rnd_ tools are exposed with annotations 
   }
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.rnd.state, 'ready');
-  assert.equal(status.rnd.verified_tool_count, 13);
+  assert.equal(status.rnd.verified_tool_count, 14);
   const request = { schema_version: 'rnd-settlement-review-input.v1', workflow_id: 'rnd.recipient.settlement' };
   const result = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request } });
   assert.notEqual(result.isError, true);
@@ -158,13 +158,69 @@ test('R10: rejections carry an allowlisted domain_error_code so a personal-data 
   const client = await open(t, { rndDomainClient: rnd });
   const opaque = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_OPAQUE' } } });
   assert.equal(opaque.isError, true);
+  // Field-name locations are passed on without the rejected value, so the caller knows which ID to fix.
   assert.deepEqual(opaque.structuredContent, { schema_version: 'rnd-bridge-error.v1', error_code: 'RND_DOMAIN_TOOL_ERROR',
-    message: 'R&D domain tool reported an error.', domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' });
-  // The path after the code is caller-chosen keys and is not passed on.
-  assert.ok(!JSON.stringify(opaque).includes('researcher_ref'));
+    message: 'R&D domain tool reported an error.', domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION',
+    domain_error_locations: [{ path: '/researchers/0/researcher_ref', reason: 'INVALID_OPAQUE_ID' }] });
+  // Core 0.11.4 strict ID fields: a romanised name as researcher_ref is NAME_SHAPED_ID (domain-rnd f4e3542).
+  const named = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_NAME_SHAPED' } } });
+  assert.deepEqual(named.structuredContent.domain_error_locations, [{ path: '/researchers/0/researcher_ref', reason: 'NAME_SHAPED_ID' }]);
+  // A path through a caller-chosen key may itself be a name: every location drops and only the code is left.
+  const callerKey = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_CALLER_KEY' } } });
+  assert.equal(callerKey.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  assert.equal('domain_error_locations' in callerKey.structuredContent, false);
+  assert.ok(!JSON.stringify(callerKey).includes('HONG'));
   const invalid = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_INVALID' } } });
   assert.equal(invalid.structuredContent.domain_error_code, 'rnd_researcher_payroll_invalid');
   const echoed = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_PII', ref: '900101-1234567' } } });
   assert.equal('domain_error_code' in echoed.structuredContent, false);
   assert.ok(!JSON.stringify(echoed).includes('900101'));
+});
+
+test('R11: rnd_get_workflow_guide is an optional relay; an older child without it keeps the other 13 tools', async (t) => {
+  const dir = scratch();
+  const older = new RndDomainClient({ command: process.execPath, args: [FAKE, join(dir, 'pids.log'), 'get_workflow_guide'] },
+    { PATH: process.env.PATH });
+  const client = await open(t, { rndDomainClient: older });
+  const names = (await client.listTools()).tools.map((tool) => tool.name).filter((name) => name.startsWith('rnd_'));
+  assert.equal(names.length, 13);
+  assert.equal(names.includes('rnd_get_workflow_guide'), false);
+  const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
+  assert.equal(status.rnd.state, 'ready');
+  assert.equal(status.rnd.verified_tool_count, 13);
+});
+
+test('R12: the workflow guide says its answer format, the rnd_ prefix and that it is never ok; arguments pass unchanged', async (t) => {
+  const rnd = new RndDomainClient({ command: process.execPath, args: [FAKE] }, { PATH: process.env.PATH });
+  const client = await open(t, { rndDomainClient: rnd });
+  const guide = (await client.listTools()).tools.find((tool) => tool.name === 'rnd_get_workflow_guide');
+  assert.deepEqual(guide.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+  assert.match(guide.description, /practitioner-answer\.v1/);
+  assert.match(guide.description, /not the \{workflows: \[\.\.\.\]\} list/);
+  assert.match(guide.description, /call it here as rnd_precheck_rnd_expense/);
+  assert.match(guide.description, /never ok/);
+  assert.deepEqual(Object.keys(guide.inputSchema.properties).sort(), ['as_of_date', 'workflow_id']);
+  const args = { workflow_id: 'rnd.practice.expense_precheck', as_of_date: '2026-12-21' };
+  const result = await client.callTool({ name: 'rnd_get_workflow_guide', arguments: args });
+  assert.notEqual(result.isError, true);
+  assert.deepEqual(result.structuredContent.args, args);
+  const invalid = await client.callTool({ name: 'rnd_get_workflow_guide', arguments: { workflow_id: 'FAKE_INVALID' } });
+  assert.equal(invalid.isError, true);
+  let tooLong = false;
+  try { tooLong = (await client.callTool({ name: 'rnd_get_workflow_guide', arguments: { as_of_date: '2026-12-21T00' } })).isError === true; } catch { tooLong = true; }
+  assert.ok(tooLong, 'as_of_date longer than 10 characters is rejected before the child');
+});
+
+test('R13: payroll and expense descriptions name the strict ID shape and NAME_SHAPED_ID', async (t) => {
+  const rnd = new RndDomainClient({ command: process.execPath, args: [FAKE] }, { PATH: process.env.PATH });
+  const client = await open(t, { rndDomainClient: rnd });
+  const { tools } = await client.listTools();
+  for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll']) {
+    const description = tools.find((tool) => tool.name === name).description;
+    assert.match(description, /NAME_SHAPED_ID/);
+    assert.match(description, /HONG-GILDONG/);
+    assert.match(description, /domain_error_locations/);
+    assert.doesNotMatch(description, /not detected/);
+  }
+  assert.match(tools.find((tool) => tool.name === 'rnd_precheck_equipment_purchase').description, /never ok/);
 });

@@ -14,7 +14,7 @@ import { registerFundsDomainTools } from '../../dist/domains/funds/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.8ca414a.json', import.meta.url), 'utf8')).domains;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.1791b28.json', import.meta.url), 'utf8')).domains;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const PFV = ['status', 'get_workflow_guide', 'check_pf_deal_completeness', 'compute_pf_deal_metrics', 'build_repayment_waterfall',
   'review_pf_structure', 'check_pfv_requirement_inputs', 'precheck_loan_drawdown', 'build_project_monitoring_pack',
@@ -65,7 +65,7 @@ async function open(t, options) {
 }
 const bridgeStatus = async (client, args = {}) => (await client.callTool({ name: 'agentlink_bridge_status', arguments: args })).structuredContent;
 
-test('contracts match the recorded agentlink-domain-funds-pfv 8ca414a tools/list schemas and annotations', () => {
+test('contracts match the recorded agentlink-domain-funds-pfv 1791b28 tools/list schemas and annotations', () => {
   for (const [key, spec] of Object.entries(DOMAINS)) {
     const { contracts } = spec.register(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
     assert.deepEqual(contracts.map((c) => c.domainName), spec.names);
@@ -138,6 +138,14 @@ test('both bridges verified over stdio: prefixed read-only tools, passthrough, s
     assert.equal(raw.structuredContent.error_code, `${spec.code}_DOMAIN_TOOL_ERROR`);
     assert.equal('domain_error_code' in raw.structuredContent, false);
     assert.ok(!JSON.stringify(raw).includes('RAW_DOMAIN_SECRET'));
+    // Core opaque-input rejections keep field-name locations (never the value); a caller-chosen key drops them all.
+    const field = await client.callTool({ name: `${key}_${spec.objectTool}`, arguments: { [spec.objectArg]: { x: 'FAKE_OPAQUE_FIELD' } } });
+    assert.equal(field.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+    assert.deepEqual(field.structuredContent.domain_error_locations, [{ path: '/case/counterparty_ref', reason: 'NAME_SHAPED_ID' }]);
+    const callerKey = await client.callTool({ name: `${key}_${spec.objectTool}`, arguments: { [spec.objectArg]: { x: 'FAKE_OPAQUE_KEY' } } });
+    assert.equal(callerKey.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+    assert.equal('domain_error_locations' in callerKey.structuredContent, false);
+    assert.ok(!JSON.stringify(callerKey).includes('HONG'));
   }
 });
 
@@ -184,7 +192,12 @@ test('pf.construction_period tools: drawdown precheck and monitoring pack forwar
     assert.match(tool.description, /pf\.construction_period/);
     assert.match(tool.description, /not (a clean result|'no issue')/);
   }
-  assert.match(drawdown.description, /returns no result_state/);
+  assert.match(drawdown.description, /Read result_state first/);
+  assert.match(drawdown.description, /NAME_SHAPED_ID/);
+  assert.doesNotMatch(drawdown.description, /returns no result_state|is not detected/);
+  const waterfall = tools.find((tool) => tool.name === 'pfv_build_repayment_waterfall');
+  assert.match(waterfall.description, /principal_due_krw: 0/);
+  assert.match(waterfall.description, /blank input, not zero/);
   assert.match(drawdown.description, /not_supplied/);
   assert.match(monitoring.description, /result_state is not ok/);
   assert.deepEqual(drawdown.inputSchema.required, ['request']);
@@ -275,4 +288,17 @@ test('child env is limited to the allowlist; PYTHONPATH override wins and secret
   }
   assert.equal(pfvEnv.PYTHONPATH, '/override/src');
   assert.equal(fundsEnv.PYTHONPATH, '/parent/src');
+});
+
+test('funds_list_audit_points rejects an empty topics list before forwarding; omitted topics still pass', async t => {
+  const calls = [];
+  const funds = annotatedMemoryClient(async (name, args) => { calls.push([name, args]); return { ok: true }; });
+  const client = await open(t, { fundsDomainClient: funds });
+  let rejected;
+  try { rejected = await client.callTool({ name: 'funds_list_audit_points', arguments: { topics: [] } }); } catch { rejected = { isError: true }; }
+  assert.equal(rejected.isError, true);
+  assert.equal(calls.length, 0);
+  assert.notEqual((await client.callTool({ name: 'funds_list_audit_points', arguments: {} })).isError, true);
+  assert.notEqual((await client.callTool({ name: 'funds_list_audit_points', arguments: { topics: ['valuation'] } })).isError, true);
+  assert.deepEqual(calls.map(([name]) => name), ['list_audit_points', 'list_audit_points']);
 });

@@ -73,11 +73,16 @@ export interface RegisteredRndTools {
 export const RND_DOMAIN_TOOLS = [
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
   "get_source_evidence", "list_review_tasks", "review_settlement_finances", "precheck_equipment_purchase",
-  "precheck_rnd_expense", "review_researcher_payroll",
+  "precheck_rnd_expense", "review_researcher_payroll", "get_workflow_guide",
 ] as const;
 const CALCULATORS: ReadonlySet<string> = new Set([
   "review_settlement_finances", "precheck_equipment_purchase", "precheck_rnd_expense", "review_researcher_payroll",
 ]);
+/**
+ * Optional relays (domain-rnd f4e3542 and later): shown only when the child lists them with a compatible schema and the
+ * same read-only annotations. An older child without them keeps the other 13 tools.
+ */
+const OPTIONAL: ReadonlySet<string> = new Set(["get_workflow_guide"]);
 
 export function registerRndDomainTools(server: McpServer, client: RndDomainClientLike): RegisteredRndTools {
   const contracts: ToolContract[] = [];
@@ -97,7 +102,8 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     handles.push(handle);
     contracts.push({
       publicName, domainName: name, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
-      expectedAnnotations: CALCULATORS.has(name) ? ANNOTATIONS : undefined,
+      expectedAnnotations: CALCULATORS.has(name) || OPTIONAL.has(name) ? ANNOTATIONS : undefined,
+      ...(OPTIONAL.has(name) ? { optional: true } : {}),
     });
   };
   reg("status",
@@ -138,7 +144,10 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "schema_version \"rnd-equipment-precheck-input.v1\", as_of_date (YYYY-MM-DD), and optional prior_approval_facts and " +
     "completion_facts keyed by evaluator field names. Returns Article 73(1)5 prior-approval branch candidates, a " +
     "completion-deadline candidate, a fixed Korean checklist and information requests; final_decision is not_issued. " +
-    "Do not supply planned delivery or contract dates as completion events.",
+    "Do not supply planned delivery or contract dates as completion events. Read result_state and precheck_outcome first: " +
+    "an exception (basic project, emergency, facility main purpose) whose evidence is not marked verified stops that " +
+    "check (for example completion_exception_evidence_required or conditional_exception_candidate_evidence_required) and " +
+    "the result is needs_information, never ok.",
     { request });
   reg("precheck_rnd_expense",
     "Day-to-day research-cost work: precheck one national R&D payment (research card or transfer) before or right after " +
@@ -159,8 +168,12 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "needs_information | stopped | invalid) and precheck_outcome first: a calculation stops when no legal figure covers " +
     "the date, and a stopped or blank check is never a clean result. IDs must be opaque: identifier-shaped values " +
     "(registration, account, card or phone numbers) and name fields are rejected without echoing them " +
-    "(domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION; a format error is rnd_expense_precheck_invalid). A plain " +
-    "romanised name used as an ID is not detected, so never put names in IDs. final_decision is not_issued.",
+    "(domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION with domain_error_locations naming the field; a format error is " +
+    "rnd_expense_precheck_invalid). case.counterparty_ref is a strict ID: letters then a part starting with a digit " +
+    "(V-0007, CP-2026-0001, R001), a letter prefix with 8+ hex characters, or a uuid. A romanised name, a bare word or a " +
+    "word after the number (HONG-GILDONG, kim_cheolsu, R-001-HONG, ext-expert-3, LG-ELEC-01) is rejected as " +
+    "NAME_SHAPED_ID. The check is by shape only, so a short name plus digits (hongkd01) still passes: never put names in " +
+    "IDs. final_decision is not_issued.",
     { request });
   reg("review_researcher_payroll",
     "Monthly payroll work: before or right after paying researchers on one national R&D project, build the payroll " +
@@ -177,14 +190,34 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "questions, a Korean worksheet, a checklist and information requests. Read payroll_outcome and result_state first: " +
     "stopped_legal_figure_missing, needs_information or zero researchers are not 'no issue'. Privacy: payroll data goes in " +
     "only as opaque researcher IDs and numbers. Identifier-shaped values (resident, account or phone numbers) and name " +
-    "fields are rejected by the domain without echoing them (domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION; a format " +
-    "error is rnd_researcher_payroll_invalid). A romanised name used as researcher_ref (e.g. HONG-GILDONG) is not " +
-    "detected and is returned in the result, so use institution codes such as R-001 and match them to people inside the " +
-    "institution, not in this conversation. final_decision is not_issued.",
+    "fields are rejected by the domain without echoing them (domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION with " +
+    "domain_error_locations naming the field; a format error is rnd_researcher_payroll_invalid). researcher_ref is a " +
+    "strict ID: use institution codes such as R-001, R001 or EMP-0001 and match them to people inside the institution, " +
+    "not in this conversation. A romanised name, a bare word or a word after the number (HONG-GILDONG, kim_cheolsu, " +
+    "R-001-HONG, researcher-001) is rejected as NAME_SHAPED_ID. The check is by shape only, so a short name plus digits " +
+    "(hongkd01) still passes. final_decision is not_issued.",
     { request });
 
+  reg("get_workflow_guide",
+    "Daily national R&D desk guide: what to collect, in which order and which rnd_ tool to run next. Optional nullable " +
+    "workflow_id (rnd.practice.expense_precheck, rnd.practice.researcher_payroll, rnd.practice.equipment_purchase, " +
+    "rnd.practice.settlement_preparation) and as_of_date (YYYY-MM-DD). The answer is a Core practitioner-answer.v1 object, " +
+    "not the {workflows: [...]} list of pfv_get_workflow_guide and funds_get_workflow_guide: without workflow_id, " +
+    "answer_status is needs_need_selection and candidate_needs lists the four flows; with one, read evidence_checklist, " +
+    "procedure_steps and next_actions. next_actions[].tool.name is the domain name (precheck_rnd_expense): call it here as " +
+    "rnd_precheck_rnd_expense. Its request skeleton only fills schema_version, workflow_id and as_of_date; fill the facts " +
+    "first, or the expense, payroll and settlement tools return their *_invalid error. The guide checks nothing: " +
+    "answer_status is needs_facts or needs_need_selection and result_state reads open_items (may_read_as_ok=false), never " +
+    "ok. Invalid input returns rnd_workflow_guide_invalid.",
+    // maxLength mirrors the domain schema (discovery requires it); IDs and dates are ASCII, so UTF-16 length is code points.
+    { workflow_id: nullable(z.string().max(80).refine(wellFormed)), as_of_date: nullable(z.string().max(10).refine(wellFormed)) });
+
   client.setStatusListener((status) => {
-    for (const handle of handles) status.state === "ready" ? handle.enable() : handle.disable();
+    const verified = new Set(status.verified_tool_names);
+    handles.forEach((handle, index) => {
+      const contract = contracts[index];
+      status.state === "ready" && (!contract.optional || verified.has(contract.publicName)) ? handle.enable() : handle.disable();
+    });
   });
   return { contracts, handles };
 }

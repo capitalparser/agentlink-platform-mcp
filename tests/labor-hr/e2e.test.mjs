@@ -13,12 +13,12 @@ const PY = process.env.AGENTLINK_LABOR_HR_E2E_PYTHON;
 // agentlink-domain-labor-hr, or point it at services/labor-hr-mcp/src (optionally followed by Core's
 // packages/agentlink-processing/src) to run from a source checkout.
 const SRC = process.env.AGENTLINK_LABOR_HR_E2E_PYTHONPATH || undefined;
-// Optional Pythons that run the same labor-hr code without Core, or with a Core version older than 0.11.3 (e.g. 0.11.2).
+// Optional Pythons that run the same labor-hr code without Core, or with a Core version older than 0.11.4 (e.g. 0.11.3).
 const NO_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON;
 const MISMATCH_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON;
 const srcInvalid = SRC !== undefined && !SRC.split(delimiter).some((entry) => existsSync(join(entry, 'agentlink_labor_hr')));
 const skip = !PY || !existsSync(PY) || srcInvalid
-  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr and agentlink-processing 0.11.3 (Core 73014be) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
+  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr (main 354a1c9 or later) and agentlink-processing 0.11.4 (Core 7311df5) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
 const skipFor = (python, name) => !python || !existsSync(python) || srcInvalid ? `Set ${name} to run this check.` : false;
 
 // Synthetic pseudonymous input only.
@@ -63,7 +63,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   const { client, status } = await connect(t, PY);
   assert.equal(status.labor_hr.verified_tool_count, 12);
   const health = await client.callTool({ name: 'labor_health', arguments: {} });
-  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.11.3');
+  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.11.4');
   const names = (await client.listTools()).tools.map((tool) => tool.name);
   assert.equal(names.some((name) => /payroll_facts$/.test(name) && name !== 'labor_check_payroll_facts'), false);
 
@@ -107,6 +107,32 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   assert.equal(contract.structuredContent.result_kind, 'employment_contract_draft');
   assert.equal(contract.structuredContent.decision_use_allowed, false);
   assert.match(contract.structuredContent.markdown, /2,156,880원/);
+  assert.deepEqual(contract.structuredContent.legal_figures_basis, { basis_date: '2026-03-02', basis: 'start_date' });
+
+  // labor-hr 354a1c9 (Core 0.11.4): with neither start_date nor drafting_date the server does not use today's date.
+  // The legal-figure comparison stops and the draft is needs_information, never a checked contract.
+  const undated = { employee_ref: 'ee-1111111111111111', employment_type: 'regular', workplace_size: 'five_or_more',
+    workplace_location: '본사 사무실(합성)', job_description: '총무 사무(합성)', wage_type: 'monthly', base_pay_krw: '2156880',
+    minimum_wage_hours_basis: '209', payment_day: '25', payment_method: 'bank_transfer', annual_leave_terms: 'statutory',
+    work_schedule: ['mon', 'tue', 'wed', 'thu', 'fri'].map((day) => ({ day, scheduled_hours: '8', start_time: '09:00', end_time: '18:00', break_minutes: 60 })) };
+  const noDate = await client.callTool({ name: 'labor_draft_employment_contract', arguments: { request: undated } });
+  assert.notEqual(noDate.isError, true, JSON.stringify(noDate));
+  assert.equal(noDate.structuredContent.status, 'needs_information');
+  assert.equal(noDate.structuredContent.result_state.state, 'needs_information');
+  assert.deepEqual(noDate.structuredContent.legal_figures_basis, { basis_date: null, basis: 'basis_date_missing' });
+  assert.equal(noDate.structuredContent.legal_figures_status, 'not_used');
+  assert.deepEqual(noDate.structuredContent.legal_figures, []);
+  assert.deepEqual(noDate.structuredContent.result_state.uncounted_stop_checks, ['legal_figure_comparison']);
+  assert.equal(noDate.structuredContent.result_state.stops.length, 1);
+  assert.ok(noDate.structuredContent.result_state.completed_count < noDate.structuredContent.result_state.checked_count);
+  // drafting_date stands in for a blank start date; the result says so.
+  const drafted = await client.callTool({ name: 'labor_draft_employment_contract', arguments: { request: { ...undated, drafting_date: '2026-12-21' } } });
+  assert.notEqual(drafted.isError, true, JSON.stringify(drafted));
+  assert.deepEqual(drafted.structuredContent.legal_figures_basis, { basis_date: '2026-12-21', basis: 'drafting_date_start_date_blank' });
+  assert.deepEqual(drafted.structuredContent.result_state.stops, []);
+  assert.ok(drafted.structuredContent.legal_figures.length > 0);
+  // The start date is still a blank input, so the draft stays needs_information.
+  assert.ok(drafted.structuredContent.result_state.missing_inputs.includes('근로개시일'));
 
   // Every open document (not given, unknown, missing) is an empty input in the '증빙' section (labor-hr 3e02e41), so
   // without as_of_date and documents the result asks for both instead of reporting ok.
@@ -169,7 +195,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
 
 const CORE_STOPS = [
   { name: 'without Core', python: NO_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON', registry: 'unavailable_core_package_missing', reason: 'core_package_missing', coreCode: 'CORE_PACKAGE_UNAVAILABLE' },
-  { name: 'with a Core older than 0.11.3', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch', coreCode: 'CORE_VERSION_MISMATCH' },
+  { name: 'with a Core older than 0.11.4', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch', coreCode: 'CORE_VERSION_MISMATCH' },
 ];
 
 for (const stop of CORE_STOPS) {
@@ -196,7 +222,7 @@ for (const stop of CORE_STOPS) {
     assert.equal(severance.structuredContent.legal_figure_stop.stop_reason, stop.reason);
     assert.equal(severance.structuredContent.legal_figure_stop.decision_use_allowed, false);
     assert.equal(severance.structuredContent.severance, undefined, 'no value substitutes for an unusable registry');
-    // Other check tools stop on Core itself (result-state and workpaper helpers need Core 0.11.3).
+    // Other check tools stop on Core itself (result-state and workpaper helpers need Core 0.11.4).
     for (const [name, args] of [
       ['labor_check_payroll_facts', { document: PAYMENT_FACTS }],
       ['labor_draft_pay_statements', { payment_facts: PAYMENT_FACTS }],
@@ -208,5 +234,16 @@ for (const stop of CORE_STOPS) {
       assert.equal(result.structuredContent.core_stop.stop_reason, stop.reason, name);
       assert.equal(result.structuredContent.statements, undefined, `${name} returns no values`);
     }
+    // labor-hr 354a1c9: the employment contract stops on the registry when it has a date to look figures up for,
+    // and on Core itself when it has none. A bridge must accept both codes.
+    const contractStops = [];
+    for (const dates of [{ start_date: '2026-03-02' }, {}]) {
+      const result = await client.callTool({ name: 'labor_draft_employment_contract', arguments: { request: {
+        employee_ref: 'ee-1111111111111111', employment_type: 'regular', workplace_size: 'five_or_more', ...dates } } });
+      assert.notEqual(result.isError, true, JSON.stringify(result));
+      assert.equal(result.structuredContent.status, 'stopped');
+      contractStops.push(result.structuredContent.error_code);
+    }
+    assert.deepEqual(contractStops, ['LEGAL_FIGURE_REGISTRY_UNAVAILABLE', stop.coreCode]);
   });
 }

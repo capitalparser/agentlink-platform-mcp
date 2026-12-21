@@ -10,7 +10,7 @@ import { SubsidyDomainClient } from '../../dist/domains/subsidy/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
 
-// Python with agentlink-domain-subsidy[mcp] (main b7624a3 or later) and Core agentlink-processing 0.11.3 installed.
+// Python with agentlink-domain-subsidy[mcp] (main 55d0095 or later) and Core agentlink-processing 0.11.4 installed.
 const PY = process.env.AGENTLINK_SUBSIDY_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_SUBSIDY_E2E_PYTHON to a Python with agentlink-domain-subsidy[mcp] installed.' : false;
 
@@ -57,6 +57,8 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   assert.equal(readiness.status, 'follow_up_needed');
   assert.equal(readiness.submission_ready, false);
   assert.equal(readiness.counts.unknown, guide.items.length);
+  // Since 55d0095 (Core 0.11.4) readiness, reconciliation, settlement, verification report and history summary carry result_state.
+  assert.equal(readiness.result_state.state, 'needs_information');
 
   // Before a payment: an empty precheck asks for information instead of reading as ok.
   const precheck = await call('precheck_subsidy_expense', { request: { schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20' } });
@@ -66,12 +68,14 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   // Monthly reconciliation and settlement with no expenses: population_empty, never a clean result.
   const reconcile = await call('reconcile_workflow_finances', { request: { workflow_id: 'recipient.execution', current: current([]) } });
   assert.equal(reconcile.report_status, 'population_empty');
+  assert.equal(reconcile.result_state.state, 'needs_information');
   assert.equal(reconcile.submission_ready, false);
   const settlement = await call('review_settlement_finances', { request: {
     schema_version: 'subsidy-settlement-review-input.v1', workflow_id: 'recipient.settlement', award_terms: awardTerms,
     budget_categories: [{ budget_id: 'B1', category_code: 'materials' }], current: current([]),
   } });
   assert.equal(settlement.report_status, 'population_empty');
+  assert.equal(settlement.result_state.state, 'needs_information');
   // Expenses present but supporting_amounts empty: still population_empty, not a clean result.
   const partialLists = await call('reconcile_workflow_finances', { request: { workflow_id: 'recipient.execution', current: current([
     { expense_id: 'E1', budget_id: 'B1', amount_krw: 5, occurred_on: '2026-03-02', evidence_ids: [] }]) } });
@@ -81,11 +85,17 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   const report = await call('build_verification_report', { workflow_id: 'recipient.settlement', ...period, as_of: '2026-12-31',
     evidence: [{ item_id: 'award_terms', state: 'provided', observed_on: '2026-03-02' }] });
   assert.equal(report.decision_use_allowed, false);
+  assert.equal(report.result_state.state, 'needs_information');
 
   // Edition history: summary page, and a filter with no bundled match says so without claiming absence.
   const summary = await call('query_edition_history', { response_mode: 'summary', limit: 5 });
   assert.equal(summary.response_mode, 'summary');
   assert.equal(summary.selected_governing_edition, null);
+  // A first page with more records after it is not ok: a next_page request says how to read the rest.
+  assert.equal(summary.pagination.next_offset, 5);
+  assert.ok(summary.total_record_count > summary.record_count);
+  assert.equal(summary.result_state.state, 'needs_information');
+  assert.ok(summary.result_state.information_requests.some((item) => item.request_id === 'next_page'), JSON.stringify(summary.result_state));
   const none = await call('query_edition_history', { kind: 'annual_program_guideline', family_id: 'no-such-family' });
   assert.equal(none.status, 'no_records_in_bundled_scope');
 

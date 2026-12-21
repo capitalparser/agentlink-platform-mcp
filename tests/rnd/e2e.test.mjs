@@ -9,7 +9,7 @@ import { createServer } from '../../dist/server.js';
 import { RndDomainClient } from '../../dist/domains/rnd/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 
-// Python environment with agentlink-domain-rnd (with the settlement and precheck tools) installed.
+// Python environment with agentlink-domain-rnd (main f4e3542 or later) and Core agentlink-processing 0.11.4 installed.
 const PY = process.env.AGENTLINK_RND_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_RND_E2E_PYTHON to a Python with agentlink-domain-rnd[mcp] installed.' : false;
 
@@ -24,7 +24,7 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   await Promise.all([server.connect(a), client.connect(b)]);
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.rnd.state, 'ready', JSON.stringify(status.rnd));
-  assert.equal(status.rnd.verified_tool_count, 13);
+  assert.equal(status.rnd.verified_tool_count, 14);
 
   const call = async (name, args) => {
     const result = await client.callTool({ name, arguments: args });
@@ -107,15 +107,35 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   assert.equal(empty.result_state.checked_count, 0);
   assert.notEqual(empty.payroll_outcome, 'no_review_point_found_in_supplied_facts');
 
-  // A romanised name used as an ID is not identifier-shaped, so the domain accepts it and the result repeats it.
-  // The descriptions and README say so; names must never be used as IDs.
-  const romanised = await call('rnd_review_researcher_payroll', { request: { ...payrollRequest,
-    researchers: [{ ...payrollRequest.researchers[0], researcher_ref: 'HONG-GILDONG' }] } });
-  assert.ok(JSON.stringify(romanised).includes('HONG-GILDONG'));
+  // Since domain-rnd f4e3542 (Core 0.11.4) researcher_ref is a strict ID field: a romanised name is NAME_SHAPED_ID.
+  // The bridge passes the field location, never the value.
+  const romanised = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { ...payrollRequest,
+    researchers: [{ ...payrollRequest.researchers[0], researcher_ref: 'HONG-GILDONG' }] } } });
+  assert.equal(romanised.isError, true);
+  assert.equal(romanised.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  assert.deepEqual(romanised.structuredContent.domain_error_locations, [{ path: '/researchers/0/researcher_ref', reason: 'NAME_SHAPED_ID' }]);
+  assert.ok(!JSON.stringify(romanised).includes('HONG'));
   for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll']) {
     const description = (await client.listTools()).tools.find((tool) => tool.name === name).description;
-    assert.match(description, /not detected/);
+    assert.match(description, /NAME_SHAPED_ID/);
   }
+
+  // Workflow guide (f4e3542): a practitioner-answer.v1 answer that is never ok; next tools are domain names called with rnd_.
+  const guideList = await call('rnd_get_workflow_guide', {});
+  assert.equal(guideList.schema_version, 'practitioner-answer.v1');
+  assert.equal(guideList.answer_status, 'needs_need_selection');
+  const guide = await call('rnd_get_workflow_guide', { workflow_id: 'rnd.practice.expense_precheck', as_of_date: '2026-12-21' });
+  assert.equal(guide.schema_version, 'practitioner-answer.v1');
+  assert.equal(guide.answer_status, 'needs_facts');
+  assert.notEqual(guide.result_state.state, 'ok');
+  assert.equal(guide.result_state.may_read_as_ok, false);
+  const guideTools = guide.next_actions.map((action) => action.tool?.name).filter(Boolean);
+  assert.ok(guideTools.length > 0);
+  const listed = (await client.listTools()).tools.map((tool) => tool.name);
+  assert.ok(guideTools.every((name) => listed.includes(`rnd_${name}`)), JSON.stringify(guideTools));
+  const badGuide = await client.callTool({ name: 'rnd_get_workflow_guide', arguments: { workflow_id: 'no.such.flow' } });
+  assert.equal(badGuide.isError, true);
+  assert.equal(badGuide.structuredContent.domain_error_code, 'rnd_workflow_guide_invalid');
 
   // Privacy: a resident-number-shaped researcher ID or a name field is rejected by the domain's Core opaque-input boundary,
   // and nothing of the value comes back through the bridge.

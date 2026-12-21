@@ -26,7 +26,7 @@
 | `funds_review_fund_consolidation_inputs` | `review_fund_consolidation_inputs` | `request` 객체 (`fund-consolidation-input.v1`) |
 | `funds_reconcile_fund_valuation` | `reconcile_fund_valuation` | `request` 객체 (`fund-valuation-input.v1`) |
 | `funds_list_impairment_indicators` | `list_impairment_indicators` | `request` 객체 (`fund-impairment-input.v1`) |
-| `funds_list_audit_points` | `list_audit_points` | 선택 nullable `topics` (문자열 최대 20개) |
+| `funds_list_audit_points` | `list_audit_points` | 선택 nullable `topics` (문자열 1–20개. 빈 목록 `[]`은 도메인 호출 전에 거부. 전부 보려면 생략하거나 `null`) |
 | `funds_search_sources` | `search_sources` | `query` 1–200자, `limit` 1–50 (기본 10) |
 | `funds_get_source_evidence` | `get_source_evidence` | `item_id` 1–200자 |
 
@@ -43,10 +43,29 @@ PF 사업의 공사·분양 기간에는 매달 같은 일이 반복됩니다.
 
 | 순서 | 담당자가 하는 일 | 도구 | 결과에서 먼저 볼 것 |
 |---|---|---|---|
-| 1 | 대출 인출 요청을 보내기 전에 한도 잔액, 인출 가능 기간, 공정률 대비 누적 인출률, 선행조건과 첨부 서류를 맞춰 봄 | `pfv_precheck_loan_drawdown` | `checks`(상태가 `not_supplied`면 그 점검은 하지 못함), `checklist_summary.needs_information`, `information_requests` |
+| 1 | 대출 인출 요청을 보내기 전에 한도 잔액, 인출 가능 기간, 공정률 대비 누적 인출률, 선행조건과 첨부 서류를 맞춰 봄 | `pfv_precheck_loan_drawdown` | `result_state`, 그다음 `checks`(상태가 `not_supplied`면 그 점검은 하지 못함), `checklist_summary.needs_information`, `information_requests` |
 | 2 | 월간 공정·분양·자금수지, 약정 지표, 책임준공 기한을 모아 대주 보고 골격을 만듦 | `pfv_build_project_monitoring_pack` | `result_state`(정지·빈 입력·빠진 선택 블록이 있으면 `ok`가 아님), `missing_inputs` |
 
-인출 전 점검은 Core `result_state`를 내지 않습니다. 약정 한도나 공정률을 넣지 않으면 해당 점검이 `not_supplied`로 남고 정보 요청이 붙으므로, 이를 "인출해도 된다"로 읽으면 안 됩니다. 두 도구 모두 인출 가능 여부, 약정 위반, 제출 가능 여부를 판단하지 않습니다(`drawdown_decided=false`, `covenant_breach_decided=false`, `submission_ready=false`). 약정 한도·기간·허용 차이는 대출약정 값을 호출하는 쪽이 넣습니다. 당사자와 지급처는 불투명 ID로만 넣고 이름·계좌·등록번호는 넣지 않습니다. 두 도구 모두 Core 불투명 ID 경계로 이런 값을 거부하며, 이 서버는 거부를 고정 문구의 `PFV_DOMAIN_TOOL_ERROR`로 돌려줍니다.
+funds-pfv `1791b28`(Core 0.11.4)부터 인출 전 점검에도 Core `result_state`가 붙습니다(전에는 없었습니다). 약정 한도나 공정률을 넣지 않으면 해당 점검이 `not_supplied`로 남고 정보 요청이 붙으며 `result_state`는 `needs_information`이므로, 이를 "인출해도 된다"로 읽으면 안 됩니다. 두 도구 모두 인출 가능 여부, 약정 위반, 제출 가능 여부를 판단하지 않습니다(`drawdown_decided=false`, `covenant_breach_decided=false`, `submission_ready=false`). 약정 한도·기간·허용 차이는 대출약정 값을 호출하는 쪽이 넣습니다. 당사자와 지급처는 불투명 ID로만 넣고 이름·계좌·등록번호는 넣지 않습니다. 두 도구 모두 Core 불투명 ID 경계로 이런 값을 거부하며, 이 서버는 거부를 고정 문구의 `PFV_DOMAIN_TOOL_ERROR`로 돌려줍니다.
+
+### ID 형식과 빈 금액 (funds-pfv `1791b28`, Core 0.11.4)
+
+PFV 딜·당사자 ID와 인출 점검의 거래처 ID는 엄격 ID 칸입니다. 영문 접두어 1~8자와 숫자(`DEV-01`, `BANK-01`, `AMC-01`, `SYNPF-001`, `PF-2026-001`) 또는 무작위 토큰만 받습니다.
+
+| 칸 | 예전에 받던 값 중 이제 거부되는 것 | 오류 |
+|---|---|---|
+| 인출 점검 `case.counterparty_ref`, 월간 모니터링 `project_ref`(함께 넣은 `deal`의 ID 포함) | `P-BANK1`, `HONG-GILDONG`, `LENDER-A` | `OPAQUE_INPUT_BOUNDARY_VIOLATION`과 위치. 예: `domain_error_locations: [{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}]` |
+| 딜 도구(완결성·지표·구조)의 `deal_id`, `parties[].party_id`, `trustee_party_id`, `provider_party_id`, `lender_party_ids` | 숫자만(`2026-001`, `20261201`), 접두어가 여러 마디(`KB-PF-2026-001`, `SH-PF-01`), 숫자 없는 글자(`LENDER-A`, `BANK-A`, `A`, `AB`) | 고정 코드만(`pf_deal_invalid`, `pf_deal_metrics_invalid`). 어느 칸인지는 알려 주지 않으므로 위 형식을 먼저 확인합니다 |
+
+트랜치·약정·신탁 ID(`T-A`, `CE-1`)는 계약서 안 위치라 기본 규칙만 봅니다. 모양만 보는 검사라서 `hangang1`처럼 짧은 이름에 숫자를 붙인 값은 통과하므로 이름을 넣지 않는 규칙은 그대로입니다. 어느 오류에도 넣은 값은 들어가지 않습니다.
+
+`pfv_build_repayment_waterfall`의 트랜치 금액(`interest_due_krw`, `principal_due_krw`)을 빼면 0원이 아니라 빈 입력입니다. 한 트랜치만 비워도 결과는 `needs_information`입니다. 이번 기에 낼 돈이 없으면 0을 적습니다. 이자만 내는 달의 예:
+
+```json
+{ "tranche_id": "T-A", "repayment_rank": 1, "interest_due_krw": 150000000, "principal_due_krw": 0 }
+```
+
+같은 버전부터 딜 완결성·지표·구조, PFV 요건, 펀드 연결·공정가치·손상 도구와 두 `search_sources`도 `result_state`를 냅니다. 검색 0건, 구조 0행, 계산하지 못한 지표, 부채를 넣지 않아 순자산을 못 낸 공정가치 대조는 `needs_information`이고 "문제 없음"이 아닙니다.
 
 `deal`·`request`·`cash_flows` 객체의 내부 스키마는 도메인이 검증합니다(Pydantic strict). 브리지는 최상위 필드만 검사합니다. 알 수 없는 최상위 필드와 범위·타입 오류는 자식을 호출하기 전에 거부합니다. 문자 수는 Python과 같은 Unicode 코드 포인트 수입니다. 모든 인수에는 다음 검사를 적용하고, 하나라도 어기면 도메인 호출 전에 고정된 invalid-arguments 오류로 거부합니다.
 
@@ -55,11 +74,11 @@ PF 사업의 공사·분양 기간에는 매달 같은 일이 반복됩니다.
 - `JSON.stringify` 결과 UTF-8 262,144바이트 이하
 - 객체가 enumerable own `__proto__` 키를 갖지 않을 것
 
-계약은 [`tests/funds-pfv/fixtures/domain-tools.8ca414a.json`](../tests/funds-pfv/fixtures/domain-tools.8ca414a.json)에 기록한 funds-pfv main `8ca414a`(Core 0.11.3)의 실제 `tools/list`와 호환되는지 테스트합니다. PFV 11개, 펀드 8개, 모두 19개입니다. 이전 기록(0.1.0 @ `813e52d`)과 비교하면 기존 17개 도구의 입력 스키마와 annotation은 같고, PFV에 `precheck_loan_drawdown`·`build_project_monitoring_pack`이 더해졌습니다. 이 두 도구는 필수 도구이므로 이 두 도구가 없는 옛 도메인은 `PFV_DOMAIN_TOOL_MISSING`으로 연결되지 않습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
+계약은 [`tests/funds-pfv/fixtures/domain-tools.1791b28.json`](../tests/funds-pfv/fixtures/domain-tools.1791b28.json)에 기록한 funds-pfv main `1791b28`(Core 0.11.4)의 실제 `tools/list`와 호환되는지 테스트합니다. 이 기록의 입력 스키마와 annotation은 그 전 기준 `8ca414a`(Core 0.11.3)와 같습니다(바뀐 것은 설명과 결과). PFV 11개, 펀드 8개, 모두 19개입니다. 이전 기록(0.1.0 @ `813e52d`)과 비교하면 기존 17개 도구의 입력 스키마와 annotation은 같고, PFV에 `precheck_loan_drawdown`·`build_project_monitoring_pack`이 더해졌습니다. 이 두 도구는 필수 도구이므로 이 두 도구가 없는 옛 도메인은 `PFV_DOMAIN_TOOL_MISSING`으로 연결되지 않습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
 
 ## 설치와 설정
 
-도메인 패키지(Python 3.12, `mcp`, `pydantic`)를 접근 가능한 Python 환경에 설치합니다. 설치 대신 `*_PYTHONPATH`로 도메인의 `src`를 지정해도 됩니다. 브리지는 패키지를 자동으로 설치하거나 데이터를 내려받지 않습니다. 출처 팩은 패키지에 포함되어 있고 SHA-256으로 고정되어 있습니다.
+도메인 패키지(Python 3.12, `mcp`, `pydantic`, Core `agentlink-processing==0.11.4`)를 접근 가능한 Python 환경에 설치합니다. Core는 패키지 색인에 없으므로 [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `7311df5`의 `packages/agentlink-processing`을 먼저 설치합니다. 설치 대신 `*_PYTHONPATH`로 도메인의 `src`를 지정해도 됩니다. 브리지는 패키지를 자동으로 설치하거나 데이터를 내려받지 않습니다. 출처 팩은 패키지에 포함되어 있고 SHA-256으로 고정되어 있습니다.
 
 | 환경 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -95,7 +114,7 @@ node dist/index.js
 - `TOOL_UNKNOWN`
 - `CONFIG_INVALID`
 
-메시지는 고정된 안전 문구이고, 경로·stderr·예외 원문은 노출하지 않습니다. 도메인 도구가 오류를 내면 `TOOL_ERROR`가 됩니다. 이때 도메인 오류 원문이 `Error executing tool <name>: <token>` 형식이고 `<token>`이 허용 목록에 있으면 그 token을 `domain_error_code`로 함께 돌려줍니다. Core 불투명 ID 경계의 거부(`OPAQUE_INPUT_BOUNDARY_VIOLATION: <경로> <코드>`)는 경로를 버리고 `OPAQUE_INPUT_BOUNDARY_VIOLATION`만 돌려줍니다. 허용 목록의 예는 `pf_deal_invalid`, `precheck_loan_drawdown_invalid`, `build_project_monitoring_pack_invalid`, `fund_valuation_invalid`, `source_not_found`이고, 그 밖의 문자열은 버립니다.
+메시지는 고정된 안전 문구이고, 경로·stderr·예외 원문은 노출하지 않습니다. 도메인 도구가 오류를 내면 `TOOL_ERROR`가 됩니다. 이때 도메인 오류 원문이 `Error executing tool <name>: <token>` 형식이고 `<token>`이 허용 목록에 있으면 그 token을 `domain_error_code`로 함께 돌려줍니다. Core 불투명 ID 경계의 거부(`OPAQUE_INPUT_BOUNDARY_VIOLATION: <경로> <코드>`)는 `domain_error_code: OPAQUE_INPUT_BOUNDARY_VIOLATION`과 함께, 경로의 모든 마디가 영문 소문자 필드 이름이나 배열 번호이고 코드가 Core 위치 코드(`NAME_SHAPED_ID`, `INVALID_OPAQUE_ID`, `RESIDENT_REGISTRATION_NUMBER_PATTERN` 등)일 때만 `domain_error_locations`(`path`, `reason`)를 붙입니다. 호출한 쪽이 정한 키가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌려주지 않습니다. 허용 목록의 예는 `pf_deal_invalid`, `precheck_loan_drawdown_invalid`, `build_project_monitoring_pack_invalid`, `fund_valuation_invalid`, `source_not_found`이고, 그 밖의 문자열은 버립니다.
 
 호출 제한시간은 30초입니다. 크래시가 나면 해당 도메인 도구를 비활성화하고, 다음 호출이나 `agentlink_bridge_status {"refresh": true}`로 다시 연결해 검증합니다. 서버를 종료하면 두 자식도 닫습니다.
 
@@ -103,5 +122,5 @@ node dist/index.js
 
 ## 시험
 
-- `tests/funds-pfv/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인, 가짜 stdio 자식으로 발견·전달·안전한 오류, 인수 거부, 자식 환경 변수 제한
-- `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.3을 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`와 정보 요청을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/funds-pfv/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인, 가짜 stdio 자식으로 발견·전달·안전한 오류, 인수 거부(빈 `topics` 포함), 자식 환경 변수 제한, 인출 점검·상환 배분 설명
+- `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.4를 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`·정보 요청·`needs_information`을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지, `P-BANK1`·`HONG-GILDONG` 거래처 ID와 이름 모양 딜 ID가 값 없이 거부되는지, 금액을 비운 트랜치가 `needs_information`이고 0을 채우면 `ok`인지, 검색 0건이 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.

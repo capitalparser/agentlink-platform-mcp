@@ -281,6 +281,23 @@ test("installed tax child matches the native and upper review matrix over MCP st
     assert.equal(zeroTips.status, "not_found");
     assert.equal(zeroTips.result_count, 0);
     assert.equal(zeroTips.absence_confirmed, false);
+    // Since domain-tax 709ccd8 (Core 0.11.4) a practitioner answer carries result_state, passed through unchanged.
+    // A guide that still needs facts never reads ok.
+    const answerMatter = { matter_id: "m-rs", workflow_id: "withholding-payment", as_of: "2026-04-01",
+      facts: { payments: [{ payment_id: "x1", gross_amount: 1000, payee_id: "r-001" }] } };
+    const answer = await call("tax_answer_practitioner_question", { matter: answerMatter });
+    assert.equal(answer.schema_version, "practitioner-answer.v1");
+    assert.equal(answer.answer_status, "needs_facts");
+    assert.equal(answer.result_state.state, "needs_information");
+    assert.equal(answer.result_state.may_read_as_ok, false);
+    // payee_id and recipient_id are strict person IDs: a romanised name is rejected and never echoed.
+    const namedMatter = { ...answerMatter, facts: { payments: [{ payment_id: "x1", gross_amount: 1000, payee_id: "HONG-GILDONG" }] } };
+    const namedAnswer = await call("tax_answer_practitioner_question", { matter: namedMatter });
+    assert.deepEqual(namedAnswer, { error: "invalid_input", field: "matter" });
+    const namedPlan = await call("tax_plan_work", { matter: namedMatter, include_evidence: false, include_filling_guide: false });
+    assert.equal(namedPlan.status, "invalid_input");
+    assert.match(JSON.stringify(namedPlan.errors), /NAME_SHAPED_ID/);
+    assert.ok(!JSON.stringify(namedAnswer).includes("HONG") && !JSON.stringify(namedPlan).includes("HONG"));
     if (nativeNames.includes("build_tax_calendar")) {
       const profile = { company_ref: "co-demo-01", entity_type: "corporation", vat_type: "general", withholding_cycle: "monthly" };
       const calendar = await call("tax_build_tax_calendar", { profile, year: 2027 });

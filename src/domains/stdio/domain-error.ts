@@ -26,6 +26,8 @@ const SEGMENT = /^(?:[a-z][a-z0-9_]{0,63}|[0-9]{1,6}|#key[0-9]{1,6})$/;
 const REASONS: ReadonlySet<string> = new Set([
   "FORBIDDEN_FIELD", "INVALID_OPAQUE_ID", "KEY_NOT_IDENTIFIER", "LONG_DIGIT_RUN_PATTERN", "LONG_NUMBER_VALUE",
   "NON_STRING_KEY", "NUMERIC_FIELD_NOT_DECIMAL", "PAYLOAD_TOO_DEEP", "PAYLOAD_TOO_LARGE", "STRING_TOO_LONG",
+  // Core 0.11.4 strict ID fields: a person or counterparty ID shaped like a romanised name or a bare word.
+  "NAME_SHAPED_ID",
   // Value-pattern codes: they name the kind of value found, never the value itself.
   "RESIDENT_REGISTRATION_NUMBER_PATTERN", "BUSINESS_REGISTRATION_NUMBER_PATTERN", "PHONE_NUMBER_PATTERN",
   "EMAIL_ADDRESS_PATTERN", "CARD_NUMBER_PATTERN",

@@ -189,11 +189,15 @@ test("installed owned-invoice tools work directly and through the upper bridge",
     });
     const { tools: noProfileTools } = await noProfile.client.listTools();
     const taxNames = noProfileTools.map((tool) => tool.name).filter((name) => name.startsWith("tax_"));
-    assert.equal(taxNames.length, 22, "without a profile, only the existing required tax tools remain exposed");
+    // Without a profile the invoice tools stay hidden. The 22 base tools remain, plus the optional practitioner relays
+    // (verify_citations, build_tax_calendar, prepare_vat_return_worksheet) when the installed child lists them.
+    const optionalRelays = ["tax_verify_citations", "tax_build_tax_calendar", "tax_prepare_vat_return_worksheet"];
+    assert.equal(taxNames.filter((name) => !optionalRelays.includes(name)).length, 22,
+      "without a profile, only the existing required tax tools and optional practitioner relays remain exposed");
     assert.ok(!taxNames.some((name) => name.startsWith("tax_" + "get_invoice_") || name === "tax_prepare_invoice"));
     const bridgeStatus = await call(noProfile.client, "agentlink_bridge_status");
     assert.equal(bridgeStatus.tax.state, "ready");
-    assert.equal(bridgeStatus.tax.verified_tool_count, 22);
+    assert.equal(bridgeStatus.tax.verified_tool_count, taxNames.length);
   } finally {
     for (const runtime of [native, upper, noProfile]) {
       try { await runtime?.client.close(); } catch { /* process may already be closed */ }

@@ -15,7 +15,7 @@ import { registerSubsidyDomainTools, SUBSIDY_DOMAIN_TOOLS } from '../../dist/dom
 import { memoryDomainClient, genericContracts } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.b7624a3.json', import.meta.url), 'utf8')).tools;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.55d0095.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const SUBSIDY = [...SUBSIDY_DOMAIN_TOOLS];
 const CATALOG = ['status', 'search_sources', 'get_source', 'list_programs', 'list_review_queue', 'get_rule', 'search_rules',
@@ -95,7 +95,7 @@ const recorder = () => {
   return { calls, callTool: async (name, args) => { calls.push([name, args]); return {}; } };
 };
 
-test('C1: contracts match the recorded agentlink-domain-subsidy b7624a3 tools/list', () => {
+test('C1: contracts match the recorded agentlink-domain-subsidy 55d0095 tools/list', () => {
   assert.deepEqual(DOMAIN_CONTRACTS.map((c) => c.domainName), SUBSIDY);
   assert.deepEqual(RECORDED.map((tool) => tool.name).sort(), [...SUBSIDY].sort());
   for (const contract of DOMAIN_CONTRACTS) {
@@ -151,7 +151,14 @@ test('T1b: descriptions carry the day-to-day work flow and never present empty o
   assert.match(describe('precheck_subsidy_expense'), /never a clean result/);
   assert.match(describe('precheck_subsidy_expense'), /opaque IDs only/);
   assert.match(describe('review_settlement_finances'), /population_empty/);
-  assert.match(describe('review_settlement_finances'), /returns no result_state/);
+  // Since agentlink-domain-subsidy 55d0095 (Core 0.11.4) these five tools carry result_state; the descriptions say to read it first.
+  for (const name of ['review_settlement_finances', 'reconcile_workflow_finances', 'check_workflow_readiness',
+    'build_verification_report', 'query_edition_history']) {
+    assert.match(describe(name), /Read result_state first|read it first/, name);
+    assert.doesNotMatch(describe(name), /returns no result_state/, name);
+  }
+  assert.match(describe('query_edition_history'), /next_page/);
+  assert.match(describe('query_edition_history'), /only the last page can be ok/);
   assert.match(describe('reconcile_workflow_finances'), /population_empty/);
   for (const name of ['reconcile_workflow_finances', 'review_settlement_finances']) {
     assert.match(describe(name), /population_incomplete/, name);

@@ -22,8 +22,8 @@ export const FUNDS_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "list_impairment_indicators", description: "fund-impairment-input.v1: impairment signals entered per PF loan, associate, FVPL equity or guarantee with paragraph references. Does not assign ECL stage or impairment.", shape: {
     request: jsonObject("fund-impairment-input.v1 object."),
   } },
-  { name: "list_audit_points", description: "Reporting and audit checkpoints, optionally filtered by topics: reporting, valuation, consolidation, impairment, contingencies, presentation.", shape: {
-    topics: nullable(z.array(text(80, 1)).max(20)),
+  { name: "list_audit_points", description: "Reporting and audit checkpoints, optionally filtered by topics: reporting, valuation, consolidation, impairment, contingencies, presentation. Omit topics (or pass null) for every checkpoint; an empty list is rejected, because zero checkpoints would read as nothing to check.", shape: {
+    topics: nullable(z.array(text(80, 1)).min(1).max(20)),
   } },
   { name: "search_sources", description: "Search the hash-pinned fund sources (Capital Markets Act excerpts, K-IFRS paragraph references).", shape: {
     query: text(200, 1).describe("Space-separated words; every word must appear in the source."),

@@ -9,7 +9,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import type { DomainState } from "../tax/bridge.js";
-import { domainErrorToken } from "../stdio/client.js";
+import { domainErrorDetail, type DomainErrorDetail, type DomainErrorLocation } from "../stdio/domain-error.js";
 
 export const RND_BRIDGE_ERROR_SCHEMA = "rnd-bridge-error.v1";
 export type RndBridgeErrorCode =
@@ -28,12 +28,14 @@ export interface RndBridgeError {
   message: string;
   /** Allowlisted domain token, e.g. rnd_researcher_payroll_invalid or OPAQUE_INPUT_BOUNDARY_VIOLATION. */
   domain_error_code?: string;
+  /** Value-free locations of a Core opaque-input rejection, e.g. /researchers/0/researcher_ref NAME_SHAPED_ID. */
+  domain_error_locations?: DomainErrorLocation[];
 }
 
 /** Fixed domain error tokens the bridge may pass on; the domain's raw error text never is. */
 export const RND_DOMAIN_ERROR_CODES: ReadonlySet<string> = new Set([
   "rnd_settlement_review_invalid", "rnd_equipment_precheck_invalid", "rnd_expense_precheck_invalid",
-  "rnd_researcher_payroll_invalid",
+  "rnd_researcher_payroll_invalid", "rnd_workflow_guide_invalid",
 ]);
 
 export interface RndDomainStatus {
@@ -151,8 +153,8 @@ function mappedCode(error: unknown, connecting: boolean): RndBridgeErrorCode {
   return connecting ? "RND_DOMAIN_UNAVAILABLE" : "RND_DOMAIN_ERROR";
 }
 
-function errorResult(code: RndBridgeErrorCode, domainErrorCode?: string): CallToolResult {
-  const error: RndBridgeError = { ...bridgeError(code), ...(domainErrorCode ? { domain_error_code: domainErrorCode } : {}) };
+function errorResult(code: RndBridgeErrorCode, detail?: DomainErrorDetail): CallToolResult {
+  const error: RndBridgeError = { ...bridgeError(code), ...(detail ?? {}) };
   return { isError: true, content: [{ type: "text", text: error.message }], structuredContent: { ...error } };
 }
 
@@ -292,7 +294,7 @@ export class RndDomainClient implements RndDomainClientLike {
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
       if (isRecord(result) && result.isError === true) {
-        return errorResult("RND_DOMAIN_TOOL_ERROR", domainErrorToken(RND_DOMAIN_ERROR_CODES, name, result));
+        return errorResult("RND_DOMAIN_TOOL_ERROR", domainErrorDetail(RND_DOMAIN_ERROR_CODES, name, result));
       }
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) || Array.isArray(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return errorResult("RND_DOMAIN_ERROR");
