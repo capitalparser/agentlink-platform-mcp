@@ -153,6 +153,10 @@ test('T1b: descriptions carry the day-to-day work flow and never present empty o
   assert.match(describe('review_settlement_finances'), /population_empty/);
   assert.match(describe('review_settlement_finances'), /returns no result_state/);
   assert.match(describe('reconcile_workflow_finances'), /population_empty/);
+  for (const name of ['reconcile_workflow_finances', 'review_settlement_finances']) {
+    assert.match(describe(name), /population_incomplete/, name);
+    assert.match(describe(name), /not 'no exception'/, name);
+  }
   assert.match(describe('check_workflow_readiness'), /submission_ready is always false/);
   assert.match(describe('query_edition_history'), /no_records_in_bundled_scope/);
 });
@@ -214,6 +218,28 @@ test('T2b: invalid type, range and shape are rejected before the domain is calle
   assert.equal(rec.calls.length, 0);
 });
 
+test('T2b2: an unknown key is refused without echoing the key name', async t => {
+  const rec = recorder();
+  const client = await connect(t, rec);
+  const key = '홍길동 900101-1234567';
+  for (const [name, args] of [
+    ['status', { [key]: 1 }],
+    ['get_workflow_guide', { workflow_id: 'recipient.execution', [key]: 1 }],
+    ['check_workflow_readiness', { workflow_id: 'recipient.execution', evidence: [{ item_id: 'a', state: 'provided', [key]: 1 }] }],
+    ['build_verification_report', { workflow_id: 'recipient.settlement', period_start: '2026-01-01', period_end: '2026-12-31',
+      as_of: '2026-12-31', evidence: [{ item_id: 'a', state: 'provided', [key]: 1 }] }],
+  ]) {
+    let diagnostic;
+    try { const result = await call(client, name, args); assert.equal(result.isError, true, name); diagnostic = JSON.stringify(result); }
+    catch (error) { diagnostic = String(error?.message ?? error); }
+    for (const leak of ['홍길동', '900101']) assert.ok(!diagnostic.includes(leak), `${name}: ${diagnostic}`);
+    assert.match(diagnostic, /Unknown field/, name);
+  }
+  assert.equal(rec.calls.length, 0);
+  const { tools } = await client.listTools();
+  assert.equal(tools.find((x) => x.name === 'subsidy_check_workflow_readiness').inputSchema.additionalProperties, false);
+});
+
 test('T2c: Unicode, own __proto__, depth and size guards run before forwarding', async t => {
   const rec = recorder();
   const client = await connect(t, rec);
@@ -251,6 +277,27 @@ test('T2d: a rejected personal value never comes back through the bridge', async
     assert.equal(result.isError, true);
     assert.deepEqual(result.structuredContent, { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: 'Subsidy domain tool reported an error.' });
     assert.ok(!JSON.stringify(result).includes('900101'), name);
+  }
+});
+
+test('T2e: value-free domain errors keep code and safe paths; echoed values and unsafe keys stay masked', async t => {
+  const subsidy = await fake();
+  const client = await connect(t, subsidy);
+  const base = { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: 'Subsidy domain tool reported an error.' };
+  const cases = [
+    ['FAKE_TOKEN', { ...base, domain_error_code: 'workflow_finance_invalid' }],
+    ['FAKE_OPAQUE_SAFE', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
+      { path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }, { path: '/#key2', reason: 'KEY_NOT_IDENTIFIER' }] }],
+    ['FAKE_OPAQUE_KEY', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' }],
+    ['FAKE_OPAQUE_FORGED', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' }],
+    ['FAKE_ECHO_TOKEN', base],
+  ];
+  for (const [marker, expected] of cases) {
+    const result = await call(client, 'reconcile_workflow_finances', { request: { marker } });
+    assert.equal(result.isError, true, marker);
+    assert.deepEqual(result.structuredContent, expected, marker);
+    const text = JSON.stringify(result);
+    for (const leak of ['900101', 'HONG', 'source_catalog_unknown_source']) assert.ok(!text.includes(leak), `${marker} ${leak}`);
   }
 });
 

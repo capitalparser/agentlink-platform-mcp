@@ -85,14 +85,26 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   const none = await call('query_edition_history', { kind: 'annual_program_guideline', family_id: 'no-such-family' });
   assert.equal(none.status, 'no_records_in_bundled_scope');
 
-  // Invalid input and a resident-number-shaped counterparty come back as a fixed error without the value.
+  // Invalid input and a resident-number-shaped counterparty come back with value-free codes and paths, never the value.
   const invalid = await client.callTool({ name: 'subsidy_review_settlement_finances', arguments: { request: { schema_version: 'x' } } });
   assert.equal(invalid.isError, true);
   assert.equal(invalid.structuredContent.error_code, 'SUBSIDY_DOMAIN_TOOL_ERROR');
+  assert.equal(invalid.structuredContent.domain_error_code, 'settlement_review_invalid');
   const pii = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
     schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20',
     case: { case_ref: 'EXP-1', category_id: 'materials', amount_krw: 1000, occurred_on: '2026-11-18', counterparty_ref: '900101-1234567' },
   } } });
   assert.equal(pii.isError, true);
+  assert.equal(pii.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  assert.deepEqual(pii.structuredContent.domain_error_locations, [{ path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }]);
   assert.ok(!JSON.stringify(pii).includes('900101'));
+  // A personal value used as a key: Core reports "/#key2 KEY_NOT_IDENTIFIER" and the key itself never comes back.
+  const keyed = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
+    schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20', '홍길동 900101-1234567': { case_ref: 'EXP-1' },
+  } } });
+  assert.equal(keyed.isError, true);
+  assert.equal(keyed.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  assert.ok(!JSON.stringify(keyed).includes('홍길동') && !JSON.stringify(keyed).includes('900101'));
+  const finance = await client.callTool({ name: 'subsidy_reconcile_workflow_finances', arguments: { request: { workflow_id: 'recipient.execution' } } });
+  assert.equal(finance.structuredContent.domain_error_code, 'workflow_finance_invalid');
 });

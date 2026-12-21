@@ -9,6 +9,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import type { DomainState } from "../tax/bridge.js";
+import { domainErrorDetail, type DomainErrorLocation } from "../stdio/domain-error.js";
 
 export const SUBSIDY_BRIDGE_ERROR_SCHEMA = "subsidy-bridge-error.v1";
 export type SubsidyBridgeErrorCode =
@@ -25,6 +26,10 @@ export interface SubsidyBridgeError {
   schema_version: typeof SUBSIDY_BRIDGE_ERROR_SCHEMA;
   error_code: SubsidyBridgeErrorCode;
   message: string;
+  /** Fixed, value-free domain token, e.g. "workflow_finance_invalid" or "OPAQUE_INPUT_BOUNDARY_VIOLATION". */
+  domain_error_code?: string;
+  /** Opaque-input rejection locations, only when every path segment is a plain field name or index. */
+  domain_error_locations?: DomainErrorLocation[];
 }
 
 export interface SubsidyDomainStatus {
@@ -68,6 +73,15 @@ const SAFE_MESSAGES: Record<SubsidyBridgeErrorCode, string> = {
   SUBSIDY_DOMAIN_TOOL_UNKNOWN: "Subsidy domain tool is not supported by this bridge.",
   SUBSIDY_DOMAIN_CONFIG_INVALID: "Subsidy domain configuration is invalid.",
 };
+
+/**
+ * Fixed domain error tokens (agentlink-domain-subsidy b7624a3) that carry no caller value. Texts that may echo input,
+ * such as "source_catalog_unknown_source:<id>" or free-text argument errors, are not listed and stay masked.
+ */
+export const SUBSIDY_DOMAIN_ERROR_CODES: ReadonlySet<string> = new Set([
+  "workflow_invalid", "workflow_evidence_invalid", "workflow_finance_invalid",
+  "settlement_review_invalid", "subsidy_expense_precheck_invalid", "domain_rule_pack_unknown_rule",
+]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -142,8 +156,8 @@ function mappedCode(error: unknown, connecting: boolean): SubsidyBridgeErrorCode
   return connecting ? "SUBSIDY_DOMAIN_UNAVAILABLE" : "SUBSIDY_DOMAIN_ERROR";
 }
 
-function errorResult(code: SubsidyBridgeErrorCode): CallToolResult {
-  const error = bridgeError(code);
+function errorResult(code: SubsidyBridgeErrorCode, detail?: ReturnType<typeof domainErrorDetail>): CallToolResult {
+  const error: SubsidyBridgeError = { ...bridgeError(code), ...(detail ?? {}) };
   return { isError: true, content: [{ type: "text", text: error.message }], structuredContent: { ...error } };
 }
 
@@ -282,7 +296,7 @@ export class SubsidyDomainClient implements SubsidyDomainClientLike {
     if (!generation.verified.has(name)) return errorResult("SUBSIDY_DOMAIN_TOOL_MISSING");
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
-      if (isRecord(result) && result.isError === true) return errorResult("SUBSIDY_DOMAIN_TOOL_ERROR");
+      if (isRecord(result) && result.isError === true) return errorResult("SUBSIDY_DOMAIN_TOOL_ERROR", domainErrorDetail(SUBSIDY_DOMAIN_ERROR_CODES, name, result));
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) || Array.isArray(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return errorResult("SUBSIDY_DOMAIN_ERROR");
       return result as unknown as CallToolResult;

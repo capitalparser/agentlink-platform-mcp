@@ -17,16 +17,28 @@ const registered = registerSubsidyDomainTools(schemaServer, {
 });
 
 const server = new McpServer({ name: 'fake-subsidy', version: '0' });
+// Domain error texts keyed by a marker in the arguments (shapes taken from the real domain and Core).
+const ERROR_TEXTS = {
+  FAKE_TOKEN: 'workflow_finance_invalid',
+  FAKE_OPAQUE_SAFE: 'OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID, /#key2 KEY_NOT_IDENTIFIER',
+  FAKE_OPAQUE_KEY: 'OPAQUE_INPUT_BOUNDARY_VIOLATION: /HONG-GILDONG/ref INVALID_OPAQUE_ID',
+  FAKE_OPAQUE_FORGED: 'OPAQUE_INPUT_BOUNDARY_VIOLATION: /case HONGGILDONG, /ref INVALID_OPAQUE_ID',
+  FAKE_ECHO_TOKEN: 'source_catalog_unknown_source:900101-1234567',
+};
+const markedError = (domainName, args) => {
+  const marker = Object.keys(ERROR_TEXTS).find((key) => JSON.stringify(args).includes(key));
+  return marker && { isError: true, content: [{ type: 'text', text: `Error executing tool ${domainName}: ${ERROR_TEXTS[marker]}` }] };
+};
 const ok = (structuredContent) => ({ content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent });
 for (let index = 0; index < registered.contracts.length; index++) {
   const { domainName, expectedAnnotations } = registered.contracts[index];
   if (omit.has(domainName)) continue;
-  server.registerTool(domainName, { inputSchema: registered.handles[index].inputSchema, annotations: expectedAnnotations }, async (args) =>
-    JSON.stringify(args).includes('FAKE_PII')
+  server.registerTool(domainName, { inputSchema: registered.handles[index].inputSchema, annotations: expectedAnnotations }, async (args) => markedError(domainName, args) ??
+    (JSON.stringify(args).includes('FAKE_PII')
       // A careless domain that echoes the rejected value; the bridge must never pass this text on.
       ? { isError: true, content: [{ type: 'text', text: `Error executing tool ${domainName}: rejected ${JSON.stringify(args)}` }] }
       : ok({ name: domainName, args, nested: { applicability: 'not_determined', values: [1, null, '원문'] },
-        env_root: process.env.AGENTLINK_SOURCE_MAINTENANCE_ROOT ?? null }));
+        env_root: process.env.AGENTLINK_SOURCE_MAINTENANCE_ROOT ?? null })));
 }
 server.tool('ping', async () => ok({ pid: process.pid }));
 server.tool('crash', async () => { console.error('RAW_STDERR /secret/path'); process.exit(3); });

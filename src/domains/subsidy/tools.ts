@@ -73,10 +73,13 @@ const evidenceState = z.enum(["provided", "missing", "unknown", "not_applicable"
 const nonEmpty = (max: number) => z.string().min(1).refine((v) => wellFormed(v) && Array.from(v).length <= max,
   { message: `Expected 1–${max} Unicode code points.` });
 const workflowId = nonEmpty(80);
-const readinessEvidence = z.array(z.object({ item_id: nonEmpty(200), state: evidenceState }).strict()).max(30);
-const reportEvidence = z.array(z.object({
+// Unknown keys are refused without naming them: a caller may put a name or registration number in a key, and the
+// default zod message ("Unrecognized key: ...") would echo it back. The JSON schema still says additionalProperties: false.
+const closed = <T extends z.ZodRawShape>(shape: T) => z.strictObject(shape, { error: (issue) => (issue.code === "unrecognized_keys" ? "Unknown field." : undefined) });
+const readinessEvidence = z.array(closed({ item_id: nonEmpty(200), state: evidenceState })).max(30);
+const reportEvidence = z.array(closed({
   item_id: nonEmpty(200), state: evidenceState, observed_on: isoDate.optional(), due_on: isoDate.optional(),
-}).strict()).max(30);
+})).max(30);
 
 export interface RegisteredSubsidyTools {
   contracts: ToolContract[];
@@ -111,7 +114,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
   const reg = (name: (typeof SUBSIDY_DOMAIN_TOOLS)[number], description: string, shape: z.ZodRawShape) => {
     const publicName = `subsidy_${name}`;
     const handle = server.registerTool(publicName, {
-      description: description + NOTICE, inputSchema: z.object(shape).strict(), annotations: ANNOTATIONS,
+      description: description + NOTICE, inputSchema: closed(shape), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
@@ -183,7 +186,9 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "attention questions, an evidence plan by stage, a checklist with information requests and a Korean worksheet. Read " +
     "result_state (ok | needs_information | stopped) first: a blank input or a stopped check is never a clean result. " +
     "Counterparties and people are opaque IDs only; names, registration, phone, account or card numbers are rejected " +
-    "without echoing them, and this bridge returns a fixed error message. It does not decide allowability or " +
+    "without echoing them; the bridge error then carries domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION and, " +
+    "when every path segment is a plain field name or index, domain_error_locations (path and reason, never the value). " +
+    "It does not decide allowability or " +
     "prior-approval need.",
     { request });
   reg("reconcile_workflow_finances",
@@ -191,8 +196,10 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "indexes and list exception workpapers, with optional deltas against a previous same-scope snapshot. Pass one request " +
     "object with workflow_id, current {scope, as_of, population_state, budgets, expenses, supporting_amounts} and optional " +
     "previous. Opaque ASCII IDs and whole-KRW integers only; at most 200 rows per list, one period of at most 366 days. " +
-    "Read report_status first: population_empty means no expenses were supplied. Zero exceptions only means no difference " +
-    "in the supplied metadata; evidence content, approvals and allowability are not checked.",
+    "Read report_status first: population_empty means no expenses were supplied, and population_incomplete means " +
+    "population_state was reported as partial or unknown, so the rows may not cover the whole period; either is " +
+    "a partial result, not 'no exception'. Zero exceptions only means no difference in the supplied metadata; evidence " +
+    "content, approvals and allowability are not checked.",
     { request });
   reg("review_settlement_finances",
     "At settlement: compute a settlement-review workpaper. Pass one request object: schema_version " +
@@ -200,8 +207,8 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "categories with awarded amounts), budget_categories, current (same snapshot as subsidy_reconcile_workflow_finances), " +
     "and optional evidence_kinds, settlement_inputs and include_report_draft. Returns category execution rows, " +
     "evidence-kind gaps, return-amount candidates, exception workpapers and an optional Korean working draft. This tool " +
-    "returns no result_state: read report_status first; population_empty (no expenses supplied) is an empty result, not " +
-    "'no issue'. It does not verify the terms " +
+    "returns no result_state: read report_status first; population_empty (no expenses supplied) and population_incomplete " +
+    "(population_state partial or unknown) are partial results, not 'no exception'. It does not verify the terms " +
     "against the grant decision or determine any payable or returnable amount.",
     { request });
 
