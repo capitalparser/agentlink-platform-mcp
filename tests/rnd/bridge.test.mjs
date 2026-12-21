@@ -152,3 +152,19 @@ test('R9: a payroll error never carries the rejected personal value back into th
     assert.ok(!JSON.stringify(result).includes('900101'), name);
   }
 });
+
+test('R10: rejections carry an allowlisted domain_error_code so a personal-data rejection and a format error differ', async (t) => {
+  const rnd = new RndDomainClient({ command: process.execPath, args: [FAKE] }, { PATH: process.env.PATH });
+  const client = await open(t, { rndDomainClient: rnd });
+  const opaque = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_OPAQUE' } } });
+  assert.equal(opaque.isError, true);
+  assert.deepEqual(opaque.structuredContent, { schema_version: 'rnd-bridge-error.v1', error_code: 'RND_DOMAIN_TOOL_ERROR',
+    message: 'R&D domain tool reported an error.', domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' });
+  // The path after the code is caller-chosen keys and is not passed on.
+  assert.ok(!JSON.stringify(opaque).includes('researcher_ref'));
+  const invalid = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_INVALID' } } });
+  assert.equal(invalid.structuredContent.domain_error_code, 'rnd_researcher_payroll_invalid');
+  const echoed = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_PII', ref: '900101-1234567' } } });
+  assert.equal('domain_error_code' in echoed.structuredContent, false);
+  assert.ok(!JSON.stringify(echoed).includes('900101'));
+});

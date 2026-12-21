@@ -165,19 +165,25 @@ function mappedSuffix(error: unknown, connecting: boolean): BridgeErrorSuffix {
   return connecting ? "UNAVAILABLE" : "ERROR";
 }
 
+/** Core opaque-input-boundary.v1 rejection (names, registration, account, phone or card numbers). */
+export const OPAQUE_INPUT_BOUNDARY_VIOLATION = "OPAQUE_INPUT_BOUNDARY_VIOLATION";
+
 /**
  * Extract a fixed domain error token from a FastMCP error result. Only the exact form
  * "Error executing tool <name>: <token>" with an allowlisted token is accepted; anything else
- * (tracebacks, paths, user input) is dropped.
+ * (tracebacks, paths, user input) is dropped. A Core opaque-input rejection
+ * ("OPAQUE_INPUT_BOUNDARY_VIOLATION: <path> <code>, ...") is reduced to the bare code: the
+ * paths are caller-chosen keys and are never passed on.
  */
-function domainErrorToken(spec: StdioDomainSpec<string>, name: string, result: Record<string, unknown>): string | undefined {
+export function domainErrorToken(allowed: ReadonlySet<string>, name: string, result: Record<string, unknown>): string | undefined {
   if (!Array.isArray(result.content) || result.content.length !== 1) return undefined;
   const [item] = result.content;
   if (!isRecord(item) || item.type !== "text" || typeof item.text !== "string") return undefined;
   const prefix = `Error executing tool ${name}: `;
   if (!item.text.startsWith(prefix)) return undefined;
   const token = item.text.slice(prefix.length);
-  return spec.domainErrorCodes.has(token) ? token : undefined;
+  if (token.startsWith(`${OPAQUE_INPUT_BOUNDARY_VIOLATION}:`)) return OPAQUE_INPUT_BOUNDARY_VIOLATION;
+  return allowed.has(token) ? token : undefined;
 }
 
 export class StdioDomainClient<P extends string> implements StdioDomainClientLike<P> {
@@ -334,7 +340,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     if (!generation.verified.has(name)) return this.errorResult("TOOL_MISSING");
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
-      if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorToken(this.spec, name, result));
+      if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorToken(this.spec.domainErrorCodes, name, result));
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return this.errorResult("ERROR");
       return result as unknown as CallToolResult;

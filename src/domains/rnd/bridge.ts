@@ -9,6 +9,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import type { DomainState } from "../tax/bridge.js";
+import { domainErrorToken } from "../stdio/client.js";
 
 export const RND_BRIDGE_ERROR_SCHEMA = "rnd-bridge-error.v1";
 export type RndBridgeErrorCode =
@@ -25,7 +26,15 @@ export interface RndBridgeError {
   schema_version: typeof RND_BRIDGE_ERROR_SCHEMA;
   error_code: RndBridgeErrorCode;
   message: string;
+  /** Allowlisted domain token, e.g. rnd_researcher_payroll_invalid or OPAQUE_INPUT_BOUNDARY_VIOLATION. */
+  domain_error_code?: string;
 }
+
+/** Fixed domain error tokens the bridge may pass on; the domain's raw error text never is. */
+export const RND_DOMAIN_ERROR_CODES: ReadonlySet<string> = new Set([
+  "rnd_settlement_review_invalid", "rnd_equipment_precheck_invalid", "rnd_expense_precheck_invalid",
+  "rnd_researcher_payroll_invalid",
+]);
 
 export interface RndDomainStatus {
   configured: boolean;
@@ -142,8 +151,8 @@ function mappedCode(error: unknown, connecting: boolean): RndBridgeErrorCode {
   return connecting ? "RND_DOMAIN_UNAVAILABLE" : "RND_DOMAIN_ERROR";
 }
 
-function errorResult(code: RndBridgeErrorCode): CallToolResult {
-  const error = bridgeError(code);
+function errorResult(code: RndBridgeErrorCode, domainErrorCode?: string): CallToolResult {
+  const error: RndBridgeError = { ...bridgeError(code), ...(domainErrorCode ? { domain_error_code: domainErrorCode } : {}) };
   return { isError: true, content: [{ type: "text", text: error.message }], structuredContent: { ...error } };
 }
 
@@ -282,7 +291,9 @@ export class RndDomainClient implements RndDomainClientLike {
     if (!generation.verified.has(name)) return errorResult("RND_DOMAIN_TOOL_MISSING");
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
-      if (isRecord(result) && result.isError === true) return errorResult("RND_DOMAIN_TOOL_ERROR");
+      if (isRecord(result) && result.isError === true) {
+        return errorResult("RND_DOMAIN_TOOL_ERROR", domainErrorToken(RND_DOMAIN_ERROR_CODES, name, result));
+      }
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) || Array.isArray(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return errorResult("RND_DOMAIN_ERROR");
       return result as unknown as CallToolResult;

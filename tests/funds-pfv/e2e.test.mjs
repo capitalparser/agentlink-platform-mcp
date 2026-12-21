@@ -77,6 +77,13 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   assert.notEqual(blank.isError, true, JSON.stringify(blank));
   assert.ok(blank.structuredContent.checks.every((check) => check.status === 'not_supplied'));
   assert.ok(blank.structuredContent.checklist_summary.needs_information > 0);
+  const piiDrawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: {
+    schema_version: 'pfv-loan-drawdown-precheck-input.v1', as_of_date: '2026-12-15',
+    case: { case_ref: 'SYN-DD-01', category_id: 'construction', amount_krw: 1, occurred_on: '2026-12-20', counterparty_ref: '900101-1234567' },
+  } } });
+  assert.equal(piiDrawdown.isError, true);
+  assert.equal(piiDrawdown.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  assert.ok(!JSON.stringify(piiDrawdown).includes('900101') && !JSON.stringify(piiDrawdown).includes('counterparty_ref'));
   const badDrawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: { schema_version: 'x' } } });
   assert.equal(badDrawdown.isError, true);
   assert.equal(badDrawdown.structuredContent.domain_error_code, 'precheck_loan_drawdown_invalid');
