@@ -196,7 +196,8 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "indexes and list exception workpapers, with optional deltas against a previous same-scope snapshot. Pass one request " +
     "object with workflow_id, current {scope, as_of, population_state, budgets, expenses, supporting_amounts} and optional " +
     "previous. Opaque ASCII IDs and whole-KRW integers only; at most 200 rows per list, one period of at most 366 days. " +
-    "Read report_status first: population_empty means no expenses were supplied, and population_incomplete means " +
+    "Read report_status first: population_empty means at least one of budgets, expenses or supporting_amounts has no " +
+    "rows (the exception workpaper lists which in empty_collections), and population_incomplete means " +
     "population_state was reported as partial or unknown, so the rows may not cover the whole period; either is " +
     "a partial result, not 'no exception'. Zero exceptions only means no difference in the supplied metadata; evidence " +
     "content, approvals and allowability are not checked.",
@@ -207,7 +208,8 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "categories with awarded amounts), budget_categories, current (same snapshot as subsidy_reconcile_workflow_finances), " +
     "and optional evidence_kinds, settlement_inputs and include_report_draft. Returns category execution rows, " +
     "evidence-kind gaps, return-amount candidates, exception workpapers and an optional Korean working draft. This tool " +
-    "returns no result_state: read report_status first; population_empty (no expenses supplied) and population_incomplete " +
+    "returns no result_state: read report_status first; population_empty (budgets or expenses " +
+    "in current has no rows; empty_collections names which) and population_incomplete " +
     "(population_state partial or unknown) are partial results, not 'no exception'. It does not verify the terms " +
     "against the grant decision or determine any payable or returnable amount.",
     { request });

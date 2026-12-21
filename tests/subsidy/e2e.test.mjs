@@ -72,6 +72,10 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
     budget_categories: [{ budget_id: 'B1', category_code: 'materials' }], current: current([]),
   } });
   assert.equal(settlement.report_status, 'population_empty');
+  // Expenses present but supporting_amounts empty: still population_empty, not a clean result.
+  const partialLists = await call('reconcile_workflow_finances', { request: { workflow_id: 'recipient.execution', current: current([
+    { expense_id: 'E1', budget_id: 'B1', amount_krw: 5, occurred_on: '2026-03-02', evidence_ids: [] }]) } });
+  assert.equal(partialLists.report_status, 'population_empty', JSON.stringify(partialLists).slice(0, 400));
   assert.equal(settlement.decision_use_allowed, false);
 
   const report = await call('build_verification_report', { workflow_id: 'recipient.settlement', ...period, as_of: '2026-12-31',
@@ -105,6 +109,13 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   assert.equal(keyed.isError, true);
   assert.equal(keyed.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
   assert.ok(!JSON.stringify(keyed).includes('홍길동') && !JSON.stringify(keyed).includes('900101'));
+  // A phone-number-shaped value in an ordinary field: the location and reason come back, the value does not.
+  const phone = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
+    schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20', execution_facts: { stage: '010-1234-5678' },
+  } } });
+  assert.equal(phone.isError, true);
+  assert.deepEqual(phone.structuredContent.domain_error_locations, [{ path: '/execution_facts/stage', reason: 'PHONE_NUMBER_PATTERN' }]);
+  assert.ok(!JSON.stringify(phone).includes('1234-5678'));
   const finance = await client.callTool({ name: 'subsidy_reconcile_workflow_finances', arguments: { request: { workflow_id: 'recipient.execution' } } });
   assert.equal(finance.structuredContent.domain_error_code, 'workflow_finance_invalid');
 });
