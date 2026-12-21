@@ -1,4 +1,4 @@
-/** Read-only, source-preserving subsidy/R&D practitioner bridge. */
+/** Read-only subsidy (agentlink-domain-subsidy) tools exposed with the subsidy_ prefix. */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -7,12 +7,13 @@ import { isBridgeError, type SubsidyDomainClientLike } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
 
 const NOTICE =
-  " Results are drafts for review; applicability is not determined. Official text is a local copy from the National Law Information Center; check public_url for amendments." +
-  " (결과는 검토용 초안이며 적용 여부는 판단되지 않습니다. 공식 원문은 국가법령정보센터 로컬 사본이며 개정 여부는 public_url에서 확인하세요.)";
+  " Results are offline review aids; no eligibility, allowability, deadline, governing-edition or submission decision is made (decision_use_allowed=false)." +
+  " (결과는 검토 보조 자료이며 자격·비용 인정·기한·적용 지침·제출 가능 여부를 판단하지 않습니다.)";
 const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
 const MAX_CONTAINER_DEPTH = 20;
-const MAX_ARGUMENT_BYTES = 65_536;
+// Settlement and reconciliation requests carry up to 200 budget, expense and supporting-amount rows.
+const MAX_ARGUMENT_BYTES = 262_144;
 function wellFormed(value: string): boolean {
   for (let i = 0; i < value.length; i++) {
     const unit = value.charCodeAt(i);
@@ -31,6 +32,7 @@ function validPayload(args: Record<string, unknown>, rootDepth = 0): boolean {
     if (typeof value === "string") { if (!wellFormed(value)) return false; continue; }
     if (value === null || typeof value !== "object") continue;
     if (depth > MAX_CONTAINER_DEPTH) return false;
+    if (Object.prototype.propertyIsEnumerable.call(value, "__proto__")) return false;
     for (const key of Object.keys(value)) {
       if (!wellFormed(key)) return false;
       pending.push({ value: (value as Record<string, unknown>)[key], depth: depth + 1 });
@@ -54,45 +56,59 @@ const rejectOwnProtoKey = <T extends z.ZodType>(schema: T) => {
     return value;
   }, schema).meta(metadata);
 };
-
 // Python len(str) counts Unicode code points, unlike JavaScript string.length.
 const text = (max: number, min = 0) => z.string().refine(
   (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
   { message: `Expected ${min}–${max} Unicode code points.` },
 );
-// (?![\s\S]) is a true end anchor; JS $ also matches before a final newline.
-const full = (pattern: string) => z.string().regex(new RegExp(`^(?:${pattern})(?![\\s\\S])`, "u"));
-const date = z.string().refine((v) => {
-  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\s\S])/.test(v)) return false;
-  const [y, m, d] = v.split("-").map(Number);
-  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
-  return y >= 1 && m >= 1 && m <= 12 && d >= 1 && d <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
-}, { message: "Expected an ISO calendar date (YYYY-MM-DD)." });
 const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional();
-const regime = z.enum(["subsidy", "local_gov_subsidy", "national_rnd", "sme_support_general"]);
-const context = z.object({
-  task: nullable(z.enum(["labor", "travel", "purchasing", "plan_change", "settlement"])),
-  role: nullable(z.enum(["applicant", "official", "reviewer", "compliance", "fund_manager", "accountant", "taxpayer", "tax_practitioner"])),
-  ministry: nullable(text(100)), project: nullable(text(200)), as_of: nullable(date),
-  funding_scheme: nullable(z.enum(["national", "local"])), domain: nullable(text(80)), workflow: nullable(text(100)),
-  facts: rejectOwnProtoKey(z.record(recordKey, z.string().refine(wellFormed))).optional(),
-}).strict();
-const limit = z.number().int().min(1).max(20).default(8);
-const facts = rejectOwnProtoKey(z.record(full("[a-z][a-z0-9_]*").refine(wellFormed), text(100)).refine((v) => Object.keys(v).length <= 20,
-  { message: "Expected at most 20 fact entries." }));
-// Python str.strip whitespace (FEFF is deliberately not included).
-const pythonBlank = /^[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?![\s\S])/u;
+const limit = (max: number) => z.number().int().min(1).max(max).optional();
+const offset = z.number().int().min(0).optional();
+const request = rejectOwnProtoKey(z.record(recordKey, unknownPayload));
+// Exactly the domain's pattern (discovery requires equal patterns). JavaScript $ without the m flag does not match
+// before a trailing newline, so "2026-01-01\n" is refused here although Python's re.match would accept it.
+const isoDate = z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+const evidenceState = z.enum(["provided", "missing", "unknown", "not_applicable"]);
+// The domain publishes minLength: 1 for these strings, so the bridge schema states it too (discovery checks it).
+const nonEmpty = (max: number) => z.string().min(1).refine((v) => wellFormed(v) && Array.from(v).length <= max,
+  { message: `Expected 1–${max} Unicode code points.` });
+const workflowId = nonEmpty(80);
+const readinessEvidence = z.array(z.object({ item_id: nonEmpty(200), state: evidenceState }).strict()).max(30);
+const reportEvidence = z.array(z.object({
+  item_id: nonEmpty(200), state: evidenceState, observed_on: isoDate.optional(), due_on: isoDate.optional(),
+}).strict()).max(30);
 
 export interface RegisteredSubsidyTools {
   contracts: ToolContract[];
   handles: RegisteredTool[];
 }
 
+/** agentlink-domain-subsidy main b7624a3 (0.2.0, Core 0.11.3) stdio tools, all required. */
+export const SUBSIDY_DOMAIN_TOOLS = [
+  "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
+  "get_source_evidence", "list_review_tasks", "query_edition_history", "get_workflow_guide", "check_workflow_readiness",
+  "build_verification_report", "precheck_subsidy_expense", "reconcile_workflow_finances", "review_settlement_finances",
+] as const;
+// Core catalog tools carry no annotations in the domain's tools/list; the domain's own tools must be exactly read-only.
+const CATALOG_TOOLS: ReadonlySet<string> = new Set([
+  "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
+  "get_source_evidence", "list_review_tasks",
+]);
+
+const WORKFLOWS =
+  "recipient.application (신청 준비), recipient.execution (집행 중), recipient.settlement (정산), " +
+  "grantor.application_review (교부기관 신청 검토), grantor.settlement_review (교부기관 정산 검토), " +
+  "rnd.application_preparation (국가연구개발 신청 준비; hands off to the rnd_ tools)";
+const DAILY_FLOW =
+  " Day-to-day subsidy work: before each payment -> subsidy_precheck_subsidy_expense; each month or quarter -> " +
+  "subsidy_reconcile_workflow_finances; settlement -> subsidy_review_settlement_finances then " +
+  "subsidy_build_verification_report; preparing or reviewing an application -> subsidy_get_workflow_guide then " +
+  "subsidy_check_workflow_readiness.";
+
 export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDomainClientLike): RegisteredSubsidyTools {
   const contracts: ToolContract[] = [];
   const handles: RegisteredTool[] = [];
-  const reg = (name: string, description: string, shape: z.ZodRawShape,
-    validate?: (args: Record<string, unknown>) => boolean) => {
+  const reg = (name: (typeof SUBSIDY_DOMAIN_TOOLS)[number], description: string, shape: z.ZodRawShape) => {
     const publicName = `subsidy_${name}`;
     const handle = server.registerTool(publicName, {
       description: description + NOTICE, inputSchema: z.object(shape).strict(), annotations: ANNOTATIONS,
@@ -100,40 +116,94 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
       };
-      // Cross-field constraints stay here so the published input schema remains
-      // an object schema supported by MCP clients and the SDK's schema exporter.
-      if (validate && !validate(args)) return {
-        isError: true, content: [{ type: "text" as const, text: "Invalid arguments: provide exactly one of article_key or search." }],
-      };
       const result = await client.callToolResult(name, args);
       return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
     });
     handle.disable();
     handles.push(handle);
-    contracts.push({ publicName, domainName: name, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }) });
+    contracts.push({
+      publicName, domainName: name, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      expectedAnnotations: CATALOG_TOOLS.has(name) ? undefined : ANNOTATIONS,
+    });
   };
-  reg("list_workflows", "List subsidy/R&D workflows and context fields.", {});
-  reg("get_reference_bundle", "Get reference candidates, drafting templates and missing context.", {
-    query: text(2000, 1), context, limit, matter: nullable(rejectOwnProtoKey(z.record(recordKey, unknownPayload))),
+
+  reg("status", "Show the subsidy catalog snapshot status and available domain tools." + DAILY_FLOW, {});
+  reg("search_sources", "Search subsidy source catalog metadata; topic and funding labels are routing hints, not legal applicability.", {
+    query: text(500).optional(), filters: nullable(rejectOwnProtoKey(z.record(recordKey, text(200)))), limit: limit(100),
   });
-  reg("search_references", "Search stored regulation excerpts; matches are candidates.", {
-    query: text(2000, 1), context: nullable(context), limit,
+  reg("get_source", "Get one subsidy catalog source record or its external-owner reference.", { source_id: text(200, 1) });
+  reg("list_programs", "List subsidy program groupings from explicit legacy IDs; groupings remain unverified.", { limit: limit(500) });
+  reg("list_review_queue", "List subsidy sources awaiting identity or owner review.", { limit: limit(500), offset });
+  reg("get_rule", "Get one subsidy rule card with its source evidence; all cards remain blocked for decision use.", { card_id: text(200, 1) });
+  reg("search_rules", "Search subsidy rule cards; all cards remain blocked for decision use.", {
+    query: text(500).optional(), limit: limit(100),
   });
-  reg("get_reference", "Get a stored reference and its provenance.", { reference_id: z.string().refine(wellFormed) });
-  reg("answer_practitioner_question", "Answer a practitioner question. Present next_actions. To invoke a selected next action, prefix its supported domain tool name with subsidy_ (answer_practitioner_question -> subsidy_answer_practitioner_question; get_official_text -> subsidy_get_official_text). Replace $conversation_state with the exact previous response state and $answer with the user answer, preserve remaining arguments and state, and add followed_action_id: action.action_id (na.NN). Do not add followed_action_id to get_official_text. 선택한 다음 작업을 호출할 때 지원되는 도메인 도구 이름 앞에 subsidy_를 붙이세요. $conversation_state는 직전 응답의 상태로, $answer는 사용자 답변으로 바꾸고 나머지 인수와 상태를 보존한 뒤 followed_action_id에 action.action_id(na.NN)를 전달하세요. get_official_text에는 followed_action_id를 추가하지 마세요.", {
-    question: text(500, 1), perspective: nullable(z.enum(["recipient", "verifier"])), regime: nullable(regime),
-    stage: nullable(text(80)), as_of: nullable(date), facts: nullable(facts),
-    need_id: nullable(text(120).and(full("pn\\.[a-z_]+\\.[a-z_]+\\.\\p{Decimal_Number}{2}"))),
-    conversation_state: nullable(rejectOwnProtoKey(z.record(recordKey, unknownPayload))), followed_action_id: nullable(full("na\\.[0-9]{2}")),
+  reg("get_source_evidence", "Get hash-bound official article excerpts for one subsidy source.", {
+    source_id: text(200, 1), limit: limit(200),
   });
-  reg("list_practitioner_topics", "List practitioner topics and linked cards.", {
-    regime: nullable(regime), include_uncarded: z.boolean().default(false),
+  reg("list_review_tasks", "List open subsidy review tasks (legal, rights, applicability).", {
+    status: nullable(text(80)), kind: nullable(text(80)), limit: limit(500), offset,
   });
-  reg("get_official_text", "Read an article or search candidates in official local copies. Provide exactly one of article_key or search.", {
-    doc_ref_id: text(80).and(full("[a-z]+\\.[a-z0-9-]+")),
-    article_key: nullable(full("\\p{Decimal_Number}{7}")),
-    search: nullable(text(60).refine((v) => !pythonBlank.test(v), { message: "Expected a nonblank search." })),
-  }, (args) => (args.article_key != null) !== (args.search != null));
+  reg("query_edition_history",
+    "Read bundled, hash-verified metadata on statute revisions and subsidy guideline editions. The full response is the " +
+    "default; for a compact list pass response_mode \"summary\" with limit (1-50), then continue with the returned " +
+    "snapshot_id and offset, and read one record in full with its exact edition_id. It never selects the governing or " +
+    "latest edition. no_records_in_bundled_scope means nothing in the bundled scope matched, not that no such edition exists.",
+    {
+      family_id: nullable(text(200)), kind: nullable(text(80)), edition_id: nullable(text(200)),
+      response_mode: z.enum(["full", "summary"]).optional(), limit: nullable(z.number().int().min(1).max(50)),
+      offset, snapshot_id: nullable(text(64)),
+    });
+  reg("get_workflow_guide",
+    "Return one fixed, offline preparation checklist with the information to assemble and official navigation links. " +
+    `workflow_id is one of ${WORKFLOWS}. Use it at the start of each stage, then report each item's state with ` +
+    "subsidy_check_workflow_readiness." + DAILY_FLOW +
+    " It does not verify current legal requirements, eligibility, deadlines or submission readiness.",
+    { workflow_id: workflowId });
+  reg("check_workflow_readiness",
+    "Compare caller-reported checklist states (provided | missing | unknown | not_applicable, at most 30 items) with one " +
+    "fixed guide. Presence is self-reported; no file, path, URL or evidence content is read. Items not reported count as " +
+    "unknown, so an empty list gives status follow_up_needed. Even all_items_reported_present only restates the caller's " +
+    "report: submission_ready is always false.",
+    { workflow_id: workflowId, evidence: readinessEvidence });
+  reg("build_verification_report",
+    "Build an offline verification report for one inclusive period (period_start, period_end) and as_of date from " +
+    "caller-reported item states with optional observed_on and operational due_on dates (YYYY-MM-DD, Korean business " +
+    "dates; due dates are not legal deadlines). Use it at settlement or grantor review. No source refresh, storage, legal " +
+    "decision or submission occurs.",
+    {
+      workflow_id: workflowId, period_start: isoDate, period_end: isoDate, as_of: isoDate, evidence: reportEvidence,
+    });
+  reg("precheck_subsidy_expense",
+    "Day-to-day subsidy work: before committing or paying one expense, build the per-expense precheck worksheet. Pass " +
+    "one request object: schema_version \"subsidy-expense-precheck-input.v1\", as_of_date, and optional case {case_ref, " +
+    "category_id (personnel|travel|meeting|event|outsourcing|materials|asset_acquisition|other), amount_krw, occurred_on, " +
+    "counterparty_ref}, execution_facts, evidence_held, award_terms (same shape as subsidy_review_settlement_finances), " +
+    "award_category_code and held_evidence_kinds. Returns period, remaining-budget and threshold candidates, cited " +
+    "attention questions, an evidence plan by stage, a checklist with information requests and a Korean worksheet. Read " +
+    "result_state (ok | needs_information | stopped) first: a blank input or a stopped check is never a clean result. " +
+    "Counterparties and people are opaque IDs only; names, registration, phone, account or card numbers are rejected " +
+    "without echoing them, and this bridge returns a fixed error message. It does not decide allowability or " +
+    "prior-approval need.",
+    { request });
+  reg("reconcile_workflow_finances",
+    "Each month or quarter during execution: compare caller-supplied budgets, reported expenses and supporting-amount " +
+    "indexes and list exception workpapers, with optional deltas against a previous same-scope snapshot. Pass one request " +
+    "object with workflow_id, current {scope, as_of, population_state, budgets, expenses, supporting_amounts} and optional " +
+    "previous. Opaque ASCII IDs and whole-KRW integers only; at most 200 rows per list, one period of at most 366 days. " +
+    "Read report_status first: population_empty means no expenses were supplied. Zero exceptions only means no difference " +
+    "in the supplied metadata; evidence content, approvals and allowability are not checked.",
+    { request });
+  reg("review_settlement_finances",
+    "At settlement: compute a settlement-review workpaper. Pass one request object: schema_version " +
+    "\"subsidy-settlement-review-input.v1\", workflow_id, award_terms (project period, grant and self-funding amounts, " +
+    "categories with awarded amounts), budget_categories, current (same snapshot as subsidy_reconcile_workflow_finances), " +
+    "and optional evidence_kinds, settlement_inputs and include_report_draft. Returns category execution rows, " +
+    "evidence-kind gaps, return-amount candidates, exception workpapers and an optional Korean working draft. This tool " +
+    "returns no result_state: read report_status first; population_empty (no expenses supplied) is an empty result, not " +
+    "'no issue'. It does not verify the terms " +
+    "against the grant decision or determine any payable or returnable amount.",
+    { request });
 
   client.setStatusListener((status) => {
     for (const handle of handles) status.state === "ready" ? handle.enable() : handle.disable();

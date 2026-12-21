@@ -1,4 +1,7 @@
-/** Verified stdio bridge to the optional subsidy/R&D MCP domain. */
+/**
+ * Verified stdio bridge to the optional subsidy MCP domain (agentlink-domain-subsidy).
+ * Enabled only when an AGENTLINK_SUBSIDY_MCP_* variable is set.
+ */
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -46,15 +49,13 @@ export interface SubsidyDomainConfig {
   command: string;
   args: string[];
   pythonPath?: string;
+  /** Passed to the child as AGENTLINK_SOURCE_MAINTENANCE_ROOT; never inherited from the parent. */
+  stateRoot?: string;
   timeoutMs?: number;
   configInvalid?: boolean;
 }
 
-const ENV_ALLOWLIST = [
-  "PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH",
-  "REGULATION_CATALOG", "REGULATION_PRACTITIONER_REGISTRY_DIR", "REGULATION_OFFICIAL_TEXT_DIR",
-  "REGULATION_USAGE_DIR", "REGULATION_USAGE_SIGNALS",
-];
+const ENV_ALLOWLIST = ["PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH"];
 const DEFAULT_TIMEOUT_MS = 30_000;
 
 const SAFE_MESSAGES: Record<SubsidyBridgeErrorCode, string> = {
@@ -81,11 +82,11 @@ export function isBridgeError(value: unknown): value is SubsidyBridgeError {
 
 export function subsidyDomainConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.AGENTLINK_SUBSIDY_MCP_COMMAND !== undefined || env.AGENTLINK_SUBSIDY_MCP_ARGS !== undefined ||
-    env.AGENTLINK_SUBSIDY_MCP_PYTHONPATH !== undefined;
+    env.AGENTLINK_SUBSIDY_MCP_PYTHONPATH !== undefined || env.AGENTLINK_SUBSIDY_MCP_STATE_ROOT !== undefined;
 }
 
 export function subsidyConfigFromEnv(env: NodeJS.ProcessEnv = process.env): SubsidyDomainConfig {
-  let args = ["-m", "regulation_reference.server"];
+  let args = ["-m", "agentlink_domain_subsidy"];
   let configInvalid = false;
   const raw = env.AGENTLINK_SUBSIDY_MCP_ARGS;
   if (raw !== undefined) {
@@ -99,7 +100,11 @@ export function subsidyConfigFromEnv(env: NodeJS.ProcessEnv = process.env): Subs
   }
   const command = env.AGENTLINK_SUBSIDY_MCP_COMMAND ?? "python3";
   if (!command.trim() || command.includes("\0")) configInvalid = true;
-  const config: SubsidyDomainConfig = { command, args, pythonPath: env.AGENTLINK_SUBSIDY_MCP_PYTHONPATH || undefined };
+  const stateRoot = env.AGENTLINK_SUBSIDY_MCP_STATE_ROOT;
+  if (stateRoot !== undefined && (!stateRoot.trim() || stateRoot.includes("\0"))) configInvalid = true;
+  const config: SubsidyDomainConfig = {
+    command, args, pythonPath: env.AGENTLINK_SUBSIDY_MCP_PYTHONPATH || undefined, stateRoot: stateRoot || undefined,
+  };
   return configInvalid ? { ...config, configInvalid: true } : config;
 }
 
@@ -111,6 +116,7 @@ function childEnv(config: SubsidyDomainConfig, env: NodeJS.ProcessEnv): Record<s
     if (value !== undefined) out[key] = value;
   }
   if (config.pythonPath) out.PYTHONPATH = config.pythonPath;
+  if (config.stateRoot) out.AGENTLINK_SOURCE_MAINTENANCE_ROOT = config.stateRoot;
   return out;
 }
 

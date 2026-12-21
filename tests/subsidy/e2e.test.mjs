@@ -1,123 +1,98 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../../dist/server.js';
 import { SubsidyDomainClient } from '../../dist/domains/subsidy/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
+import { SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
 
+// Python with agentlink-domain-subsidy[mcp] (main b7624a3 or later) and Core agentlink-processing 0.11.3 installed.
 const PY = process.env.AGENTLINK_SUBSIDY_E2E_PYTHON;
-const SRC = process.env.AGENTLINK_SUBSIDY_E2E_PYTHONPATH;
-const skip = !PY || !existsSync(PY) || !SRC || !existsSync(join(SRC, 'regulation_reference', 'server.py'))
-  ? 'Set AGENTLINK_SUBSIDY_E2E_PYTHON to the domain Python and AGENTLINK_SUBSIDY_E2E_PYTHONPATH to its src directory.' : false;
+const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_SUBSIDY_E2E_PYTHON to a Python with agentlink-domain-subsidy[mcp] installed.' : false;
 
-test('T6: real Python topics wrapper, local official error, card answer and conversation follow-up', { skip }, async t => {
-  const root = dirname(SRC);
-  const registry = process.env.REGULATION_PRACTITIONER_REGISTRY_DIR || join(root, 'registry');
-  const cards = JSON.parse(readFileSync(join(registry, 'practitioner-rule-cards.v1.json'), 'utf8')).cards;
-  const needs = JSON.parse(readFileSync(join(registry, 'practitioner-needs.v1.json'), 'utf8')).clusters;
-  // Select a real card-linked need from source data, with a fact action to follow.
-  const card = cards.find(c => c.need_ids.length && c.versions.some(v => v.rule.conditions.length));
-  assert.ok(card);
-  const need = needs.find(n => n.id === card.need_ids[0]);
-  assert.ok(need);
-  const sourceCatalog = join(root, 'data', 'catalog.json');
-  // Practitioner registries are real; an empty catalog only satisfies startup
-  // when the read-only source checkout does not carry generated catalog data.
-  const work = mkdtempSync(join(tmpdir(), 'subsidy-e2e-'));
-  const catalog = process.env.REGULATION_CATALOG || (existsSync(sourceCatalog) ? sourceCatalog : join(work, 'catalog.json'));
-  if (!existsSync(catalog)) {
-    assert.equal(catalog, join(work, 'catalog.json'), 'configured catalog must exist');
-    writeFileSync(catalog, JSON.stringify({ schema_version: 2, references: [], documents: [] }));
-  }
-  const domain = new SubsidyDomainClient({ command: PY, args: ['-B', '-m', 'regulation_reference.server'], pythonPath: SRC }, {
-    ...process.env,
-    REGULATION_CATALOG: catalog,
-    REGULATION_PRACTITIONER_REGISTRY_DIR: registry,
-    REGULATION_OFFICIAL_TEXT_DIR: join(work, 'no-official-copies'),
-    REGULATION_USAGE_DIR: join(work, 'usage'), REGULATION_USAGE_SIGNALS: 'off',
-  });
+const period = { period_start: '2026-01-01', period_end: '2026-12-31' };
+const current = (expenses) => ({
+  scope: { project_id: 'P1', dataset_id: 'Y1', ...period }, as_of: '2026-12-31', population_state: 'complete_reported',
+  budgets: [{ budget_id: 'B1', amount_krw: 1000, basis_id: 'A1' }], expenses, supporting_amounts: [],
+});
+const awardTerms = {
+  terms_id: 'AGR-1', project_period_start: '2026-01-01', project_period_end: '2026-12-31', grant_amount_krw: 1000,
+  self_funding_amount_krw: 0, categories: [{ category_code: 'materials', awarded_amount_krw: 1000 }],
+};
+
+test('T6: real agentlink-domain-subsidy child passes discovery and the daily subsidy work tools answer', { skip }, async (t) => {
+  const subsidy = new SubsidyDomainClient({ command: PY, args: ['-B', '-m', 'agentlink_domain_subsidy'], stateRoot: mkdtempSync(join(tmpdir(), 'subsidy-e2e-')) },
+    { PATH: process.env.PATH, HOME: process.env.HOME });
   const tax = new TaxDomainClient({ command: '', args: [], configInvalid: true });
-  const server = await createServer({ subsidyDomainClient: domain, taxDomainClient: tax });
+  const server = await createServer({ subsidyDomainClient: subsidy, taxDomainClient: tax });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'subsidy-e2e', version: '0' });
   t.after(async () => { await client.close(); await server.close(); });
   await Promise.all([server.connect(a), client.connect(b)]);
-  const listed = await client.listTools();
-  const publishedInstructions = listed.tools.find(x => x.name === 'subsidy_answer_practitioner_question').description;
-  for (const marker of ['action.action_id', 'followed_action_id', '$conversation_state', '$answer']) assert.ok(publishedInstructions.includes(marker));
-  const supportedDomainTools = new Set(['list_workflows', 'get_reference_bundle', 'search_references', 'get_reference',
-    'answer_practitioner_question', 'list_practitioner_topics', 'get_official_text']);
-  const umbrellaName = domainName => {
-    assert.ok(supportedDomainTools.has(domainName), 'returned domain tool must be supported by the bridge');
-    return `subsidy_${domainName}`;
+
+  const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
+  assert.equal(status.subsidy.state, 'ready', JSON.stringify(status.subsidy));
+  assert.equal(status.subsidy.verified_tool_count, 16);
+  const names = (await client.listTools()).tools.map((tool) => tool.name).filter((name) => name.startsWith('subsidy_'));
+  assert.deepEqual(names.sort(), SUBSIDY_DOMAIN_TOOLS.map((name) => `subsidy_${name}`).sort());
+
+  const call = async (name, args) => {
+    const result = await client.callTool({ name: `subsidy_${name}`, arguments: args });
+    assert.notEqual(result.isError, true, `${name}: ${JSON.stringify(result)}`);
+    return result.structuredContent;
   };
-  const call = async (name, args = {}) => {
-    const response = await client.callTool({ name: umbrellaName(name), arguments: args });
-    assert.notEqual(response.isError, true, JSON.stringify(response));
-    assert.deepEqual(JSON.parse(response.content[0].text), response.structuredContent);
-    return response.structuredContent;
-  };
-  const workflows = await call('list_workflows');
-  assert.equal(workflows.domain, 'subsidy');
-  const topics = await call('list_practitioner_topics');
-  assert.deepEqual(Object.keys(topics), ['result']);
-  assert.ok(Array.isArray(topics.result) && topics.result.length > 0);
-  const official = await call('get_official_text', { doc_ref_id: 'law.subsidy', article_key: '0001000' });
-  assert.deepEqual(official, { error: 'official_text_unavailable', doc_ref_id: 'law.subsidy' });
-  const first = await call('answer_practitioner_question', {
-    question: need.question, need_id: need.id, perspective: 'recipient', regime: need.regime, as_of: '2026-10-18',
-  });
-  assert.equal(first.schema_version, 'practitioner-answer.v1');
-  assert.ok(first.assessments.some(a => a.card_id === card.id));
-  assert.equal(first.conversation_state.turn, 1);
-  assert.equal(first.conversation_state.last_need_id, need.id);
-  const action = first.next_actions.find(a => a.kind === 'ask_fact' && a.tool);
-  assert.ok(action, 'real answer offers a fact follow-up');
-  assert.match(action.action_id, /^na\.\d{2}$/);
-  assert.equal(action.tool.name, 'answer_practitioner_question');
-  assert.equal(umbrellaName(action.tool.name), 'subsidy_answer_practitioner_question');
-  assert.equal(action.tool.arguments.conversation_state, '$conversation_state');
-  const key = Object.keys(action.tool.arguments.facts)[0];
-  const condition = card.versions.flatMap(v => v.rule.conditions).find(c => c.fact_key === key);
-  const value = condition?.value_type === 'enum' ? condition.enum_values.find(v => v !== condition.excludes_when) || condition.enum_values[0]
-    : condition?.value_type === 'date' ? '2026-01-01' : '200000000';
-  assert.equal(action.tool.arguments.facts[key], '$answer');
-  const substitute = input => {
-    if (input === '$conversation_state') return first.conversation_state;
-    if (input === '$answer') return value;
-    if (Array.isArray(input)) return input.map(substitute);
-    if (input !== null && typeof input === 'object') return Object.fromEntries(Object.entries(input).map(([k, v]) => [k, substitute(v)]));
-    return input;
-  };
-  const followup = { ...substitute(action.tool.arguments), followed_action_id: action.action_id };
-  const originalAction = structuredClone(action);
-  const originalState = structuredClone(first.conversation_state);
-  assert.deepEqual(Object.keys(followup).sort(), [...Object.keys(action.tool.arguments), 'followed_action_id'].sort());
-  assert.equal(followup.followed_action_id, action.action_id);
-  for (const [name, original] of Object.entries(action.tool.arguments)) {
-    assert.deepEqual(followup[name], substitute(original), `only documented placeholders are transformed for ${name}`);
-  }
-  assert.equal(followup.conversation_state, first.conversation_state);
-  const second = await call(action.tool.name, followup);
-  assert.equal(action.tool.arguments.conversation_state, '$conversation_state');
-  assert.equal(action.tool.arguments.facts[key], '$answer');
-  assert.deepEqual(action, originalAction);
-  assert.deepEqual(first.conversation_state, originalState);
-  assert.equal(second.schema_version, 'practitioner-answer.v1');
-  assert.equal(second.conversation_state.turn, 2);
-  assert.equal(second.conversation_state.last_need_id, need.id);
-  assert.equal(second.conversation_state.facts[key], value);
-  assert.ok(second.assessments.some(a => a.card_id === card.id));
-  assert.ok(second.conversation_state.visited_need_ids.includes(need.id));
-  const invalidState = await call('answer_practitioner_question', { question: 'x', conversation_state: { invalid: true } });
-  assert.deepEqual(invalidState, { error: 'invalid_input', field: 'conversation_state' });
-  t.diagnostic(JSON.stringify({ catalog_mode: catalog === sourceCatalog ? 'source' : process.env.REGULATION_CATALOG ? 'configured' : 'empty-startup-fixture', topics: { keys: Object.keys(topics), result_type: 'array', count: topics.result.length, item_keys: Object.keys(topics.result[0]) },
-    official, answer: { schema_version: first.schema_version, keys: Object.keys(first), need_id: need.id, card_id: card.id,
-      first_status: first.answer_status, second_status: second.answer_status, turns: [first.conversation_state.turn, second.conversation_state.turn],
-      followed_action_id: action.action_id, domain_tool: action.tool.name, umbrella_tool: umbrellaName(action.tool.name),
-      placeholders_substituted: true, fact_key: key, card_continuity: true }, structural_error: invalidState }));
+  const catalog = await call('status', {});
+  assert.ok(catalog.available_tools.includes('precheck_subsidy_expense'));
+  assert.ok(Array.isArray((await call('search_sources', { query: '보조금', limit: 3 })).result));
+
+  // Execution stage: the guide lists items; reporting none leaves every item unknown, never ready.
+  const guide = await call('get_workflow_guide', { workflow_id: 'recipient.execution' });
+  assert.equal(guide.decision_use_allowed, false);
+  assert.ok(guide.items.length > 0);
+  const readiness = await call('check_workflow_readiness', { workflow_id: 'recipient.execution', evidence: [] });
+  assert.equal(readiness.status, 'follow_up_needed');
+  assert.equal(readiness.submission_ready, false);
+  assert.equal(readiness.counts.unknown, guide.items.length);
+
+  // Before a payment: an empty precheck asks for information instead of reading as ok.
+  const precheck = await call('precheck_subsidy_expense', { request: { schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20' } });
+  assert.equal(precheck.decision_use_allowed, false);
+  assert.equal(precheck.result_state.state, 'needs_information');
+
+  // Monthly reconciliation and settlement with no expenses: population_empty, never a clean result.
+  const reconcile = await call('reconcile_workflow_finances', { request: { workflow_id: 'recipient.execution', current: current([]) } });
+  assert.equal(reconcile.report_status, 'population_empty');
+  assert.equal(reconcile.submission_ready, false);
+  const settlement = await call('review_settlement_finances', { request: {
+    schema_version: 'subsidy-settlement-review-input.v1', workflow_id: 'recipient.settlement', award_terms: awardTerms,
+    budget_categories: [{ budget_id: 'B1', category_code: 'materials' }], current: current([]),
+  } });
+  assert.equal(settlement.report_status, 'population_empty');
+  assert.equal(settlement.decision_use_allowed, false);
+
+  const report = await call('build_verification_report', { workflow_id: 'recipient.settlement', ...period, as_of: '2026-12-31',
+    evidence: [{ item_id: 'award_terms', state: 'provided', observed_on: '2026-03-02' }] });
+  assert.equal(report.decision_use_allowed, false);
+
+  // Edition history: summary page, and a filter with no bundled match says so without claiming absence.
+  const summary = await call('query_edition_history', { response_mode: 'summary', limit: 5 });
+  assert.equal(summary.response_mode, 'summary');
+  assert.equal(summary.selected_governing_edition, null);
+  const none = await call('query_edition_history', { kind: 'annual_program_guideline', family_id: 'no-such-family' });
+  assert.equal(none.status, 'no_records_in_bundled_scope');
+
+  // Invalid input and a resident-number-shaped counterparty come back as a fixed error without the value.
+  const invalid = await client.callTool({ name: 'subsidy_review_settlement_finances', arguments: { request: { schema_version: 'x' } } });
+  assert.equal(invalid.isError, true);
+  assert.equal(invalid.structuredContent.error_code, 'SUBSIDY_DOMAIN_TOOL_ERROR');
+  const pii = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
+    schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20',
+    case: { case_ref: 'EXP-1', category_id: 'materials', amount_krw: 1000, occurred_on: '2026-11-18', counterparty_ref: '900101-1234567' },
+  } } });
+  assert.equal(pii.isError, true);
+  assert.ok(!JSON.stringify(pii).includes('900101'));
 });
