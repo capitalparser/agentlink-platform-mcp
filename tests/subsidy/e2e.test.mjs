@@ -113,7 +113,8 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   assert.deepEqual(pii.structuredContent.domain_error_locations, [{ path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }]);
   assert.ok(!JSON.stringify(pii).includes('900101'));
   // Since subsidy 43cf0a8 (Core 0.11.5) case.counterparty_ref is a strict ID field: a romanised name, a name plus digits
-  // and a company name or abbreviation (SAMSUNG-01, HANA-BANK) are NAME_SHAPED_ID; a short prefix and a number passes.
+  // and a company name that reads as romanised Korean syllables (SAMSUNG-01, HANA-BANK) are NAME_SHAPED_ID; a short prefix
+  // and a number passes. Company names are not recognised as such, so HYUNDAI-01 passes too (documented limit).
   for (const named of ['HONG-GILDONG', 'GILDONG7', 'SAMSUNG-01', 'HANA-BANK']) {
     const refused = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
       schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20',
@@ -123,11 +124,13 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
     assert.deepEqual(refused.structuredContent.domain_error_locations, [{ path: '/case/counterparty_ref', reason: 'NAME_SHAPED_ID' }]);
     assert.ok(!JSON.stringify(refused).includes(named), 'the refused ID is not echoed');
   }
-  const vendor = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
-    schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20',
-    case: { case_ref: 'EXP-1', category_id: 'materials', amount_krw: 1000, occurred_on: '2026-11-18', counterparty_ref: 'V-017' },
-  } } });
-  assert.notEqual(vendor.isError, true, JSON.stringify(vendor).slice(0, 300));
+  for (const passing of ['V-017', 'CP-0001', 'HYUNDAI-01']) {
+    const vendor = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
+      schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20',
+      case: { case_ref: 'EXP-1', category_id: 'materials', amount_krw: 1000, occurred_on: '2026-11-18', counterparty_ref: passing },
+    } } });
+    assert.notEqual(vendor.isError, true, `${passing} ${JSON.stringify(vendor).slice(0, 300)}`);
+  }
   // A personal value used as a key: Core reports "/#key2 KEY_NOT_IDENTIFIER" and the key itself never comes back.
   const keyed = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
     schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20', '홍길동 900101-1234567': { case_ref: 'EXP-1' },

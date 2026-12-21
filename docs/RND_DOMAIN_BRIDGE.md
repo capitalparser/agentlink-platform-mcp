@@ -46,7 +46,7 @@
 
 `rnd_review_researcher_payroll`과 `rnd_precheck_rnd_expense`는 사람과 거래처를 가명 ID(`researcher_ref`, `counterparty_ref`, `case_ref`)와 숫자로만 받습니다. 도메인은 Core 불투명 ID 경계(`opaque-input-boundary.v1`)로 이름 필드, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값을 거부하며, 거부할 때 값을 되풀이하지 않습니다. 이 서버는 그 거부를 고정 문구의 `RND_DOMAIN_TOOL_ERROR`로 바꾸므로, 도메인이 오류 문구에 무엇을 적든 대화(LLM 문맥)로 돌아가지 않습니다. 거부 종류는 `domain_error_code`로 붙습니다. 개인정보 모양 입력이면 `OPAQUE_INPUT_BOUNDARY_VIOLATION`, 형식 오류면 `rnd_expense_precheck_invalid`·`rnd_researcher_payroll_invalid`·`rnd_settlement_review_invalid`·`rnd_equipment_precheck_invalid`·`rnd_workflow_guide_invalid`입니다. 그 밖의 오류 문구는 버립니다.
 
-`OPAQUE_INPUT_BOUNDARY_VIOLATION`에는 어느 칸이 왜 거부됐는지가 `domain_error_locations`로 붙습니다(예: `[{ "path": "/researchers/0/researcher_ref", "reason": "NAME_SHAPED_ID" }]`). 경로의 모든 마디가 영문 소문자 필드 이름이나 배열 번호일 때만 붙이고, 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자 snake_case 키(`hong_gildong`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요.
+`OPAQUE_INPUT_BOUNDARY_VIOLATION`에는 어느 칸이 왜 거부됐는지가 `domain_error_locations`로 붙습니다(예: `[{ "path": "/researchers/0/researcher_ref", "reason": "NAME_SHAPED_ID" }]`). 경로의 모든 마디가 영문 소문자 필드 이름이나 배열 번호일 때만 붙이고, 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요.
 
 ### 연구원·거래처 ID 형식
 
@@ -56,9 +56,9 @@ domain-rnd `f4e3542`(Core 0.11.4)부터 `researcher_ref`와 `counterparty_ref`�
 |---|---|
 | 영문 접두어 + 선택 구분자(`-` `_` `.` `:`) + 숫자가 든 부분: `R-001`, `R001`, `EMP-0001`, `V-0007`, `CP-2026-0001`, `researcher-001`, `ext-expert-3`, `LG-ELEC-01` | 로마자 이름: `HONG-GILDONG`, `kim_cheolsu`, `HongGildong` |
 | 접두어 + 구분자 + 16진 8자 이상(`py-e545e86321bae63b`), uuid(숫자로 시작해도 받음) | 이름 + 숫자: `GILDONG7`, `hongkd01`, `kim-1-bae` |
-| | 숫자 뒤의 이름 `R-001-HONG`, 다른 낱말 뒤의 성 `emp-kim-01`·`vendor-park-2`, 회사 이름 `CPTY_SAMSUNG_01`·`HANA-BANK` |
+| | 숫자 뒤의 이름 `R-001-HONG`, 다른 낱말 뒤의 성 `emp-kim-01`·`vendor-park-2`, 한국어 음절처럼 읽히는 회사 이름 `CPTY_SAMSUNG_01`·`HANA-BANK` |
 
-모양만 보는 검사라서 성만 붙인 번호(`KIM01`)나 이니셜(`hkd01`)은 여전히 통과합니다. 이런 값도 넣지 말고 `R-001`처럼 기관 안에서만 뜻이 통하는 번호를 쓰세요. Core 0.11.4가 접두어 + 16진 16자 참조의 약 5%를 잘못 거부하던 한계는 0.11.5에서 약 3%로 줄었습니다(숫자 10자리 이상이 이어지는 무작위 16진은 계좌번호와 모양으로 구별할 수 없어 여전히 거부). 거부를 피해야 하면 16진 32자 이상이나 uuid를 쓰세요. 입력과 출력은 로그에 남기지 않습니다. 결과에는 가명 ID와 금액만 들어 있으므로, ID와 실제 사람의 대조는 기관 안 급여대장에서 하고 대화에 옮기지 마세요. 이 동작은 `tests/rnd/bridge.test.mjs`(R9 값을 되풀이하는 가짜 도메인, R10 위치 전달과 호출자 키 경로 버림)와 `tests/rnd/e2e.test.mjs`(실제 도메인에 주민등록번호 모양 ID, 이름 필드, 로마자 이름 ID를 넣어 봄)로 확인합니다.
+모양만 보는 검사라서 성만 붙인 번호(`KIM01`), 이니셜(`hkd01`), 한국어 음절로 읽히지 않는 회사 이름(`HYUNDAI-01`, `KAKAO-01`, `LG-ELEC-01`)은 통과합니다. 이런 값도 넣지 말고 `R-001`처럼 기관 안에서만 뜻이 통하는 번호를 쓰세요. Core 0.11.4가 접두어 + 16진 16자 참조의 약 5%를 잘못 거부하던 한계는 0.11.5에서 약 3%로 줄었습니다(숫자 10자리 이상이 이어지는 무작위 16진은 계좌번호와 모양으로 구별할 수 없어 여전히 거부). 거부를 피해야 하면 16진 32자 이상이나 uuid를 쓰세요. 입력과 출력은 로그에 남기지 않습니다. 결과에는 가명 ID와 금액만 들어 있으므로, ID와 실제 사람의 대조는 기관 안 급여대장에서 하고 대화에 옮기지 마세요. 이 동작은 `tests/rnd/bridge.test.mjs`(R9 값을 되풀이하는 가짜 도메인, R10 위치 전달과 호출자 키 경로 버림)와 `tests/rnd/e2e.test.mjs`(실제 도메인에 주민등록번호 모양 ID, 이름 필드, 로마자 이름 ID를 넣어 봄)로 확인합니다.
 
 `request`의 필드 규칙(연구개발 비목 코드 12개, 다년 과제는 연차마다 한 번 호출 등)은 도메인 리포가 검증합니다. 브리지는 객체 여부, 잘못된 UTF-16, 중첩 깊이 20, 인수 크기 256 KiB만 먼저 거부합니다. 정산 요청은 비용 행이 최대 200개라 보조금 브리지(64 KiB)보다 크게 잡았습니다.
 

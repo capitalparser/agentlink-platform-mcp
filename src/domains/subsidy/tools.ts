@@ -198,8 +198,9 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "without echoing them; the bridge error then carries domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION and, " +
     "when every path segment is a plain field name or index, domain_error_locations (path and reason, never the value). " +
     "case.counterparty_ref is a strict ID (subsidy 43cf0a8 and later): a short letter prefix and a number (V-017, V-1, " +
-    "VENDOR-001) passes, while a romanised name, a name plus digits or a company name or abbreviation (HONG-GILDONG, " +
-    "GILDONG7, SAMSUNG-01, HANA-BANK) is rejected with reason NAME_SHAPED_ID. " +
+    "VENDOR-001, CP-0001) passes, while a romanised name, a name plus digits, or a company name that reads as romanised " +
+    "Korean syllables (HONG-GILDONG, GILDONG7, SAMSUNG-01, HANA-BANK) is rejected with reason NAME_SHAPED_ID. Company " +
+    "names are not recognised as such (HYUNDAI-01 or KAKAO-01 passes), so never put company names in IDs; use CP-0001. " +
     "It does not decide allowability or " +
     "prior-approval need.",
     { request });

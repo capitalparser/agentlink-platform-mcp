@@ -131,18 +131,18 @@ node dist/index.js
 | 위 거부인데 경로에 소문자 snake_case 필드 이름·배열 번호·`#key2` 같은 자리표시가 아닌 조각이 있음(예: `/HONG-GILDONG/ref`) | `domain_error_code`만, 위치는 뺌 |
 | 입력 값을 되풀이할 수 있는 문구(`source_catalog_unknown_source:<id>`, 자유 문장 오류) | 고정 문구만 |
 
-거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자 snake_case 키(`hong_gildong`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있습니다. 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초입니다. 제한시간만 넘으면 자식을 유지하고, 자식이 죽으면 다음 호출에서 다시 연결합니다.
+거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있습니다. 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초입니다. 제한시간만 넘으면 자식을 유지하고, 자식이 죽으면 다음 호출에서 다시 연결합니다.
 
 지출 사전 점검은 거래처와 사람을 가명 ID(`case_ref`, `counterparty_ref`)로만 받습니다. 이름, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값은 도메인이 Core 불투명 ID 경계로 값 없이 거부하고, 이 브리지는 위 표의 코드와 값 없는 위치만 돌려주므로 입력 값이 대화로 돌아가지 않습니다. 받지 않는 키는 `Unknown field.`로만 거부하고 키 이름을 되풀이하지 않습니다(키에 이름이나 번호를 넣는 실수에 대비). JSON 스키마에는 그대로 `additionalProperties: false`가 남습니다. 브리지는 입력과 출력을 로그에 남기지 않습니다. 이 연결은 로컬 전용입니다.
 
-`43cf0a8`(Core 0.11.5)부터 `case.counterparty_ref`는 엄격 ID 칸입니다. 이름으로 읽히는 값은 `domain_error_locations: [{ "path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID" }]`로 값 없이 거부됩니다. 회사 이름이나 약칭으로 만든 코드도 이름으로 봅니다.
+`43cf0a8`(Core 0.11.5)부터 `case.counterparty_ref`는 엄격 ID 칸입니다. 이름으로 읽히는 값은 `domain_error_locations: [{ "path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID" }]`로 값 없이 거부됩니다. 회사 이름이나 약칭으로 만든 코드도 로마자로 적은 한국어 음절처럼 읽히면 이름으로 봅니다. 회사 이름을 따로 알아보는 검사는 아니라서 `HYUNDAI-01`, `KAKAO-01`, `NAVER-01`, `COUPANG-01`, `SK-01`은 통과합니다.
 
 | 받음 | 거부(`NAME_SHAPED_ID`) |
 |---|---|
-| 짧은 영문 접두어 + 번호: `V-017`, `V-1`, `VENDOR-001`, `cp-a1`, `INV-20260710-01` | 로마자 이름: `HONG-GILDONG`, 이름 + 숫자: `GILDONG7`, `hongkd01`, `vendor-park-2` |
-| | 회사 이름·약칭: `SAMSUNG-01`, `SAMSUNG`, `HANA-BANK`, `HANA-BANK-01`, `ACME` |
+| 짧은 영문 접두어 + 번호: `V-017`, `V-1`, `VENDOR-001`, `CP-0001`, `cp-a1`, `INV-20260710-01` | 로마자 이름: `HONG-GILDONG`, 이름 + 숫자: `GILDONG7`, `hongkd01`, `vendor-park-2` |
+| | 한국어 음절처럼 읽히는 회사 이름·약칭: `SAMSUNG-01`, `SAMSUNG`, `HANA-BANK`, `HANA-BANK-01`, `LOTTE-01`, `ACME` |
 
-거래처는 `V-017`처럼 기관 안 거래처 대장 번호로 넣고, 번호와 실제 회사의 대조는 기관 안에서 하세요. 모양만 보는 검사라 성 + 이니셜 + 번호(`choi-ys-3`)처럼 통과하는 이름도 있으니 이름을 ID에 넣지 마세요.
+거래처는 `V-017`, `CP-0001`처럼 기관 안 거래처 대장 번호로 넣고, 번호와 실제 회사의 대조는 기관 안에서 하세요. 모양만 보는 검사라 성 + 이니셜 + 번호(`choi-ys-3`)나 위의 통과하는 회사 이름처럼 걸리지 않는 이름도 있으니, 통과 여부와 관계없이 사람·회사 이름을 ID에 넣지 마세요.
 
 ## 시험
 
