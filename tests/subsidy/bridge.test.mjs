@@ -9,12 +9,19 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { createServer } from '../../dist/server.js';
-import { SubsidyDomainClient, subsidyConfigFromEnv } from '../../dist/domains/subsidy/bridge.js';
-import { registerSubsidyDomainTools } from '../../dist/domains/subsidy/tools.js';
+import { discoverAndVerifyTools, inputSchemasCompatible } from '../../dist/domains/discovery.js';
+import { SubsidyDomainClient, subsidyConfigFromEnv, subsidyDomainConfigured } from '../../dist/domains/subsidy/bridge.js';
+import { registerSubsidyDomainTools, SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
 import { memoryDomainClient, genericContracts } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-export const SUBSIDY = ['list_workflows', 'get_reference_bundle', 'search_references', 'get_reference',
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.b7624a3.json', import.meta.url), 'utf8')).tools;
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+export const SUBSIDY = [...SUBSIDY_DOMAIN_TOOLS];
+const CATALOG = ['status', 'search_sources', 'get_source', 'list_programs', 'list_review_queue', 'get_rule', 'search_rules',
+  'get_source_evidence', 'list_review_tasks'];
+// Public names of the old subsidy-rnd (regulation_reference.server) contract, removed by this bridge.
+const REMOVED = ['list_workflows', 'get_reference_bundle', 'search_references', 'get_reference',
   'answer_practitioner_question', 'list_practitioner_topics', 'get_official_text'];
 const BASELINE = [
   'agentlink_bridge_status',
@@ -27,7 +34,7 @@ const BASELINE = [
 ];
 const schemaSource = new McpServer({ name: 'subsidy-contract-source', version: '0' });
 const DOMAIN_CONTRACTS = registerSubsidyDomainTools(schemaSource, memoryDomainClient()).contracts;
-const FAKE_TOOL_NAMES = ['ping', 'crash', 'sleep', 'env_check', 'fail', 'structural_error', 'missing_structured', 'array_structured'];
+const FAKE_TOOL_NAMES = ['ping', 'crash', 'sleep', 'env_check', 'fail', 'missing_structured', 'array_structured'];
 const FAKE_CONTRACTS = [...DOMAIN_CONTRACTS, ...genericContracts(FAKE_TOOL_NAMES)];
 const fake = async (config = {}, env = { PATH: process.env.PATH }) => {
   const client = new SubsidyDomainClient({ command: process.execPath, args: [FAKE], ...config }, env);
@@ -36,162 +43,291 @@ const fake = async (config = {}, env = { PATH: process.env.PATH }) => {
 };
 const spawnLog = () => join(mkdtempSync(join(tmpdir(), 'subsidybridge-')), 'pids.log');
 const pids = p => readFileSync(p, 'utf8').trim().split('\n');
+
+// In-memory domain whose tools/list carries the annotations each contract expects.
+function annotatedMemoryClient(callTool) {
+  let contracts = [];
+  let listener = () => {};
+  let status = { configured: true, state: 'uninitialized', verified_tool_names: [], verified_tool_count: 0 };
+  const initialize = async (next) => {
+    if (next?.length) contracts = next;
+    const verified = await discoverAndVerifyTools({
+      async listTools() {
+        return { tools: contracts.map(({ domainName, inputSchema, expectedAnnotations }) => ({
+          name: domainName, inputSchema, ...(expectedAnnotations ? { annotations: expectedAnnotations } : {}) })) };
+      },
+    }, contracts, 1000);
+    status = { configured: true, state: 'ready', verified_tool_names: [...verified.keys()].map((name) => `subsidy_${name}`), verified_tool_count: verified.size };
+    listener({ ...status });
+    return { ...status };
+  };
+  const callToolResult = async (name, args) => {
+    const value = await callTool(name, args);
+    return { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value };
+  };
+  return {
+    initialize, refresh: initialize, callToolResult,
+    getStatus() { return { ...status, verified_tool_names: [...status.verified_tool_names] }; },
+    setStatusListener(next) { listener = next; listener({ ...status }); },
+    async callTool(name, args) { return (await callToolResult(name, args)).structuredContent; },
+    async close() {},
+  };
+}
+
 async function connect(t, subsidy) {
   const tax = memoryDomainClient();
-  const domain = typeof subsidy.initialize === 'function' ? subsidy : memoryDomainClient(subsidy);
+  const domain = typeof subsidy.initialize === 'function' ? subsidy : annotatedMemoryClient(subsidy.callTool);
   const server = await createServer({ subsidyDomainClient: domain, taxDomainClient: tax, demo: true });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'subsidy-tests', version: '0' });
   await Promise.all([server.connect(a), client.connect(b)]);
-  t.after(async () => { await client.close(); await server.close(); await subsidy.close(); });
+  t.after(async () => { await client.close(); await server.close(); await domain.close(); });
   return client;
 }
 const call = (client, name, args = {}) => client.callTool({ name: `subsidy_${name}`, arguments: args });
 const rejected = async (client, name, args) => {
   let failed = false;
   try { failed = (await call(client, name, args)).isError === true; } catch { failed = true; }
-  assert.ok(failed, `${name} must reject invalid arguments`);
+  assert.ok(failed, `${name} must reject ${JSON.stringify(args)}`);
 };
+const recorder = () => {
+  const calls = [];
+  return { calls, callTool: async (name, args) => { calls.push([name, args]); return {}; } };
+};
+
+test('C1: contracts match the recorded agentlink-domain-subsidy b7624a3 tools/list', () => {
+  assert.deepEqual(DOMAIN_CONTRACTS.map((c) => c.domainName), SUBSIDY);
+  assert.deepEqual(RECORDED.map((tool) => tool.name).sort(), [...SUBSIDY].sort());
+  for (const contract of DOMAIN_CONTRACTS) {
+    const child = RECORDED.find((tool) => tool.name === contract.domainName);
+    assert.equal(contract.publicName, `subsidy_${contract.domainName}`);
+    assert.ok(inputSchemasCompatible(contract.inputSchema, child.inputSchema), `${contract.publicName} schema`);
+    if (CATALOG.includes(contract.domainName)) {
+      assert.equal(child.annotations, null);
+      assert.equal(contract.expectedAnnotations, undefined);
+    } else {
+      assert.deepEqual(child.annotations, READ_ONLY);
+      assert.deepEqual(contract.expectedAnnotations, READ_ONLY);
+    }
+  }
+});
 
 test('T1: exact tax and subsidy tools, notices, annotations and stdio structured passthrough', async t => {
   const log = spawnLog();
-  const subsidy = await fake({ args: [FAKE, log] });
+  const subsidy = await fake({ args: [FAKE, log], stateRoot: '/state/subsidy' });
   const client = await connect(t, subsidy);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(x => x.name).sort(), [...BASELINE, ...SUBSIDY.map(x => `subsidy_${x}`)].sort());
+  for (const name of REMOVED) assert.equal(tools.some((x) => x.name === `subsidy_${name}`), false, `${name} was removed`);
   assert.equal(tools.filter(x => x.name.startsWith('tax_')).length, 22);
   for (const name of SUBSIDY) {
     const tool = tools.find(x => x.name === `subsidy_${name}`);
-    assert.deepEqual(tool.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-    assert.match(tool.description, /결과는 검토용 초안/);
-    assert.match(tool.description, /public_url/);
+    assert.deepEqual(tool.annotations, READ_ONLY);
+    assert.match(tool.description, /decision_use_allowed=false/);
+    assert.match(tool.description, /판단하지 않습니다/);
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
-  const referenceBundleSchema = tools.find(x => x.name === 'subsidy_get_reference_bundle').inputSchema;
-  assert.equal(referenceBundleSchema.properties.limit.default, 8);
-  assert.equal(referenceBundleSchema.properties.context.additionalProperties, false,
-    'subsidy context must reject unknown fields');
-  const practitionerDescription = tools.find(x => x.name === 'subsidy_answer_practitioner_question').description;
-  for (const marker of ['action.action_id', 'followed_action_id', '$conversation_state', '$answer', '직전 응답', '사용자 답변']) assert.ok(practitionerDescription.includes(marker));
-  // Funding MCP PR #2 integration: re-read its registry, then update this exact full list and count.
-  const res = await call(client, 'list_workflows');
+  const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
+  assert.equal(status.subsidy.state, 'ready');
+  for (const name of SUBSIDY) assert.ok(status.subsidy.verified_tool_names.includes(`subsidy_${name}`), name);
+  const res = await call(client, 'get_workflow_guide', { workflow_id: 'recipient.execution' });
   assert.equal(res.isError, undefined);
-  assert.deepEqual(res.structuredContent, { name: 'list_workflows', args: {}, nested: { applicability: 'not_determined', values: [1, null, '원문'] } });
+  assert.deepEqual(res.structuredContent, { name: 'get_workflow_guide', args: { workflow_id: 'recipient.execution' },
+    nested: { applicability: 'not_determined', values: [1, null, '원문'] }, env_root: '/state/subsidy' });
   assert.deepEqual(JSON.parse(res.content[0].text), res.structuredContent);
   assert.equal(pids(log).length, 1);
 });
 
-test('P3-1 Unicode guard rejects malformed surrogate text and preserves valid Unicode', async t => {
-  const calls = [];
-  const client = await connect(t, { async callTool(name, args) { calls.push([name, args]); return {}; }, async close() {} });
-  const malformed = '\ud800';
-  await rejected(client, 'answer_practitioner_question', { question: malformed });
-  await rejected(client, 'answer_practitioner_question', { question: 'x', stage: '\udfff' });
-  await rejected(client, 'get_reference', { reference_id: '\udfff' });
-  await rejected(client, 'get_reference_bundle', { query: 'x', context: {}, matter: { ['bad\ud800']: 'x' } });
-  await rejected(client, 'get_reference_bundle', { query: 'x', context: {}, matter: { good: '\udfff' } });
-  await rejected(client, 'answer_practitioner_question', { question: 'x', conversation_state: { ['nested\ud800']: 'ok' } });
-  await rejected(client, 'answer_practitioner_question', { question: 'x', conversation_state: { nested: ['ok', '\udfff'] } });
-  await rejected(client, 'get_reference_bundle', { query: 'x', context: { facts: { ['bad\ud800']: 'x' } } });
-  await rejected(client, 'get_reference_bundle', { query: 'x', context: { facts: { good: '\ud800' } } });
-  const proto = JSON.parse('{"bad":"x"}');
-  Object.defineProperty(proto, '__proto__', { enumerable: true, value: { text: '\ud800' } });
-  await rejected(client, 'get_reference_bundle', { query: 'x', context: {}, matter: proto });
-  assert.equal(calls.length, 0);
-  const valid = { question: '한글 e\u0301 😀\u0000', conversation_state: { ['키😀\u0000']: ['عربي', '١٢'] } };
-  assert.notEqual((await call(client, 'answer_practitioner_question', valid)).isError, true);
-  assert.deepEqual(calls.at(-1)[1], valid);
-  const validEnvelope = { query: '😀\u0000', context: { facts: { ['키😀\u0000']: 'عربي\u0000' } }, matter: { ['مفتاح😀\u0000']: '한글😀\u0000' } };
-  assert.notEqual((await call(client, 'get_reference_bundle', validEnvelope)).isError, true);
-  assert.deepEqual(calls.at(-1)[1], { ...validEnvelope, limit: 8 });
+test('T1b: descriptions carry the day-to-day work flow and never present empty or stopped results as clean', async t => {
+  const client = await connect(t, recorder());
+  const { tools } = await client.listTools();
+  const describe = (name) => tools.find((x) => x.name === `subsidy_${name}`).description;
+  for (const id of ['recipient.application', 'recipient.execution', 'recipient.settlement', 'grantor.application_review',
+    'grantor.settlement_review', 'rnd.application_preparation']) assert.ok(describe('get_workflow_guide').includes(id), id);
+  for (const name of ['status', 'get_workflow_guide']) {
+    for (const step of ['subsidy_precheck_subsidy_expense', 'subsidy_reconcile_workflow_finances', 'subsidy_review_settlement_finances',
+      'subsidy_build_verification_report', 'subsidy_check_workflow_readiness']) assert.ok(describe(name).includes(step), `${name} ${step}`);
+  }
+  assert.match(describe('precheck_subsidy_expense'), /never a clean result/);
+  assert.match(describe('precheck_subsidy_expense'), /opaque IDs only/);
+  assert.match(describe('review_settlement_finances'), /population_empty/);
+  assert.match(describe('review_settlement_finances'), /returns no result_state/);
+  assert.match(describe('reconcile_workflow_finances'), /population_empty/);
+  for (const name of ['reconcile_workflow_finances', 'review_settlement_finances']) {
+    assert.match(describe(name), /population_incomplete/, name);
+    assert.match(describe(name), /not 'no exception'/, name);
+  }
+  assert.match(describe('check_workflow_readiness'), /submission_ready is always false/);
+  assert.match(describe('query_edition_history'), /no_records_in_bundled_scope/);
 });
 
-test('P3-2 rejects own enumerable __proto__ keys before parsing all subsidy record boundaries', async t => {
-  const calls = [];
-  const client = await connect(t, { async callTool(name, args) { calls.push([name, args]); return {}; }, async close() {} });
-  const marker = 'PROTO_VALUE_MUST_NOT_LEAK';
-  const ownProtoRecord = value => {
-    const record = JSON.parse('{"safe":"retained"}');
-    Object.defineProperty(record, '__proto__', { enumerable: true, configurable: true, value });
-    return record;
-  };
-  const malformedObject = { secret: marker, malformed: '\ud800' };
-  const malformedString = `${marker}\ud800`;
-  const rejectedCases = [
-    ['matter benign', 'get_reference_bundle', { query: 'x', context: {}, matter: ownProtoRecord(marker) }],
-    ['matter malformed', 'get_reference_bundle', { query: 'x', context: {}, matter: ownProtoRecord(malformedObject) }],
-    ['conversation_state benign', 'answer_practitioner_question', { question: 'x', conversation_state: ownProtoRecord(marker) }],
-    ['conversation_state malformed', 'answer_practitioner_question', { question: 'x', conversation_state: ownProtoRecord(malformedObject) }],
-    ['context facts benign', 'get_reference_bundle', { query: 'x', context: { facts: ownProtoRecord(marker) } }],
-    ['context facts malformed', 'get_reference_bundle', { query: 'x', context: { facts: ownProtoRecord(malformedString) } }],
-    ['practitioner facts benign', 'answer_practitioner_question', { question: 'x', facts: ownProtoRecord(marker) }],
-    ['practitioner facts malformed', 'answer_practitioner_question', { question: 'x', facts: ownProtoRecord(malformedString) }],
+test('T2: exact forwarding and valid boundary values', async t => {
+  const rec = recorder();
+  const client = await connect(t, rec);
+  const inputs = [
+    ['status', {}],
+    ['search_sources', { query: '청년농업인', filters: { funding: 'national' }, limit: 100 }],
+    ['search_sources', { filters: null }],
+    ['get_source', { source_id: '😀'.repeat(200) }],
+    ['list_review_queue', { limit: 500, offset: 0 }],
+    ['list_review_tasks', { status: null, kind: 'legal', limit: 1, offset: 10 }],
+    ['get_source_evidence', { source_id: 's', limit: 200 }],
+    ['query_edition_history', {}],
+    ['query_edition_history', { response_mode: 'summary', limit: 50, offset: 20, snapshot_id: 'a'.repeat(64) }],
+    ['query_edition_history', { kind: 'revision_guideline', family_id: null, edition_id: null, limit: null }],
+    ['get_workflow_guide', { workflow_id: 'recipient.application' }],
+    ['check_workflow_readiness', { workflow_id: 'recipient.execution', evidence: [] }],
+    ['check_workflow_readiness', { workflow_id: 'grantor.settlement_review', evidence: Array.from({ length: 30 }, (_, i) => ({ item_id: `i${i}`, state: ['provided', 'missing', 'unknown', 'not_applicable'][i % 4] })) }],
+    ['build_verification_report', { workflow_id: 'recipient.settlement', period_start: '2026-01-01', period_end: '2026-12-31', as_of: '2026-12-31',
+      evidence: [{ item_id: 'award_terms', state: 'provided', observed_on: '2026-03-02', due_on: '2026-12-31' }] }],
+    ['precheck_subsidy_expense', { request: { schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20', case: { case_ref: 'EXP-1' } } }],
+    ['reconcile_workflow_finances', { request: { workflow_id: 'recipient.execution', current: { budgets: [], expenses: [] } } }],
+    ['review_settlement_finances', { request: { schema_version: 'subsidy-settlement-review-input.v1', nested: { 'ключ': ['한글 😀', null, 1] } } }],
   ];
-  for (const [label, name, args] of rejectedCases) {
+  for (const [name, args] of inputs) assert.notEqual((await call(client, name, args)).isError, true, name);
+  assert.deepEqual(rec.calls, inputs);
+});
+
+test('T2b: invalid type, range and shape are rejected before the domain is called', async t => {
+  const rec = recorder();
+  const client = await connect(t, rec);
+  const bad = [
+    ['status', { extra: true }],
+    ['search_sources', { limit: 0 }], ['search_sources', { limit: 101 }], ['search_sources', { query: 'x'.repeat(501) }],
+    ['search_sources', { filters: { k: 1 } }],
+    ['get_source', {}], ['get_source', { source_id: '' }], ['get_rule', { card_id: 1 }],
+    ['list_programs', { limit: 501 }], ['list_review_queue', { offset: -1 }],
+    ['query_edition_history', { response_mode: 'compact' }], ['query_edition_history', { limit: 51 }],
+    ['query_edition_history', { limit: 0 }], ['query_edition_history', { offset: 1.5 }], ['query_edition_history', { snapshot_id: 'a'.repeat(65) }],
+    ['get_workflow_guide', {}], ['get_workflow_guide', { workflow_id: '' }], ['get_workflow_guide', { workflow_id: 'x'.repeat(81) }],
+    ['check_workflow_readiness', { workflow_id: 'recipient.execution' }],
+    ['check_workflow_readiness', { workflow_id: 'recipient.execution', evidence: [{ item_id: 'a', state: 'done' }] }],
+    ['check_workflow_readiness', { workflow_id: 'recipient.execution', evidence: [{ item_id: '', state: 'provided' }] }],
+    ['check_workflow_readiness', { workflow_id: 'recipient.execution', evidence: [{ item_id: 'a', state: 'provided', note: 'x' }] }],
+    ['check_workflow_readiness', { workflow_id: 'recipient.execution', evidence: Array.from({ length: 31 }, (_, i) => ({ item_id: `i${i}`, state: 'provided' })) }],
+    ['build_verification_report', { workflow_id: 'recipient.settlement', period_start: '2026-1-1', period_end: '2026-12-31', as_of: '2026-12-31', evidence: [] }],
+    ['build_verification_report', { workflow_id: 'recipient.settlement', period_start: '2026-01-01\n', period_end: '2026-12-31', as_of: '2026-12-31', evidence: [] }],
+    ['build_verification_report', { workflow_id: 'recipient.settlement', period_start: '2026-01-01', period_end: '2026-12-31', evidence: [] }],
+    ['build_verification_report', { workflow_id: 'recipient.settlement', period_start: '2026-01-01', period_end: '2026-12-31', as_of: '2026-12-31',
+      evidence: [{ item_id: 'a', state: 'provided', due_on: '31/12/2026' }] }],
+    ['precheck_subsidy_expense', {}], ['precheck_subsidy_expense', { request: [] }], ['precheck_subsidy_expense', { request: 'x' }],
+    ['reconcile_workflow_finances', { request: {}, previous: {} }],
+    ['review_settlement_finances', { request: null }],
+  ];
+  for (const [name, args] of bad) await rejected(client, name, args);
+  assert.equal(rec.calls.length, 0);
+});
+
+test('T2b2: an unknown key is refused without echoing the key name', async t => {
+  const rec = recorder();
+  const client = await connect(t, rec);
+  const key = '홍길동 900101-1234567';
+  for (const [name, args] of [
+    ['status', { [key]: 1 }],
+    ['get_workflow_guide', { workflow_id: 'recipient.execution', [key]: 1 }],
+    ['check_workflow_readiness', { workflow_id: 'recipient.execution', evidence: [{ item_id: 'a', state: 'provided', [key]: 1 }] }],
+    ['build_verification_report', { workflow_id: 'recipient.settlement', period_start: '2026-01-01', period_end: '2026-12-31',
+      as_of: '2026-12-31', evidence: [{ item_id: 'a', state: 'provided', [key]: 1 }] }],
+  ]) {
     let diagnostic;
-    try {
-      const result = await call(client, name, args);
-      assert.equal(result.isError, true, `${label} must be rejected`);
-      diagnostic = JSON.stringify(result);
-    } catch (error) {
-      diagnostic = String(error);
-    }
-    assert.ok(!diagnostic.includes(marker), `${label} error must not echo the attacker value`);
+    try { const result = await call(client, name, args); assert.equal(result.isError, true, name); diagnostic = JSON.stringify(result); }
+    catch (error) { diagnostic = String(error?.message ?? error); }
+    for (const leak of ['홍길동', '900101']) assert.ok(!diagnostic.includes(leak), `${name}: ${diagnostic}`);
+    assert.match(diagnostic, /Unknown field/, name);
   }
-  assert.equal(calls.length, 0, 'rejected arguments must not reach the child');
-
-  const validBundle = {
-    query: 'x',
-    context: { facts: { constructor: 'zero', prototype: 'null', '鍵': '値' } },
-    matter: { constructor: 0, prototype: null, nested: { constructor: [0, null], prototype: 'retained' }, 'ключ': 'значение' },
-  };
-  const validAnswer = {
-    question: 'x',
-    facts: { constructor: 'zero', prototype: 'null', safe_name: 'retained' },
-    conversation_state: { constructor: 0, prototype: null, nested: { constructor: 0, prototype: [0, null, '✓'] }, '鍵': '値' },
-  };
-  assert.notEqual((await call(client, 'get_reference_bundle', validBundle)).isError, true);
-  assert.notEqual((await call(client, 'answer_practitioner_question', validAnswer)).isError, true);
-  assert.deepEqual(calls[0], ['get_reference_bundle', { ...validBundle, limit: 8 }]);
-  assert.deepEqual(calls[1], ['answer_practitioner_question', validAnswer]);
+  assert.equal(rec.calls.length, 0);
+  const { tools } = await client.listTools();
+  assert.equal(tools.find((x) => x.name === 'subsidy_check_workflow_readiness').inputSchema.additionalProperties, false);
 });
 
-test('P3-1 depth guard accepts depth 20 and rejects depth 21 for state and matter', async t => {
-  let calls = 0;
-  const client = await connect(t, { async callTool() { calls++; return {}; }, async close() {} });
+test('T2c: Unicode, own __proto__, depth and size guards run before forwarding', async t => {
+  const rec = recorder();
+  const client = await connect(t, rec);
+  const marker = 'PROTO_VALUE_MUST_NOT_LEAK';
+  const proto = JSON.parse('{"safe":"retained"}');
+  Object.defineProperty(proto, '__proto__', { enumerable: true, configurable: true, value: { leak: marker } });
   const nested = depth => { let value = 'leaf'; for (let i = depth; i >= 1; i--) value = i % 2 ? { child: value } : [value]; return value; };
-  for (const [name, args] of [['answer_practitioner_question', { question: 'x', conversation_state: { root: nested(19) } }],
-    ['get_reference_bundle', { query: 'x', context: {}, matter: nested(20) }]]) assert.notEqual((await call(client, name, args)).isError, true);
-  assert.equal(calls, 2);
-  await rejected(client, 'answer_practitioner_question', { question: 'x', conversation_state: { root: nested(20) } });
-  await rejected(client, 'get_reference_bundle', { query: 'x', context: {}, matter: nested(21) });
-  assert.equal(calls, 2);
+  const sized = (target) => {
+    const base = { request: { filler: '' } };
+    base.request.filler = 'a'.repeat(target - Buffer.byteLength(JSON.stringify(base)));
+    return base;
+  };
+  for (const args of [{ request: { bad: '\ud800' } }, { request: { ['k\udfff']: 1 } }, { request: { nested: proto } }, { request: proto },
+    { request: nested(21) }, sized(262_145)]) {
+    let diagnostic;
+    try { const result = await call(client, 'review_settlement_finances', args); assert.equal(result.isError, true); diagnostic = JSON.stringify(result); }
+    catch (error) { diagnostic = String(error); }
+    assert.ok(!diagnostic.includes(marker));
+  }
+  await rejected(client, 'get_source', { source_id: '\ud800' });
+  await rejected(client, 'search_sources', { filters: proto });
+  assert.equal(rec.calls.length, 0);
+  for (const args of [{ request: { root: nested(19) } }, sized(262_144), { request: { constructor: 0, prototype: null, '키😀\u0000': ['عربي', '١٢'] } }]) {
+    assert.notEqual((await call(client, 'review_settlement_finances', args)).isError, true);
+  }
+  assert.equal(rec.calls.length, 3);
 });
 
-test('P3-1 serialized argument envelope enforces inclusive 65,536-byte UTF-8 limit', async t => {
-  let calls = 0;
-  const client = await connect(t, { async callTool() { calls++; return {}; }, async close() {} });
-  const withBytes = (target, base) => {
-    const overhead = Buffer.byteLength(JSON.stringify(base));
-    const holder = base.matter || base.context?.facts || base.conversation_state;
-    holder.filler = 'a'.repeat(target - overhead);
-    assert.equal(Buffer.byteLength(JSON.stringify(base)), target);
-    const { limit: _limit, ...args } = base; // schema supplies the same default before the guard
-    return args;
-  };
-  const matter = target => withBytes(target, { query: 'x', context: {}, matter: { filler: '' }, limit: 8 });
-  const contextFacts = target => withBytes(target, { query: 'x', context: { facts: { prefix: '😀\u0000', filler: '' } }, limit: 8 });
-  const state = target => withBytes(target, { question: 'x', conversation_state: { filler: '' } });
-  for (const args of [matter(65_536), contextFacts(65_536), state(65_536)]) {
-    const name = 'matter' in args || 'context' in args ? 'get_reference_bundle' : 'answer_practitioner_question';
-    assert.notEqual((await call(client, name, args)).isError, true);
+test('T2d: a rejected personal value never comes back through the bridge', async t => {
+  const subsidy = await fake();
+  const client = await connect(t, subsidy);
+  const pii = '900101-1234567';
+  for (const name of ['precheck_subsidy_expense', 'review_settlement_finances', 'reconcile_workflow_finances']) {
+    const result = await call(client, name, { request: { marker: 'FAKE_PII', case: { counterparty_ref: pii } } });
+    assert.equal(result.isError, true);
+    assert.deepEqual(result.structuredContent, { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: 'Subsidy domain tool reported an error.' });
+    assert.ok(!JSON.stringify(result).includes('900101'), name);
   }
-  assert.equal(calls, 3);
-  await rejected(client, 'get_reference_bundle', matter(65_537));
-  await rejected(client, 'get_reference_bundle', contextFacts(65_537));
-  await rejected(client, 'answer_practitioner_question', state(65_537));
-  await rejected(client, 'get_reference_bundle', { query: 'x', context: { facts: { f: 'a'.repeat(33_000) } }, matter: { m: 'b'.repeat(33_000) } });
-  assert.equal(calls, 3);
+});
+
+test('T2e: value-free domain errors keep code and safe paths; echoed values and unsafe keys stay masked', async t => {
+  const subsidy = await fake();
+  const client = await connect(t, subsidy);
+  const base = { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: 'Subsidy domain tool reported an error.' };
+  const cases = [
+    ['FAKE_TOKEN', { ...base, domain_error_code: 'workflow_finance_invalid' }],
+    ['FAKE_OPAQUE_SAFE', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
+      { path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }, { path: '/#key2', reason: 'KEY_NOT_IDENTIFIER' }] }],
+    ['FAKE_OPAQUE_KEY', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' }],
+    ['FAKE_OPAQUE_FORGED', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' }],
+    ['FAKE_ECHO_TOKEN', base],
+  ];
+  for (const [marker, expected] of cases) {
+    const result = await call(client, 'reconcile_workflow_finances', { request: { marker } });
+    assert.equal(result.isError, true, marker);
+    assert.deepEqual(result.structuredContent, expected, marker);
+    const text = JSON.stringify(result);
+    for (const leak of ['900101', 'HONG', 'source_catalog_unknown_source']) assert.ok(!text.includes(leak), `${marker} ${leak}`);
+  }
+});
+
+test('T3: opt-in, config defaults, state root and invalid values', () => {
+  assert.equal(subsidyDomainConfigured({}), false);
+  for (const key of ['COMMAND', 'ARGS', 'PYTHONPATH', 'STATE_ROOT']) assert.equal(subsidyDomainConfigured({ [`AGENTLINK_SUBSIDY_MCP_${key}`]: 'x' }), true, key);
+  assert.deepEqual(subsidyConfigFromEnv({}), { command: 'python3', args: ['-m', 'agentlink_domain_subsidy'], pythonPath: undefined, stateRoot: undefined });
+  for (const value of ['bad', '{}', '[1]']) {
+    const config = subsidyConfigFromEnv({ AGENTLINK_SUBSIDY_MCP_ARGS: value });
+    assert.deepEqual(config.args, ['-m', 'agentlink_domain_subsidy']);
+    assert.equal(config.configInvalid, true);
+  }
+  assert.deepEqual(subsidyConfigFromEnv({ AGENTLINK_SUBSIDY_MCP_COMMAND: '/venv/bin/agentlink-subsidy-domain', AGENTLINK_SUBSIDY_MCP_ARGS: '[]',
+    AGENTLINK_SUBSIDY_MCP_PYTHONPATH: '/src', AGENTLINK_SUBSIDY_MCP_STATE_ROOT: '/state' }),
+  { command: '/venv/bin/agentlink-subsidy-domain', args: [], pythonPath: '/src', stateRoot: '/state' });
+  assert.equal(subsidyConfigFromEnv({ AGENTLINK_SUBSIDY_MCP_STATE_ROOT: ' ' }).configInvalid, true);
+});
+
+test('T3b: a child without the new tools (old subsidy-rnd contract or one tool missing) keeps every subsidy_ tool hidden', async t => {
+  for (const omit of ['precheck_subsidy_expense', SUBSIDY.join(',')]) {
+    const subsidy = new SubsidyDomainClient({ command: process.execPath, args: [FAKE, '', omit] }, { PATH: process.env.PATH });
+    const client = await connect(t, subsidy);
+    const { tools } = await client.listTools();
+    assert.equal(tools.some((tool) => tool.name.startsWith('subsidy_')), false);
+    assert.ok(tools.some((tool) => tool.name.startsWith('tax_')));
+    const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
+    assert.equal(status.subsidy.state, 'invalid');
+    assert.equal(status.subsidy.error_code, 'SUBSIDY_DOMAIN_TOOL_MISSING');
+    assert.equal(status.tax.state, 'ready');
+  }
 });
 
 test('P3-2 stale failed client cannot reset a replacement child', async t => {
@@ -217,65 +353,6 @@ test('P3-2 stale failed client cannot reset a replacement child', async t => {
     assert.equal((await c.callTool('ping', {})).pid, replacement.pid);
     assert.equal(pids(log).length, 2);
   } finally { release(); }
-});
-
-test('T2: exact forwarding, defaults, nullable objects and all valid boundary values', async t => {
-  const calls = [];
-  const client = await connect(t, { async callTool(name, args) { calls.push([name, args]); return {}; }, async close() {} });
-  const inputs = [
-    ['list_workflows', {}, {}],
-    ['get_reference_bundle', { query: ' ', context: {} }, { query: ' ', context: {}, limit: 8 }],
-    ['get_reference_bundle', { query: '😀'.repeat(2000), context: { role: 'tax_practitioner', facts: { '任意': '😀'.repeat(101) }, as_of: '0001-01-01' }, limit: 20, matter: { arbitrary: [1] } }],
-    ['get_reference_bundle', { query: 'x', context: { task: null, role: null, facts: {} }, matter: null, limit: 1 }],
-    ['search_references', { query: 'x' }, { query: 'x', limit: 8 }],
-    ['search_references', { query: 'x', context: null, limit: 20 }],
-    ['get_reference', { reference_id: '' }],
-    ['answer_practitioner_question', { question: '😀'.repeat(500), perspective: 'recipient', regime: 'national_rnd', stage: '😀'.repeat(80), as_of: '2000-02-29', facts: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`f${i}`, '😀'.repeat(100)])), need_id: 'pn.subsidy.labor.١٢', conversation_state: { arbitrary: [1] }, followed_action_id: 'na.01' }],
-    ['answer_practitioner_question', { question: ' ', perspective: null, regime: null, stage: null, as_of: null, facts: null, need_id: null, conversation_state: null, followed_action_id: null }],
-    ['answer_practitioner_question', { question: 'x', stage: '', as_of: '9999-12-31' }],
-    ['list_practitioner_topics', {}, { include_uncarded: false }],
-    ['list_practitioner_topics', { regime: null, include_uncarded: true }],
-    ['get_official_text', { doc_ref_id: 'law.test', article_key: '٠٠٠١٠٠٠', search: null }],
-    ['get_official_text', { doc_ref_id: 'law.test', article_key: null, search: '😀'.repeat(60) }],
-    ['get_official_text', { doc_ref_id: 'law.test', search: '\ufeff' }],
-  ];
-  for (const [name, args] of inputs) assert.notEqual((await call(client, name, args)).isError, true);
-  assert.deepEqual(calls, inputs.map(([name, args, expected]) => [name, expected ?? args]));
-  for (const role of ['applicant', 'official', 'reviewer', 'compliance', 'fund_manager', 'accountant', 'taxpayer']) {
-    await call(client, 'search_references', { query: 'x', context: { role } });
-  }
-  for (const regime of ['subsidy', 'local_gov_subsidy', 'national_rnd', 'sme_support_general']) await call(client, 'list_practitioner_topics', { regime });
-});
-
-test('T2: invalid type/range/shape/XOR rejected before domain invocation', async t => {
-  let calls = 0;
-  const client = await connect(t, { async callTool() { calls++; return {}; }, async close() {} });
-  const bad = [];
-  const answer = patch => ['answer_practitioner_question', { question: 'x', ...patch }];
-  for (const question of ['', 'q'.repeat(501), '😀'.repeat(501), null, 1]) bad.push(answer({ question }));
-  for (const facts of [Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`f${i}`, 'x'])), { Bad: 'x' }, { 'x\n': 'x' }, { x: 'x'.repeat(101) }, { x: 1 }, []]) bad.push(answer({ facts }));
-  for (const need_id of ['pn.subsidy.labor.1', 'pn.subsidy.labor.01\n', 'pn.x.y.01x', 'x'.repeat(121), 1]) bad.push(answer({ need_id }));
-  for (const followed_action_id of ['na.1', 'na.01\n', 'na.١٢', 1]) bad.push(answer({ followed_action_id }));
-  for (const as_of of ['2025-02-29', '2026-04-31', '0000-01-01', '2026-01-01\n', '2026-1-1', '2026-01-01T00:00:00', 0]) bad.push(answer({ as_of }));
-  for (const patch of [{ stage: 'x'.repeat(81) }, { perspective: 'applicant' }, { regime: 'mixed_unclear' }, { conversation_state: [] }, { unexpected: 'x' }]) bad.push(answer(patch));
-  for (const name of ['search_references', 'get_reference_bundle']) {
-    for (const limit of [0, 21, 1.5, '8', true, null]) bad.push([name, { query: 'x', context: {}, limit }]);
-    for (const query of ['', 'x'.repeat(2001), 1]) bad.push([name, { query, context: {} }]);
-    for (const context of ['{}', [], { extra: 1 }, { role: 'other' }, { task: 'other' }, { funding_scheme: 'other' }, { facts: null }, { facts: { x: 1 } }, { as_of: 0 }, { ministry: 'x'.repeat(101) }, { project: 'x'.repeat(201) }, { domain: 'x'.repeat(81) }, { workflow: 'x'.repeat(101) }]) bad.push([name, { query: 'x', context }]);
-  }
-  bad.push(['get_reference_bundle', { query: 'x' }], ['get_reference_bundle', { query: 'x', context: null }], ['get_reference_bundle', { query: 'x', context: {}, matter: [] }]);
-  for (const args of [{}, { article_key: null, search: null }, { article_key: '0001000', search: 'x' }, { article_key: '000100' }, { article_key: '0001000\n' }, { search: '' }, { search: '\u0085\u001c' }, { search: 'x'.repeat(61) }, { search: 1 }, { search: 'x', doc_ref_id: 'Law.test' }, { search: 'x', doc_ref_id: 'law.test\n' }, { search: 'x', doc_ref_id: 'law.' + 'x'.repeat(80) }]) bad.push(['get_official_text', { doc_ref_id: 'law.test', ...args }]);
-  for (const include_uncarded of ['false', 0, null]) bad.push(['list_practitioner_topics', { include_uncarded }]);
-  bad.push(['list_workflows', { extra: true }], ['get_reference', { reference_id: 1 }]);
-  for (const [name, args] of bad) await rejected(client, name, args);
-  assert.equal(calls, 0);
-  t.diagnostic(`${bad.length} invalid boundary cases rejected before domain calls`);
-});
-
-test('T3: config defaults and invalid JSON use safe defaults', () => {
-  assert.deepEqual(subsidyConfigFromEnv({}), { command: 'python3', args: ['-m', 'regulation_reference.server'], pythonPath: undefined });
-  for (const value of ['bad', '{}', '[1]']) assert.deepEqual(subsidyConfigFromEnv({ AGENTLINK_SUBSIDY_MCP_ARGS: value }).args, ['-m', 'regulation_reference.server']);
-  assert.deepEqual(subsidyConfigFromEnv({ AGENTLINK_SUBSIDY_MCP_COMMAND: 'custom', AGENTLINK_SUBSIDY_MCP_ARGS: '["-B","-m","regulation_reference.server"]', AGENTLINK_SUBSIDY_MCP_PYTHONPATH: '/src' }), { command: 'custom', args: ['-B', '-m', 'regulation_reference.server'], pythonPath: '/src' });
 });
 
 test('T3: safe unavailable, timeout, tool and malformed-result errors', async t => {
@@ -311,42 +388,40 @@ test('T3: crash reconnect, first-call concurrency, timeout leaves shared child i
   assert.equal(pids(log).length, 2);
 });
 
-test('T4: actual child receives only allowlisted env; SDK defaults are removed', async t => {
-  const allowed = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'TMPDIR', 'PYTHONPATH', 'REGULATION_CATALOG',
-    'REGULATION_PRACTITIONER_REGISTRY_DIR', 'REGULATION_OFFICIAL_TEXT_DIR', 'REGULATION_USAGE_DIR', 'REGULATION_USAGE_SIGNALS'];
-  const denied = ['AGENTLINK_CREDENTIALS_PATH', 'LAW_API_ID', 'AGENTLINK_CORE_URL', 'REGULATION_HOST', 'REGULATION_PORT',
-    'REGULATION_EXPOSURE', 'REGULATION_ALLOWED_HOSTS', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'https_proxy', 'http_proxy',
-    'no_proxy', 'SSL_CERT_FILE', 'REQUESTS_CA_BUNDLE', 'FOO_SECRET', 'LOGNAME', 'SHELL', 'TERM', 'USER'];
+test('T4: actual child receives only allowlisted env plus the configured state root', async t => {
+  const allowed = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'TMPDIR', 'PYTHONPATH'];
+  const denied = ['AGENTLINK_CREDENTIALS_PATH', 'LAW_API_ID', 'AGENTLINK_CORE_URL', 'AGENTLINK_SOURCE_MAINTENANCE_ROOT',
+    'REGULATION_CATALOG', 'REGULATION_USAGE_SIGNALS', 'REGULATION_HOST', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'https_proxy',
+    'SSL_CERT_FILE', 'REQUESTS_CA_BUNDLE', 'FOO_SECRET', 'LOGNAME', 'SHELL', 'TERM', 'USER'];
   const env = Object.fromEntries([...allowed, ...denied].map(k => [k, `test_${k}`]));
   env.PATH = process.env.PATH;
   env.__CF_USER_TEXT_ENCODING = 'parent_marker_must_not_forward';
   const previous = Object.fromEntries(['LOGNAME', 'SHELL', 'TERM', 'USER'].map(k => [k, process.env[k]]));
   for (const k of Object.keys(previous)) process.env[k] = `parent_${k}`;
   t.after(() => { for (const [k, v] of Object.entries(previous)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } });
-  const c = await fake({ pythonPath: '/configured/pythonpath' }, env);
+  const c = await fake({ pythonPath: '/configured/pythonpath', stateRoot: '/configured/state' }, env);
   t.after(() => c.close());
   const child = (await c.callTool('env_check', {})).env;
   // macOS initializes this native runtime variable even with spawn(env: {}).
   assert.notEqual(child.__CF_USER_TEXT_ENCODING, env.__CF_USER_TEXT_ENCODING);
   const keys = Object.keys(child).filter(k => process.platform !== 'darwin' || k !== '__CF_USER_TEXT_ENCODING');
-  assert.deepEqual(keys.sort(), allowed.sort());
+  assert.deepEqual(keys.sort(), [...allowed, 'AGENTLINK_SOURCE_MAINTENANCE_ROOT'].sort());
   for (const k of allowed) assert.equal(child[k], k === 'PYTHONPATH' ? '/configured/pythonpath' : env[k]);
-  for (const k of denied) assert.equal(child[k], undefined, `${k} leaked to child`);
+  assert.equal(child.AGENTLINK_SOURCE_MAINTENANCE_ROOT, '/configured/state', 'the parent value is never inherited');
+  for (const k of denied.filter((k) => k !== 'AGENTLINK_SOURCE_MAINTENANCE_ROOT')) assert.equal(child[k], undefined, `${k} leaked to child`);
 });
 
-test('T5: structural domain errors and topic result wrappers pass unchanged without isError', async t => {
-  const domain = await fake();
-  const payload = await domain.callTool('structural_error', {});
-  t.after(() => domain.close());
-  for (const result of [payload, { result: [{ need_id: 'pn.subsidy.labor.01' }] }, { result: { error: 'practitioner_registry_unavailable' } }]) {
-    const client = await connect(t, { async callTool() { return result; }, async close() {} });
-    const response = await call(client, 'list_practitioner_topics');
+test('T5: domain results pass unchanged; a bridge error result is marked isError', async t => {
+  const results = [{ status: 'no_records_in_bundled_scope', record_count: 0, records: [] }, { result: [{ id: 's1' }] }];
+  for (const result of results) {
+    const client = await connect(t, { async callTool() { return result; } });
+    const response = await call(client, 'query_edition_history', { kind: 'revision_guideline' });
     assert.equal(response.isError, undefined);
     assert.deepEqual(response.structuredContent, result);
     assert.deepEqual(JSON.parse(response.content[0].text), result);
   }
-  const client = await connect(t, { async callTool() { return { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_ERROR', message: 'Subsidy domain call failed.' }; }, async close() {} });
-  assert.equal((await call(client, 'list_workflows')).isError, true);
+  const client = await connect(t, { async callTool() { return { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_ERROR', message: 'Subsidy domain call failed.' }; } });
+  assert.equal((await call(client, 'status')).isError, true);
 });
 
 test('SDK eager close and subsidy shutdown share one awaited transport close', { timeout: 10_000 }, async () => {
