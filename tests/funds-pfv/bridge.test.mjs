@@ -14,10 +14,11 @@ import { registerFundsDomainTools } from '../../dist/domains/funds/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.v0.1.0.json', import.meta.url), 'utf8')).domains;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.8ca414a.json', import.meta.url), 'utf8')).domains;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const PFV = ['status', 'get_workflow_guide', 'check_pf_deal_completeness', 'compute_pf_deal_metrics', 'build_repayment_waterfall',
-  'review_pf_structure', 'check_pfv_requirement_inputs', 'search_sources', 'get_source_evidence'];
+  'review_pf_structure', 'check_pfv_requirement_inputs', 'precheck_loan_drawdown', 'build_project_monitoring_pack',
+  'search_sources', 'get_source_evidence'];
 const FUNDS = ['status', 'get_workflow_guide', 'review_fund_consolidation_inputs', 'reconcile_fund_valuation',
   'list_impairment_indicators', 'list_audit_points', 'search_sources', 'get_source_evidence'];
 const DOMAINS = {
@@ -64,7 +65,7 @@ async function open(t, options) {
 }
 const bridgeStatus = async (client, args = {}) => (await client.callTool({ name: 'agentlink_bridge_status', arguments: args })).structuredContent;
 
-test('contracts match the recorded agentlink-domain-funds-pfv 0.1.0 tools/list schemas and annotations', () => {
+test('contracts match the recorded agentlink-domain-funds-pfv 8ca414a tools/list schemas and annotations', () => {
   for (const [key, spec] of Object.entries(DOMAINS)) {
     const { contracts } = spec.register(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
     assert.deepEqual(contracts.map((c) => c.domainName), spec.names);
@@ -169,6 +170,42 @@ test('payload guard rejects own __proto__ keys, malformed Unicode and out-of-ran
   const valid = { deal: { name: '한글 😀', tranches: [{ rank: 1 }] }, presale_rate_scenarios_bp: [6000, 8000], cash_flows: null };
   assert.notEqual((await client.callTool({ name: 'pfv_compute_pf_deal_metrics', arguments: valid })).isError, true);
   assert.deepEqual(calls.at(-1), ['compute_pf_deal_metrics', valid]);
+});
+
+test('pf.construction_period tools: drawdown precheck and monitoring pack forward unchanged and say a non-ok result is not clean', async t => {
+  const calls = [];
+  const pfv = annotatedMemoryClient(async (name, args) => { calls.push([name, args]); return { ok: true }; });
+  const client = await open(t, { pfvDomainClient: pfv });
+  const { tools } = await client.listTools();
+  const drawdown = tools.find((tool) => tool.name === 'pfv_precheck_loan_drawdown');
+  const monitoring = tools.find((tool) => tool.name === 'pfv_build_project_monitoring_pack');
+  const guide = tools.find((tool) => tool.name === 'pfv_get_workflow_guide');
+  for (const tool of [drawdown, monitoring]) {
+    assert.match(tool.description, /pf\.construction_period/);
+    assert.match(tool.description, /not (a clean result|'no issue')/);
+  }
+  assert.match(drawdown.description, /returns no result_state/);
+  assert.match(drawdown.description, /not_supplied/);
+  assert.match(monitoring.description, /result_state is not ok/);
+  assert.deepEqual(drawdown.inputSchema.required, ['request']);
+  assert.deepEqual(Object.keys(monitoring.inputSchema.properties).sort(), ['deal', 'evidence', 'request']);
+  assert.match(guide.description, /pfv_precheck_loan_drawdown/);
+  assert.match(guide.description, /pfv_build_project_monitoring_pack/);
+  assert.doesNotMatch(guide.description, /not relayed/);
+
+  const request = { schema_version: 'pfv-loan-drawdown-precheck-input.v1', case: { case_ref: 'SYN-DD-07' } };
+  assert.notEqual((await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request } })).isError, true);
+  assert.deepEqual(calls.at(-1), ['precheck_loan_drawdown', { request }]);
+  const pack = { request: { schema_version: 'pfv-project-monitoring-input.v1' }, deal: null, evidence: { doc_progress_certificate: true } };
+  assert.notEqual((await client.callTool({ name: 'pfv_build_project_monitoring_pack', arguments: pack })).isError, true);
+  assert.deepEqual(calls.at(-1), ['build_project_monitoring_pack', pack]);
+  calls.length = 0;
+  for (const args of [{}, { request: 'x' }, { request: {}, extra: 1 }]) {
+    let result;
+    try { result = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: args }); } catch { result = { isError: true }; }
+    assert.equal(result.isError, true, JSON.stringify(args));
+  }
+  assert.equal(calls.length, 0);
 });
 
 for (const mode of ['mismatch', 'no_annotations', 'missing']) {

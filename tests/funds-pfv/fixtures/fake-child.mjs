@@ -6,7 +6,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 const [domain, mode = 'ok'] = process.argv.slice(2);
-const recorded = JSON.parse(readFileSync(new URL('./domain-tools.v0.1.0.json', import.meta.url), 'utf8')).domains[domain];
+const recorded = JSON.parse(readFileSync(new URL('./domain-tools.8ca414a.json', import.meta.url), 'utf8')).domains[domain];
 let tools = structuredClone(recorded);
 if (mode === 'mismatch') tools[2].inputSchema.properties[Object.keys(tools[2].inputSchema.properties)[0]] = { type: 'string' };
 if (mode === 'no_annotations') tools = tools.map(({ annotations, ...rest }) => rest);

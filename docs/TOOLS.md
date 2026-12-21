@@ -39,7 +39,7 @@
 
 ## 도메인 도구 표시 규칙
 
-세무 도메인 도구는 설치된 도메인 MCP가 발견 및 계약 검증을 통과한 뒤에만 표시됩니다. 보조금·R&D 실무자 도구 7개는 별도로 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 기존 세무 도메인 계산 도구는 검토용 초안이며 적용 여부를 판단하지 않습니다. 보조금 도메인 도구는 공식 원문 로컬 사본을 사용하며 개정 여부는 결과의 `public_url`에서 확인하세요. 국가연구개발 도구 11개(`rnd_` 접두사)는 `AGENTLINK_RND_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 설정과 한계는 [세무 전용 설정 안내](TAX_ONLY_SETUP.md), [보조금 도메인 브리지 문서](SUBSIDY_DOMAIN_BRIDGE.md), [국가연구개발 도메인 브리지 문서](RND_DOMAIN_BRIDGE.md)를 참고하세요. PFV·PF 딜 도구(`pfv_`)와 펀드 회계·감사 도구(`funds_`)도 `AGENTLINK_PFV_MCP_*`·`AGENTLINK_FUNDS_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시됩니다([PFV·펀드 도메인 브리지 문서](FUNDS_PFV_DOMAIN_BRIDGE.md)). 인사노무 workpaper 도구 9개(`labor_`)는 `AGENTLINK_LABOR_HR_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시되며, 자식은 `--no-ledger-input`으로 실행되어 급여대장 원본 입력 도구는 노출되지 않습니다([인사노무 도메인 브리지 문서](LABOR_HR_DOMAIN_BRIDGE.md)). 데모 스텁 도구는 기본적으로 숨겨지며 `AGENTLINK_DEMO_TOOLS=1`로 명시적으로 켤 수 있습니다.
+세무 도메인 도구는 설치된 도메인 MCP가 발견 및 계약 검증을 통과한 뒤에만 표시됩니다. 보조금·R&D 실무자 도구 7개는 별도로 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 기존 세무 도메인 계산 도구는 검토용 초안이며 적용 여부를 판단하지 않습니다. 보조금 도메인 도구는 공식 원문 로컬 사본을 사용하며 개정 여부는 결과의 `public_url`에서 확인하세요. 국가연구개발 도구 13개(`rnd_` 접두사)는 `AGENTLINK_RND_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 설정과 한계는 [세무 전용 설정 안내](TAX_ONLY_SETUP.md), [보조금 도메인 브리지 문서](SUBSIDY_DOMAIN_BRIDGE.md), [국가연구개발 도메인 브리지 문서](RND_DOMAIN_BRIDGE.md)를 참고하세요. PFV·PF 딜 도구(`pfv_`)와 펀드 회계·감사 도구(`funds_`)도 `AGENTLINK_PFV_MCP_*`·`AGENTLINK_FUNDS_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시됩니다([PFV·펀드 도메인 브리지 문서](FUNDS_PFV_DOMAIN_BRIDGE.md)). 인사노무 workpaper 도구 9개(`labor_`)는 `AGENTLINK_LABOR_HR_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시되며, 자식은 `--no-ledger-input`으로 실행되어 급여대장 원본 입력 도구는 노출되지 않습니다([인사노무 도메인 브리지 문서](LABOR_HR_DOMAIN_BRIDGE.md)). 데모 스텁 도구는 기본적으로 숨겨지며 `AGENTLINK_DEMO_TOOLS=1`로 명시적으로 켤 수 있습니다.
 
 ## 구조
 

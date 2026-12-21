@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-funds-pfv 0.1.0 @ 813e52d (tools/list)",
+ "source": "agentlink-domain-funds-pfv 0.1.0 @ 8ca414a (tools/list)",
  "domains": {
   "pfv": [
    {
@@ -177,6 +177,78 @@
       "request"
      ],
      "title": "check_pfv_requirement_inputsArguments",
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "precheck_loan_drawdown",
+    "inputSchema": {
+     "properties": {
+      "request": {
+       "additionalProperties": true,
+       "title": "Request",
+       "type": "object"
+      }
+     },
+     "required": [
+      "request"
+     ],
+     "title": "precheck_loan_drawdownArguments",
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "build_project_monitoring_pack",
+    "inputSchema": {
+     "properties": {
+      "request": {
+       "additionalProperties": true,
+       "title": "Request",
+       "type": "object"
+      },
+      "deal": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Deal"
+      },
+      "evidence": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Evidence"
+      }
+     },
+     "required": [
+      "request"
+     ],
+     "title": "build_project_monitoring_packArguments",
      "type": "object"
     },
     "annotations": {
