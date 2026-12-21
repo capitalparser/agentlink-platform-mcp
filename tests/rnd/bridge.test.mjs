@@ -221,6 +221,11 @@ test('R13: payroll and expense descriptions name the strict ID shape and NAME_SH
     assert.match(description, /HONG-GILDONG/);
     assert.match(description, /domain_error_locations/);
     assert.doesNotMatch(description, /not detected/);
+    // domain-rnd 3b8ea06 (Core 0.11.5): a name plus digits is refused, a word prefix and a number passes.
+    assert.match(description, /GILDONG7, hongkd01/);
+    assert.match(description, /researcher-001/);
+    assert.doesNotMatch(description, /\(hongkd01\) still passes/);
+    assert.doesNotMatch(description, /ext-expert-3, LG-ELEC-01\) is rejected/);
   }
   assert.match(tools.find((tool) => tool.name === 'rnd_precheck_equipment_purchase').description, /never ok/);
 });

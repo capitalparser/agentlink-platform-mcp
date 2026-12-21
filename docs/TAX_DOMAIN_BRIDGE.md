@@ -49,19 +49,27 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 main `709ccd8`(Core `agentlink-processing` 0.11.4)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 수와 상위 입력 형식은 이전 기준 `97cd97a`(Core 0.11.3)와 같고, 바뀐 것은 결과와 `TaxMatter` 안의 사람 ID 규칙입니다. 아래 표의 값은 브리지가 해석하지 않고 그대로 전달합니다.
+도구 정의는 세무 도메인 main `db38794`(Core `agentlink-processing` 0.11.5, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `ab9e2ec`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 수와 상위 입력 형식은 이전 기준 `709ccd8`(Core 0.11.4)와 같고, 바뀐 것은 몇 도구의 최상위 `status`와 `TaxMatter` 안의 사람 ID 규칙입니다. 아래 표의 값은 브리지가 해석하지 않고 그대로 전달합니다.
+
+| 도구 | `db38794`(Core 0.11.5)부터 바뀐 것 |
+|---|---|
+| `tax_verify_citations` | 최상위 `status`는 `gate`가 `pass`일 때만 `ok`입니다. `blocked`는 `needs_information`, `incomplete`는 `partial`, 인용을 하나도 찾지 못하면(`no_citations`) `not_found`입니다. `gate`·`counts`·`results`는 그대로입니다. `partial`·`not_found`는 "인용에 문제 없음"이 아닙니다 |
+| `tax_get_law_article`(`include_addenda: true`) | 이 조문을 언급한 부칙이 0건이면 최상위 `status`가 `partial`이고 `addenda.status`는 `not_found`입니다(찾지 못했다는 뜻이지, 적용할 부칙이 없다고 확인한 것이 아님). 부칙 조회가 실패하면 최상위 `status`가 `stopped`이고 `addenda.status`는 `error`입니다. 두 경우 모두 `parts_status`와 `result_state`가 붙습니다. 부칙을 찾았거나 `include_addenda`를 쓰지 않으면 전처럼 `ok`입니다 |
+| `tax_plan_work`(`include_calc_crosscheck: true`) | `calculation_crosscheck.status`는 비교한 행이 모두 일치할 때만 `ok`입니다. 다른 행이 있으면 `needs_information`, 미검증 행(외부 계산기 호출 실패 등)이 있으면 `partial`, 비교한 행이 없으면 `not_found`, 외부 계산기를 설정하지 않았으면 `disabled`입니다. 이 블록은 계산 행과 작업 `status`를 바꾸지 않습니다 |
+| `tax_answer_practitioner_question` | 계산 후보의 `result_state.reading`·`reading_ko` 문구가 바뀌었습니다(키는 같음) |
+| `tax_plan_work`, `tax_answer_practitioner_question`, `tax_create_draft_bundle` 입력 | 사람 ID 규칙이 바뀌었습니다. 새로 받는 값: 숫자로 시작하는 무작위 uuid, 낱말 접두어 + 번호(`recipient-1`), 숫자가 섞인 16진(`ab-1f3e9c2d`). 새로 거부하는 값: 로마자 이름 + 숫자(`GILDONG7`, `Gildong-7`), 성 + 이니셜 + 숫자(`hongkd01`), `kim-1-bae`, 접두어 뒤의 성(`emp-kim-01`, `recipient-HONG`), 숫자 없는 16진 낱말(`ab-deadbeef`), 주민등록번호·휴대전화·유선전화 숫자를 품은 급여 참조(`py-9001011234567abc`, `py-a01012345678bcde`) |
 
 | 도구 | `709ccd8`(Core 0.11.4)부터 바뀐 것 |
 |---|---|
 | `tax_answer_practitioner_question` | 답변 출력에 `result_state`가 붙습니다(계약 `practitioner-answer.v1`은 그대로, 키만 더해짐). 사실이 덜 채워진 답변은 `needs_information`, 멈춘 점검이 있으면 `stopped`입니다. 멈춘 이유가 한 가지면 `stop_kind`가 붙습니다: `update_pending`(규정 행이나 도구의 날짜 범위를 먼저 갱신해야 풀림, 질문에 답해도 같은 결과), `source_unavailable`(법령 원문 조회 실패). 어느 경우도 `ok`로 읽히지 않습니다(`may_read_as_ok=false`). 입력을 고치면 풀리는 지급일 정지(지급일이 기준일보다 뒤 등)는 계산 행 `reason_codes`에 두 번째 코드가 붙고 `needs_information`입니다. `tax_plan_work`의 계획 결과(`WorkResult`)에는 `result_state`가 없고, 지금처럼 `status`·`calculation_status`·`unresolved`를 봅니다(실제 `709ccd8` 호출로 확인) |
 | `tax_prepare_vat_return_worksheet` | `result_state.completed_count`, 기한 점검이 멈추면 `uncounted_stop_checks` |
-| `tax_plan_work`, `tax_answer_practitioner_question`, `tax_create_draft_bundle` 입력 | `payee_id`·`recipient_id`는 사람 ID 엄격 칸입니다. 받는 값: 영문 접두어 + 숫자(`r-001`, `p1`, `E001`), 영문 접두어 + 구분자 + 16진 8자 이상(`py-e545e86321bae63b`), 영문으로 시작하는 uuid, 32자 이상 16진 토큰. 거부하는 값: 로마자 이름(`HONG-GILDONG`, `kim_cheolsu`), 숫자 없는 낱말(`A`, `person-a`), 9자리 이상 이어지는 숫자, 숫자로 시작하는 uuid(Core 0.11.4 한계, 0.11.5에서 고칠 예정) |
+| `tax_plan_work`, `tax_answer_practitioner_question`, `tax_create_draft_bundle` 입력 | `payee_id`·`recipient_id`는 사람 ID 엄격 칸입니다. 지금(`db38794`) 받는 값: 영문 접두어 + 숫자(`r-001`, `p1`, `E001`, `recipient-1`), 영문 접두어 + 구분자 + 숫자가 섞인 16진 8자 이상(`py-e545e86321bae63b`, `ab-1f3e9c2d`), 무작위 uuid, 32자 이상 16진 토큰. 거부하는 값: 로마자 이름과 이름 + 숫자(`HONG-GILDONG`, `kim_cheolsu`, `GILDONG7`, `hongkd01`, `emp-kim-01`), 숫자 없는 낱말(`A`, `person-a`, `ab-deadbeef`), 9자리 이상 이어지는 숫자, 주민등록번호·전화번호 숫자를 품은 `py-` 급여 참조(`py-9001011234567abc`). 모양만 보는 검사라 성 + 번호(`kim1`, `lee-01`)는 통과하므로 이름을 ID에 넣지 마세요. 주민등록번호·전화번호 모양이 아닌 긴 숫자(계좌번호 모양)를 품은 `py-` 값도 아직 통과합니다 |
 
 사람 ID가 거부되면 값은 오류에 들어가지 않습니다. 실제 응답은 다음과 같습니다.
 
 | 도구 | 응답 |
 |---|---|
-| `tax_plan_work` | `{"status": "invalid_input", "errors": [{"loc": ["payments", "0", "payee_id"], "type": "value_error", "message": "... like 'r-001' or 'p1' (NAME_SHAPED_ID)"}]}` |
+| `tax_plan_work` | `{"status": "invalid_input", "errors": [{"loc": ["payments", "0", "payee_id"], "type": "value_error", "message": "... like 'r-001' or 'p1' (NAME_SHAPED_ID)"}]}`. 번호를 품은 `py-` 참조는 `"... holds a number shape that may be personal data (PAYROLL_REF_EMBEDDED_RESIDENT_REGISTRATION_NUMBER, ...)"`처럼 종류 코드만 나옵니다(실제 `db38794` 호출로 확인) |
 | `tax_answer_practitioner_question` | `{"error": "invalid_input", "field": "matter"}`(브리지가 허용하는 값 없는 비답변) |
 | `tax_create_draft_bundle` | `{"error": "invalid_input", "field": "draft", "code": "invalid_schema"}`. 주민등록번호 모양 값은 전처럼 `unsafe_input` |
 
@@ -88,7 +96,7 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 ## 오프라인 검사와 필수 라이브 검사
 
 `npm test`와 `npm run test:integration`은 오프라인 회귀 검사입니다. 두 번째 명령은 설치된 wheel을 실제 upper MCP stdio 경로로 실행하지만 외부 법령 조회를 끄고 존재하지 않는 자격증명 경로를 사용합니다. 라이브 승인에 쓸 새 wheel은 세무 도메인 저장소에서 외부 scratch에 빌드하고 새 Python 환경에 비편집 설치합니다.
-`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다. 세무 wheel은 Core `agentlink-processing==0.11.4`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `7311df5`의 `packages/agentlink-processing`)에 의존합니다. Core는 패키지 색인에 없으므로 아래처럼 세무 wheel보다 먼저 설치해야 합니다. 순서를 바꾸면 `pip`가 `No matching distribution found for agentlink-processing==0.11.4`로 실패합니다.
+`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다. 세무 wheel은 Core `agentlink-processing==0.11.5`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `ab9e2ec`의 `packages/agentlink-processing`)에 의존합니다. Core는 패키지 색인에 없으므로 아래처럼 세무 wheel보다 먼저 설치해야 합니다. 순서를 바꾸면 `pip`가 `No matching distribution found for agentlink-processing==0.11.5`로 실패합니다.
 
 ```sh
 TASK_SCRATCH=/path/to/external-scratch
@@ -99,9 +107,9 @@ python3.12 setup.py egg_info --egg-base "$TASK_SCRATCH/egg-info" \
   build --build-base "$TASK_SCRATCH/build/tax" \
   bdist_wheel --bdist-dir "$TASK_SCRATCH/build/bdist" --dist-dir "$TASK_SCRATCH/wheels"
 python3.12 -m venv "$TASK_SCRATCH/installed"
-# Core 0.11.4를 먼저 설치합니다. 세무 wheel은 agentlink-processing==0.11.4를 요구하는데, Core는 패키지 색인에 없습니다.
+# Core 0.11.5를 먼저 설치합니다. 세무 wheel은 agentlink-processing==0.11.5를 요구하는데, Core는 패키지 색인에 없습니다.
 mkdir -p "$TASK_SCRATCH/core-src"
-git -C /path/to/agentlink-platform-core archive 7311df5 packages/agentlink-processing | tar -xf - -C "$TASK_SCRATCH/core-src"
+git -C /path/to/agentlink-platform-core archive ab9e2ec packages/agentlink-processing | tar -xf - -C "$TASK_SCRATCH/core-src"
 "$TASK_SCRATCH/installed/bin/python" -m pip install "$TASK_SCRATCH/core-src/packages/agentlink-processing"
 # 그다음 세무 wheel을 설치합니다.
 "$TASK_SCRATCH/installed/bin/python" -m pip install \

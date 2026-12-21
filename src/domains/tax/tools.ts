@@ -16,10 +16,14 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { registerInvoiceTools } from "./invoice-tools.js";
 
 // domain-tax 709ccd8 (Core 0.11.4): person IDs are strict, and answers carry result_state.
+// domain-tax db38794 (Core 0.11.5): name-plus-digit IDs are refused, word prefixes and random uuids pass, and a py-
+// payroll reference is refused when its digits read as a resident-registration or phone number.
 const PERSON_IDS =
-  " payee_id and recipient_id are opaque person IDs: a letter prefix and a number (r-001, p1, E001), a letter prefix with 8+" +
-  " hex characters (py-e545e86321bae63b) or a uuid that starts with a letter. A romanised name or a bare word" +
-  " (HONG-GILDONG, kim_cheolsu, A) and a run of nine or more digits return invalid_input without the value.";
+  " payee_id and recipient_id are opaque person IDs: a letter prefix and a number (r-001, p1, E001, recipient-1), a letter" +
+  " prefix with 8+ hex characters that include a digit (py-e545e86321bae63b, ab-1f3e9c2d) or a random uuid. A romanised" +
+  " name, also with digits (HONG-GILDONG, kim_cheolsu, GILDONG7, hongkd01, emp-kim-01), a bare word (A, person-a) and a" +
+  " run of nine or more digits return invalid_input without the value. A py-<16 hex> payroll reference may hold a long" +
+  " digit run but is refused when its digits read as a resident-registration or phone number (py-9001011234567abc).";
 const ANSWER_STATE =
   " The answer carries result_state: read it before answer_status. While facts are open it is needs_information; a" +
   " stopped check reads stopped, with stop_kind update_pending (rules or the tool's date window must be updated first)" +
@@ -205,7 +209,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       include_evidence: z.boolean().optional().describe("Attach current law text, official form links and evidence candidates from law.go.kr; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default true, 현행 법령 본문·서식 원본·근거 후보 첨부; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)"),
       include_filling_guide: z.boolean().optional().describe("Attach a draft filling guide mapping payments to form fields; not a tax computation (default true, 작성 안내 초안 첨부)"),
     }, true, {
-      include_calc_crosscheck: z.boolean().optional().describe("Compare per-payment national tax of calculation candidates against an operator-configured external calculator MCP and attach calculation_crosscheck; rows stay unverified when it is not configured. Needs a tax domain server that supports it; true on an older server returns TAX_DOMAIN_OPTION_UNSUPPORTED (default false, 외부 계산기 교차검증 첨부)"),
+      include_calc_crosscheck: z.boolean().optional().describe("Compare per-payment national tax of calculation candidates against an operator-configured external calculator MCP and attach calculation_crosscheck; rows stay unverified when it is not configured. Needs a tax domain server that supports it; true on an older server returns TAX_DOMAIN_OPTION_UNSUPPORTED. calculation_crosscheck.status is ok only when every compared row matches: needs_information when a row differs, partial when a row is unverified, not_found when nothing was compared, disabled when no calculator is configured. It never changes the calculation rows or the work status (default false, 외부 계산기 교차검증 첨부, 모든 행이 일치할 때만 ok)"),
     });
 
   reg("tax_create_draft_bundle", "create_tax_draft_bundle",
@@ -255,7 +259,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional()
         .describe("Reference date YYYY-MM-DD; selects the version in force on that date and takes precedence over lookup_basis. Needs a tax domain server that supports it, otherwise TAX_DOMAIN_OPTION_UNSUPPORTED (기준일, 그날 시행본 조회)"),
       include_addenda: z.boolean().optional()
-        .describe("Attach addenda (부칙) excerpts that mention this article in the selected version; defaults to today when as_of is omitted. Needs a tax domain server that supports it (부칙 발췌 첨부, 기본 false)"),
+        .describe("Attach addenda (부칙) excerpts that mention this article in the selected version; defaults to today when as_of is omitted. Needs a tax domain server that supports it. When no addendum mentions the article the top-level status is partial (addenda.status not_found: none found, not a confirmation that none applies); when the addenda lookup fails it is stopped (addenda.status error). Read parts_status and result_state (부칙 발췌 첨부, 기본 false. 부칙 0건은 partial, 조회 실패는 stopped)"),
     });
 
   reg("tax_check_business_status", "check_business_status",
@@ -344,7 +348,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   };
 
   optionalTool("tax_verify_citations", "verify_citations",
-    "Citation gate: check that statute articles and NTS/tribunal/court document numbers in an answer draft or explicit citations exist on law.go.kr before exporting them. evidence is confirmed (원문 확인) or unlinked (원문 미연결); when gate is not pass, fix or drop the citation. Checks existence only, not content or applicability (인용 검증 게이트, 번호 실존만 확인).",
+    "Citation gate: check that statute articles and NTS/tribunal/court document numbers in an answer draft or explicit citations exist on law.go.kr before exporting them. evidence is confirmed (원문 확인) or unlinked (원문 미연결); when gate is not pass, fix or drop the citation. The top-level status is ok only when gate is pass: blocked reads needs_information, incomplete reads partial and no citations found reads not_found, none of which means the citations are fine. Checks existence only, not content or applicability (인용 검증 게이트, 번호 실존만 확인. status는 gate가 pass일 때만 ok).",
     {
       text: z.string().max(20000).nullable().optional().describe("Answer draft whose statute articles and ruling/decision numbers are checked, at most 20000 characters (검증할 답변 초안)"),
       citations: z.array(z.object({}).passthrough()).max(20).nullable().optional()

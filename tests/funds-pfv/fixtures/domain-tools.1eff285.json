@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-funds-pfv 0.1.0 @ 1791b28 (tools/list, Core 0.11.4; same schemas and annotations as 8ca414a)",
+ "source": "agentlink-domain-funds-pfv 0.1.0 @ 1eff285 (tools/list, Core 0.11.5; same schemas and annotations as 1791b28)",
  "domains": {
   "pfv": [
    {

@@ -9,7 +9,7 @@ import { createServer } from '../../dist/server.js';
 import { RndDomainClient } from '../../dist/domains/rnd/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 
-// Python environment with agentlink-domain-rnd (main f4e3542 or later) and Core agentlink-processing 0.11.4 installed.
+// Python environment with agentlink-domain-rnd (main 3b8ea06 or later) and Core agentlink-processing 0.11.5 installed.
 const PY = process.env.AGENTLINK_RND_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_RND_E2E_PYTHON to a Python with agentlink-domain-rnd[mcp] installed.' : false;
 
@@ -115,6 +115,17 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   assert.equal(romanised.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
   assert.deepEqual(romanised.structuredContent.domain_error_locations, [{ path: '/researchers/0/researcher_ref', reason: 'NAME_SHAPED_ID' }]);
   assert.ok(!JSON.stringify(romanised).includes('HONG'));
+  // domain-rnd 3b8ea06 (Core 0.11.5) also refuses a romanised name plus digits, and accepts a word prefix plus a number.
+  for (const ref of ['GILDONG7', 'hongkd01']) {
+    const refused = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { ...payrollRequest,
+      researchers: [{ ...payrollRequest.researchers[0], researcher_ref: ref }] } } });
+    assert.equal(refused.isError, true, ref);
+    assert.deepEqual(refused.structuredContent.domain_error_locations, [{ path: '/researchers/0/researcher_ref', reason: 'NAME_SHAPED_ID' }]);
+    assert.ok(!JSON.stringify(refused).includes(ref), 'the refused ID is not echoed');
+  }
+  const wordPrefix = await call('rnd_review_researcher_payroll', { request: { ...payrollRequest,
+    researchers: [{ ...payrollRequest.researchers[0], researcher_ref: 'researcher-001' }, payrollRequest.researchers[1]] } });
+  assert.deepEqual(wordPrefix.researcher_rows.map((row) => row.researcher_ref).sort(), ['R-002', 'researcher-001']);
   for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll']) {
     const description = (await client.listTools()).tools.find((tool) => tool.name === name).description;
     assert.match(description, /NAME_SHAPED_ID/);

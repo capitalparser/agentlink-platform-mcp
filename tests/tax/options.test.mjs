@@ -134,3 +134,46 @@ test("tax_verify_citations handle is enabled only when the child verified it", (
   listener({ configured: true, state: "unavailable", verified_tool_names: [], verified_tool_count: 0 });
   assert.equal(citationHandle.enabled, false);
 });
+
+test("domain-tax db38794 (Core 0.11.5): descriptions say which statuses are not ok and the new person-ID rules", async () => {
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
+  let listener;
+  const server = new McpServer({ name: "tax-0115-descriptions", version: "0" });
+  const reg = registerTaxDomainTools(server, {
+    setStatusListener(next) { listener = next; },
+    async callToolResult() { return { content: [], structuredContent: {} }; },
+  });
+  const names = reg.contracts.map((contract) => contract.publicName);
+  listener({ configured: true, state: "ready", verified_tool_names: names, verified_tool_count: names.length });
+  const client = new Client({ name: "tax-0115-descriptions-client", version: "0" });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  try {
+    const { tools } = await client.listTools();
+    const tool = (name) => tools.find((entry) => entry.name === name);
+    // verify_citations: only a passing gate reads ok.
+    const citations = tool("tax_verify_citations").description;
+    assert.match(citations, /ok only when gate is pass/);
+    for (const state of ["needs_information", "partial", "not_found"]) assert.match(citations, new RegExp(state));
+    // get_law_article with addenda: zero addenda is partial, a failed lookup is stopped.
+    const addenda = tool("tax_get_law_article").inputSchema.properties.include_addenda.description;
+    assert.match(addenda, /partial/);
+    assert.match(addenda, /stopped/);
+    assert.match(addenda, /not a confirmation that none applies/);
+    // calculation_crosscheck: ok only when every compared row matches.
+    const crosscheck = tool("tax_plan_work").inputSchema.properties.include_calc_crosscheck.description;
+    assert.match(crosscheck, /ok only when every compared row matches/);
+    for (const state of ["needs_information", "partial", "not_found", "disabled"]) assert.match(crosscheck, new RegExp(state));
+    // Person IDs: a name plus digits and a py- reference holding personal-number digits are refused.
+    for (const name of ["tax_plan_work", "tax_answer_practitioner_question", "tax_create_draft_bundle"]) {
+      const description = tool(name).description;
+      assert.match(description, /GILDONG7, hongkd01/);
+      assert.match(description, /py-9001011234567abc/);
+      assert.doesNotMatch(description, /uuid that starts with a letter/);
+    }
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});

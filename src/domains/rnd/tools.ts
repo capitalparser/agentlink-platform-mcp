@@ -169,11 +169,12 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "the date, and a stopped or blank check is never a clean result. IDs must be opaque: identifier-shaped values " +
     "(registration, account, card or phone numbers) and name fields are rejected without echoing them " +
     "(domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION with domain_error_locations naming the field; a format error is " +
-    "rnd_expense_precheck_invalid). case.counterparty_ref is a strict ID: letters then a part starting with a digit " +
-    "(V-0007, CP-2026-0001, R001), a letter prefix with 8+ hex characters, or a uuid. A romanised name, a bare word or a " +
-    "word after the number (HONG-GILDONG, kim_cheolsu, R-001-HONG, ext-expert-3, LG-ELEC-01) is rejected as " +
-    "NAME_SHAPED_ID. The check is by shape only, so a short name plus digits (hongkd01) still passes: never put names in " +
-    "IDs. final_decision is not_issued.",
+    "rnd_expense_precheck_invalid). case.counterparty_ref is a strict ID: a letter prefix, an optional - _ . or :, then a " +
+    "part with a number (V-0007, CP-2026-0001, R001, researcher-001), a letter prefix with 8+ hex characters, or a uuid. " +
+    "A value that reads as a romanised or company name, also with digits (HONG-GILDONG, kim_cheolsu, R-001-HONG, " +
+    "GILDONG7, hongkd01, emp-kim-01, CPTY_SAMSUNG_01, HANA-BANK), is rejected as NAME_SHAPED_ID. The check is by shape " +
+    "only, so a surname plus a number (KIM01) or initials (hkd01) still pass: never put names in IDs; use an internal " +
+    "number such as V-0007. final_decision is not_issued.",
     { request });
   reg("review_researcher_payroll",
     "Monthly payroll work: before or right after paying researchers on one national R&D project, build the payroll " +
@@ -193,9 +194,10 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "fields are rejected by the domain without echoing them (domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION with " +
     "domain_error_locations naming the field; a format error is rnd_researcher_payroll_invalid). researcher_ref is a " +
     "strict ID: use institution codes such as R-001, R001 or EMP-0001 and match them to people inside the institution, " +
-    "not in this conversation. A romanised name, a bare word or a word after the number (HONG-GILDONG, kim_cheolsu, " +
-    "R-001-HONG, researcher-001) is rejected as NAME_SHAPED_ID. The check is by shape only, so a short name plus digits " +
-    "(hongkd01) still passes. final_decision is not_issued.",
+    "not in this conversation. A word prefix and a number (researcher-001) passes; a value that reads as a romanised name, " +
+    "also with digits (HONG-GILDONG, kim_cheolsu, R-001-HONG, GILDONG7, hongkd01, emp-kim-01), is rejected as " +
+    "NAME_SHAPED_ID. The check is by shape only, so a surname plus a number (KIM01) or initials (hkd01) still pass. " +
+    "final_decision is not_issued.",
     { request });
 
   reg("get_workflow_guide",

@@ -48,7 +48,7 @@ PF 사업의 공사·분양 기간에는 매달 같은 일이 반복됩니다.
 
 funds-pfv `1791b28`(Core 0.11.4)부터 인출 전 점검에도 Core `result_state`가 붙습니다(전에는 없었습니다). 약정 한도나 공정률을 넣지 않으면 해당 점검이 `not_supplied`로 남고 정보 요청이 붙으며 `result_state`는 `needs_information`이므로, 이를 "인출해도 된다"로 읽으면 안 됩니다. 두 도구 모두 인출 가능 여부, 약정 위반, 제출 가능 여부를 판단하지 않습니다(`drawdown_decided=false`, `covenant_breach_decided=false`, `submission_ready=false`). 약정 한도·기간·허용 차이는 대출약정 값을 호출하는 쪽이 넣습니다. 당사자와 지급처는 불투명 ID로만 넣고 이름·계좌·등록번호는 넣지 않습니다. 두 도구 모두 Core 불투명 ID 경계로 이런 값을 거부하며, 이 서버는 거부를 고정 문구의 `PFV_DOMAIN_TOOL_ERROR`로 돌려줍니다.
 
-### ID 형식과 빈 금액 (funds-pfv `1791b28`, Core 0.11.4)
+### ID 형식과 빈 금액 (funds-pfv `1791b28`, Core 0.11.4부터)
 
 PFV 딜·당사자 ID와 인출 점검의 거래처 ID는 엄격 ID 칸입니다. 영문 접두어 1~8자와 숫자(`DEV-01`, `BANK-01`, `AMC-01`, `SYNPF-001`, `PF-2026-001`) 또는 무작위 토큰만 받습니다.
 
@@ -57,7 +57,7 @@ PFV 딜·당사자 ID와 인출 점검의 거래처 ID는 엄격 ID 칸입니다
 | 인출 점검 `case.counterparty_ref`, 월간 모니터링 `project_ref`(함께 넣은 `deal`의 ID 포함) | `P-BANK1`, `HONG-GILDONG`, `LENDER-A` | `OPAQUE_INPUT_BOUNDARY_VIOLATION`과 위치. 예: `domain_error_locations: [{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}]` |
 | 딜 도구(완결성·지표·구조)의 `deal_id`, `parties[].party_id`, `trustee_party_id`, `provider_party_id`, `lender_party_ids` | 숫자만(`2026-001`, `20261201`), 접두어가 여러 마디(`KB-PF-2026-001`, `SH-PF-01`), 숫자 없는 글자(`LENDER-A`, `BANK-A`, `A`, `AB`) | 고정 코드만(`pf_deal_invalid`, `pf_deal_metrics_invalid`). 어느 칸인지는 알려 주지 않으므로 위 형식을 먼저 확인합니다 |
 
-트랜치·약정·신탁 ID(`T-A`, `CE-1`)는 계약서 안 위치라 기본 규칙만 봅니다. 모양만 보는 검사라서 `hangang1`처럼 짧은 이름에 숫자를 붙인 값은 통과하므로 이름을 넣지 않는 규칙은 그대로입니다. 어느 오류에도 넣은 값은 들어가지 않습니다.
+funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDONG7`, `hongkd01`, `hangang1`)도 이름으로 보고 거부합니다(오류 코드는 위 표와 같음). 그 밖의 형식 계약은 그대로라서 위 표의 거부 예(`P-BANK1`, `KB-PF-2026-001`)도 그대로 거부됩니다. 트랜치·약정·신탁 ID(`T-A`, `CE-1`)는 계약서 안 위치라 기본 규칙만 봅니다. 모양만 보는 검사라서 성에 번호만 붙인 값(`KIM01`, `kim1`)은 여전히 통과하므로 이름을 넣지 않는 규칙은 그대로입니다. 어느 오류에도 넣은 값은 들어가지 않습니다.
 
 `pfv_build_repayment_waterfall`의 트랜치 금액(`interest_due_krw`, `principal_due_krw`)을 빼면 0원이 아니라 빈 입력입니다. 한 트랜치만 비워도 결과는 `needs_information`입니다. 이번 기에 낼 돈이 없으면 0을 적습니다. 이자만 내는 달의 예:
 
@@ -74,11 +74,11 @@ PFV 딜·당사자 ID와 인출 점검의 거래처 ID는 엄격 ID 칸입니다
 - `JSON.stringify` 결과 UTF-8 262,144바이트 이하
 - 객체가 enumerable own `__proto__` 키를 갖지 않을 것
 
-계약은 [`tests/funds-pfv/fixtures/domain-tools.1791b28.json`](../tests/funds-pfv/fixtures/domain-tools.1791b28.json)에 기록한 funds-pfv main `1791b28`(Core 0.11.4)의 실제 `tools/list`와 호환되는지 테스트합니다. 이 기록의 입력 스키마와 annotation은 그 전 기준 `8ca414a`(Core 0.11.3)와 같습니다(바뀐 것은 설명과 결과). PFV 11개, 펀드 8개, 모두 19개입니다. 이전 기록(0.1.0 @ `813e52d`)과 비교하면 기존 17개 도구의 입력 스키마와 annotation은 같고, PFV에 `precheck_loan_drawdown`·`build_project_monitoring_pack`이 더해졌습니다. 이 두 도구는 필수 도구이므로 이 두 도구가 없는 옛 도메인은 `PFV_DOMAIN_TOOL_MISSING`으로 연결되지 않습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
+계약은 [`tests/funds-pfv/fixtures/domain-tools.1eff285.json`](../tests/funds-pfv/fixtures/domain-tools.1eff285.json)에 기록한 funds-pfv main `1eff285`(Core 0.11.5)의 실제 `tools/list`와 호환되는지 테스트합니다. 이 기록의 입력 스키마와 annotation은 `1791b28`(Core 0.11.4), `8ca414a`(Core 0.11.3)와 같습니다(바뀐 것은 설명과 결과). `1eff285`에서 결과가 바뀐 곳은 `ok`일 때의 `result_state.next_action_ko` 문장("결과를 원문·증빙과 대조하세요. 이 결과는 판정이 아닙니다.")뿐이고, 브리지는 이 문장을 고정하거나 해석하지 않습니다. PFV 11개, 펀드 8개, 모두 19개입니다. 이전 기록(0.1.0 @ `813e52d`)과 비교하면 기존 17개 도구의 입력 스키마와 annotation은 같고, PFV에 `precheck_loan_drawdown`·`build_project_monitoring_pack`이 더해졌습니다. 이 두 도구는 필수 도구이므로 이 두 도구가 없는 옛 도메인은 `PFV_DOMAIN_TOOL_MISSING`으로 연결되지 않습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
 
 ## 설치와 설정
 
-도메인 패키지(Python 3.12, `mcp`, `pydantic`, Core `agentlink-processing==0.11.4`)를 접근 가능한 Python 환경에 설치합니다. Core는 패키지 색인에 없으므로 [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `7311df5`의 `packages/agentlink-processing`을 먼저 설치합니다. 설치 대신 `*_PYTHONPATH`로 도메인의 `src`를 지정해도 됩니다. 브리지는 패키지를 자동으로 설치하거나 데이터를 내려받지 않습니다. 출처 팩은 패키지에 포함되어 있고 SHA-256으로 고정되어 있습니다.
+도메인 패키지(Python 3.12, `mcp`, `pydantic`, Core `agentlink-processing==0.11.5`)를 접근 가능한 Python 환경에 설치합니다. Core는 패키지 색인에 없으므로 [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `ab9e2ec`의 `packages/agentlink-processing`을 먼저 설치합니다. 설치 대신 `*_PYTHONPATH`로 도메인의 `src`를 지정해도 됩니다. 브리지는 패키지를 자동으로 설치하거나 데이터를 내려받지 않습니다. 출처 팩은 패키지에 포함되어 있고 SHA-256으로 고정되어 있습니다.
 
 | 환경 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -123,4 +123,4 @@ node dist/index.js
 ## 시험
 
 - `tests/funds-pfv/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인, 가짜 stdio 자식으로 발견·전달·안전한 오류, 인수 거부(빈 `topics` 포함), 자식 환경 변수 제한, 인출 점검·상환 배분 설명
-- `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.4를 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`·정보 요청·`needs_information`을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지, `P-BANK1`·`HONG-GILDONG` 거래처 ID와 이름 모양 딜 ID가 값 없이 거부되는지, 금액을 비운 트랜치가 `needs_information`이고 0을 채우면 `ok`인지, 검색 0건이 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.5를 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`·정보 요청·`needs_information`을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지, `P-BANK1`·`HONG-GILDONG`·`GILDONG7`·`hongkd01` 거래처 ID와 이름 모양 딜 ID가 값 없이 거부되는지, 금액을 비운 트랜치가 `needs_information`이고 0을 채우면 `ok`인지, 검색 0건이 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.

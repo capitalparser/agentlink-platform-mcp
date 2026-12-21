@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-subsidy 0.2.0 @ 55d0095 (tools/list, Core 0.11.4; same schemas and annotations as b7624a3)",
+ "source": "agentlink-domain-subsidy 0.2.0 @ 43cf0a8 (tools/list, Core 0.11.5; same annotations as 55d0095, schemas differ only in the title of six list tools: *_toolArguments -> *_rowsArguments)",
  "tools": [
   {
    "name": "status",
@@ -40,7 +40,7 @@
       "type": "integer"
      }
     },
-    "title": "search_sources_toolArguments",
+    "title": "search_sources_rowsArguments",
     "type": "object"
    },
    "annotations": null
@@ -72,7 +72,7 @@
       "type": "integer"
      }
     },
-    "title": "list_programs_toolArguments",
+    "title": "list_programs_rowsArguments",
     "type": "object"
    },
    "annotations": null
@@ -92,7 +92,7 @@
       "type": "integer"
      }
     },
-    "title": "list_review_queue_toolArguments",
+    "title": "list_review_queue_rowsArguments",
     "type": "object"
    },
    "annotations": null
@@ -129,7 +129,7 @@
       "type": "integer"
      }
     },
-    "title": "search_rules_toolArguments",
+    "title": "search_rules_rowsArguments",
     "type": "object"
    },
    "annotations": null
@@ -151,7 +151,7 @@
     "required": [
      "source_id"
     ],
-    "title": "get_source_evidence_toolArguments",
+    "title": "get_source_evidence_rowsArguments",
     "type": "object"
    },
    "annotations": null
@@ -195,7 +195,7 @@
       "type": "integer"
      }
     },
-    "title": "list_review_tasks_toolArguments",
+    "title": "list_review_tasks_rowsArguments",
     "type": "object"
    },
    "annotations": null
