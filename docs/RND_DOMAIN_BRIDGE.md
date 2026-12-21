@@ -35,7 +35,7 @@
 
 ### 급여 개인정보
 
-`rnd_review_researcher_payroll`과 `rnd_precheck_rnd_expense`는 사람과 거래처를 가명 ID(`researcher_ref`, `counterparty_ref`, `case_ref`)와 숫자로만 받습니다. 도메인은 Core 불투명 ID 경계(`opaque-input-boundary.v1`)로 이름 필드, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값을 거부하며, 거부할 때 값을 되풀이하지 않습니다. 이 서버는 그 거부를 고정 문구의 `RND_DOMAIN_TOOL_ERROR`로 바꾸므로, 도메인이 오류 문구에 무엇을 적든 대화(LLM 문맥)로 돌아가지 않습니다. 입력과 출력은 로그에 남기지 않습니다. 결과에는 가명 ID와 금액만 들어 있으므로, ID와 실제 사람의 대조는 기관 안 급여대장에서 하고 대화에 옮기지 마세요. 이 동작은 `tests/rnd/bridge.test.mjs`(R9, 값을 되풀이하는 가짜 도메인)와 `tests/rnd/e2e.test.mjs`(실제 도메인에 주민등록번호 모양 ID와 이름 필드를 넣어 봄)로 확인합니다.
+`rnd_review_researcher_payroll`과 `rnd_precheck_rnd_expense`는 사람과 거래처를 가명 ID(`researcher_ref`, `counterparty_ref`, `case_ref`)와 숫자로만 받습니다. 도메인은 Core 불투명 ID 경계(`opaque-input-boundary.v1`)로 이름 필드, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값을 거부하며, 거부할 때 값을 되풀이하지 않습니다. 이 서버는 그 거부를 고정 문구의 `RND_DOMAIN_TOOL_ERROR`로 바꾸므로, 도메인이 오류 문구에 무엇을 적든 대화(LLM 문맥)로 돌아가지 않습니다. 거부 종류만 `domain_error_code`로 붙습니다. 개인정보 모양 입력이면 `OPAQUE_INPUT_BOUNDARY_VIOLATION`(어느 필드인지는 호출한 쪽이 정한 키 이름이라 붙이지 않음), 형식 오류면 `rnd_expense_precheck_invalid`·`rnd_researcher_payroll_invalid`·`rnd_settlement_review_invalid`·`rnd_equipment_precheck_invalid`입니다. 그 밖의 오류 문구는 버립니다. 이 경계는 번호 모양 값과 이름 필드를 찾는 구조 검사라서, ID 자리에 넣은 로마자 이름(예: `HONG-GILDONG`)은 걸러지지 않고 결과에 그대로 나옵니다. ID에는 `R-001`처럼 기관 안에서만 뜻이 통하는 코드를 쓰세요. 입력과 출력은 로그에 남기지 않습니다. 결과에는 가명 ID와 금액만 들어 있으므로, ID와 실제 사람의 대조는 기관 안 급여대장에서 하고 대화에 옮기지 마세요. 이 동작은 `tests/rnd/bridge.test.mjs`(R9, 값을 되풀이하는 가짜 도메인)와 `tests/rnd/e2e.test.mjs`(실제 도메인에 주민등록번호 모양 ID와 이름 필드를 넣어 봄)로 확인합니다.
 
 `request`의 필드 규칙(연구개발 비목 코드 12개, 다년 과제는 연차마다 한 번 호출 등)은 도메인 리포가 검증합니다. 브리지는 객체 여부, 잘못된 UTF-16, 중첩 깊이 20, 인수 크기 256 KiB만 먼저 거부합니다. 정산 요청은 비용 행이 최대 200개라 보조금 브리지(64 KiB)보다 크게 잡았습니다.
 
@@ -63,7 +63,7 @@ node dist/index.js
 
 ## 응답과 오류
 
-성공 응답은 도메인의 `structuredContent`와 text를 그대로 전달합니다. 목록 결과는 FastMCP 형식 `{ "result": [...] }`를 유지합니다. 프로세스·프로토콜 실패와 자식의 `isError`는 `rnd-bridge-error.v1`의 `RND_DOMAIN_*` 코드와 고정 안전 메시지로 바꿉니다. 그래서 도메인의 `rnd_settlement_review_invalid` 같은 코드도 `RND_DOMAIN_TOOL_ERROR`로 표시됩니다. 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초이며 생명주기는 보조금 브리지와 같습니다.
+성공 응답은 도메인의 `structuredContent`와 text를 그대로 전달합니다. 목록 결과는 FastMCP 형식 `{ "result": [...] }`를 유지합니다. 프로세스·프로토콜 실패와 자식의 `isError`는 `rnd-bridge-error.v1`의 `RND_DOMAIN_*` 코드와 고정 안전 메시지로 바꿉니다. 도메인의 `rnd_settlement_review_invalid` 같은 형식 오류 코드와 Core 개인정보 거부 코드는 `domain_error_code`로 함께 돌려줍니다(위 '급여 개인정보' 참고). 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초이며 생명주기는 보조금 브리지와 같습니다.
 
 ## 결과 읽기
 

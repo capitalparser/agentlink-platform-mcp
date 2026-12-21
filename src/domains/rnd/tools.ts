@@ -146,25 +146,41 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "{case_ref, category_id, amount_krw, occurred_on, counterparty_ref} with category_id research_material, research_activity, " +
     "commissioned_rnd, international_joint_rnd, rnd_burden, research_allowance, security_allowance, research_innovation or " +
     "indirect (equipment goes to rnd_precheck_equipment_purchase, personnel and student_personnel to " +
-    "rnd_review_researcher_payroll), and optional agreement_facts, payment_facts and evidence_facts. Returns period, " +
-    "remaining-budget, payment-method and simplified-inspection candidates, the legal figures used with their period and " +
-    "human_check status, a Korean evidence checklist and information requests. Read result_state (ok | needs_information | " +
-    "stopped | invalid) and precheck_outcome first: a calculation stops when no legal figure covers the date, and a stopped " +
-    "or blank check is never a clean result. Opaque IDs only; names, registration, account, card or phone numbers are " +
-    "rejected without echoing them. final_decision is not_issued.",
+    "rnd_review_researcher_payroll), and optional agreement_facts {period_start, period_end, category_budget_krw, " +
+    "category_spent_krw, institution_act_art2_item3_letter, simplified_inspection_rule_adopted, " +
+    "simplified_inspection_used_this_project_year_krw}, payment_facts {payment_method (research_card | " +
+    "corporate_card_before_research_card | bank_transfer | cash), cash_reason_code, post_period_cost_kind, activity_kind " +
+    "(meeting | travel | service | other), material_purchase} and evidence_facts {purchase_request_or_quote, " +
+    "tax_invoice_or_card_slip, transaction_statement, inspection_record, meeting_minutes_with_attendee_refs, " +
+    "travel_order_and_report, contract_or_agreement, post_period_basis_document}. Each fact value is a bool, whole-KRW " +
+    "integer, short code or date string, or {\"status\": \"verified\" | \"unverified\" | \"conflict\", \"value\": ...}. " +
+    "Returns period, remaining-budget, payment-method and simplified-inspection candidates, the legal figures used with " +
+    "their period and human_check status, a Korean evidence checklist and information requests. Read result_state (ok | " +
+    "needs_information | stopped | invalid) and precheck_outcome first: a calculation stops when no legal figure covers " +
+    "the date, and a stopped or blank check is never a clean result. IDs must be opaque: identifier-shaped values " +
+    "(registration, account, card or phone numbers) and name fields are rejected without echoing them " +
+    "(domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION; a format error is rnd_expense_precheck_invalid). A plain " +
+    "romanised name used as an ID is not detected, so never put names in IDs. final_decision is not_issued.",
     { request });
   reg("review_researcher_payroll",
     "Monthly payroll work: before or right after paying researchers on one national R&D project, build the payroll " +
     "worksheet. Pass one request object: schema_version \"rnd-researcher-payroll-input.v1\", as_of_date, payroll_month " +
-    "(YYYY-MM), project_ref, optional institution_kind, personnel_budget, researchers [{researcher_ref, role, employment, " +
-    "monthly_base_pay_krw, assignments [{project_ref, rate_percent, role_in_project, national_rnd, starts_on, ends_on}], " +
-    "planned and paid cash and in-kind}] and evidence_facts. Returns per-researcher participation-rate total against the " +
-    "monthly cap, concurrent-project counts (all and as PI), rate-based amount versus paid, cash and in-kind budget " +
-    "remaining, for-profit prior-approval questions, a Korean worksheet, a checklist and information requests. Read " +
-    "payroll_outcome and result_state first: stopped_legal_figure_missing, needs_information or zero researchers are not " +
-    "'no issue'. Privacy: payroll data goes in only as opaque researcher IDs and numbers; names, resident, account or phone " +
-    "numbers are rejected by the domain without echoing them, and this bridge returns a fixed error message. Match IDs to " +
-    "people inside the institution, not in this conversation. final_decision is not_issued.",
+    "(YYYY-MM), project_ref, optional institution_kind (for_profit | university | government_funded_institute | other), " +
+    "personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, " +
+    "planned_cash_total_krw}, researchers [{researcher_ref, role (pi | participant | student | support), employment " +
+    "(existing | new_hire), monthly_base_pay_krw, assignments [{project_ref, rate_percent (integer or decimal string, at " +
+    "most 2 places), role_in_project (pi | participant), national_rnd (bool), starts_on, ends_on}], planned_cash_krw, " +
+    "planned_in_kind_krw, paid_cash_krw, paid_in_kind_krw}] and evidence_facts {participation_registration_record, " +
+    "payroll_ledger, payment_transfer_record, in_kind_basis_document, other_project_participation_list, " +
+    "plan_change_approval}. Returns per-researcher participation-rate total against the monthly cap, concurrent-project " +
+    "counts (all and as PI), rate-based amount versus paid, cash and in-kind budget remaining, for-profit prior-approval " +
+    "questions, a Korean worksheet, a checklist and information requests. Read payroll_outcome and result_state first: " +
+    "stopped_legal_figure_missing, needs_information or zero researchers are not 'no issue'. Privacy: payroll data goes in " +
+    "only as opaque researcher IDs and numbers. Identifier-shaped values (resident, account or phone numbers) and name " +
+    "fields are rejected by the domain without echoing them (domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION; a format " +
+    "error is rnd_researcher_payroll_invalid). A romanised name used as researcher_ref (e.g. HONG-GILDONG) is not " +
+    "detected and is returned in the result, so use institution codes such as R-001 and match them to people inside the " +
+    "institution, not in this conversation. final_decision is not_issued.",
     { request });
 
   client.setStatusListener((status) => {

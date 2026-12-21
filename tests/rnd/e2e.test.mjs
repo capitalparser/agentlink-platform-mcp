@@ -67,6 +67,7 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   const invalid = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request: { schema_version: 'x' } } });
   assert.equal(invalid.isError, true);
   assert.equal(invalid.structuredContent.error_code, 'RND_DOMAIN_TOOL_ERROR');
+  assert.equal(invalid.structuredContent.domain_error_code, 'rnd_settlement_review_invalid');
 
   // Day-to-day work: one research-material payment with no agreement facts yet. Blank facts ask for information, never ok.
   const expense = await call('rnd_precheck_rnd_expense', { request: {
@@ -106,6 +107,16 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   assert.equal(empty.result_state.checked_count, 0);
   assert.notEqual(empty.payroll_outcome, 'no_review_point_found_in_supplied_facts');
 
+  // A romanised name used as an ID is not identifier-shaped, so the domain accepts it and the result repeats it.
+  // The descriptions and README say so; names must never be used as IDs.
+  const romanised = await call('rnd_review_researcher_payroll', { request: { ...payrollRequest,
+    researchers: [{ ...payrollRequest.researchers[0], researcher_ref: 'HONG-GILDONG' }] } });
+  assert.ok(JSON.stringify(romanised).includes('HONG-GILDONG'));
+  for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll']) {
+    const description = (await client.listTools()).tools.find((tool) => tool.name === name).description;
+    assert.match(description, /not detected/);
+  }
+
   // Privacy: a resident-number-shaped researcher ID or a name field is rejected by the domain's Core opaque-input boundary,
   // and nothing of the value comes back through the bridge.
   const pii = '900101-1234567';
@@ -113,6 +124,7 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
     const rejected = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { ...payrollRequest, researchers: [researcher] } } });
     assert.equal(rejected.isError, true);
     assert.equal(rejected.structuredContent.error_code, 'RND_DOMAIN_TOOL_ERROR');
+    assert.equal(rejected.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
     const echoed = JSON.stringify(rejected);
     assert.ok(!echoed.includes(pii) && !echoed.includes('900101') && !echoed.includes('홍길동'), echoed);
   }
