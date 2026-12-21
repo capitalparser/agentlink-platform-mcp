@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -26,7 +26,7 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
 
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.pfv.state, 'ready', JSON.stringify(status.pfv));
-  assert.equal(status.pfv.verified_tool_count, 9);
+  assert.equal(status.pfv.verified_tool_count, 11);
   assert.equal(status.funds.state, 'ready', JSON.stringify(status.funds));
   assert.equal(status.funds.verified_tool_count, 8);
   const names = (await client.listTools()).tools.map((tool) => tool.name);
@@ -56,10 +56,43 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   const pfvGuide = await client.callTool({ name: 'pfv_get_workflow_guide', arguments: {} });
   assert.deepEqual(pfvGuide.structuredContent.workflows.map((w) => w.workflow_id),
     ['pf.structure_review', 'pfv.establishment', 'pf.construction_period', 'pfv.operation']);
-  // Tools the PFV guide names that this server does not relay yet; the pfv_get_workflow_guide description says so.
+  // Every tool the PFV guide names (including pf.construction_period's monthly drawdown and monitoring steps) is relayed.
   const unrelayed = pfvGuide.structuredContent.workflows.flatMap((w) => w.steps).map((step) => step.tool)
     .filter((tool) => tool && !names.includes(`pfv_${tool}`));
-  assert.deepEqual([...new Set(unrelayed)].sort(), ['build_project_monitoring_pack', 'precheck_loan_drawdown']);
+  assert.deepEqual(unrelayed, []);
+
+  // Monthly construction-period work with the domain's own synthetic examples.
+  const example = (file) => JSON.parse(readFileSync(join(SRC, '..', 'examples', file), 'utf8'));
+  const drawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: example('pfv-loan-drawdown.synthetic.json') } });
+  assert.notEqual(drawdown.isError, true, JSON.stringify(drawdown));
+  assert.equal(drawdown.structuredContent.final_decision, 'not_issued');
+  assert.equal(drawdown.structuredContent.drawdown_decided, false);
+  assert.equal(drawdown.structuredContent.decision_use_allowed, false);
+  assert.ok(drawdown.structuredContent.checks.length > 0);
+  // Blank facility and progress: every check is not_supplied and information is requested, never a clean result.
+  const blank = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: {
+    schema_version: 'pfv-loan-drawdown-precheck-input.v1', as_of_date: '2026-12-15',
+    case: { case_ref: 'SYN-DD-00', category_id: 'construction', amount_krw: 1, occurred_on: '2026-12-20', counterparty_ref: 'P-BANK1' },
+  } } });
+  assert.notEqual(blank.isError, true, JSON.stringify(blank));
+  assert.ok(blank.structuredContent.checks.every((check) => check.status === 'not_supplied'));
+  assert.ok(blank.structuredContent.checklist_summary.needs_information > 0);
+  const badDrawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: { schema_version: 'x' } } });
+  assert.equal(badDrawdown.isError, true);
+  assert.equal(badDrawdown.structuredContent.domain_error_code, 'precheck_loan_drawdown_invalid');
+
+  const monthly = example('pfv-project-monitoring.synthetic.json');
+  const pack = await client.callTool({ name: 'pfv_build_project_monitoring_pack', arguments: { request: monthly.request, evidence: monthly.evidence } });
+  assert.notEqual(pack.isError, true, JSON.stringify(pack));
+  assert.equal(pack.structuredContent.covenant_breach_decided, false);
+  assert.equal(pack.structuredContent.submission_ready, false);
+  assert.equal(pack.structuredContent.result_state.contract, 'result-state.v1');
+  // The example leaves the completion and maturity deadlines blank, so the pack is not ok.
+  assert.equal(pack.structuredContent.result_state.state, 'needs_information');
+  assert.ok(pack.structuredContent.result_state.completed_count < pack.structuredContent.result_state.checked_count);
+  const badPack = await client.callTool({ name: 'pfv_build_project_monitoring_pack', arguments: { request: {} } });
+  assert.equal(badPack.isError, true);
+  assert.equal(badPack.structuredContent.domain_error_code, 'build_project_monitoring_pack_invalid');
   const fundsStatus = await client.callTool({ name: 'funds_status', arguments: {} });
   assert.equal(fundsStatus.structuredContent.package_version, '0.1.0');
 });

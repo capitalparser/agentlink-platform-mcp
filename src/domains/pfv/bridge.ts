@@ -16,6 +16,7 @@ export const PFV_DOMAIN_SPEC: StdioDomainSpec<"PFV"> = {
   domainErrorCodes: new Set([
     "pf_deal_invalid", "pf_deal_metrics_invalid", "pf_waterfall_invalid", "pfv_requirement_invalid",
     "workflow_guide_invalid", "search_sources_invalid", "source_not_found",
+    "precheck_loan_drawdown_invalid", "build_project_monitoring_pack_invalid",
   ]),
 };
 

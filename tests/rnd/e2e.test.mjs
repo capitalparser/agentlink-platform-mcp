@@ -13,7 +13,7 @@ import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 const PY = process.env.AGENTLINK_RND_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_RND_E2E_PYTHON to a Python with agentlink-domain-rnd[mcp] installed.' : false;
 
-test('R7: real agentlink-domain-rnd child passes discovery and both calculators answer', { skip }, async (t) => {
+test('R7: real agentlink-domain-rnd child passes discovery and the four calculators answer', { skip }, async (t) => {
   const rnd = new RndDomainClient({ command: PY, args: ['-B', '-m', 'agentlink_domain_rnd'], stateRoot: mkdtempSync(join(tmpdir(), 'rnd-e2e-')) },
     { PATH: process.env.PATH, HOME: process.env.HOME });
   const tax = new TaxDomainClient({ command: '', args: [], configInvalid: true });
@@ -24,7 +24,7 @@ test('R7: real agentlink-domain-rnd child passes discovery and both calculators 
   await Promise.all([server.connect(a), client.connect(b)]);
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.rnd.state, 'ready', JSON.stringify(status.rnd));
-  assert.equal(status.rnd.verified_tool_count, 11);
+  assert.equal(status.rnd.verified_tool_count, 13);
 
   const call = async (name, args) => {
     const result = await client.callTool({ name, arguments: args });
@@ -67,4 +67,53 @@ test('R7: real agentlink-domain-rnd child passes discovery and both calculators 
   const invalid = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request: { schema_version: 'x' } } });
   assert.equal(invalid.isError, true);
   assert.equal(invalid.structuredContent.error_code, 'RND_DOMAIN_TOOL_ERROR');
+
+  // Day-to-day work: one research-material payment with no agreement facts yet. Blank facts ask for information, never ok.
+  const expense = await call('rnd_precheck_rnd_expense', { request: {
+    schema_version: 'rnd-expense-precheck-input.v1', as_of_date: '2026-11-20',
+    case: { case_ref: 'EXP-0001', category_id: 'research_material', amount_krw: 800000, occurred_on: '2026-11-18', counterparty_ref: 'V-0007' },
+  } });
+  assert.equal(expense.final_decision, 'not_issued');
+  assert.equal(expense.decision_use_allowed, false);
+  assert.equal(expense.result_state.state, 'needs_information');
+  assert.notEqual(expense.precheck_outcome, 'no_review_point_found_in_supplied_facts');
+
+  // Monthly payroll with synthetic opaque researcher IDs (same shape as the domain's own test input).
+  const payrollRequest = {
+    schema_version: 'rnd-researcher-payroll-input.v1', as_of_date: '2026-11-25', payroll_month: '2026-11', project_ref: 'PRJ-A',
+    institution_kind: 'for_profit',
+    personnel_budget: { cash_budget_krw: 120000000, cash_spent_before_month_krw: 100000000, in_kind_budget_krw: 60000000,
+      in_kind_spent_before_month_krw: 50000000, planned_cash_total_krw: 120000000 },
+    researchers: [
+      { researcher_ref: 'R-001', role: 'pi', employment: 'existing', monthly_base_pay_krw: 6000000,
+        assignments: [{ project_ref: 'PRJ-A', rate_percent: 40, role_in_project: 'pi' },
+          { project_ref: 'PRJ-B', rate_percent: 30, role_in_project: 'pi', ends_on: '2027-06-30' }],
+        planned_cash_krw: 0, planned_in_kind_krw: 2400000, paid_cash_krw: 0, paid_in_kind_krw: 2400000 },
+      { researcher_ref: 'R-002', role: 'participant', employment: 'new_hire', monthly_base_pay_krw: 4000000,
+        assignments: [{ project_ref: 'PRJ-A', rate_percent: '33.33', role_in_project: 'participant' }],
+        planned_cash_krw: 1400000, planned_in_kind_krw: 0, paid_cash_krw: 1200000, paid_in_kind_krw: 0 },
+    ],
+  };
+  const payroll = await call('rnd_review_researcher_payroll', { request: payrollRequest });
+  assert.equal(payroll.final_decision, 'not_issued');
+  assert.equal(payroll.decision_use_allowed, false);
+  assert.deepEqual(payroll.researcher_rows.map((row) => row.researcher_ref).sort(), ['R-001', 'R-002']);
+  assert.ok(payroll.worksheet_markdown.includes('R-001'));
+  assert.notEqual(payroll.result_state.state, 'ok');
+  // Zero researchers is an empty result that asks for input, not "no issue".
+  const empty = await call('rnd_review_researcher_payroll', { request: { ...payrollRequest, researchers: [] } });
+  assert.equal(empty.result_state.state, 'needs_information');
+  assert.equal(empty.result_state.checked_count, 0);
+  assert.notEqual(empty.payroll_outcome, 'no_review_point_found_in_supplied_facts');
+
+  // Privacy: a resident-number-shaped researcher ID or a name field is rejected by the domain's Core opaque-input boundary,
+  // and nothing of the value comes back through the bridge.
+  const pii = '900101-1234567';
+  for (const researcher of [{ ...payrollRequest.researchers[0], researcher_ref: pii }, { ...payrollRequest.researchers[0], name: '홍길동' }]) {
+    const rejected = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { ...payrollRequest, researchers: [researcher] } } });
+    assert.equal(rejected.isError, true);
+    assert.equal(rejected.structuredContent.error_code, 'RND_DOMAIN_TOOL_ERROR');
+    const echoed = JSON.stringify(rejected);
+    assert.ok(!echoed.includes(pii) && !echoed.includes('900101') && !echoed.includes('홍길동'), echoed);
+  }
 });

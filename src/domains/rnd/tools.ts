@@ -73,7 +73,11 @@ export interface RegisteredRndTools {
 export const RND_DOMAIN_TOOLS = [
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
   "get_source_evidence", "list_review_tasks", "review_settlement_finances", "precheck_equipment_purchase",
+  "precheck_rnd_expense", "review_researcher_payroll",
 ] as const;
+const CALCULATORS: ReadonlySet<string> = new Set([
+  "review_settlement_finances", "precheck_equipment_purchase", "precheck_rnd_expense", "review_researcher_payroll",
+]);
 
 export function registerRndDomainTools(server: McpServer, client: RndDomainClientLike): RegisteredRndTools {
   const contracts: ToolContract[] = [];
@@ -93,10 +97,13 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     handles.push(handle);
     contracts.push({
       publicName, domainName: name, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
-      expectedAnnotations: name === "review_settlement_finances" || name === "precheck_equipment_purchase" ? ANNOTATIONS : undefined,
+      expectedAnnotations: CALCULATORS.has(name) ? ANNOTATIONS : undefined,
     });
   };
-  reg("status", "Show the national R&D catalog snapshot status and available domain tools.", {});
+  reg("status",
+    "Show the national R&D catalog snapshot status and available domain tools. Day-to-day research-cost work: each payment " +
+    "-> rnd_precheck_rnd_expense; equipment purchase -> rnd_precheck_equipment_purchase; each month's researcher pay -> " +
+    "rnd_review_researcher_payroll; execution check and year-end settlement -> rnd_review_settlement_finances.", {});
   reg("search_sources", "Search national R&D source catalog metadata; matches are routing candidates, not legal applicability.", {
     query: text(500).optional(), filters: nullable(rejectOwnProtoKey(z.record(recordKey, text(200)))), limit: limit(100),
   });
@@ -132,6 +139,32 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "completion_facts keyed by evaluator field names. Returns Article 73(1)5 prior-approval branch candidates, a " +
     "completion-deadline candidate, a fixed Korean checklist and information requests; final_decision is not_issued. " +
     "Do not supply planned delivery or contract dates as completion events.",
+    { request });
+  reg("precheck_rnd_expense",
+    "Day-to-day research-cost work: precheck one national R&D payment (research card or transfer) before or right after " +
+    "paying it. Pass one request object: schema_version \"rnd-expense-precheck-input.v1\", as_of_date (YYYY-MM-DD), case " +
+    "{case_ref, category_id, amount_krw, occurred_on, counterparty_ref} with category_id research_material, research_activity, " +
+    "commissioned_rnd, international_joint_rnd, rnd_burden, research_allowance, security_allowance, research_innovation or " +
+    "indirect (equipment goes to rnd_precheck_equipment_purchase, personnel and student_personnel to " +
+    "rnd_review_researcher_payroll), and optional agreement_facts, payment_facts and evidence_facts. Returns period, " +
+    "remaining-budget, payment-method and simplified-inspection candidates, the legal figures used with their period and " +
+    "human_check status, a Korean evidence checklist and information requests. Read result_state (ok | needs_information | " +
+    "stopped | invalid) and precheck_outcome first: a calculation stops when no legal figure covers the date, and a stopped " +
+    "or blank check is never a clean result. Opaque IDs only; names, registration, account, card or phone numbers are " +
+    "rejected without echoing them. final_decision is not_issued.",
+    { request });
+  reg("review_researcher_payroll",
+    "Monthly payroll work: before or right after paying researchers on one national R&D project, build the payroll " +
+    "worksheet. Pass one request object: schema_version \"rnd-researcher-payroll-input.v1\", as_of_date, payroll_month " +
+    "(YYYY-MM), project_ref, optional institution_kind, personnel_budget, researchers [{researcher_ref, role, employment, " +
+    "monthly_base_pay_krw, assignments [{project_ref, rate_percent, role_in_project, national_rnd, starts_on, ends_on}], " +
+    "planned and paid cash and in-kind}] and evidence_facts. Returns per-researcher participation-rate total against the " +
+    "monthly cap, concurrent-project counts (all and as PI), rate-based amount versus paid, cash and in-kind budget " +
+    "remaining, for-profit prior-approval questions, a Korean worksheet, a checklist and information requests. Read " +
+    "payroll_outcome and result_state first: stopped_legal_figure_missing, needs_information or zero researchers are not " +
+    "'no issue'. Privacy: payroll data goes in only as opaque researcher IDs and numbers; names, resident, account or phone " +
+    "numbers are rejected by the domain without echoing them, and this bridge returns a fixed error message. Match IDs to " +
+    "people inside the institution, not in this conversation. final_decision is not_issued.",
     { request });
 
   client.setStatusListener((status) => {

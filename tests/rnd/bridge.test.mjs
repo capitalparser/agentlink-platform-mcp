@@ -64,7 +64,7 @@ test('R3: stdio child passes discovery; rnd_ tools are exposed with annotations 
   }
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.rnd.state, 'ready');
-  assert.equal(status.rnd.verified_tool_count, 11);
+  assert.equal(status.rnd.verified_tool_count, 13);
   const request = { schema_version: 'rnd-settlement-review-input.v1', workflow_id: 'rnd.recipient.settlement' };
   const result = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request } });
   assert.notEqual(result.isError, true);
@@ -107,10 +107,48 @@ test('R6: invalid arguments are rejected before reaching the child', async (t) =
     ['rnd_get_source', { source_id: 'x', extra: 1 }],
     ['rnd_review_settlement_finances', { request: 'not-an-object' }],
     ['rnd_precheck_equipment_purchase', {}],
+    ['rnd_precheck_rnd_expense', { request: [] }],
+    ['rnd_review_researcher_payroll', {}],
+    ['rnd_review_researcher_payroll', { request: {}, researchers: [] }],
     ['rnd_search_sources', { limit: 0 }],
   ]) {
     let failed = false;
     try { failed = (await client.callTool({ name, arguments: args })).isError === true; } catch { failed = true; }
     assert.ok(failed, `${name} must reject ${JSON.stringify(args)}`);
+  }
+});
+
+test('R8: daily expense and monthly payroll tools are listed with their work flow and forward the request unchanged', async (t) => {
+  const rnd = new RndDomainClient({ command: process.execPath, args: [FAKE] }, { PATH: process.env.PATH });
+  const client = await open(t, { rndDomainClient: rnd });
+  const { tools } = await client.listTools();
+  const expense = tools.find((tool) => tool.name === 'rnd_precheck_rnd_expense');
+  const payroll = tools.find((tool) => tool.name === 'rnd_review_researcher_payroll');
+  const status = tools.find((tool) => tool.name === 'rnd_status');
+  assert.deepEqual(expense.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+  assert.match(expense.description, /each payment|one national R&D payment/);
+  assert.match(expense.description, /never a clean result/);
+  assert.match(payroll.description, /Monthly payroll work/);
+  assert.match(payroll.description, /not 'no issue'/);
+  assert.match(payroll.description, /opaque researcher IDs/);
+  for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll', 'rnd_review_settlement_finances']) {
+    assert.ok(status.description.includes(name), name);
+  }
+  const request = { schema_version: 'rnd-researcher-payroll-input.v1', payroll_month: '2026-11', researchers: [{ researcher_ref: 'R-001' }] };
+  const result = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request } });
+  assert.notEqual(result.isError, true);
+  assert.deepEqual(result.structuredContent.args, { request });
+});
+
+test('R9: a payroll error never carries the rejected personal value back into the conversation', async (t) => {
+  const rnd = new RndDomainClient({ command: process.execPath, args: [FAKE] }, { PATH: process.env.PATH });
+  const client = await open(t, { rndDomainClient: rnd });
+  const pii = '900101-1234567';
+  for (const name of ['rnd_review_researcher_payroll', 'rnd_precheck_rnd_expense']) {
+    const result = await client.callTool({ name, arguments: { request: { marker: 'FAKE_PII', researchers: [{ researcher_ref: pii }] } } });
+    assert.equal(result.isError, true);
+    assert.deepEqual(result.structuredContent, { schema_version: 'rnd-bridge-error.v1', error_code: 'RND_DOMAIN_TOOL_ERROR', message: 'R&D domain tool reported an error.' });
+    assert.ok(!JSON.stringify(result).includes(pii), name);
+    assert.ok(!JSON.stringify(result).includes('900101'), name);
   }
 });
