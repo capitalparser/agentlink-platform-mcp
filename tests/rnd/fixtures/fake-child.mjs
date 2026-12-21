@@ -20,7 +20,12 @@ for (let index = 0; index < registered.contracts.length; index++) {
   const { domainName, expectedAnnotations } = registered.contracts[index];
   if (omit.has(domainName)) continue;
   server.registerTool(domainName, { inputSchema: registered.handles[index].inputSchema, annotations: expectedAnnotations },
-    async (args) => JSON.stringify(args).includes('FAKE_OPAQUE')
+    async (args) => JSON.stringify(args).includes('FAKE_NAME_SHAPED')
+      ? { isError: true, content: [{ type: 'text', text: `Error executing tool ${domainName}: OPAQUE_INPUT_BOUNDARY_VIOLATION: /researchers/0/researcher_ref NAME_SHAPED_ID` }] }
+      : JSON.stringify(args).includes('FAKE_CALLER_KEY')
+      // A path through a caller-chosen key: the bridge drops every location and keeps only the code.
+      ? { isError: true, content: [{ type: 'text', text: `Error executing tool ${domainName}: OPAQUE_INPUT_BOUNDARY_VIOLATION: /extra/HONG-GILDONG INVALID_OPAQUE_ID` }] }
+      : JSON.stringify(args).includes('FAKE_OPAQUE')
       ? { isError: true, content: [{ type: 'text', text: `Error executing tool ${domainName}: OPAQUE_INPUT_BOUNDARY_VIOLATION: /researchers/0/researcher_ref INVALID_OPAQUE_ID` }] }
       : JSON.stringify(args).includes('FAKE_INVALID')
       ? { isError: true, content: [{ type: 'text', text: `Error executing tool ${domainName}: rnd_researcher_payroll_invalid` }] }

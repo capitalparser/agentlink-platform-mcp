@@ -8,7 +8,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 const [mode = 'ok'] = process.argv.slice(2);
-let tools = structuredClone(JSON.parse(readFileSync(new URL('./domain-tools.bf4dab5.json', import.meta.url), 'utf8')).tools);
+let tools = structuredClone(JSON.parse(readFileSync(new URL('./domain-tools.354a1c9.json', import.meta.url), 'utf8')).tools);
 if (mode === 'ledger') tools.push({ name: 'extract_payroll_facts', inputSchema: { type: 'object', properties: { ledger_path: { title: 'Ledger Path' } }, required: ['ledger_path'] }, annotations: tools[0].annotations });
 if (mode === 'mismatch') tools.find((t) => t.name === 'review_pay_components').inputSchema.properties.workplace_size = { type: 'integer' };
 if (mode === 'missing') tools = tools.filter((t) => t.name !== 'prepare_labor_audit_workpaper');

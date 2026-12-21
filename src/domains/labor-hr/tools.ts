@@ -59,8 +59,8 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     request: jsonObject("Labor audit request object."),
   } },
   // Optional relays (labor-hr main bf4dab5 and later): shown only when the child lists them with the same schema and annotations.
-  { name: "draft_employment_contract", optional: true, description: "Employment contract Markdown draft from an opaque employee_ref and terms; missing inputs become blanks and confirmation questions, and gaps such as below-minimum-wage pay become workpapers. Party names are left for the company to fill in.", shape: {
-    request: jsonObject("Employment contract request object (employee_ref, employment_type, schedule, wage terms; no names, resident numbers, contacts or account numbers)."),
+  { name: "draft_employment_contract", optional: true, description: "Employment contract Markdown draft from an opaque employee_ref and terms; missing inputs become blanks and confirmation questions, and gaps such as below-minimum-wage pay become workpapers. Party names are left for the company to fill in. Legal figures (minimum wage, working hours) are looked up for start_date, or for drafting_date (YYYY-MM-DD, labor-hr 354a1c9 and later) when the start date is still blank; legal_figures_basis says which. With neither date the server does not use today's date: the comparison stops (result_state.stops, uncounted_stop_checks legal_figure_comparison, legal_figures_status not_used, legal_figures []) and the result is needs_information, not a checked contract. Read result_state first.", shape: {
+    request: jsonObject("Employment contract request object (employee_ref, employment_type, start_date or drafting_date, schedule, wage terms; no names, resident numbers, contacts or account numbers)."),
   } },
   { name: "build_onboarding_offboarding_checklist", optional: true, description: "Onboarding or offboarding checklist with deadline candidates (before holiday adjustment), evidence list and Markdown checklist for one opaque employee_ref.", shape: {
     request: jsonObject("Onboarding/offboarding request object (kind, employee_ref, event_date, completed_steps, documents)."),

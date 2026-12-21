@@ -2,7 +2,7 @@
 
 [agentlink-domain-subsidy](https://github.com/capitalparser/agentlink-domain-subsidy)의 stdio MCP를 로컬 자식으로 실행하고, 도구를 `subsidy_` 접두사로 보여 줍니다. `AGENTLINK_SUBSIDY_MCP_*` 환경 변수 중 하나라도 설정했을 때만 켜집니다. 설정하지 않으면 도구가 등록되지 않고 `agentlink_bridge_status`의 `subsidy`는 `not_configured`입니다. 세무와 다른 도메인에는 영향을 주지 않습니다.
 
-기준 도메인은 main `b7624a3`(패키지 0.2.0, Core `agentlink-processing` 0.11.3)입니다.
+기준 도메인은 main `55d0095`(패키지 0.2.0, Core `agentlink-processing` 0.11.4)입니다. `tools/list`의 도구 이름·입력 스키마·annotation은 그 전 기준 `b7624a3`(Core 0.11.3)과 같고, 바뀐 것은 도구 설명과 결과의 `result_state`입니다(아래 '결과 읽기').
 
 ## 일상 실무 흐름
 
@@ -16,6 +16,22 @@
 | 보조사업자 | 정산 | 비목별 집행률, 빠진 증빙 종류, 반납 후보 정리 후 점검 보고서 | `subsidy_review_settlement_finances` → `subsidy_build_verification_report`(`recipient.settlement`) |
 | 교부기관 | 신청·정산 검토 | 검토 항목 대조와 기간별 보고서 | `subsidy_get_workflow_guide`(`grantor.application_review`, `grantor.settlement_review`) → `subsidy_check_workflow_readiness` 또는 `subsidy_build_verification_report` |
 | 국가연구개발 과제 | 신청 준비 | 안내 `rnd.application_preparation`은 국가연구개발 도메인으로 넘깁니다 | `rnd_` 도구([국가연구개발 도메인 브리지](RND_DOMAIN_BRIDGE.md)) |
+
+## 결과 읽기
+
+`55d0095`부터 다음 다섯 도구에도 Core `result_state`가 붙습니다(지출 사전 점검은 전부터 있었습니다). 먼저 `result_state`를 보고, 그다음 각 도구의 `report_status`·`status`를 봅니다. 브리지는 이 값을 해석하거나 바꾸지 않고 그대로 전달합니다.
+
+| 도구 | `ok`가 아닌 경우(모두 `needs_information`) |
+|---|---|
+| `subsidy_reconcile_workflow_finances` | 빈 목록(예산·집행·증빙 금액 중 하나라도 0건), `population_state`가 `partial`·`unknown` |
+| `subsidy_review_settlement_finances` | 빈 예산·집행, 일부 자료, 배분 방식 빈칸(`settlement_inputs.allocation_method`), 사업비 0원인데 비례 배분. 정산보고서 초안(`report_draft.markdown`)의 첫 줄에 "결과 상태: …"가 붙습니다 |
+| `subsidy_check_workflow_readiness` | 보고하지 않은 항목, `missing`·`not_applicable` 항목 |
+| `subsidy_build_verification_report` | 위와 같고, `provided`인데 확인일이 기간 밖인 항목 |
+| `subsidy_query_edition_history`(요약 모드만) | 0건("묶음 자료 범위에 0건"이며 그런 판이 없다는 확인이 아님), 뒤에 읽을 쪽이 남은 쪽 |
+
+개정 이력 요약은 쪽 단위로 읽습니다. 예를 들어 전체 47건 중 첫 20건을 받은 쪽은 `ok`가 아니고, `result_state.information_requests`에 `request_id: "next_page"` 요청이 붙습니다. 요청 문장은 "이 쪽은 전체 47건 중 20건(1~20번째)입니다. 남은 27건은 offset=20과 이 응답의 snapshot_id로 다음 쪽을 불러 읽으세요." 같은 모양입니다. 응답의 `pagination.next_offset`과 `pagination.snapshot_id`를 그대로 넣어 다시 부르면 되고, 마지막 쪽만 `ok`가 될 수 있습니다. 전체 응답(`response_mode` 생략)에는 `result_state`가 없습니다.
+
+`get_workflow_guide`는 입력을 점검하지 않는 고정 안내라 `result_state`가 없습니다. Core 카탈로그 도구 9개(`search_sources` 등)도 `result_state`가 없고, 0건 검색은 빈 목록만 돌려줍니다. 빈 목록을 "근거 없음"으로 읽지 마세요.
 
 근거를 찾을 때는 `subsidy_search_sources`·`subsidy_get_source_evidence`(해시로 고정한 조문 발췌), `subsidy_search_rules`·`subsidy_get_rule`(규칙 카드, 모두 결정 사용 차단 상태), `subsidy_query_edition_history`(지침·법령 개정 이력)를 씁니다.
 
@@ -54,7 +70,7 @@
 
 연결할 때 자식의 `tools/list`를 읽어 위 16개 도구가 모두 있고 입력 스키마가 호환되는지 확인합니다. 도메인 고유 도구 7개(`query_edition_history`부터 아래)는 annotation이 정확히 `readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false`여야 합니다. Core 카탈로그 도구 9개는 도메인이 annotation을 내지 않으므로 확인하지 않습니다(국가연구개발 브리지와 같음). 하나라도 빠지거나 맞지 않으면 `SUBSIDY_DOMAIN_TOOL_MISSING` 또는 `SUBSIDY_DOMAIN_SCHEMA_MISMATCH`로 표시하고 모든 `subsidy_` 도구를 비활성으로 둡니다.
 
-계약은 [`tests/subsidy/fixtures/domain-tools.b7624a3.json`](../tests/subsidy/fixtures/domain-tools.b7624a3.json)에 기록한 실제 `tools/list`와 비교해 시험합니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 시험을 함께 갱신하세요.
+계약은 [`tests/subsidy/fixtures/domain-tools.55d0095.json`](../tests/subsidy/fixtures/domain-tools.55d0095.json)에 기록한 실제 `tools/list`(`55d0095`, Core 0.11.4)와 비교해 시험합니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 시험을 함께 갱신하세요.
 
 ## 예전 도구에서 바뀐 점
 
@@ -74,16 +90,16 @@
 
 ## 설치와 설정
 
-Core 0.11.3은 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다. 두 저장소를 먼저 내려받은 뒤, 검증한 커밋의 파일만 꺼내 설치합니다.
+Core 0.11.4는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다. 두 저장소를 먼저 내려받은 뒤, 검증한 커밋의 파일만 꺼내 설치합니다.
 
 ```sh
 git clone https://github.com/capitalparser/agentlink-platform-core.git /path/to/agentlink-platform-core
 git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink-domain-subsidy
 python3.12 -m venv /path/to/subsidy-venv
 mkdir -p /path/to/core-src /path/to/subsidy-src
-git -C /path/to/agentlink-platform-core archive 73014be packages/agentlink-processing | tar -xf - -C /path/to/core-src
+git -C /path/to/agentlink-platform-core archive 7311df5 packages/agentlink-processing | tar -xf - -C /path/to/core-src
 /path/to/subsidy-venv/bin/python -m pip install "/path/to/core-src/packages/agentlink-processing[mcp]"
-git -C /path/to/agentlink-domain-subsidy archive b7624a3 | tar -xf - -C /path/to/subsidy-src
+git -C /path/to/agentlink-domain-subsidy archive 55d0095 | tar -xf - -C /path/to/subsidy-src
 /path/to/subsidy-venv/bin/python -m pip install "/path/to/subsidy-src[mcp]"
 ```
 
@@ -111,7 +127,7 @@ node dist/index.js
 | 도메인 오류 | 브리지 응답 |
 |---|---|
 | `workflow_invalid`, `workflow_evidence_invalid`, `workflow_finance_invalid`, `settlement_review_invalid`, `subsidy_expense_precheck_invalid`, `domain_rule_pack_unknown_rule` | `domain_error_code`에 그 코드 |
-| Core 불투명 ID 거부 `OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID` | `domain_error_code: "OPAQUE_INPUT_BOUNDARY_VIOLATION"`와 `domain_error_locations: [{ "path": "/case/counterparty_ref", "reason": "INVALID_OPAQUE_ID" }]`. `reason`은 Core의 고정 사유 코드입니다. 일반 필드에 개인정보 모양 값을 넣으면 `RESIDENT_REGISTRATION_NUMBER_PATTERN`, `BUSINESS_REGISTRATION_NUMBER_PATTERN`, `PHONE_NUMBER_PATTERN`, `EMAIL_ADDRESS_PATTERN`, `CARD_NUMBER_PATTERN` 중 하나가 나옵니다(예: `/execution_facts/stage`의 `PHONE_NUMBER_PATTERN`). 값의 종류만 알려 주고 값은 담지 않습니다 |
+| Core 불투명 ID 거부 `OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID` | `domain_error_code: "OPAQUE_INPUT_BOUNDARY_VIOLATION"`와 `domain_error_locations: [{ "path": "/case/counterparty_ref", "reason": "INVALID_OPAQUE_ID" }]`. `reason`은 Core의 고정 사유 코드입니다(Core 0.11.4의 `NAME_SHAPED_ID` 포함). 일반 필드에 개인정보 모양 값을 넣으면 `RESIDENT_REGISTRATION_NUMBER_PATTERN`, `BUSINESS_REGISTRATION_NUMBER_PATTERN`, `PHONE_NUMBER_PATTERN`, `EMAIL_ADDRESS_PATTERN`, `CARD_NUMBER_PATTERN` 중 하나가 나옵니다(예: `/execution_facts/stage`의 `PHONE_NUMBER_PATTERN`). 값의 종류만 알려 주고 값은 담지 않습니다 |
 | 위 거부인데 경로에 소문자 snake_case 필드 이름·배열 번호·`#key2` 같은 자리표시가 아닌 조각이 있음(예: `/HONG-GILDONG/ref`) | `domain_error_code`만, 위치는 뺌 |
 | 입력 값을 되풀이할 수 있는 문구(`source_catalog_unknown_source:<id>`, 자유 문장 오류) | 고정 문구만 |
 
@@ -122,4 +138,4 @@ node dist/index.js
 ## 시험
 
 - `tests/subsidy/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인과 설정, 가짜 stdio 자식으로 발견·전달, 도구 누락(예전 도메인 포함) 시 비활성, 인수 거부, 개인정보 값을 되풀이하는 도메인 오류의 차단, 자식 환경 변수 제한, 재연결·제한시간
-- `tests/subsidy/e2e.test.mjs`: `AGENTLINK_SUBSIDY_E2E_PYTHON`에 `agentlink-domain-subsidy[mcp]`와 Core 0.11.3을 설치한 Python을 지정하면 실제 자식으로 16개 도구 연결, 업무 안내와 준비 대조, 빈 지출 점검(`needs_information`), 집행 0건 대조·정산(`population_empty`), 점검 보고서, 개정 이력 요약과 0건, 잘못된 입력의 `domain_error_code`, 주민등록번호 모양 거래처 ID 거부의 위치(`/case/counterparty_ref`)와 값 미노출, 일반 필드의 전화번호 모양 값 거부 위치(`PHONE_NUMBER_PATTERN`), 집행이 있어도 보조 금액 목록이 비면 `population_empty`, 개인정보를 키로 넣은 경우 키 미노출을 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/subsidy/e2e.test.mjs`: `AGENTLINK_SUBSIDY_E2E_PYTHON`에 `agentlink-domain-subsidy[mcp]`(main `55d0095` 이상)와 Core 0.11.4를 설치한 Python을 지정하면 실제 자식으로 16개 도구 연결, 업무 안내와 준비 대조(`result_state` 포함), 빈 지출 점검(`needs_information`), 집행 0건 대조·정산(`population_empty`, `result_state=needs_information`), 점검 보고서, 개정 이력 요약(첫 쪽이 `needs_information`이고 `next_page` 요청이 붙음)과 0건, 잘못된 입력의 `domain_error_code`, 주민등록번호 모양 거래처 ID 거부의 위치(`/case/counterparty_ref`)와 값 미노출, 일반 필드의 전화번호 모양 값 거부 위치(`PHONE_NUMBER_PATTERN`), 집행이 있어도 보조 금액 목록이 비면 `population_empty`, 개인정보를 키로 넣은 경우 키 미노출을 확인합니다. 지정하지 않으면 건너뜁니다.

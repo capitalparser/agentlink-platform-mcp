@@ -86,7 +86,7 @@ export interface RegisteredSubsidyTools {
   handles: RegisteredTool[];
 }
 
-/** agentlink-domain-subsidy main b7624a3 (0.2.0, Core 0.11.3) stdio tools, all required. */
+/** agentlink-domain-subsidy main 55d0095 (0.2.0, Core 0.11.4) stdio tools, all required (same tools/list schemas as b7624a3). */
 export const SUBSIDY_DOMAIN_TOOLS = [
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
   "get_source_evidence", "list_review_tasks", "query_edition_history", "get_workflow_guide", "check_workflow_readiness",
@@ -151,7 +151,11 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "Read bundled, hash-verified metadata on statute revisions and subsidy guideline editions. The full response is the " +
     "default; for a compact list pass response_mode \"summary\" with limit (1-50), then continue with the returned " +
     "snapshot_id and offset, and read one record in full with its exact edition_id. It never selects the governing or " +
-    "latest edition. no_records_in_bundled_scope means nothing in the bundled scope matched, not that no such edition exists.",
+    "latest edition. no_records_in_bundled_scope means nothing in the bundled scope matched, not that no such edition exists. " +
+    "Summary pages carry result_state: read it first. Zero records is needs_information, never ok. A page with more " +
+    "records after it is also needs_information, with an information request next_page giving the total, how many " +
+    "remain and the next offset (for example 20 of 47 read, call again with offset 20 and the same snapshot_id); only " +
+    "the last page can be ok. The full response carries no result_state.",
     {
       family_id: nullable(text(200)), kind: nullable(text(80)), edition_id: nullable(text(200)),
       response_mode: z.enum(["full", "summary"]).optional(), limit: nullable(z.number().int().min(1).max(50)),
@@ -167,13 +171,15 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "Compare caller-reported checklist states (provided | missing | unknown | not_applicable, at most 30 items) with one " +
     "fixed guide. Presence is self-reported; no file, path, URL or evidence content is read. Items not reported count as " +
     "unknown, so an empty list gives status follow_up_needed. Even all_items_reported_present only restates the caller's " +
-    "report: submission_ready is always false.",
+    "report: submission_ready is always false. Read result_state first: any item not reported, missing or not_applicable " +
+    "makes it needs_information; only every item provided reads ok.",
     { workflow_id: workflowId, evidence: readinessEvidence });
   reg("build_verification_report",
     "Build an offline verification report for one inclusive period (period_start, period_end) and as_of date from " +
     "caller-reported item states with optional observed_on and operational due_on dates (YYYY-MM-DD, Korean business " +
     "dates; due dates are not legal deadlines). Use it at settlement or grantor review. No source refresh, storage, legal " +
-    "decision or submission occurs.",
+    "decision or submission occurs. Read result_state first: an item not reported, missing, not_applicable, or provided " +
+    "with an observed_on date outside the period makes it needs_information, never ok.",
     {
       workflow_id: workflowId, period_start: isoDate, period_end: isoDate, as_of: isoDate, evidence: reportEvidence,
     });
@@ -196,7 +202,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "indexes and list exception workpapers, with optional deltas against a previous same-scope snapshot. Pass one request " +
     "object with workflow_id, current {scope, as_of, population_state, budgets, expenses, supporting_amounts} and optional " +
     "previous. Opaque ASCII IDs and whole-KRW integers only; at most 200 rows per list, one period of at most 366 days. " +
-    "Read report_status first: population_empty means at least one of budgets, expenses or supporting_amounts has no " +
+    "Read result_state first (needs_information whenever report_status below is not clean), then report_status: population_empty means at least one of budgets, expenses or supporting_amounts has no " +
     "rows (the exception workpaper lists which in empty_collections), and population_incomplete means " +
     "population_state was reported as partial or unknown, so the rows may not cover the whole period; either is " +
     "a partial result, not 'no exception'. Zero exceptions only means no difference in the supplied metadata; evidence " +
@@ -207,10 +213,11 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     "\"subsidy-settlement-review-input.v1\", workflow_id, award_terms (project period, grant and self-funding amounts, " +
     "categories with awarded amounts), budget_categories, current (same snapshot as subsidy_reconcile_workflow_finances), " +
     "and optional evidence_kinds, settlement_inputs and include_report_draft. Returns category execution rows, " +
-    "evidence-kind gaps, return-amount candidates, exception workpapers and an optional Korean working draft. This tool " +
-    "returns no result_state: read report_status first; population_empty (budgets or expenses " +
-    "in current has no rows; empty_collections names which) and population_incomplete " +
-    "(population_state partial or unknown) are partial results, not 'no exception'. It does not verify the terms " +
+    "evidence-kind gaps, return-amount candidates, exception workpapers and an optional Korean working draft whose first " +
+    "line states the result. Read result_state first, then report_status: population_empty (budgets or expenses " +
+    "in current has no rows; empty_collections names which), population_incomplete (population_state partial or " +
+    "unknown), a blank settlement_inputs.allocation_method or a zero grant with proportional allocation are " +
+    "needs_information, not 'no exception'. It does not verify the terms " +
     "against the grant decision or determine any payable or returnable amount.",
     { request });
 

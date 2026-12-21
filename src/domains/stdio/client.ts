@@ -9,6 +9,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import type { DomainState } from "../tax/bridge.js";
+import { domainErrorDetail, type DomainErrorDetail, type DomainErrorLocation } from "./domain-error.js";
 
 export type BridgeErrorSuffix =
   | "UNAVAILABLE"
@@ -28,6 +29,8 @@ export interface StdioBridgeError<P extends string> {
   message: string;
   /** Fixed domain error token (for example "pf_deal_invalid"), only when it is on the bridge allowlist. */
   domain_error_code?: string;
+  /** Value-free locations of a Core opaque-input rejection, e.g. /case/counterparty_ref NAME_SHAPED_ID. */
+  domain_error_locations?: DomainErrorLocation[];
 }
 
 export interface StdioDomainStatus<P extends string> {
@@ -95,12 +98,13 @@ function safeMessage(label: string, suffix: BridgeErrorSuffix): string {
   }
 }
 
-export function makeBridgeError<P extends string>(spec: StdioDomainSpec<P>, suffix: BridgeErrorSuffix, domainErrorCode?: string): StdioBridgeError<P> {
+export function makeBridgeError<P extends string>(spec: StdioDomainSpec<P>, suffix: BridgeErrorSuffix, detail?: string | DomainErrorDetail): StdioBridgeError<P> {
+  const extra = typeof detail === "string" ? { domain_error_code: detail } : detail ?? {};
   return {
     schema_version: spec.errorSchema,
     error_code: `${spec.codePrefix}_DOMAIN_${suffix}`,
     message: safeMessage(spec.label, suffix),
-    ...(domainErrorCode ? { domain_error_code: domainErrorCode } : {}),
+    ...extra,
   };
 }
 
@@ -214,8 +218,8 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     return `${this.spec.codePrefix}_DOMAIN_${suffix}`;
   }
 
-  private errorResult(suffix: BridgeErrorSuffix, domainErrorCode?: string): CallToolResult {
-    const error = makeBridgeError(this.spec, suffix, domainErrorCode);
+  private errorResult(suffix: BridgeErrorSuffix, detail?: DomainErrorDetail): CallToolResult {
+    const error = makeBridgeError(this.spec, suffix, detail);
     return { isError: true, content: [{ type: "text", text: error.message }], structuredContent: { ...error } };
   }
 
@@ -340,7 +344,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     if (!generation.verified.has(name)) return this.errorResult("TOOL_MISSING");
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
-      if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorToken(this.spec.domainErrorCodes, name, result));
+      if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorDetail(this.spec.domainErrorCodes, name, result));
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return this.errorResult("ERROR");
       return result as unknown as CallToolResult;
