@@ -56,6 +56,13 @@ test('R7: real agentlink-domain-rnd child passes discovery and both calculators 
   } });
   assert.equal(review.decision_use_allowed, false);
   assert.equal(review.multi_year_policy.unit, 'one_agreement_year_per_call');
+  // Since domain-rnd bd75ea8 (Core 0.11.3) zero expenses never read as ok, even when other workpapers (return candidates) exist,
+  // and result_state carries completed_count next to checked_count. The bridge passes both through unchanged.
+  assert.equal(review.report_status, 'no_expenses_in_supplied_data');
+  assert.notEqual(review.result_state.state, 'ok');
+  assert.equal(typeof review.result_state.completed_count, 'number');
+  assert.ok(review.result_state.completed_count <= review.result_state.checked_count);
+  assert.equal(typeof precheck.result_state.completed_count, 'number');
 
   const invalid = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request: { schema_version: 'x' } } });
   assert.equal(invalid.isError, true);

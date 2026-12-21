@@ -15,7 +15,7 @@ const searchShape = {
 
 export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "status", description: "PFV domain package version, tool list and source pack SHA-256.", shape: {} },
-  { name: "get_workflow_guide", description: "Steps, required inputs and helpful tools for pf.structure_review, pfv.establishment and pfv.operation. Omit workflow_id for all.", shape: {
+  { name: "get_workflow_guide", description: "Steps, required inputs and helpful tools for pf.structure_review, pfv.establishment, pf.construction_period (monthly loan drawdown and monitoring work) and pfv.operation. A step tool named x is called here as pfv_x. tool_available reflects the domain server: precheck_loan_drawdown and build_project_monitoring_pack (pf.construction_period) are not relayed by this server yet, so use the domain server directly for those steps. Omit workflow_id for all.", shape: {
     workflow_id: nullable(text(80)),
   } },
   { name: "check_pf_deal_completeness", description: "Flag missing fields and broken references in a pf-deal-input.v1 deal and list documents to check.", shape: {

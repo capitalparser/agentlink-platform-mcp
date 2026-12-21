@@ -10,7 +10,7 @@ const NOTICE =
 
 export const FUNDS_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "status", description: "Funds domain package version, tool list and source pack SHA-256.", shape: {} },
-  { name: "get_workflow_guide", description: "Steps, required inputs and helpful tools for fund.setup, fund.operation_accounting and fund.audit_reporting. Omit workflow_id for all.", shape: {
+  { name: "get_workflow_guide", description: "Steps, required inputs and helpful tools for fund.setup, fund.operation_accounting, fund.daily_operation (day-to-day and monthly work: NAV check, investment limits, fees and distributions, PF exposure) and fund.audit_reporting. Steps with no tool yet show tool=null and tool_available=false. A step tool named x is called here as funds_x. Omit workflow_id for all.", shape: {
     workflow_id: nullable(text(80)),
   } },
   { name: "review_fund_consolidation_inputs", description: "fund-consolidation-input.v1: K-IFRS 1110 control questions (power, variable returns, principal/agent) with input status and paragraph references. Does not decide consolidation.", shape: {
