@@ -117,10 +117,14 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "Compute an offline national R&D settlement-review workpaper. Pass one request object: schema_version " +
     "\"rnd-settlement-review-input.v1\", workflow_id (rnd.recipient.execution | rnd.recipient.settlement | " +
     "rnd.agency.settlement_review), award_terms, budget_categories, current, and optional evidence_kinds, settlement_inputs, " +
-    "include_report_draft. category_code is one of PERSONNEL (인건비), RESEARCH_ACTIVITY (연구활동비), RESEARCH_MATERIAL " +
-    "(연구재료비), EQUIPMENT (연구시설·장비비), INDIRECT (간접비). Multi-year agreements: call once per agreement year " +
-    "with that year's amounts and period (snapshot at most 366 days; no cross-year totals). Use opaque ASCII IDs and " +
-    "whole-KRW integers only; no names, URLs, paths, or document bodies.",
+    "include_report_draft. category_code is one of PERSONNEL (인건비), STUDENT_PERSONNEL (학생인건비), EQUIPMENT " +
+    "(연구시설·장비비), RESEARCH_MATERIAL (연구재료비), COMMISSIONED_RND (위탁연구개발비), INTERNATIONAL_JOINT_RND " +
+    "(국제공동연구개발비), RND_BURDEN (연구개발부담비), RESEARCH_ACTIVITY (연구활동비), RESEARCH_ALLOWANCE (연구수당), " +
+    "SECURITY_ALLOWANCE (보안수당), RESEARCH_INNOVATION (연구혁신비), INDIRECT (간접비). Multi-year agreements: call once " +
+    "per agreement year with that year's amounts and period (snapshot at most 366 days; no cross-year totals). Use opaque " +
+    "ASCII IDs and whole-KRW integers only; no names, URLs, paths, or document bodies. result_state (ok | needs_information " +
+    "| stopped | invalid) carries checked_count and completed_count; zero expenses is an empty result with report_status " +
+    "no_expenses_in_supplied_data, never ok.",
     { request });
   reg("precheck_equipment_purchase",
     "Build an offline equipment purchase precheck checklist for a national R&D agreement. Pass one request object: " +

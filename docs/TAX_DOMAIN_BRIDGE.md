@@ -49,7 +49,17 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 main `9580737`(Core `agentlink-processing` 0.11.2)의 `tools/list`와 맞춰 두었습니다. 이 커밋은 이전 기준(`4bfb369`, Core 0.11.0)과 비교해 25개 도구의 입력 스키마와 annotation이 같고, `prepare_vat_return_worksheet`의 설명 문구(위 증빙 `value` 규칙)만 바뀌었습니다. `4bfb369`도 그 앞 main(`8c189a6`, Core 0.10.0)과 비교해 `build_tax_calendar`·`prepare_vat_return_worksheet`의 설명 문구만 바뀌었습니다. 그래서 도구 계약과 테스트용 가짜 자식 서버는 그대로 두었습니다.
+도구 정의는 세무 도메인 main `97cd97a`(Core `agentlink-processing` 0.11.3)의 `tools/list`와 맞춰 두었습니다. 이 커밋의 25개 도구는 이전 기준(`9580737`, Core 0.11.2)과 이름·설명·입력 스키마·annotation이 모두 같습니다. 바뀐 것은 결과입니다. 아래 표의 값은 브리지가 해석하지 않고 그대로 전달합니다.
+
+| 도구 | `97cd97a`(Core 0.11.3)부터 바뀐 결과 |
+|---|---|
+| `tax_search_law`, `tax_search_interpretations`, `tax_search_forms`, `tax_find_office`, `tax_get_schedule`, `tax_list_practice_cards` | 결과가 0건이면 `status`가 `ok` 대신 `not_found`. 법령·해석·서식 검색 0건에는 `query_scope`(`query-scope.v1`)가 붙음 |
+| `tax_list_form_guides`, `tax_get_form_field_tips`(`code`·`query`로 찾을 때) | 0건이면 `status=not_found`, `absence_confirmed=false`, `zero_result_note_ko`. 검색 결과에 `result_count` |
+| `tax_build_tax_calendar` | `result_state.completed_count`(끝까지 한 점검 수). 공휴일 자료가 없는 해의 기한 규칙은 빼고 세므로, 그때 상태 라벨에 "끝까지 한 점검 M건(시도 N건)"이 붙음 |
+
+`not_found`는 찾은 결과가 0건이라는 뜻이지, 그런 자료가 없다고 확인했다는 뜻이 아닙니다.
+
+`9580737`은 이전 기준(`4bfb369`, Core 0.11.0)과 비교해 25개 도구의 입력 스키마와 annotation이 같고, `prepare_vat_return_worksheet`의 설명 문구(위 증빙 `value` 규칙)만 바뀌었습니다. `4bfb369`도 그 앞 main(`8c189a6`, Core 0.10.0)과 비교해 `build_tax_calendar`·`prepare_vat_return_worksheet`의 설명 문구만 바뀌었습니다. 그래서 도구 계약과 테스트용 가짜 자식 서버는 그대로 두었습니다.
 
 프로토콜에 맞는 `tools/list`에서 선택 도구의 schema·annotation 계약이 다르면 그 도구만 숨기고, 응답 자체가 MCP 프로토콜 검증에 실패하면 tax 도메인 전체를 fail-closed 처리합니다.
 
@@ -80,6 +90,8 @@ python3.12 -m venv "$TASK_SCRATCH/installed"
 # 이 저장소에서:
 cd /path/to/upper-mcp
 npm run build
+AGENTLINK_TEST_UPPER_ENTRY="$PWD/dist/index.js" \
+AGENTLINK_TEST_TAX_DRAFT_FIXTURES=/path/to/tax-repo/services/tax-mcp/tests/fixtures/draft_bundles \
 AGENTLINK_TEST_TAX_PYTHON="$TASK_SCRATCH/installed/bin/python" TMPDIR="$TASK_SCRATCH/tmp" npm run test:integration
 AGENTLINK_TEST_TAX_PYTHON="$TASK_SCRATCH/installed/bin/python" TMPDIR="$TASK_SCRATCH/tmp" npm run test:integration:live
 ```

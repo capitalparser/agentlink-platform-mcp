@@ -29,6 +29,7 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   assert.equal(status.pfv.verified_tool_count, 9);
   assert.equal(status.funds.state, 'ready', JSON.stringify(status.funds));
   assert.equal(status.funds.verified_tool_count, 8);
+  const names = (await client.listTools()).tools.map((tool) => tool.name);
 
   const pfvStatus = await client.callTool({ name: 'pfv_status', arguments: {} });
   assert.equal(pfvStatus.structuredContent.schema_version, 'pfv-status.v1');
@@ -46,6 +47,19 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   const points = await client.callTool({ name: 'funds_list_audit_points', arguments: { topics: ['valuation'] } });
   assert.notEqual(points.isError, true);
   assert.equal(points.structuredContent.decision_use_allowed, false);
+  // fund.daily_operation (funds-pfv 9807811+) lists steps without a tool honestly; the bridge passes the guide unchanged.
+  const daily = await client.callTool({ name: 'funds_get_workflow_guide', arguments: { workflow_id: 'fund.daily_operation' } });
+  assert.notEqual(daily.isError, true);
+  const dailySteps = daily.structuredContent.workflows[0].steps;
+  assert.ok(dailySteps.some((step) => step.tool === null && step.tool_available === false));
+  assert.ok(dailySteps.filter((step) => step.tool).every((step) => names.includes(`funds_${step.tool}`)));
+  const pfvGuide = await client.callTool({ name: 'pfv_get_workflow_guide', arguments: {} });
+  assert.deepEqual(pfvGuide.structuredContent.workflows.map((w) => w.workflow_id),
+    ['pf.structure_review', 'pfv.establishment', 'pf.construction_period', 'pfv.operation']);
+  // Tools the PFV guide names that this server does not relay yet; the pfv_get_workflow_guide description says so.
+  const unrelayed = pfvGuide.structuredContent.workflows.flatMap((w) => w.steps).map((step) => step.tool)
+    .filter((tool) => tool && !names.includes(`pfv_${tool}`));
+  assert.deepEqual([...new Set(unrelayed)].sort(), ['build_project_monitoring_pack', 'precheck_loan_drawdown']);
   const fundsStatus = await client.callTool({ name: 'funds_status', arguments: {} });
   assert.equal(fundsStatus.structuredContent.package_version, '0.1.0');
 });

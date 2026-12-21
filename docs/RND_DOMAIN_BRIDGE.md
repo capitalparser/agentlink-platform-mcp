@@ -18,7 +18,7 @@
 | `rnd_review_settlement_finances` | `review_settlement_finances` | `request` 객체(`rnd-settlement-review-input.v1`) |
 | `rnd_precheck_equipment_purchase` | `precheck_equipment_purchase` | `request` 객체(`rnd-equipment-precheck-input.v1`) |
 
-`request`의 필드 규칙(연구개발 비목 코드 5개, 다년 과제는 연차마다 한 번 호출 등)은 도메인 리포가 검증합니다. 브리지는 객체 여부, 잘못된 UTF-16, 중첩 깊이 20, 인수 크기 256 KiB만 먼저 거부합니다. 정산 요청은 비용 행이 최대 200개라 보조금 브리지(64 KiB)보다 크게 잡았습니다.
+`request`의 필드 규칙(연구개발 비목 코드 12개, 다년 과제는 연차마다 한 번 호출 등)은 도메인 리포가 검증합니다. 브리지는 객체 여부, 잘못된 UTF-16, 중첩 깊이 20, 인수 크기 256 KiB만 먼저 거부합니다. 정산 요청은 비용 행이 최대 200개라 보조금 브리지(64 KiB)보다 크게 잡았습니다.
 
 ## 발견 계약
 
@@ -46,7 +46,15 @@ node dist/index.js
 
 성공 응답은 도메인의 `structuredContent`와 text를 그대로 전달합니다. 목록 결과는 FastMCP 형식 `{ "result": [...] }`를 유지합니다. 프로세스·프로토콜 실패와 자식의 `isError`는 `rnd-bridge-error.v1`의 `RND_DOMAIN_*` 코드와 고정 안전 메시지로 바꿉니다. 그래서 도메인의 `rnd_settlement_review_invalid` 같은 코드도 `RND_DOMAIN_TOOL_ERROR`로 표시됩니다. 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초이며 생명주기는 보조금 브리지와 같습니다.
 
+## 결과 읽기
+
+두 계산 도구의 결과에는 Core `result_state`가 붙고, 브리지는 이를 해석하지 않고 그대로 전달합니다. domain-rnd `bd75ea8`(Core 0.11.3)부터 달라진 점은 다음과 같습니다.
+
+- `result_state.completed_count`: 끝까지 한 점검 수. `checked_count`(시도한 점검 수)보다 작으면 상태 라벨 끝에 "; 끝까지 한 점검 M건(시도 N건)"이 붙고, 결과는 `ok`가 아닙니다.
+- `rnd_review_settlement_finances`: 집행 내역이 0건이면 반납 후보 같은 다른 workpaper가 있어도 `report_status=no_expenses_in_supplied_data`이고 `ok`가 아닙니다(전에는 `exceptions_present`).
+- `rnd_precheck_equipment_purchase`: `completed_count`는 결론까지 간 계산만 셉니다. 규정 적용 기간 밖이라 멈춘 계산이 있으면 `precheck_outcome=indeterminate_source_window`입니다.
+
 ## 시험
 
 - `tests/rnd/bridge.test.mjs`: 옵트인, 설정 파싱, 가짜 stdio 자식 발견·전달, 도구 누락 시 비활성, 자식 불가 시 세무 유지, 인수 거부
-- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`를 설치한 Python을 지정하면 실제 자식으로 발견과 두 계산 도구를 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`를 설치한 Python을 지정하면 실제 자식으로 발견과 두 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지도 봅니다. 지정하지 않으면 건너뜁니다.

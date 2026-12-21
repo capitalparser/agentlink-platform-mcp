@@ -272,6 +272,16 @@ test("installed tax child matches the native and upper review matrix over MCP st
     for (const [, publicName] of optionalPractitioner) {
       assert.ok(names.includes(publicName), `the installed child has ${publicName} but the upper bridge did not expose it`);
     }
+    // Since domain-tax 97cd97a (Core 0.11.3) a zero-result search reads not_found instead of ok, with result_count,
+    // absence_confirmed=false and zero_result_note_ko. The upper bridge passes the native result through unchanged.
+    const zeroTipsArgs = { form_id: "wh-payment-report", query: "zz-no-such-field-zz" };
+    const zeroTips = await call("tax_get_form_field_tips", zeroTipsArgs);
+    assert.deepEqual(zeroTips, await callNative("get_form_field_tips", zeroTipsArgs));
+    if ("result_count" in zeroTips) {
+      assert.equal(zeroTips.status, "not_found");
+      assert.equal(zeroTips.result_count, 0);
+      assert.equal(zeroTips.absence_confirmed, false);
+    }
     if (nativeNames.includes("build_tax_calendar")) {
       const profile = { company_ref: "co-demo-01", entity_type: "corporation", vat_type: "general", withholding_cycle: "monthly" };
       const calendar = await call("tax_build_tax_calendar", { profile, year: 2027 });

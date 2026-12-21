@@ -138,7 +138,14 @@ claude mcp add agentlink-korea \
 세무 도메인 패키지를 찾지 못했다는 뜻입니다. 도메인을 설치하지 않았다면 정상이며 다른 기능에는 영향이 없습니다. 설치했다면 `AGENTLINK_TAX_MCP_COMMAND`가 패키지를 설치한 가상환경의 Python을 가리키는지 확인하고 서버를 다시 시작하세요. 경로를 고친 뒤 잠깐의 시작 문제였다면 `agentlink_bridge_status`를 `{"refresh": true}`로 호출해 다시 연결할 수 있습니다. `agentlink-tax-doctor`(저장소에서 빌드했다면 `node dist/tax-doctor.js`)로 연결과 필수 도구를 한 번에 점검할 수도 있습니다. 이 점검은 외부 제공처를 호출하지 않습니다.
 
 **`labor_health`에서 `legal_figures_registry`가 `unavailable_...`로 나옵니다.**
-법정 숫자 등록부(Core 0.9.0)가 없거나 버전이 다릅니다. 이때 법정 숫자를 쓰는 도구만 값 없이 멈추고 나머지는 동작합니다. 조치 방법은 [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md)의 표를 보세요.
+인사노무 도메인이 쓰는 공용 처리 패키지(Core `agentlink-processing` 0.11.3)가 설치되지 않았거나 버전이 다릅니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 상태 확인·업무 안내 같은 기본 도구는 그대로 동작합니다. 버전이 다르면(`CORE_VERSION_MISMATCH`) Core를 0.11.3으로 바꾸면 됩니다. 설치 방법은 [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md)의 표를 보세요.
+
+**결과에 `ok`가 아닌 상태(`needs_information`, `not_found` 등)가 나옵니다.**
+오류가 아니라, 받은 자료로는 점검을 끝내지 못했다는 정직한 표시입니다. 이 서버는 도메인 결과를 바꾸지 않고 그대로 전달합니다.
+
+- `needs_information`: 자료가 더 필요합니다. `result_state.missing_inputs`와 `missing_input_questions_ko`에 무엇을 넣으면 되는지 나옵니다. `checked_count`는 시도한 점검 수, `completed_count`는 끝까지 한 점검 수입니다.
+- `report_status`가 `checks_incomplete_see_result_state`(인사노무)나 `no_expenses_in_supplied_data`(국가 R&D 정산 검토)이면 검토할 점을 요약할 단계가 아니라는 뜻입니다. 먼저 `result_state`를 보세요.
+- 세무 검색 결과의 `not_found`는 찾은 결과가 0건이라는 뜻이고, 그런 자료가 없다고 확인한 것은 아닙니다(`absence_confirmed=false`). 검색어를 바꿔 다시 찾아보세요.
 
 **도메인을 설정했는데 도구가 안 보입니다.**
 `agentlink_bridge_status`의 오류 코드를 보세요. `..._TOOL_MISSING`이나 `..._SCHEMA_MISMATCH`는 설치한 도메인 버전이 이 서버가 기대하는 도구 목록과 다르다는 뜻입니다. 인사노무·PFV·펀드에서 `..._CONFIG_INVALID`는 `..._MCP_ARGS`가 JSON 문자열 배열 형식이 아닐 때 나옵니다.
