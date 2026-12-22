@@ -18,12 +18,15 @@ import { registerInvoiceTools } from "./invoice-tools.js";
 // domain-tax 709ccd8 (Core 0.11.4): person IDs are strict, and answers carry result_state.
 // domain-tax db38794 (Core 0.11.5): name-plus-digit IDs are refused, word prefixes and random uuids pass, and a py-
 // payroll reference is refused when its digits read as a resident-registration or phone number.
+// domain-tax 2b6faab (Core 0.11.6): the payroll-reference digit check moved to Core; 13 joined digits are refused.
 const PERSON_IDS =
   " payee_id and recipient_id are opaque person IDs: a letter prefix and a number (r-001, p1, E001, recipient-1), a letter" +
   " prefix with 8+ hex characters that include a digit (py-e545e86321bae63b, ab-1f3e9c2d) or a random uuid. A romanised" +
   " name, also with digits (HONG-GILDONG, kim_cheolsu, GILDONG7, hongkd01, emp-kim-01), a bare word (A, person-a) and a" +
   " run of nine or more digits return invalid_input without the value. A py-<16 hex> payroll reference may hold a long" +
-  " digit run but is refused when its digits read as a resident-registration or phone number (py-9001011234567abc).";
+  " digit run but is refused when its digits read as a resident-registration or phone number (py-9001011234567abc);" +
+  " since domain-tax 2b6faab (Core 0.11.6) exactly 13 joined digits are refused even when they are not a real date" +
+  " (py-6209316237963525).";
 const ANSWER_STATE =
   " The answer carries result_state: read it before answer_status. While facts are open it is needs_information; a" +
   " stopped check reads stopped, with stop_kind update_pending (rules or the tool's date window must be updated first)" +

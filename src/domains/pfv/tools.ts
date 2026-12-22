@@ -11,9 +11,13 @@ const NOTICE =
 const DEAL_IDS =
   " deal_id and party IDs (parties[].party_id, trustee_party_id, provider_party_id, lender_party_ids) take a letter prefix of" +
   " 1-8 letters and a number (DEV-01, BANK-01, SYNPF-001, PF-2026-001) or a random token; digits only (2026-001), a" +
-  " multi-part prefix (KB-PF-2026-001) or letters only (LENDER-A, HANGANG-CNT) are rejected with the fixed code only." +
-  " Since funds-pfv 1eff285 (Core 0.11.5) a name plus digits (GILDONG7, hongkd01) is rejected too. Never put names in IDs:" +
-  " the check is by shape, so a surname plus a number (KIM01) still passes.";
+  " multi-part prefix (KB-PF-2026-001), letters only (LENDER-A, HANGANG-CNT) or a name plus digits (GILDONG7, hongkd01)" +
+  " are rejected. Never put names in IDs: the check is by shape, so a surname plus a number (KIM01) still passes." +
+  " Since funds-pfv 9c707db a rejected deal comes back as domain_error_code pf_deal_invalid with value-free" +
+  " domain_error_locations naming the field and the reason, e.g. {path: /deal/parties/0/party_id, reason: NAME_SHAPED_ID};" +
+  " an unknown field is {path: /deal/#key, reason: extra_forbidden} and a text amount is" +
+  " {path: /deal/cost_budget/land_krw, reason: int_type}. The rejected value and keys you chose are never returned;" +
+  " if a location cannot be passed safely only the code comes back. It is an error, not a result.";
 
 const searchShape = {
   query: text(200, 1).describe("Space-separated words; every word must appear in the source."),
@@ -28,7 +32,7 @@ export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "check_pf_deal_completeness", description: "Flag missing fields and broken references in a pf-deal-input.v1 deal and list documents to check. Read result_state first: a missing field or open request is needs_information, not a clean deal." + DEAL_IDS, shape: {
     deal: jsonObject("pf-deal-input.v1 object."),
   } },
-  { name: "compute_pf_deal_metrics", description: "Compute total project cost, equity ratio, LTC, break-even presale rate and presale scenarios; with cash_flows also period and annualised IRR. Formulas are returned. Read result_state first: a metric that could not be computed is needs_information." + DEAL_IDS, shape: {
+  { name: "compute_pf_deal_metrics", description: "Compute total project cost, equity ratio, LTC, break-even presale rate and presale scenarios; with cash_flows also period and annualised IRR. Formulas are returned. Read result_state first: a metric that could not be computed is needs_information. A malformed cash_flows is domain_error_code pf_deal_metrics_invalid with locations such as {path: /cash_flows/period_unit, reason: literal_error}." + DEAL_IDS, shape: {
     deal: jsonObject("pf-deal-input.v1 object."),
     presale_rate_scenarios_bp: nullable(z.array(z.number().int()).max(50).describe("Presale rates in basis points (10000 = 100%).")),
     cash_flows: nullable(jsonObject("{\"period_unit\": \"month|quarter|year\", \"amounts_krw\": [...]}")),

@@ -137,7 +137,15 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "per agreement year with that year's amounts and period (snapshot at most 366 days; no cross-year totals). Use opaque " +
     "ASCII IDs and whole-KRW integers only; no names, URLs, paths, or document bodies. result_state (ok | needs_information " +
     "| stopped | invalid) carries checked_count and completed_count; zero expenses is an empty result with report_status " +
-    "no_expenses_in_supplied_data, never ok.",
+    "no_expenses_in_supplied_data, never ok. Privacy (domain-rnd 6106e77, Core 0.11.6): an unknown key, including name " +
+    "fields such as vendor_name, is refused first as rnd_settlement_review_invalid without echoing the key; then " +
+    "identifier-shaped values (resident, business, phone, card numbers, also split by spaces) are refused without echoing " +
+    "them (domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION with domain_error_locations naming the known field). ID fields " +
+    "(expense_id, terms_id, evidence_id, project_id, budget_id, basis_id) must start with a letter and hold fewer than 9 " +
+    "digits joined by - . or spaces (one YYYYMMDD date block is exempt), else INVALID_OPAQUE_ID: 2026-0001, A-123456789, " +
+    "DOC-2026-03-15-0007 and TAX2026031500012 are refused; write EXP-2026-0001, A-12345678, DOC-20260315-0007 or " +
+    "TAX-20260315-00012 instead (E1, INV-20260315-0001 and PO-26-000123 pass). Name-shaped IDs are not refused here, so " +
+    "never put names in IDs.",
     { request });
   reg("precheck_equipment_purchase",
     "Build an offline equipment purchase precheck checklist for a national R&D agreement. Pass one request object: " +
@@ -147,7 +155,11 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "Do not supply planned delivery or contract dates as completion events. Read result_state and precheck_outcome first: " +
     "an exception (basic project, emergency, facility main purpose) whose evidence is not marked verified stops that " +
     "check (for example completion_exception_evidence_required or conditional_exception_candidate_evidence_required) and " +
-    "the result is needs_information, never ok.",
+    "the result is needs_information, never ok. Privacy (domain-rnd 6106e77, Core 0.11.6): an unknown key or name field is " +
+    "refused first as rnd_equipment_precheck_invalid without echoing the key; then identifier-shaped fact values (resident " +
+    "or phone numbers, also split by spaces such as 010 1234 5678, or a code holding 9+ joined digits such as " +
+    "DOC-2026-03-15-0007) are refused without echoing them (domain_error_code OPAQUE_INPUT_BOUNDARY_VIOLATION with " +
+    "domain_error_locations naming the known field, ending in /value for a {status, value} fact).",
     { request });
   reg("precheck_rnd_expense",
     "Day-to-day research-cost work: precheck one national R&D payment (research card or transfer) before or right after " +

@@ -1,15 +1,19 @@
 /**
  * Value-free detail for a domain tool error. Builds on domainErrorToken: an allowlisted
- * fixed token is passed as is; a Core opaque-input rejection also keeps its locations
- * ("/case/counterparty_ref INVALID_OPAQUE_ID") when every path segment is a plain
- * snake_case field name, an array index or a "#keyN" placeholder. Paths with any other
- * segment (caller-chosen keys such as "HONG-GILDONG" or "홍길동") or any unknown location
- * code make the whole list drop and only the bare code is returned. Rejected values are
- * never part of the text. A lowercase key ("hong_gildong", "gildong7") still looks like a
- * field name and is passed; that residual matches the opaque-ID limit documented for Core.
+ * fixed token is passed as is. When the token is followed by locations, as in a Core
+ * opaque-input rejection ("OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID")
+ * or a funds-pfv deal tool error ("pf_deal_invalid: /deal/parties/0/party_id NAME_SHAPED_ID",
+ * "pf_deal_invalid: /deal/#key extra_forbidden"), the locations are kept only when every path
+ * segment is a plain snake_case field name, an array index or a "#key"/"#keyN" placeholder and
+ * every reason is a Core location code or a pydantic error type on the list below. Paths with any
+ * other segment (caller-chosen keys such as "HONG-GILDONG" or "홍길동"), any unknown reason or
+ * free text make the whole list drop and only the bare code is returned. Rejected values are
+ * never part of the text. A lowercase key ("hong_gildong", "gildong7") still looks like a field
+ * name and is passed; that residual matches the opaque-ID limit documented for Core (funds-pfv
+ * deal tools already turn such keys into "#key").
  */
 
-import { domainErrorToken, OPAQUE_INPUT_BOUNDARY_VIOLATION } from "./client.js";
+import { domainErrorToken } from "./client.js";
 
 export interface DomainErrorLocation {
   path: string;
@@ -21,7 +25,7 @@ export interface DomainErrorDetail {
   domain_error_locations?: DomainErrorLocation[];
 }
 
-const SEGMENT = /^(?:[a-z][a-z0-9_]{0,63}|[0-9]{1,6}|#key[0-9]{1,6})$/;
+const SEGMENT = /^(?:[a-z][a-z0-9_]{0,63}|[0-9]{1,6}|#key(?:[0-9]{1,6})?)$/;
 // Core opaque-input-boundary.v1 location codes (agentlink_processing.opaque_input).
 const REASONS: ReadonlySet<string> = new Set([
   "FORBIDDEN_FIELD", "INVALID_OPAQUE_ID", "KEY_NOT_IDENTIFIER", "LONG_DIGIT_RUN_PATTERN", "LONG_NUMBER_VALUE",
@@ -32,6 +36,15 @@ const REASONS: ReadonlySet<string> = new Set([
   // Value-pattern codes: they name the kind of value found, never the value itself.
   "RESIDENT_REGISTRATION_NUMBER_PATTERN", "BUSINESS_REGISTRATION_NUMBER_PATTERN", "PHONE_NUMBER_PATTERN",
   "EMAIL_ADDRESS_PATTERN", "CARD_NUMBER_PATTERN",
+  // pydantic error types (funds-pfv 9c707db deal tools, Core violation_locations). They name the kind of
+  // problem only; the domain builds them with include_input=False, so no value travels with them.
+  "missing", "extra_forbidden", "value_error", "assertion_error",
+  "int_type", "int_parsing", "int_from_float", "float_type", "float_parsing", "decimal_type", "decimal_parsing",
+  "string_type", "string_too_short", "string_too_long", "string_pattern_mismatch", "bool_type", "bool_parsing",
+  "enum", "literal_error", "greater_than", "greater_than_equal", "less_than", "less_than_equal", "multiple_of",
+  "too_short", "too_long", "list_type", "tuple_type", "set_type", "dict_type", "model_type", "model_attributes_type",
+  "date_type", "date_parsing", "date_from_datetime_parsing", "date_from_datetime_inexact", "datetime_type", "datetime_parsing",
+  "union_tag_invalid", "union_tag_not_found", "none_required",
 ]);
 const MAX_LOCATIONS = 20;
 
@@ -54,10 +67,10 @@ export function domainErrorDetail(
 ): DomainErrorDetail | undefined {
   const code = domainErrorToken(allowed, name, result);
   if (code === undefined) return undefined;
-  if (code !== OPAQUE_INPUT_BOUNDARY_VIOLATION) return { domain_error_code: code };
   const [item] = result.content as Array<{ text: string }>;
-  const body = item.text.slice(`Error executing tool ${name}: ${OPAQUE_INPUT_BOUNDARY_VIOLATION}: `.length);
-  const entries = body.split(", ");
+  const head = `Error executing tool ${name}: ${code}: `;
+  if (!item.text.startsWith(head)) return { domain_error_code: code };
+  const entries = item.text.slice(head.length).split(", ");
   if (entries.length === 0 || entries.length > MAX_LOCATIONS) return { domain_error_code: code };
   const locations: DomainErrorLocation[] = [];
   for (const entry of entries) {

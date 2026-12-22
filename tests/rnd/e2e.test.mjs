@@ -9,7 +9,7 @@ import { createServer } from '../../dist/server.js';
 import { RndDomainClient } from '../../dist/domains/rnd/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 
-// Python environment with agentlink-domain-rnd (main 3b8ea06 or later) and Core agentlink-processing 0.11.5 installed.
+// Python environment with agentlink-domain-rnd (main 6106e77 or later) and Core agentlink-processing 0.11.6 installed.
 const PY = process.env.AGENTLINK_RND_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_RND_E2E_PYTHON to a Python with agentlink-domain-rnd[mcp] installed.' : false;
 
@@ -68,6 +68,49 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   assert.equal(invalid.isError, true);
   assert.equal(invalid.structuredContent.error_code, 'RND_DOMAIN_TOOL_ERROR');
   assert.equal(invalid.structuredContent.domain_error_code, 'rnd_settlement_review_invalid');
+
+  // domain-rnd 6106e77 (Core 0.11.6): settlement review and equipment precheck now pass the same personal-data boundary as
+  // the expense and payroll tools. Unknown keys are refused first with the fixed code (the key never comes back), then
+  // identifier-shaped values come back as OPAQUE_INPUT_BOUNDARY_VIOLATION with the known field path only.
+  const settlementRequest = (projectId, extra = {}) => ({
+    schema_version: 'rnd-settlement-review-input.v1', workflow_id: 'rnd.recipient.settlement',
+    award_terms: { terms_id: 'AGR-Y1', project_period_start: '2026-01-01', project_period_end: '2026-12-31',
+      grant_amount_krw: 1000, self_funding_amount_krw: 0,
+      categories: [{ category_code: 'PERSONNEL', awarded_amount_krw: 600 }, { category_code: 'INDIRECT', awarded_amount_krw: 400 }] },
+    budget_categories: [{ budget_id: 'B1', category_code: 'PERSONNEL' }, { budget_id: 'B2', category_code: 'INDIRECT' }],
+    current: { scope: { project_id: projectId, dataset_id: 'Y1', period_start: '2026-01-01', period_end: '2026-12-31', ...extra },
+      as_of: '2026-12-31', population_state: 'complete_reported',
+      budgets: [{ budget_id: 'B1', amount_krw: 600, basis_id: 'A1' }, { budget_id: 'B2', amount_krw: 400, basis_id: 'A1' }],
+      expenses: [], supporting_amounts: [] },
+  });
+  for (const documentNumber of ['EXP-2026-0001', 'DOC-20260315-0007', 'INV-20260315-0001']) {
+    const passed = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request: settlementRequest(documentNumber) } });
+    assert.notEqual(passed.isError, true, `${documentNumber}: ${JSON.stringify(passed.structuredContent)}`);
+    assert.equal(passed.structuredContent.report_status, 'no_expenses_in_supplied_data');
+  }
+  for (const documentNumber of ['2026-0001', 'DOC-2026-03-15-0007', '9001011234567']) {
+    const refused = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request: settlementRequest(documentNumber) } });
+    assert.equal(refused.isError, true, documentNumber);
+    assert.equal(refused.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION', documentNumber);
+    assert.deepEqual(refused.structuredContent.domain_error_locations, [{ path: '/current/scope/project_id', reason: 'INVALID_OPAQUE_ID' }], documentNumber);
+    assert.ok(!JSON.stringify(refused).includes(documentNumber), documentNumber);
+  }
+  const callerKey = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request: settlementRequest('EXP-2026-0001', { vendor_name: 'x' }) } });
+  assert.equal(callerKey.structuredContent.domain_error_code, 'rnd_settlement_review_invalid');
+  assert.equal('domain_error_locations' in callerKey.structuredContent, false);
+  assert.ok(!JSON.stringify(callerKey).includes('vendor_name'));
+  const phoneFact = await client.callTool({ name: 'rnd_precheck_equipment_purchase', arguments: { request: {
+    schema_version: 'rnd-equipment-precheck-input.v1', as_of_date: '2026-10-22',
+    prior_approval_facts: { action: 'purchase', original_plan_included: { status: 'unverified', value: '010 1234 5678' } },
+  } } });
+  assert.equal(phoneFact.isError, true);
+  assert.equal(phoneFact.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  assert.ok(!JSON.stringify(phoneFact).includes('1234'));
+  const equipmentKey = await client.callTool({ name: 'rnd_precheck_equipment_purchase', arguments: { request: {
+    schema_version: 'rnd-equipment-precheck-input.v1', as_of_date: '2026-10-22', prior_approval_facts: { 'HONG-GILDONG': '010 1234 5678' },
+  } } });
+  assert.equal(equipmentKey.structuredContent.domain_error_code, 'rnd_equipment_precheck_invalid');
+  assert.ok(!JSON.stringify(equipmentKey).includes('HONG'));
 
   // Day-to-day work: one research-material payment with no agreement facts yet. Blank facts ask for information, never ok.
   const expense = await call('rnd_precheck_rnd_expense', { request: {

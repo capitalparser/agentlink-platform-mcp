@@ -15,7 +15,7 @@ import { registerSubsidyDomainTools, SUBSIDY_DOMAIN_TOOLS } from '../../dist/dom
 import { memoryDomainClient, genericContracts } from '../tax/fixtures/memory-domain-client.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.43cf0a8.json', import.meta.url), 'utf8')).tools;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.56284a3.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const SUBSIDY = [...SUBSIDY_DOMAIN_TOOLS];
 const CATALOG = ['status', 'search_sources', 'get_source', 'list_programs', 'list_review_queue', 'get_rule', 'search_rules',
@@ -95,7 +95,7 @@ const recorder = () => {
   return { calls, callTool: async (name, args) => { calls.push([name, args]); return {}; } };
 };
 
-test('C1: contracts match the recorded agentlink-domain-subsidy 43cf0a8 tools/list', () => {
+test('C1: contracts match the recorded agentlink-domain-subsidy 56284a3 tools/list', () => {
   assert.deepEqual(DOMAIN_CONTRACTS.map((c) => c.domainName), SUBSIDY);
   assert.deepEqual(RECORDED.map((tool) => tool.name).sort(), [...SUBSIDY].sort());
   for (const contract of DOMAIN_CONTRACTS) {

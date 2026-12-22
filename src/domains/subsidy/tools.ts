@@ -89,7 +89,7 @@ export interface RegisteredSubsidyTools {
 // Core 0.11.5 catalog list tools (subsidy 43cf0a8): an empty result list is not proof that nothing exists.
 const EMPTY_LIST = " An empty list means nothing matched in the bundled catalog, not that no such source or rule exists.";
 
-/** agentlink-domain-subsidy main 43cf0a8 (0.2.0, Core 0.11.5) stdio tools, all required (same tools/list schemas as b7624a3 apart from the schema titles of six list tools). */
+/** agentlink-domain-subsidy main 56284a3 (0.2.0, Core 0.11.6; same tools/list as 43cf0a8) stdio tools, all required (same tools/list schemas as b7624a3 apart from the schema titles of six list tools). */
 export const SUBSIDY_DOMAIN_TOOLS = [
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
   "get_source_evidence", "list_review_tasks", "query_edition_history", "get_workflow_guide", "check_workflow_readiness",

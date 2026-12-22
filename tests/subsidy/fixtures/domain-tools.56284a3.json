@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-subsidy 0.2.0 @ 43cf0a8 (tools/list, Core 0.11.5; same annotations as 55d0095, schemas differ only in the title of six list tools: *_toolArguments -> *_rowsArguments)",
+ "source": "agentlink-domain-subsidy 0.2.0 @ 56284a3 (tools/list, Core 0.11.6; same schemas and annotations as 43cf0a8)",
  "tools": [
   {
    "name": "status",

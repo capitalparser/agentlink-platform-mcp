@@ -37,10 +37,14 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   const search = await client.callTool({ name: 'pfv_search_sources', arguments: { query: '프로젝트금융투자회사' } });
   assert.equal(search.structuredContent.schema_version, 'pfv-source-search.v1');
   assert.ok(search.structuredContent.results.length > 0);
+  // funds-pfv 9c707db: a deal tool error names the field after the code; an unknown key is #key, never the key itself.
   const invalid = await client.callTool({ name: 'pfv_check_pf_deal_completeness', arguments: { deal: { unexpected: 1 } } });
   assert.equal(invalid.isError, true);
   assert.equal(invalid.structuredContent.error_code, 'PFV_DOMAIN_TOOL_ERROR');
   assert.equal(invalid.structuredContent.domain_error_code, 'pf_deal_invalid');
+  assert.ok(invalid.structuredContent.domain_error_locations.some((l) => l.path === '/deal/#key' && l.reason === 'extra_forbidden'),
+    JSON.stringify(invalid.structuredContent));
+  assert.ok(!JSON.stringify(invalid).includes('unexpected'));
   const missing = await client.callTool({ name: 'funds_get_source_evidence', arguments: { item_id: 'no.such.item' } });
   assert.equal(missing.structuredContent.domain_error_code, 'source_not_found');
 
@@ -121,15 +125,34 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   assert.equal(badPack.isError, true);
   assert.equal(badPack.structuredContent.domain_error_code, 'build_project_monitoring_pack_invalid');
 
-  // Deal tools hold deal and party IDs to the strict shape; the error is the fixed code only.
+  // Deal tools hold deal and party IDs to the strict shape. Since funds-pfv 9c707db the error carries the field and the
+  // reason after the fixed code (PR #20 section 1 table); the value and caller-chosen keys never come back.
   const deal = example('pf-deal.synthetic.json');
   const okDeal = await client.callTool({ name: 'pfv_check_pf_deal_completeness', arguments: { deal } });
   assert.equal(okDeal.structuredContent.result_state.contract, 'result-state.v1');
-  const namedDeal = await client.callTool({ name: 'pfv_check_pf_deal_completeness', arguments: { deal: { ...deal, deal_id: 'HANGANG-CNT' } } });
-  assert.equal(namedDeal.isError, true);
-  assert.deepEqual(Object.keys(namedDeal.structuredContent).sort(), ['domain_error_code', 'error_code', 'message', 'schema_version']);
-  assert.equal(namedDeal.structuredContent.domain_error_code, 'pf_deal_invalid');
-  assert.ok(!JSON.stringify(namedDeal).includes('HANGANG'));
+  const party0 = (patch) => ({ ...deal, parties: [{ ...deal.parties[0], ...patch }, ...deal.parties.slice(1)] });
+  const dealRows = [
+    ['name-shaped deal ID', 'check_pf_deal_completeness', { deal: { ...deal, deal_id: 'HANGANG-CNT' } }, 'pf_deal_invalid', [['/deal/deal_id', 'NAME_SHAPED_ID']], 'HANGANG'],
+    ['name-shaped party ID', 'check_pf_deal_completeness', { deal: party0({ party_id: 'GILDONG7' }) }, 'pf_deal_invalid', [['/deal/parties/0/party_id', 'NAME_SHAPED_ID']], 'GILDONG7'],
+    ['unknown field (caller key)', 'review_pf_structure', { deal: { ...deal, hong_gildong_memo: 'x' } }, 'pf_deal_invalid', [['/deal/#key', 'extra_forbidden']], 'hong_gildong'],
+    ['forbidden key (name)', 'check_pf_deal_completeness', { deal: party0({ name: '홍길동' }) }, 'pf_deal_invalid', [['/deal/parties/0/#key', 'FORBIDDEN_FIELD']], '홍길동'],
+    ['text amount', 'check_pf_deal_completeness', { deal: { ...deal, cost_budget: { ...deal.cost_budget, land_krw: '삼백억 원' } } }, 'pf_deal_invalid', [['/deal/cost_budget/land_krw', 'int_type']], '삼백억'],
+    ['duplicate ID', 'check_pf_deal_completeness', { deal: { ...deal, parties: [deal.parties[0], deal.parties[0], ...deal.parties.slice(1)] } }, 'pf_deal_invalid', [['/deal', 'value_error']], 'DEV-01'],
+    ['drawn above commitment', 'check_pf_deal_completeness', { deal: { ...deal, tranches: [{ ...deal.tranches[0], drawn_krw: deal.tranches[0].commitment_krw + 1 }, ...deal.tranches.slice(1)] } }, 'pf_deal_invalid', [['/deal/tranches/0', 'value_error']], '55000000001'],
+    ['two cash_flows errors', 'compute_pf_deal_metrics', { deal, cash_flows: { period_unit: 'week', amounts_krw: [] } }, 'pf_deal_metrics_invalid',
+      [['/cash_flows/period_unit', 'literal_error'], ['/cash_flows/amounts_krw', 'too_short']], 'week'],
+  ];
+  // funds-pfv 9c707db also takes an issued pseudonymous reference (py-/ee- + 16 lowercase hex holding a digit) as a party ID.
+  const issuedRef = await client.callTool({ name: 'pfv_check_pf_deal_completeness', arguments: { deal: party0({ party_id: 'py-3f9a1b2c4d5e6f70' }) } });
+  assert.notEqual(issuedRef.isError, true, JSON.stringify(issuedRef.structuredContent));
+  for (const [label, tool, args, code, locations, leak] of dealRows) {
+    const result = await client.callTool({ name: `pfv_${tool}`, arguments: args });
+    assert.equal(result.isError, true, label);
+    assert.equal(result.structuredContent.error_code, 'PFV_DOMAIN_TOOL_ERROR', label);
+    assert.equal(result.structuredContent.domain_error_code, code, `${label}: ${JSON.stringify(result.structuredContent)}`);
+    assert.deepEqual(result.structuredContent.domain_error_locations, locations.map(([path, reason]) => ({ path, reason })), label);
+    assert.ok(!JSON.stringify(result).includes(leak), `${label}: ${leak} must not come back`);
+  }
 
   // A tranche amount left out is a blank input, not zero: the waterfall is not ok until every due is written (0 when not due).
   const waterfall = (tranches) => client.callTool({ name: 'pfv_build_repayment_waterfall', arguments: { request: {

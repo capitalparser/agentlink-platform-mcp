@@ -13,12 +13,12 @@ const PY = process.env.AGENTLINK_LABOR_HR_E2E_PYTHON;
 // agentlink-domain-labor-hr, or point it at services/labor-hr-mcp/src (optionally followed by Core's
 // packages/agentlink-processing/src) to run from a source checkout.
 const SRC = process.env.AGENTLINK_LABOR_HR_E2E_PYTHONPATH || undefined;
-// Optional Pythons that run the same labor-hr code without Core, or with a Core version older than 0.11.5 (e.g. 0.11.4).
+// Optional Pythons that run the same labor-hr code without Core, or with a Core version older than 0.11.6 (e.g. 0.11.5).
 const NO_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON;
 const MISMATCH_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON;
 const srcInvalid = SRC !== undefined && !SRC.split(delimiter).some((entry) => existsSync(join(entry, 'agentlink_labor_hr')));
 const skip = !PY || !existsSync(PY) || srcInvalid
-  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr (main 98b842e or later) and agentlink-processing 0.11.5 (Core ab9e2ec) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
+  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr (main ceaf370 or later) and agentlink-processing 0.11.6 (Core eba66fb) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
 const skipFor = (python, name) => !python || !existsSync(python) || srcInvalid ? `Set ${name} to run this check.` : false;
 
 // Synthetic pseudonymous input only.
@@ -63,7 +63,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   const { client, status } = await connect(t, PY);
   assert.equal(status.labor_hr.verified_tool_count, 12);
   const health = await client.callTool({ name: 'labor_health', arguments: {} });
-  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.11.5');
+  assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.11.6');
   const names = (await client.listTools()).tools.map((tool) => tool.name);
   assert.equal(names.some((name) => /payroll_facts$/.test(name) && name !== 'labor_check_payroll_facts'), false);
 
@@ -186,6 +186,26 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   assert.equal(statements.structuredContent.deductions_computed, false);
   assert.equal(statements.structuredContent.statements[0].gross_pay_krw, '3500000');
   assert.equal(statements.structuredContent.statements[0].net_pay_candidate_krw, '3406500');
+  // A free-text calculation_method line with a dotted date, a quantity and an amount without commas reads as an
+  // identifier and is invalid without the value; the same line with a hyphen date or a comma amount passes.
+  const payWithMethod = (method) => client.callTool({ name: 'labor_draft_pay_statements', arguments: { payment_facts: PAYMENT_FACTS, statements: [{
+    payee_ref: 'py-0000000000000001', attributable_month: '2026-12',
+    components: [{ component_kind: 'base', amount_krw: '3000000' }, { component_kind: 'fixed_allowance', label: '식대', amount_krw: '200000' },
+      { component_kind: 'overtime', amount_krw: '300000', hours: '10', calculation_method: method }],
+    deductions: [{ deduction_kind: 'income_tax', amount_krw: '85000' }, { deduction_kind: 'local_income_tax', amount_krw: '8500' }],
+  }] } });
+  const dotted = await payWithMethod('2026.12.22 12 1200000');
+  assert.equal(dotted.structuredContent.status, 'invalid', JSON.stringify(dotted.structuredContent).slice(0, 500));
+  assert.match(JSON.stringify(dotted.structuredContent), /IDENTIFIER_IN_FREE_TEXT/);
+  assert.ok(!JSON.stringify(dotted).includes('1200000'));
+  for (const method of ['2026-12-22 12 1200000', '2026.12.22 12 1,200,000']) {
+    const passed = await payWithMethod(method);
+    assert.equal(passed.structuredContent.status, 'ok', `${method}: ${JSON.stringify(passed.structuredContent).slice(0, 300)}`);
+  }
+  // labor-hr ceaf370 (Core 0.11.6): exactly 13 joined digits in a reference are refused even when the date is not real.
+  const thirteen = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: { ...CHECKLIST_REQUEST, employee_ref: 'ee-a9013321234567bc' } } });
+  assert.equal(thirteen.structuredContent.status, 'invalid');
+  assert.ok(!JSON.stringify(thirteen).includes('9013321234567'));
   const badPay = await client.callTool({ name: 'labor_draft_pay_statements', arguments: {
     payment_facts: { ...PAYMENT_FACTS, lines: [{ ...PAYMENT_FACTS.lines[0], gross_pay_krw: 'PAY_SENTINEL_9876543' }] } } });
   assert.equal(badPay.structuredContent.status, 'invalid');
@@ -210,7 +230,7 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
 
 const CORE_STOPS = [
   { name: 'without Core', python: NO_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON', registry: 'unavailable_core_package_missing', reason: 'core_package_missing', coreCode: 'CORE_PACKAGE_UNAVAILABLE' },
-  { name: 'with a Core older than 0.11.5', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch', coreCode: 'CORE_VERSION_MISMATCH' },
+  { name: 'with a Core older than 0.11.6', python: MISMATCH_CORE_PY, env: 'AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON', registry: 'unavailable_core_version_mismatch', reason: 'core_version_mismatch', coreCode: 'CORE_VERSION_MISMATCH' },
 ];
 
 for (const stop of CORE_STOPS) {
@@ -237,7 +257,7 @@ for (const stop of CORE_STOPS) {
     assert.equal(severance.structuredContent.legal_figure_stop.stop_reason, stop.reason);
     assert.equal(severance.structuredContent.legal_figure_stop.decision_use_allowed, false);
     assert.equal(severance.structuredContent.severance, undefined, 'no value substitutes for an unusable registry');
-    // Other check tools stop on Core itself (result-state and workpaper helpers need Core 0.11.5).
+    // Other check tools stop on Core itself (result-state and workpaper helpers need Core 0.11.6).
     for (const [name, args] of [
       ['labor_check_payroll_facts', { document: PAYMENT_FACTS }],
       ['labor_draft_pay_statements', { payment_facts: PAYMENT_FACTS }],

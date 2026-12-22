@@ -119,17 +119,17 @@ claude mcp add agentlink-korea \
 | 인사노무 | `AGENTLINK_LABOR_HR_MCP_*` | [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV·펀드 | `AGENTLINK_PFV_MCP_*`, `AGENTLINK_FUNDS_MCP_*` | [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md) |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-22). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.5([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `ab9e2ec`)를 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-22). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.6([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `eba66fb`)을 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
 | 도메인 | 검증한 도메인 커밋 |
 |---|---|
-| 세무 | `agentlink-domain-tax` `db38794` |
-| 보조금 | `agentlink-domain-subsidy` `43cf0a8` |
-| 국가연구개발 | `agentlink-domain-rnd` `3b8ea06` |
-| 인사노무 | `agentlink-domain-labor-hr` `98b842e` |
-| PFV·펀드 | `agentlink-domain-funds-pfv` `1eff285` |
+| 세무 | `agentlink-domain-tax` `2b6faab` |
+| 보조금 | `agentlink-domain-subsidy` `56284a3` |
+| 국가연구개발 | `agentlink-domain-rnd` `6106e77` |
+| 인사노무 | `agentlink-domain-labor-hr` `ceaf370` |
+| PFV·펀드 | `agentlink-domain-funds-pfv` `9c707db` |
 
-공시 도메인(`agentlink-domain-disclosure`, `e94e619`)은 아직 이 서버에 연결하지 않으므로 Core 0.11.5 적용의 영향이 없습니다.
+공시 도메인(`agentlink-domain-disclosure`, `7b7e670`)은 아직 이 서버에 연결하지 않으므로 Core 0.11.6 적용의 영향이 없습니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
 
 공통 흐름은 같습니다.
 
@@ -143,13 +143,13 @@ claude mcp add agentlink-korea \
 
 - **판단하지 않고 후보만 냅니다.** 결과는 사람이 검토할 초안입니다. 세무 적용 여부, PFV 해당 여부, 딜 적정성 같은 결론을 내지 않습니다. 인사노무·PFV·펀드 결과와 일부 세무 결과에는 `decision_use_allowed=false`가 붙습니다. 신고서를 제출하거나 홈택스를 조작하지 않습니다.
 - **법정 숫자는 사람이 확인합니다.** 인사노무 결과의 법정 숫자는 사람이 확인하기 전까지 `legal_figures_status=pending_human_check`로 표시됩니다. 세무 기한도 후보로만 나옵니다.
-- **개인정보와 급여 값을 남기지 않습니다.** 연결 서버는 도구 입력을 로그에 남기거나 저장하지 않습니다(인사노무는 출력도 남기지 않습니다). 인사노무 도메인은 급여대장 원본을 읽는 도구를 연결하지 않으며, 입력에는 성명·주민등록번호 대신 가명 `payee_ref`만 넣습니다. 국가연구개발 인건비 점검(`rnd_review_researcher_payroll`)과 연구비 집행 점검도 가명 ID(`researcher_ref`, `counterparty_ref`)와 숫자만 받습니다. 도메인은 주민등록번호·계좌·전화번호처럼 번호 모양인 값과 `name` 같은 이름 필드를 값을 되풀이하지 않고 거부합니다. 이 서버는 고정된 오류 문구와 거부 종류(`domain_error_code`), 그리고 거부된 칸의 위치(`domain_error_locations`, 예: `/researchers/0/researcher_ref`)만 돌려주고 값은 돌려주지 않습니다. 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치는 버리고 코드만 남깁니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요. 사람·거래처 ID 칸에 넣은 이름(예: `HONG-GILDONG`, `GILDONG7`)이나 회사 약칭(예: `SAMSUNG-01`)도 `NAME_SHAPED_ID`로 거부하고, 가명 참조 안에 주민등록번호·전화번호 숫자를 숨긴 값도 거부합니다([입력 규칙: 사람·거래처 ID](#입력-규칙-사람거래처-id)). 다만 모양만 보는 검사라 `KIM01`처럼 성에 번호만 붙인 값은 통과합니다. ID에는 `R-001`처럼 기관 안에서만 뜻이 통하는 코드를 쓰고, ID와 실제 사람의 대조는 기관 안에서 하며 대화에 옮기지 마세요. 다만 임금명세서 초안처럼 결과 자체에 입력 금액이 들어가는 경우가 있으므로, 결과를 어디에 남길지는 쓰는 쪽이 정합니다.
+- **개인정보와 급여 값을 남기지 않습니다.** 연결 서버는 도구 입력을 로그에 남기거나 저장하지 않습니다(인사노무는 출력도 남기지 않습니다). 인사노무 도메인은 급여대장 원본을 읽는 도구를 연결하지 않으며, 입력에는 성명·주민등록번호 대신 가명 `payee_ref`만 넣습니다. 국가연구개발 인건비 점검(`rnd_review_researcher_payroll`)·연구비 집행 점검·정산 검토·장비 사전점검도 가명 ID(`researcher_ref`, `counterparty_ref`)·문서번호와 숫자만 받습니다. 도메인은 주민등록번호·계좌·전화번호처럼 번호 모양인 값과 `name` 같은 이름 필드를 값을 되풀이하지 않고 거부합니다. 이 서버는 고정된 오류 문구와 거부 종류(`domain_error_code`), 그리고 거부된 칸의 위치(`domain_error_locations`, 예: `/researchers/0/researcher_ref`)만 돌려주고 값은 돌려주지 않습니다. 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치는 버리고 코드만 남깁니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요. 사람·거래처 ID 칸에 넣은 이름(예: `HONG-GILDONG`, `GILDONG7`)이나 회사 약칭(예: `SAMSUNG-01`)도 `NAME_SHAPED_ID`로 거부하고, 가명 참조 안에 주민등록번호·전화번호 숫자를 숨긴 값도 거부합니다([입력 규칙: 사람·거래처 ID](#입력-규칙-사람거래처-id)). 다만 모양만 보는 검사라 `KIM01`처럼 성에 번호만 붙인 값은 통과합니다. ID에는 `R-001`처럼 기관 안에서만 뜻이 통하는 코드를 쓰고, ID와 실제 사람의 대조는 기관 안에서 하며 대화에 옮기지 마세요. 다만 임금명세서 초안처럼 결과 자체에 입력 금액이 들어가는 경우가 있으므로, 결과를 어디에 남길지는 쓰는 쪽이 정합니다.
 - **합성 데이터로 시험합니다.** README 예시와 이 저장소에 넣는 시험 자료는 합성 데이터만 씁니다. 처음 써 볼 때도 실제 고객·직원 자료 대신 합성 값을 쓰세요.
-- **오류 메시지에 내부 정보를 싣지 않습니다.** 도메인이 실패하면 파일 경로, stderr, 예외 원문 대신 고정된 오류 코드만 돌려줍니다. 예외는 입력 안에서 거부된 칸의 위치(`domain_error_locations`)로, 필드 이름과 배열 번호만 담고 넣은 값은 담지 않습니다.
+- **오류 메시지에 내부 정보를 싣지 않습니다.** 도메인이 실패하면 파일 경로, stderr, 예외 원문 대신 고정된 오류 코드만 돌려줍니다. 예외는 입력 안에서 거부된 칸의 위치(`domain_error_locations`)로, 필드 이름·배열 번호·`#key`(직접 정한 키를 가린 자리)와 거부 사유만 담고 넣은 값은 담지 않습니다.
 
 ## 입력 규칙: 사람·거래처 ID
 
-사람(연구원, 직원, 급여 받는 사람)과 거래처를 가리키는 칸에는 이름이나 실제 번호 대신 **기관 안에서만 뜻이 통하는 코드**를 넣습니다. 도메인은 이 규칙을 어긴 값을 거부하고, 이 서버는 어느 칸이 문제인지만 알려 줍니다. 넣은 값은 오류에 다시 나오지 않습니다. 2026년 12월 모든 도메인이 Core 0.11.5로 올라가면서 규칙이 바뀌었습니다. 예전에 되던 ID가 갑자기 거부되면 여기부터 보세요.
+사람(연구원, 직원, 급여 받는 사람)과 거래처를 가리키는 칸에는 이름이나 실제 번호 대신 **기관 안에서만 뜻이 통하는 코드**를 넣습니다. 도메인은 이 규칙을 어긴 값을 거부하고, 이 서버는 어느 칸이 문제인지만 알려 줍니다. 넣은 값은 오류에 다시 나오지 않습니다. 2026년 12월 모든 도메인이 Core 0.11.5로 올라가면서 규칙이 바뀌었고, 0.11.6에서 몇 가지가 더해졌습니다. 예전에 되던 ID가 갑자기 거부되면 여기부터 보세요.
 
 **한눈에 보기**
 
@@ -165,13 +165,38 @@ claude mcp add agentlink-korea \
 
 **1. 이름·회사 약칭은 ID가 아닙니다.** 국가연구개발 `researcher_ref`·`counterparty_ref`, 보조금 지출 사전 점검 `case.counterparty_ref`, PFV 거래처·딜·당사자 ID, 세무 `payee_id`·`recipient_id`는 이름으로 읽히는 값을 `NAME_SHAPED_ID`로 거부합니다. 0.11.5부터는 `GILDONG7`처럼 이름 뒤에 숫자를 붙인 값도 거부하고, 회사 이름·약칭도 로마자로 적은 한국어 음절처럼 읽히면(`SAMSUNG-01`, `HANA-BANK`, `LOTTE-01`) 거부합니다. 회사 이름을 모두 알아보는 것은 아니라서 `HYUNDAI-01`, `KAKAO-01`, `SK-01`처럼 통과하는 회사 이름도 있습니다. 통과 여부와 관계없이 회사 이름은 ID에 쓰지 마세요. 반대로 `researcher-001`, `ext-expert-3`, `LG-ELEC-01`, `recipient-1`처럼 낱말 접두어에 번호를 붙인 코드는 국가연구개발·보조금·세무에서 이제 받습니다(0.11.4에서는 거부). PFV는 자기 형식(영문 1~8자 + 번호, 예: `DEV-01`, `BANK-01`)을 그대로 써서 `KB-PF-2026-001`, `P-BANK1`은 계속 거부합니다. 거래처는 `V-017`, `CP-0001`처럼 거래처 대장 번호로 넣으세요.
 
-**2. 가명 참조 안에 전화번호·주민등록번호 숫자가 들어가면 거부합니다.** 인사노무 `payee_ref`·`employee_ref`(`py-`/`ee-` + 16진 16자)와 세무 급여 참조(`py-` + 16진)는 형식이 맞아도 16진 안의 숫자가 주민등록번호·외국인등록번호나 휴대전화·유선전화(02, 031 등)·070 번호로 읽히면 거부합니다. 예를 들어 `ee-1111111111111111`은 `111111-1111111`로 읽혀 거부됩니다. 시험용 값을 만들 때는 `ee-1a1a1a1a1a1a1a1a`처럼 숫자와 글자를 섞으세요. 급여대장에서 자동으로 만든 참조는 이런 모양을 피해 만들어지므로, 같은 사람의 참조가 예전 결과와 다를 수 있습니다(약 0.3%).
+**2. 가명 참조 안에 전화번호·주민등록번호 숫자가 들어가면 거부합니다.** 인사노무 `payee_ref`·`employee_ref`(`py-`/`ee-` + 16진 16자)와 세무 급여 참조(`py-` + 16진)는 형식이 맞아도 16진 안의 숫자가 주민등록번호·외국인등록번호나 휴대전화·유선전화(02, 031 등)·070 번호로 읽히면 거부합니다. 예를 들어 `ee-1111111111111111`은 `111111-1111111`로 읽혀 거부됩니다. 0.11.6부터는 날짜가 맞지 않아도 숫자 13자리가 이어지면(`ee-a9013321234567bc`) 거부합니다. 시험용 값을 만들 때는 `ee-1a1a1a1a1a1a1a1a`처럼 숫자와 글자를 섞으세요. 급여대장에서 자동으로 만든 참조는 이런 모양을 피해 만들어지므로, 같은 사람의 참조가 예전 결과와 다를 수 있습니다(약 0.3%).
 
 **3. 모양만 보는 검사입니다.** `KIM01`, `hkd01`처럼 성이나 이니셜에 번호만 붙인 값과, 한국어 음절로 읽히지 않는 회사 이름(`HYUNDAI-01`, `KAKAO-01`, `NAVER-01`, `LG-ELEC-01`)은 통과합니다. 계좌번호처럼 정해진 모양이 없는 긴 숫자를 품은 `py-` 참조도 아직 통과합니다. 통과했다고 개인정보가 없다는 뜻은 아니니 이름과 실제 번호는 넣지 마세요.
 
-거부되면 결과 대신 오류가 나옵니다. Core 불투명 ID 경계에서 거부된 경우(국가연구개발, 보조금, PFV 인출 점검·월간 모니터링, 펀드, 인사노무)에는 어느 칸이 문제인지 `domain_error_locations`(예: `{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}`)로 알려 줍니다. 인사노무의 `payee_ref`·`employee_ref` 거부는 오류가 아니라 `status: invalid` 결과로 칸 경로만 알려 줍니다. 세무는 `invalid_input`을 돌려주고, 작업 계획(`tax_plan_work`)에는 칸 위치와 거부 종류 코드(예: `NAME_SHAPED_ID`, `PAYROLL_REF_EMBEDDED_RESIDENT_REGISTRATION_NUMBER`)도 붙습니다. PFV 딜 도구는 `pf_deal_invalid` 같은 고정 코드만 돌려줍니다. 어느 경우에도 넣은 값은 돌아오지 않습니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요.
+거부되면 결과 대신 오류가 나옵니다. Core 불투명 ID 경계에서 거부된 경우(국가연구개발, 보조금, PFV 인출 점검·월간 모니터링, 펀드, 인사노무)에는 어느 칸이 문제인지 `domain_error_locations`(예: `{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}`)로 알려 줍니다. 인사노무의 `payee_ref`·`employee_ref` 거부는 오류가 아니라 `status: invalid` 결과로 칸 경로만 알려 줍니다. 세무는 `invalid_input`을 돌려주고, 작업 계획(`tax_plan_work`)에는 칸 위치와 거부 종류 코드(예: `NAME_SHAPED_ID`, `PAYROLL_REF_EMBEDDED_RESIDENT_REGISTRATION_NUMBER`)도 붙습니다. PFV 딜 도구는 `pf_deal_invalid` 같은 고정 코드와, funds-pfv `9c707db`부터는 위치(예: `{"path": "/deal/parties/0/party_id", "reason": "NAME_SHAPED_ID"}`)를 돌려줍니다. 어느 경우에도 넣은 값은 돌아오지 않습니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요.
 
 칸별 자세한 규칙은 각 도메인 문서를 보세요: [국가연구개발](docs/RND_DOMAIN_BRIDGE.md), [보조금](docs/SUBSIDY_DOMAIN_BRIDGE.md), [인사노무](docs/LABOR_HR_DOMAIN_BRIDGE.md), [PFV·펀드](docs/FUNDS_PFV_DOMAIN_BRIDGE.md), [세무](docs/TAX_DOMAIN_BRIDGE.md).
+
+## 바뀐 입력 형식 (Core 0.11.6)
+
+2026년 12월 도메인들이 Core 0.11.6으로 올라가면서 바뀐 점입니다. 세무·보조금은 도구 입출력이 그대로입니다.
+
+**1. 국가연구개발 정산 문서번호는 영문자로 시작하고 숫자를 짧게 끊습니다.**
+
+정산 검토(`rnd_review_settlement_finances`)와 장비 사전점검(`rnd_precheck_equipment_purchase`)도 이제 개인정보 검사를 거칩니다. 정산의 `expense_id`·`terms_id`·`evidence_id` 같은 ID는 영문자로 시작해야 하고, 이어진 숫자가 모두 합쳐 9자리 이상이면 거부됩니다(`YYYYMMDD` 날짜 한 덩어리는 예외).
+
+| 거부 | 이렇게 바꾸면 통과 |
+|---|---|
+| `2026-0001` | `EXP-2026-0001` |
+| `DOC-2026-03-15-0007` | `DOC-20260315-0007` |
+
+**2. 인사노무 계산 방법 칸에는 하이픈 날짜나 쉼표 금액을 씁니다.**
+
+근로계약서의 `calculation_method`·`other_terms`와 임금명세서의 `calculation_method` 칸에 `2026.12.22 12 1200000`처럼 점 날짜·수량·쉼표 없는 금액을 이어 쓰면 번호로 보고 `invalid`가 됩니다. `2026-12-22 12 1200000`이나 `2026.12.22 12 1,200,000`은 통과합니다.
+
+**3. 예전에 만들어 둔 인사노무 급여 사실 문서는 드물게 다시 추출해야 합니다.**
+
+Core 0.11.5 때 만들어 보관한 급여 사실 문서를 다시 넣으면 아주 드물게(행의 약 0.16%) `PAYROLL_FACTS_INVALID`로 거부됩니다. 같은 급여대장에서 문서를 다시 추출하면 됩니다.
+
+**4. PFV 딜 도구 오류가 어느 칸이 틀렸는지 알려 줍니다.**
+
+`pfv_check_pf_deal_completeness` 등 딜 도구는 오류 코드(`pf_deal_invalid`)와 함께 `domain_error_locations`(예: `/deal/cost_budget/land_krw`, `int_type`)를 돌려줍니다. 넣은 값과 직접 정한 키는 돌아오지 않습니다. 이것은 오류이지 점검 결과가 아닙니다. 자세한 표는 [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md)에 있습니다.
 
 ## 바뀐 입력 형식 (Core 0.11.4)
 
@@ -197,7 +222,7 @@ claude mcp add agentlink-korea \
 세무 도메인 패키지를 찾지 못했다는 뜻입니다. 도메인을 설치하지 않았다면 정상이며 다른 기능에는 영향이 없습니다. 설치했다면 `AGENTLINK_TAX_MCP_COMMAND`가 패키지를 설치한 가상환경의 Python을 가리키는지 확인하고 서버를 다시 시작하세요. 경로를 고친 뒤 잠깐의 시작 문제였다면 `agentlink_bridge_status`를 `{"refresh": true}`로 호출해 다시 연결할 수 있습니다. `agentlink-tax-doctor`(저장소에서 빌드했다면 `node dist/tax-doctor.js`)로 연결과 필수 도구를 한 번에 점검할 수도 있습니다. 이 점검은 외부 제공처를 호출하지 않습니다.
 
 **`labor_health`에서 `legal_figures_registry`가 `unavailable_...`로 나옵니다.**
-인사노무 도메인이 쓰는 공용 처리 패키지(Core `agentlink-processing` 0.11.5)가 설치되지 않았거나 버전이 다릅니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 상태 확인·업무 안내 같은 기본 도구는 그대로 동작합니다. 0.11.4 같은 옛 Core가 깔려 있으면(`unavailable_core_version_mismatch`) Core를 0.11.5로 바꾸면 됩니다. 멈춘 점검의 오류 코드는 법정 숫자를 찾는 도구면 `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, 그 밖에는 `CORE_VERSION_MISMATCH`입니다. 설치 방법은 [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md)의 표를 보세요.
+인사노무 도메인이 쓰는 공용 처리 패키지(Core `agentlink-processing` 0.11.6)가 설치되지 않았거나 버전이 다릅니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 상태 확인·업무 안내 같은 기본 도구는 그대로 동작합니다. 0.11.5 같은 옛 Core가 깔려 있으면(`unavailable_core_version_mismatch`) Core를 0.11.6으로 바꾸면 됩니다. 멈춘 점검의 오류 코드는 법정 숫자를 찾는 도구면 `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, 그 밖에는 `CORE_VERSION_MISMATCH`입니다. 설치 방법은 [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md)의 표를 보세요.
 
 **결과에 `ok`가 아닌 상태(`needs_information`, `stopped`, `invalid`, `not_found` 등)가 나옵니다.**
 오류가 아니라, 받은 자료로는 점검을 끝내지 못했다는 정직한 표시입니다. 이 서버는 도메인 결과를 바꾸지 않고 그대로 전달합니다.

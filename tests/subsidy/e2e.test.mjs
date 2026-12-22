@@ -10,7 +10,7 @@ import { SubsidyDomainClient } from '../../dist/domains/subsidy/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
 
-// Python with agentlink-domain-subsidy[mcp] (main 43cf0a8 or later) and Core agentlink-processing 0.11.5 installed.
+// Python with agentlink-domain-subsidy[mcp] (main 56284a3 or later) and Core agentlink-processing 0.11.6 installed.
 const PY = process.env.AGENTLINK_SUBSIDY_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_SUBSIDY_E2E_PYTHON to a Python with agentlink-domain-subsidy[mcp] installed.' : false;
 

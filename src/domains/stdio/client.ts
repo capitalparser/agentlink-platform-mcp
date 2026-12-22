@@ -29,7 +29,7 @@ export interface StdioBridgeError<P extends string> {
   message: string;
   /** Fixed domain error token (for example "pf_deal_invalid"), only when it is on the bridge allowlist. */
   domain_error_code?: string;
-  /** Value-free locations of a Core opaque-input rejection, e.g. /case/counterparty_ref NAME_SHAPED_ID. */
+  /** Value-free locations after the code (Core opaque-input rejections, funds-pfv deal tools), e.g. /case/counterparty_ref NAME_SHAPED_ID. */
   domain_error_locations?: DomainErrorLocation[];
 }
 
@@ -173,11 +173,12 @@ function mappedSuffix(error: unknown, connecting: boolean): BridgeErrorSuffix {
 export const OPAQUE_INPUT_BOUNDARY_VIOLATION = "OPAQUE_INPUT_BOUNDARY_VIOLATION";
 
 /**
- * Extract a fixed domain error token from a FastMCP error result. Only the exact form
- * "Error executing tool <name>: <token>" with an allowlisted token is accepted; anything else
- * (tracebacks, paths, user input) is dropped. A Core opaque-input rejection
- * ("OPAQUE_INPUT_BOUNDARY_VIOLATION: <path> <code>, ...") is reduced to the bare code: the
- * paths are caller-chosen keys and are never passed on.
+ * Extract a fixed domain error token from a FastMCP error result. Only the form
+ * "Error executing tool <name>: <token>" with an allowlisted token is accepted, either alone or
+ * followed by ": <locations>" (Core opaque-input rejections, and funds-pfv 9c707db deal tools such
+ * as "pf_deal_invalid: /deal/parties/0/party_id NAME_SHAPED_ID"). Anything else (tracebacks,
+ * paths, user input) is dropped. Only the code is returned here; domainErrorDetail decides which
+ * locations, if any, are safe to pass on.
  */
 export function domainErrorToken(allowed: ReadonlySet<string>, name: string, result: Record<string, unknown>): string | undefined {
   if (!Array.isArray(result.content) || result.content.length !== 1) return undefined;
@@ -187,7 +188,11 @@ export function domainErrorToken(allowed: ReadonlySet<string>, name: string, res
   if (!item.text.startsWith(prefix)) return undefined;
   const token = item.text.slice(prefix.length);
   if (token.startsWith(`${OPAQUE_INPUT_BOUNDARY_VIOLATION}:`)) return OPAQUE_INPUT_BOUNDARY_VIOLATION;
-  return allowed.has(token) ? token : undefined;
+  if (allowed.has(token)) return token;
+  const colon = token.indexOf(": ");
+  if (colon <= 0) return undefined;
+  const code = token.slice(0, colon);
+  return allowed.has(code) ? code : undefined;
 }
 
 export class StdioDomainClient<P extends string> implements StdioDomainClientLike<P> {

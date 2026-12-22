@@ -27,9 +27,14 @@ const NOTICE =
   " Send pseudonymous payee_ref values only, never names or resident registration numbers." +
   " payee_ref and employee_ref are py- or ee- plus 16 hex characters; since labor-hr 98b842e a reference whose digits" +
   " hold a resident-registration or phone number (ee-1111111111111111 reads as 111111-1111111) is invalid, with the" +
-  " field path only and never the value." +
+  " field path only and never the value; since labor-hr ceaf370 (Core 0.11.6) exactly 13 joined digits are refused too." +
+  " A payroll facts document saved under Core 0.11.5 can rarely (about 0.16% of lines) fail as PAYROLL_FACTS_INVALID:" +
+  " extract it again from the same ledger." +
+  " Free-text calculation_method and other_terms refuse a line with a dotted date, a quantity and an amount without commas" +
+  " (2026.12.22 12 1200000) as IDENTIFIER_IN_FREE_TEXT; write 2026-12-22 or 1,200,000 instead." +
   " (결과는 사람 검토용 workpaper 초안이며 decision_use_allowed=false입니다. 성명·주민등록번호 대신 가명 payee_ref만 보내세요." +
-  " 참조 안의 숫자가 주민등록번호·휴대전화·유선전화 번호로 읽히면 invalid입니다.)";
+  " 참조 안의 숫자가 주민등록번호·휴대전화·유선전화 번호로 읽히면 invalid입니다. 계산 방법 칸에 점 날짜·수량·쉼표 없는 금액을 이어 쓰면 거부되니" +
+  " 하이픈 날짜나 쉼표 금액으로 쓰세요.)";
 
 const records = (min: number, max: number, description: string) =>
   z.array(z.record(z.string(), z.unknown())).min(min).max(max).describe(description);

@@ -44,7 +44,7 @@
 
 ### 급여 개인정보
 
-`rnd_review_researcher_payroll`과 `rnd_precheck_rnd_expense`는 사람과 거래처를 가명 ID(`researcher_ref`, `counterparty_ref`, `case_ref`)와 숫자로만 받습니다. 도메인은 Core 불투명 ID 경계(`opaque-input-boundary.v1`)로 이름 필드, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값을 거부하며, 거부할 때 값을 되풀이하지 않습니다. 이 서버는 그 거부를 고정 문구의 `RND_DOMAIN_TOOL_ERROR`로 바꾸므로, 도메인이 오류 문구에 무엇을 적든 대화(LLM 문맥)로 돌아가지 않습니다. 거부 종류는 `domain_error_code`로 붙습니다. 개인정보 모양 입력이면 `OPAQUE_INPUT_BOUNDARY_VIOLATION`, 형식 오류면 `rnd_expense_precheck_invalid`·`rnd_researcher_payroll_invalid`·`rnd_settlement_review_invalid`·`rnd_equipment_precheck_invalid`·`rnd_workflow_guide_invalid`입니다. 그 밖의 오류 문구는 버립니다.
+네 계산 도구(`rnd_review_researcher_payroll`, `rnd_precheck_rnd_expense`, `rnd_review_settlement_finances`, `rnd_precheck_equipment_purchase`)는 모두 사람과 거래처를 가명 ID(`researcher_ref`, `counterparty_ref`, `case_ref`)·문서번호와 숫자로만 받습니다. 정산 검토와 장비 사전점검은 domain-rnd `6106e77`(Core 0.11.6)부터 이 경계를 거칩니다. 도메인은 Core 불투명 ID 경계(`opaque-input-boundary.v1`)로 이름 필드, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값(공백으로 나눈 `010 1234 5678`, `900101 1234567` 포함)을 거부하며, 거부할 때 값을 되풀이하지 않습니다. 이 서버는 그 거부를 고정 문구의 `RND_DOMAIN_TOOL_ERROR`로 바꾸므로, 도메인이 오류 문구에 무엇을 적든 대화(LLM 문맥)로 돌아가지 않습니다. 거부 종류는 `domain_error_code`로 붙습니다. 개인정보 모양 입력이면 `OPAQUE_INPUT_BOUNDARY_VIOLATION`, 형식 오류면 `rnd_expense_precheck_invalid`·`rnd_researcher_payroll_invalid`·`rnd_settlement_review_invalid`·`rnd_equipment_precheck_invalid`·`rnd_workflow_guide_invalid`입니다. 그 밖의 오류 문구는 버립니다.
 
 `OPAQUE_INPUT_BOUNDARY_VIOLATION`에는 어느 칸이 왜 거부됐는지가 `domain_error_locations`로 붙습니다(예: `[{ "path": "/researchers/0/researcher_ref", "reason": "NAME_SHAPED_ID" }]`). 경로의 모든 마디가 영문 소문자 필드 이름이나 배열 번호일 때만 붙이고, 호출한 쪽이 정한 키(예: `HONG-GILDONG`, `홍길동`)가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요.
 
@@ -66,7 +66,7 @@ domain-rnd `f4e3542`(Core 0.11.4)부터 `researcher_ref`와 `counterparty_ref`�
 
 연결 시 `tools/list`로 위 13개 필수 도메인 도구가 모두 있고 입력 스키마가 호환되는지 확인합니다. 네 계산 도구는 annotation(`readOnlyHint:true`, `destructiveHint:false`, `idempotentHint:true`, `openWorldHint:false`)도 일치해야 합니다. 하나라도 빠지거나 맞지 않으면 `RND_DOMAIN_TOOL_MISSING` 또는 `RND_DOMAIN_SCHEMA_MISMATCH`로 표시하고 모든 `rnd_` 도구를 비활성으로 둡니다. 따라서 자식은 정산 검토·장비 사전점검·연구비 집행 사전점검·인건비 점검 도구가 모두 있는 `agentlink-domain-rnd`(main `bd75ea8` 이상)여야 합니다. 계산 도구가 두 개뿐인 이전 버전은 연결되지 않습니다.
 
-`rnd_get_workflow_guide`는 선택 도구입니다. 자식 `tools/list`에 같은 이름으로 있고 입력 스키마가 호환되며 annotation이 위 읽기 전용 값과 같을 때만 보입니다. 없으면 이 도구만 숨기고 나머지 13개는 그대로 씁니다. 이 도구는 domain-rnd main `f4e3542`부터 있습니다. 지금 검증한 기준은 domain-rnd main `3b8ea06`(Core `agentlink-processing` 0.11.5, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `ab9e2ec`)이고, 이때 14개 도구가 모두 보입니다. `3b8ea06`의 `tools/list` 입력 스키마와 annotation은 브리지 계약과 맞습니다(실제 자식으로 확인).
+`rnd_get_workflow_guide`는 선택 도구입니다. 자식 `tools/list`에 같은 이름으로 있고 입력 스키마가 호환되며 annotation이 위 읽기 전용 값과 같을 때만 보입니다. 없으면 이 도구만 숨기고 나머지 13개는 그대로 씁니다. 이 도구는 domain-rnd main `f4e3542`부터 있습니다. 지금 검증한 기준은 domain-rnd main `6106e77`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)이고, 이때 14개 도구가 모두 보입니다. `6106e77`의 `tools/list` 입력 스키마와 annotation은 브리지 계약과 맞습니다(실제 자식으로 확인).
 
 ## 설정
 
@@ -110,7 +110,24 @@ domain-rnd `3b8ea06`(Core 0.11.5)부터 달라진 점은 다음과 같습니다.
 - `rnd_precheck_equipment_purchase`: 늘어난 완료 기한에 기대고 그 근거가 `verified`이면 검토할 점(`review_point_count`)이 1건 붙고 '사람 확인 필요'에 `completion_deadline` 줄이 생깁니다. 상태는 `ok`일 수 있지만 사람이 근거를 확인해야 한다는 표시입니다.
 - 결과가 `ok`일 때 `result_state.next_action_ko`는 Core 문장("결과를 원문·증빙과 대조하세요. 이 결과는 판정이 아닙니다.")입니다.
 
+domain-rnd `6106e77`(Core 0.11.6)부터 달라진 점은 다음과 같습니다.
+
+- `rnd_review_settlement_finances`와 `rnd_precheck_equipment_purchase`도 위 개인정보 경계를 거칩니다. 오류는 이 순서로 납니다. (1) 요청에 모르는 키가 있으면 키를 되풀이하지 않고 고정 `rnd_settlement_review_invalid`·`rnd_equipment_precheck_invalid`(`vendor_name`·`counterparty` 같은 이름 칸도 여기). (2) 알려진 칸에 번호 모양 값이 있으면 `OPAQUE_INPUT_BOUNDARY_VIOLATION`과 알려진 필드 경로만 담은 `domain_error_locations`. (3) 그다음 계산. 장비 사실을 `{"status": ..., "value": ...}`로 감싸면 경로 끝이 `/value`입니다.
+- 정산 ID 칸(`expense_id`, `terms_id`, `evidence_id`, `project_id`, `budget_id`, `basis_id` 등)은 연구비 집행·인건비 도구와 같은 규칙을 씁니다. 영문자로 시작해야 하고, `-`·`.`·공백으로 이어진 숫자가 모두 합쳐 9자리 이상이면 `INVALID_OPAQUE_ID`입니다(`YYYYMMDD` 한 덩어리 날짜는 예외). 예전에 받던 문서번호 일부가 이제 거부되니 아래처럼 바꿔 넣으세요.
+
+| 이제 거부 | 바꿔 넣는 예(통과) |
+|---|---|
+| `2026-0001`(숫자로 시작) | `EXP-2026-0001` |
+| `A-123456789`(숫자 9자리) | `A-12345678`, `A-2026-0001` |
+| `DOC-2026-03-15-0007`(대시로 나눈 날짜 + 일련번호) | `DOC-20260315-0007` |
+| `TAX2026031500012`(날짜와 일련번호를 붙여 씀) | `TAX-20260315-00012` |
+| `EXP-2026-03-15-01` | `EXP-20260315-01` |
+
+  `E1`, `INV-20260315-0001`, `PO-26-000123`은 그대로 통과합니다. 이전에는 붙여 쓴 주민등록번호·전화번호(`9001011234567`)가 정산 ID로 받아들여져 작업표에 그대로 되풀이됐는데, 이제는 값 없이 거부됩니다. 정산의 사람·거래처 ID는 엄격 ID 칸이 아니라서 `HONG-GILDONG` 같은 이름 모양 값은 막지 않으니 이름을 넣지 마세요.
+- 장비 사전점검의 코드 칸에 9자리 넘게 이어진 숫자를 담은 문자열(`DOC-2026-03-15-0007`)도 `LONG_DIGIT_RUN_PATTERN`으로 거부됩니다.
+- 장비 완료일이 일반 기한보다 앞서면 예외 근거가 `verified`든 아니든 '늘어난 완료 기한 … 기댐' 줄과 검토할 점이 붙지 않고, 근거 미확인으로 멈추지도 않습니다.
+
 ## 시험
 
 - `tests/rnd/bridge.test.mjs`: 옵트인, 설정 파싱, 가짜 stdio 자식 발견·전달, 도구 누락 시 비활성, 자식 불가 시 세무 유지, 인수 거부, 오류 위치 전달(R10), 업무 안내가 없는 옛 자식(R11), 업무 안내 설명과 전달(R12), 엄격 ID 안내(R13)
-- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(main `3b8ea06` 이상)와 Core 0.11.5를 설치한 Python을 지정하면 실제 자식으로 14개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름·이름 + 숫자 ID(`HONG-GILDONG`, `GILDONG7`, `hongkd01`: `NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되고 낱말 접두어 ID(`researcher-001`)는 통과하는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지도 봅니다. 지정하지 않으면 건너뜁니다.
+- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(main `6106e77` 이상)와 Core 0.11.6을 설치한 Python을 지정하면 실제 자식으로 14개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름·이름 + 숫자 ID(`HONG-GILDONG`, `GILDONG7`, `hongkd01`: `NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되고 낱말 접두어 ID(`researcher-001`)는 통과하는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지, 정산 문서번호(`EXP-2026-0001` 통과, `2026-0001`·`DOC-2026-03-15-0007` 거부)와 장비 사실의 전화번호가 값 없이 거부되고 모르는 키가 고정 코드로만 돌아오는지도 봅니다. 지정하지 않으면 건너뜁니다.
