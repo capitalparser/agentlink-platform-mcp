@@ -21,6 +21,9 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
 server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   const args = params.arguments ?? {};
   const signal = JSON.stringify(args);
+  // FAKE_TEXT=<text> anywhere in the arguments answers with "Error executing tool <name>: <text>".
+  const fakeText = signal.match(/"FAKE_TEXT=((?:[^"\\]|\\.)*)"/);
+  if (fakeText) return { isError: true, content: [{ type: 'text', text: `Error executing tool ${params.name}: ${JSON.parse(`"${fakeText[1]}"`)}` }] };
   if (signal.includes('FAKE_RAW_ERROR')) return { isError: true, content: [{ type: 'text', text: `Error executing tool ${params.name}: RAW_DOMAIN_SECRET 900101-1234567` }] };
   if (signal.includes('FAKE_CRASH')) process.exit(3);
   const structuredContent = signal.includes('FAKE_ARGV')

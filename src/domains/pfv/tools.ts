@@ -16,7 +16,8 @@ const DEAL_IDS =
   " Since funds-pfv 9c707db a rejected deal comes back as domain_error_code pf_deal_invalid with value-free" +
   " domain_error_locations naming the field and the reason, e.g. {path: /deal/parties/0/party_id, reason: NAME_SHAPED_ID};" +
   " an unknown field is {path: /deal/#key, reason: extra_forbidden} and a text amount is" +
-  " {path: /deal/cost_budget/land_krw, reason: int_type}. The rejected value and keys you chose are never returned;" +
+  " {path: /deal/cost_budget/land_krw, reason: int_type}. The rejected value is never returned, and this server replaces any" +
+  " path segment that is not a known deal field (keys you chose included) with #key;" +
   " if a location cannot be passed safely only the code comes back. It is an error, not a result.";
 
 const searchShape = {

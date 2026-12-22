@@ -9,7 +9,8 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import type { DomainState } from "../tax/bridge.js";
-import { domainErrorDetail, type DomainErrorDetail, type DomainErrorLocation } from "./domain-error.js";
+import { domainErrorDetail, locationFieldsFor, type DomainErrorDetail, type DomainErrorLocation } from "./domain-error.js";
+import { LOCATION_FIELDS, type LocationDomain } from "./location-fields.js";
 
 export type BridgeErrorSuffix =
   | "UNAVAILABLE"
@@ -75,6 +76,8 @@ export interface StdioDomainSpec<P extends string> {
   errorSchema: string;
   /** Domain error tokens that may be passed through (the raw text never is). */
   domainErrorCodes: ReadonlySet<string>;
+  /** Which closed field-name list (location-fields.ts) error locations are checked against. */
+  locationDomain: LocationDomain;
   /** Fixed variables always set in the child environment; they override inherited values. */
   fixedChildEnv?: Readonly<Record<string, string>>;
 }
@@ -349,7 +352,8 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     if (!generation.verified.has(name)) return this.errorResult("TOOL_MISSING");
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
-      if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorDetail(this.spec.domainErrorCodes, name, result));
+      if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorDetail(this.spec.domainErrorCodes, name, result,
+        locationFieldsFor(LOCATION_FIELDS[this.spec.locationDomain], this.contracts.find((contract) => contract.domainName === name)?.inputSchema)));
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return this.errorResult("ERROR");
       return result as unknown as CallToolResult;

@@ -135,7 +135,7 @@ test("tax_verify_citations handle is enabled only when the child verified it", (
   assert.equal(citationHandle.enabled, false);
 });
 
-test("domain-tax db38794 (Core 0.11.5): descriptions say which statuses are not ok and the new person-ID rules", async () => {
+test("domain-tax 2b6faab (Core 0.11.6): descriptions say which statuses are not ok and the person-ID rules (since db38794)", async () => {
   const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
   const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
   let listener;
@@ -170,6 +170,8 @@ test("domain-tax db38794 (Core 0.11.5): descriptions say which statuses are not 
       const description = tool(name).description;
       assert.match(description, /GILDONG7, hongkd01/);
       assert.match(description, /py-9001011234567abc/);
+      // 2b6faab (Core 0.11.6): 13 joined digits are refused even when they are not a real date.
+      assert.match(description, /py-6209316237963525/);
       assert.doesNotMatch(description, /uuid that starts with a letter/);
     }
   } finally {

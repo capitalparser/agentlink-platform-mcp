@@ -72,7 +72,7 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 | 같은 당사자 ID 두 번 / 인출액이 약정액보다 큼 | `pf_deal_invalid` | `/deal` `value_error` / `/deal/tranches/0` `value_error` |
 | `cash_flows`의 기간 단위와 빈 금액 목록 | `pf_deal_metrics_invalid` | `/cash_flows/period_unit` `literal_error`, `/cash_flows/amounts_krw` `too_short` |
 
-사유는 Core 위치 코드(`NAME_SHAPED_ID`, `FORBIDDEN_FIELD` 등)나 pydantic 오류 종류(`missing`, `extra_forbidden`, `int_type`, `literal_error`, `too_short`, `value_error` 등 정해 둔 목록)입니다. 경로 마디가 영문 소문자 필드 이름·배열 번호·`#key`가 아니거나, 사유가 목록 밖이거나, 위치가 아닌 글이 섞이면 위치 목록 전체를 버리고 코드만 돌려줍니다. 예전 도메인처럼 코드만 오는 경우(`pf_deal_invalid`)도 그대로 받습니다.
+사유는 Core 위치 코드(`NAME_SHAPED_ID`, `FORBIDDEN_FIELD` 등)나 pydantic 오류 종류(`missing`, `extra_forbidden`, `int_type`, `literal_error`, `too_short`, `value_error` 등 정해 둔 목록)입니다. 위치의 경로 마디는 그 도메인의 실제 입력 필드 이름 목록(도메인 코드에서 뽑아 이 서버에 고정한 닫힌 목록과 도구의 최상위 인자 이름)에 있을 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지, 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`), 위치가 10개·마디가 8개·전체 600자를 넘으면 위치를 모두 버리고 코드만 남깁니다. 위치가 아닌 글이 섞여도 위치를 모두 버립니다. 예전 도메인처럼 코드만 오는 경우(`pf_deal_invalid`)도 그대로 받습니다.
 
 `pfv_build_repayment_waterfall`의 트랜치 금액(`interest_due_krw`, `principal_due_krw`)을 빼면 0원이 아니라 빈 입력입니다. 한 트랜치만 비워도 결과는 `needs_information`입니다. 이번 기에 낼 돈이 없으면 0을 적습니다. 이자만 내는 달의 예:
 
@@ -129,7 +129,7 @@ node dist/index.js
 - `TOOL_UNKNOWN`
 - `CONFIG_INVALID`
 
-메시지는 고정된 안전 문구이고, 경로·stderr·예외 원문은 노출하지 않습니다. 도메인 도구가 오류를 내면 `TOOL_ERROR`가 됩니다. 이때 도메인 오류 원문이 `Error executing tool <name>: <token>` 형식이고 `<token>`이 허용 목록에 있으면 그 token을 `domain_error_code`로 함께 돌려줍니다. Core 불투명 ID 경계의 거부(`OPAQUE_INPUT_BOUNDARY_VIOLATION: <경로> <코드>`)와 딜 도구 오류(`pf_deal_invalid: <경로> <사유>, …`)는 그 코드를 `domain_error_code`로 돌려주고, 경로의 모든 마디가 영문 소문자 필드 이름·배열 번호·`#key`이고 사유가 Core 위치 코드(`NAME_SHAPED_ID`, `INVALID_OPAQUE_ID`, `RESIDENT_REGISTRATION_NUMBER_PATTERN` 등)나 정해 둔 pydantic 오류 종류일 때만 `domain_error_locations`(`path`, `reason`)를 붙입니다. 호출한 쪽이 정한 키가 경로에 섞이면 위치 목록 전체를 버리고 코드만 남깁니다. 거부된 값은 어느 경우에도 돌려주지 않습니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있으니, 이름을 키로 쓰지 마세요. 허용 목록의 예는 `pf_deal_invalid`, `precheck_loan_drawdown_invalid`, `build_project_monitoring_pack_invalid`, `fund_valuation_invalid`, `source_not_found`이고, 그 밖의 문자열은 버립니다.
+메시지는 고정된 안전 문구이고, 경로·stderr·예외 원문은 노출하지 않습니다. 도메인 도구가 오류를 내면 `TOOL_ERROR`가 됩니다. 이때 도메인 오류 원문이 `Error executing tool <name>: <token>` 형식이고 `<token>`이 허용 목록에 있으면 그 token을 `domain_error_code`로 함께 돌려줍니다. Core 불투명 ID 경계의 거부(`OPAQUE_INPUT_BOUNDARY_VIOLATION: <경로> <코드>`)와 딜 도구 오류(`pf_deal_invalid: <경로> <사유>, …`)는 그 코드를 `domain_error_code`로 돌려주고, 사유가 Core 위치 코드(`NAME_SHAPED_ID`, `INVALID_OPAQUE_ID`, `RESIDENT_REGISTRATION_NUMBER_PATTERN` 등)나 정해 둔 pydantic 오류 종류일 때만 `domain_error_locations`(`path`, `reason`)를 붙입니다. 위치의 경로 마디는 그 도메인의 실제 입력 필드 이름 목록(도메인 코드에서 뽑아 이 서버에 고정한 닫힌 목록과 도구의 최상위 인자 이름)에 있을 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지, 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`), 위치가 10개·마디가 8개·전체 600자를 넘으면 위치를 모두 버리고 코드만 남깁니다. 그래도 목록에 있는 필드 이름과 4자리 이하 번호는 나갈 수 있으니 이름이나 번호를 키로 쓰지 마세요. 허용 목록의 예는 `pf_deal_invalid`, `precheck_loan_drawdown_invalid`, `build_project_monitoring_pack_invalid`, `fund_valuation_invalid`, `source_not_found`이고, 그 밖의 문자열은 버립니다.
 
 호출 제한시간은 30초입니다. 크래시가 나면 해당 도메인 도구를 비활성화하고, 다음 호출이나 `agentlink_bridge_status {"refresh": true}`로 다시 연결해 검증합니다. 서버를 종료하면 두 자식도 닫습니다.
 
@@ -137,5 +137,5 @@ node dist/index.js
 
 ## 시험
 
-- `tests/funds-pfv/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인, 가짜 stdio 자식으로 발견·전달·안전한 오류, 딜 도구 오류 위치(funds-pfv PR #20 1절 표의 모든 행, 예전 코드만 오는 형식, 허용 목록 밖 경로·사유·글을 버리는 경우), 인수 거부(빈 `topics` 포함), 자식 환경 변수 제한, 인출 점검·상환 배분 설명
+- `tests/funds-pfv/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인, 가짜 stdio 자식으로 발견·전달·안전한 오류, 딜 도구 오류 위치(funds-pfv PR #20 1절 표의 모든 행, 예전 코드만 오는 형식, 허용 목록 밖 경로·사유·글을 버리는 경우, `tests/fixtures/location-cases.mjs`의 이름·번호·지시문 모양 경로를 `#key`로 바꾸거나 버리는지. 같은 표를 국가연구개발·보조금·인사노무 시험도 씀), 인수 거부(빈 `topics` 포함), 자식 환경 변수 제한, 인출 점검·상환 배분 설명
 - `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.6을 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`·정보 요청·`needs_information`을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지, `P-BANK1`·`HONG-GILDONG`·`GILDONG7`·`hongkd01` 거래처 ID가 값 없이 거부되는지, 딜 도구 오류가 위 표의 코드와 위치를 값 없이 돌려주는지, 금액을 비운 트랜치가 `needs_information`이고 0을 채우면 `ok`인지, 검색 0건이 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.

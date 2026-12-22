@@ -9,7 +9,8 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import type { DomainState } from "../tax/bridge.js";
-import { domainErrorDetail, type DomainErrorDetail, type DomainErrorLocation } from "../stdio/domain-error.js";
+import { domainErrorDetail, locationFieldsFor, type DomainErrorDetail, type DomainErrorLocation } from "../stdio/domain-error.js";
+import { LOCATION_FIELDS } from "../stdio/location-fields.js";
 
 export const RND_BRIDGE_ERROR_SCHEMA = "rnd-bridge-error.v1";
 export type RndBridgeErrorCode =
@@ -294,7 +295,8 @@ export class RndDomainClient implements RndDomainClientLike {
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
       if (isRecord(result) && result.isError === true) {
-        return errorResult("RND_DOMAIN_TOOL_ERROR", domainErrorDetail(RND_DOMAIN_ERROR_CODES, name, result));
+        return errorResult("RND_DOMAIN_TOOL_ERROR", domainErrorDetail(RND_DOMAIN_ERROR_CODES, name, result,
+          locationFieldsFor(LOCATION_FIELDS.rnd, this.contracts.find((contract) => contract.domainName === name)?.inputSchema)));
       }
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) || Array.isArray(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return errorResult("RND_DOMAIN_ERROR");

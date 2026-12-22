@@ -28,6 +28,9 @@ const ERROR_TEXTS = {
   FAKE_ECHO_TOKEN: 'source_catalog_unknown_source:900101-1234567',
 };
 const markedError = (domainName, args) => {
+  // FAKE_TEXT=<text> anywhere in the arguments answers with "Error executing tool <name>: <text>".
+  const text = JSON.stringify(args).match(/"FAKE_TEXT=((?:[^"\\]|\\.)*)"/);
+  if (text) return { isError: true, content: [{ type: 'text', text: `Error executing tool ${domainName}: ${JSON.parse(`"${text[1]}"`)}` }] };
   const marker = Object.keys(ERROR_TEXTS).find((key) => JSON.stringify(args).includes(key));
   return marker && { isError: true, content: [{ type: 'text', text: `Error executing tool ${domainName}: ${ERROR_TEXTS[marker]}` }] };
 };

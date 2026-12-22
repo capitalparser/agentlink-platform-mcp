@@ -128,10 +128,11 @@ node dist/index.js
 |---|---|
 | `workflow_invalid`, `workflow_evidence_invalid`, `workflow_finance_invalid`, `settlement_review_invalid`, `subsidy_expense_precheck_invalid`, `domain_rule_pack_unknown_rule` | `domain_error_code`에 그 코드 |
 | Core 불투명 ID 거부 `OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID` | `domain_error_code: "OPAQUE_INPUT_BOUNDARY_VIOLATION"`와 `domain_error_locations: [{ "path": "/case/counterparty_ref", "reason": "INVALID_OPAQUE_ID" }]`. `reason`은 Core의 고정 사유 코드입니다(Core 0.11.4부터의 `NAME_SHAPED_ID` 포함). 일반 필드에 개인정보 모양 값을 넣으면 `RESIDENT_REGISTRATION_NUMBER_PATTERN`, `BUSINESS_REGISTRATION_NUMBER_PATTERN`, `PHONE_NUMBER_PATTERN`, `EMAIL_ADDRESS_PATTERN`, `CARD_NUMBER_PATTERN` 중 하나가 나옵니다(예: `/execution_facts/stage`의 `PHONE_NUMBER_PATTERN`). 값의 종류만 알려 주고 값은 담지 않습니다 |
-| 위 거부인데 경로에 소문자 snake_case 필드 이름·배열 번호·`#key2` 같은 자리표시가 아닌 조각이 있음(예: `/HONG-GILDONG/ref`) | `domain_error_code`만, 위치는 뺌 |
+| 위 거부인데 경로에 보조금 입력 필드 이름 목록에 없는 마디가 있음(예: `/HONG-GILDONG/ref`, `/case/hong_gildong`) | 그 마디를 `#key`로 바꿔 전달(`/#key/#key`, `/case/#key`) |
+| 위 거부인데 번호 규칙(배열 번호 3자리, 경로당 숫자 4자리, 번호 연달아 금지)이나 개수·길이 상한을 어김(예: `/010/1234/5678`) | `domain_error_code`만, 위치는 뺌 |
 | 입력 값을 되풀이할 수 있는 문구(`source_catalog_unknown_source:<id>`, 자유 문장 오류) | 고정 문구만 |
 
-거부된 값은 어느 경우에도 돌아가지 않습니다. 다만 소문자로 쓴 키(`hong_gildong`, `gildong7`)는 필드 이름과 구별할 수 없어 위치에 남을 수 있습니다. 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초입니다. 제한시간만 넘으면 자식을 유지하고, 자식이 죽으면 다음 호출에서 다시 연결합니다.
+거부된 값과 호출한 쪽이 정한 키는 돌아가지 않습니다. 필드 이름 목록에 있는 이름과 4자리 이하 번호는 위치에 나갈 수 있으니 이름이나 번호를 키로 쓰지 마세요. 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초입니다. 제한시간만 넘으면 자식을 유지하고, 자식이 죽으면 다음 호출에서 다시 연결합니다.
 
 지출 사전 점검은 거래처와 사람을 가명 ID(`case_ref`, `counterparty_ref`)로만 받습니다. 이름, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값은 도메인이 Core 불투명 ID 경계로 값 없이 거부하고, 이 브리지는 위 표의 코드와 값 없는 위치만 돌려주므로 입력 값이 대화로 돌아가지 않습니다. 받지 않는 키는 `Unknown field.`로만 거부하고 키 이름을 되풀이하지 않습니다(키에 이름이나 번호를 넣는 실수에 대비). JSON 스키마에는 그대로 `additionalProperties: false`가 남습니다. 브리지는 입력과 출력을 로그에 남기지 않습니다. 이 연결은 로컬 전용입니다.
 

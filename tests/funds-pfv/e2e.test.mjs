@@ -108,6 +108,14 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   // The location names the field only; the resident-number-shaped value never comes back.
   assert.ok(!JSON.stringify(piiDrawdown).includes('900101'));
   assert.deepEqual(piiDrawdown.structuredContent.domain_error_locations.map((location) => location.path), ['/case/counterparty_ref']);
+  // A caller-chosen lowercase key at the root comes back from the domain as /hong_gildong; the bridge replaces it (PR #49 review).
+  const keyedDrawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: {
+    schema_version: 'pfv-loan-drawdown-precheck-input.v1', as_of_date: '2026-12-15', hong_gildong: '010-1234-5678',
+    case: { case_ref: 'SYN-DD-01', category_id: 'construction', amount_krw: 1, occurred_on: '2026-12-20', counterparty_ref: 'BANK-01' },
+  } } });
+  assert.equal(keyedDrawdown.isError, true);
+  assert.ok(keyedDrawdown.structuredContent.domain_error_locations?.every((location) => !location.path.includes('hong')), JSON.stringify(keyedDrawdown.structuredContent));
+  assert.ok(!JSON.stringify(keyedDrawdown).includes('hong_gildong') && !JSON.stringify(keyedDrawdown).includes('1234-5678'));
   const badDrawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: { schema_version: 'x' } } });
   assert.equal(badDrawdown.isError, true);
   assert.equal(badDrawdown.structuredContent.domain_error_code, 'precheck_loan_drawdown_invalid');
