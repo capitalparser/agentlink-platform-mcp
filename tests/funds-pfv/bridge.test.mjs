@@ -142,7 +142,8 @@ test('both bridges verified over stdio: prefixed read-only tools, passthrough, s
     // Core opaque-input rejections keep field-name locations (never the value); a key that is not a known field becomes #key.
     const field = await client.callTool({ name: `${key}_${spec.objectTool}`, arguments: { [spec.objectArg]: { x: 'FAKE_OPAQUE_FIELD' } } });
     assert.equal(field.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
-    assert.deepEqual(field.structuredContent.domain_error_locations, [{ path: '/case/counterparty_ref', reason: 'NAME_SHAPED_ID' }]);
+    // The funds tools publish no inner field names, so their case fields also become #key.
+    assert.deepEqual(field.structuredContent.domain_error_locations, [{ path: key === 'funds' ? '/#key/#key' : '/case/counterparty_ref', reason: 'NAME_SHAPED_ID' }]);
     const callerKey = await client.callTool({ name: `${key}_${spec.objectTool}`, arguments: { [spec.objectArg]: { x: 'FAKE_OPAQUE_KEY' } } });
     assert.equal(callerKey.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
     assert.ok(callerKey.structuredContent.domain_error_locations.every((location) => location.path.startsWith('/#key/')));
@@ -166,11 +167,11 @@ const DEAL_ERROR_ROWS = [
   ['Korean key in path', 'pf_deal_invalid: /deal/홍길동 extra_forbidden', 'pf_deal_invalid', [{ path: '/deal/#key', reason: 'extra_forbidden' }]],
   ['not an object (old code-only form)', 'pf_deal_invalid', 'pf_deal_invalid', undefined],
   ['old code-only metrics form', 'pf_deal_metrics_invalid', 'pf_deal_metrics_invalid', undefined],
+  ['digits key read as a long index: position hidden', 'pf_deal_invalid: /deal/9001011234567 extra_forbidden', 'pf_deal_invalid', [{ path: '/deal/#n', reason: 'extra_forbidden' }]],
 ];
 // A location that breaks the format, the reason list or the digit rules drops every location (the code stays when it
 // is allowlisted). Unknown names are not dropped but replaced by #key (see the next list).
 const DEAL_ERROR_DROPS = [
-  ['digits key that is not an index', 'pf_deal_invalid: /deal/9001011234567 extra_forbidden', 'pf_deal_invalid', '9001011234567'],
   ['unknown reason', 'pf_deal_invalid: /deal/parties/0/party_id GILDONG7', 'pf_deal_invalid', 'GILDONG7'],
   ['pydantic message instead of type', 'pf_deal_invalid: /deal/cost_budget/land_krw Input should be a valid integer', 'pf_deal_invalid', 'valid integer'],
   ['value after a safe location', 'pf_deal_invalid: /deal/parties/0/party_id NAME_SHAPED_ID, 010-1234-5678', 'pf_deal_invalid', '010-1234-5678'],
@@ -208,8 +209,10 @@ test('PR #49 review: location segments come from the closed field list; names, n
   const client = await open(t, { pfvDomainClient: fakeClient('pfv'), fundsDomainClient: fakeClient('funds') });
   for (const [key, spec] of Object.entries(DOMAINS)) {
     const call = (text) => client.callTool({ name: `${key}_${spec.objectTool}`, arguments: { [spec.objectArg]: { x: `FAKE_TEXT=${text}` } } });
-    await checkLocationCases(assert, call, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
-    await checkLocationCases(assert, call, spec.domainError);
+    // The funds tools publish no inner field names, so only the top-level argument stands in for a known field.
+    const names = key === 'funds' ? { box: 'request', leaf: 'request' } : undefined;
+    await checkLocationCases(assert, call, 'OPAQUE_INPUT_BOUNDARY_VIOLATION', names);
+    await checkLocationCases(assert, call, spec.domainError, names);
   }
   // The review's deal-tool inputs, exactly as reported.
   const deal = (text) => client.callTool({ name: 'pfv_check_pf_deal_completeness', arguments: { deal: { x: `FAKE_TEXT=pf_deal_invalid: ${text}` } } });

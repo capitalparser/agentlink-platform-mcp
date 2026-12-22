@@ -109,7 +109,7 @@ test('verified over stdio: labor_ read-only tools, passthrough, no ledger tool e
 test('PR #49 review: location segments come from the closed labor-hr field list', async t => {
   const client = await open(t, { laborHrDomainClient: fakeClient() });
   const run = (text) => client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { x: `FAKE_TEXT=${text}` } } });
-  await checkLocationCases(assert, run, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  await checkLocationCases(assert, run, 'OPAQUE_INPUT_BOUNDARY_VIOLATION', { box: 'request', leaf: 'payee_ref' });
 });
 
 test('input guard: bad enum, pattern, empty workers and extra keys are rejected before forwarding', async t => {

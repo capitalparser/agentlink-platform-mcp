@@ -31,6 +31,8 @@ export interface SubsidyBridgeError {
   domain_error_code?: string;
   /** Opaque-input rejection locations, only when every path segment is a plain field name or index. */
   domain_error_locations?: DomainErrorLocation[];
+  /** Fixed marker: the domain sent more locations than are returned (only the first 10 are). */
+  domain_error_locations_truncated?: true;
 }
 
 export interface SubsidyDomainStatus {

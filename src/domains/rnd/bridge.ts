@@ -31,6 +31,8 @@ export interface RndBridgeError {
   domain_error_code?: string;
   /** Value-free locations of a Core opaque-input rejection, e.g. /researchers/0/researcher_ref NAME_SHAPED_ID. */
   domain_error_locations?: DomainErrorLocation[];
+  /** Fixed marker: the domain sent more locations than are returned (only the first 10 are). */
+  domain_error_locations_truncated?: true;
 }
 
 /** Fixed domain error tokens the bridge may pass on; the domain's raw error text never is. */

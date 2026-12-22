@@ -4,17 +4,21 @@
  * ("OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID") or a funds-pfv deal
  * tool error ("pf_deal_invalid: /deal/parties/0/party_id NAME_SHAPED_ID"), each location is rebuilt
  * from a closed vocabulary before it leaves this server:
- * - a path segment passes only when it is on the field-name list for that domain and tool
- *   (location-fields.ts plus the tool's top-level arguments); any other name segment, whatever its
- *   shape ("kim_cheolsu", "p9001011234567", "HONG-GILDONG", "홍길동"), becomes "#key";
- * - an array index has at most 3 digits and no leading zero, a "#keyN" placeholder at most 2 digits;
- *   two numbered segments may not follow each other and one path carries at most 4 digits, so a
+ * - a path segment passes only when it is on the input field list for that domain (location-fields.ts,
+ *   names already public in this repository's tool descriptions, docs and tests) or is one of the
+ *   tool's top-level arguments; any other name segment, whatever its shape ("kim_cheolsu",
+ *   "p9001011234567", "HONG-GILDONG", "홍길동"), becomes "#key";
+ * - an array index of 1-3 digits passes; a longer index without a leading zero becomes "#n" (the
+ *   position is hidden, the location stays); a leading zero or a "#keyN" placeholder of more than
+ *   2 digits drops the list;
+ * - two numbered segments may not follow each other and one path carries at most 4 digits, so a
  *   number cannot be split across segments ("/010/1234/5678", "/#key900101/#key123456" drop the list);
  * - the reason must be a Core location code or a listed pydantic error type;
- * - at most 10 locations, 8 segments each and 600 characters in all.
- * A location that breaks the format, the digit rules or the limits drops the whole list and only the
- * bare code is returned. Rejected values never travel: the domain sends paths and reason codes only,
- * and a name that is not a known field is replaced rather than passed.
+ * - 8 segments per location; only the first 10 locations (and at most 600 characters) are returned,
+ *   with domain_error_locations_truncated: true when the domain sent more.
+ * A location among those returned that breaks the format or the digit rules drops the whole list and
+ * only the bare code is returned. Rejected values never travel: the domain sends paths and reason codes
+ * only, and a name that is not a known field is replaced rather than passed.
  */
 
 import { domainErrorToken } from "./client.js";
@@ -27,9 +31,13 @@ export interface DomainErrorLocation {
 export interface DomainErrorDetail {
   domain_error_code: string;
   domain_error_locations?: DomainErrorLocation[];
+  /** Fixed marker: the domain sent more locations than are returned. */
+  domain_error_locations_truncated?: true;
 }
 
 const INDEX = /^(?:0|[1-9][0-9]{0,2})$/;
+const LONG_INDEX = /^[1-9][0-9]{3,}$/;
+const HIDDEN_INDEX = "#n";
 const KEY_PLACEHOLDER = /^#key(?:0|[1-9][0-9]?)?$/;
 const MAX_SEGMENTS = 8;
 const MAX_DIGITS_PER_PATH = 4;
@@ -72,7 +80,14 @@ function safeLocation(entry: string, fields: ReadonlySet<string>): DomainErrorLo
   for (const segment of segments) {
     if (segment === "") return undefined;
     // A bare number or "#key" plus digits outside the index rules (leading zero, too long) is not a location.
-    if (/^[0-9]+$/.test(segment) && !INDEX.test(segment)) return undefined;
+    if (/^[0-9]+$/.test(segment) && !INDEX.test(segment)) {
+      // An index of 1000 or more keeps the location with the position hidden; a leading zero is not an index.
+      if (!LONG_INDEX.test(segment) || previousNumbered) return undefined;
+      out.push(HIDDEN_INDEX);
+      previousNumbered = true;
+      continue;
+    }
+    if (segment === HIDDEN_INDEX) return undefined;
     if (segment.startsWith("#key") && !KEY_PLACEHOLDER.test(segment)) return undefined;
     const numbered = INDEX.test(segment) || (KEY_PLACEHOLDER.test(segment) && segment !== "#key");
     if (/[0-9]/.test(segment) && !numbered && !fields.has(segment)) {
@@ -108,17 +123,23 @@ export function domainErrorDetail(
   const head = `Error executing tool ${name}: ${code}: `;
   if (!item.text.startsWith(head)) return { domain_error_code: code };
   const entries = item.text.slice(head.length).split(", ");
-  if (entries.length === 0 || entries.length > MAX_LOCATIONS) return { domain_error_code: code };
   const locations: DomainErrorLocation[] = [];
+  let truncated = entries.length > MAX_LOCATIONS;
   let chars = 0;
-  for (const entry of entries) {
+  for (const entry of entries.slice(0, MAX_LOCATIONS)) {
     const location = safeLocation(entry, fields);
     if (!location) return { domain_error_code: code };
     chars += location.path.length + location.reason.length;
-    if (chars > MAX_TOTAL_CHARS) return { domain_error_code: code };
+    if (chars > MAX_TOTAL_CHARS) {
+      truncated = true;
+      break;
+    }
     if (!locations.some((seen) => seen.path === location.path && seen.reason === location.reason)) locations.push(location);
   }
-  return { domain_error_code: code, domain_error_locations: locations };
+  if (locations.length === 0) return { domain_error_code: code };
+  return truncated
+    ? { domain_error_code: code, domain_error_locations: locations, domain_error_locations_truncated: true }
+    : { domain_error_code: code, domain_error_locations: locations };
 }
 
 /** Field names a location may name for one tool: the domain list plus the tool's top-level arguments. */

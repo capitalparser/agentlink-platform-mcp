@@ -17,7 +17,7 @@ const DEAL_IDS =
   " domain_error_locations naming the field and the reason, e.g. {path: /deal/parties/0/party_id, reason: NAME_SHAPED_ID};" +
   " an unknown field is {path: /deal/#key, reason: extra_forbidden} and a text amount is" +
   " {path: /deal/cost_budget/land_krw, reason: int_type}. The rejected value is never returned, and this server replaces any" +
-  " path segment that is not a known deal field (keys you chose included) with #key;" +
+  " path segment that is not on its list of public input field names (keys you chose included) with #key;" +
   " if a location cannot be passed safely only the code comes back. It is an error, not a result.";
 
 const searchShape = {

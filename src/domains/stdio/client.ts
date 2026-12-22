@@ -32,6 +32,8 @@ export interface StdioBridgeError<P extends string> {
   domain_error_code?: string;
   /** Value-free locations after the code (Core opaque-input rejections, funds-pfv deal tools), e.g. /case/counterparty_ref NAME_SHAPED_ID. */
   domain_error_locations?: DomainErrorLocation[];
+  /** Fixed marker: the domain sent more locations than are returned (only the first 10 are). */
+  domain_error_locations_truncated?: true;
 }
 
 export interface StdioDomainStatus<P extends string> {

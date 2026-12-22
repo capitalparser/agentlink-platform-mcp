@@ -307,8 +307,8 @@ test('T2e: value-free domain errors keep code and safe paths; echoed values and 
     ['FAKE_OPAQUE_SAFE', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
       { path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }, { path: '/#key2', reason: 'KEY_NOT_IDENTIFIER' }] }],
     ['FAKE_OPAQUE_PATTERNS', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
-      { path: '/case/note', reason: 'RESIDENT_REGISTRATION_NUMBER_PATTERN' }, { path: '/execution_facts/stage', reason: 'PHONE_NUMBER_PATTERN' },
-      // 'a' is not a subsidy input field, so it is replaced by #key.
+      { path: '/case/#key', reason: 'RESIDENT_REGISTRATION_NUMBER_PATTERN' }, { path: '/execution_facts/stage', reason: 'PHONE_NUMBER_PATTERN' },
+      // 'note' and 'a' are not public subsidy input fields, so they are replaced by #key.
       { path: '/#key/0', reason: 'BUSINESS_REGISTRATION_NUMBER_PATTERN' }, { path: '/#key/1', reason: 'EMAIL_ADDRESS_PATTERN' },
       { path: '/#key/2', reason: 'CARD_NUMBER_PATTERN' }] }],
     ['FAKE_OPAQUE_KEY', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [{ path: '/#key/#key', reason: 'INVALID_OPAQUE_ID' }] }],
