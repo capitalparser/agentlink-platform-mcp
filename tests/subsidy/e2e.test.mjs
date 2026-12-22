@@ -10,7 +10,7 @@ import { SubsidyDomainClient } from '../../dist/domains/subsidy/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
 
-// Python with agentlink-domain-subsidy[mcp] (main 43cf0a8 or later) and Core agentlink-processing 0.11.5 installed.
+// Python with agentlink-domain-subsidy[mcp] (main 56284a3 or later) and Core agentlink-processing 0.11.6 installed.
 const PY = process.env.AGENTLINK_SUBSIDY_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_SUBSIDY_E2E_PYTHON to a Python with agentlink-domain-subsidy[mcp] installed.' : false;
 
@@ -112,6 +112,14 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   assert.equal(pii.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
   assert.deepEqual(pii.structuredContent.domain_error_locations, [{ path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }]);
   assert.ok(!JSON.stringify(pii).includes('900101'));
+  // A caller-chosen lowercase key under case comes back from the domain as /case/hong_gildong; the bridge replaces it (PR #49 review).
+  const keyed0 = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
+    schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20',
+    case: { case_ref: 'EXP-1', category_id: 'materials', amount_krw: 1000, occurred_on: '2026-11-18', counterparty_ref: 'V-017', hong_gildong: '010-1234-5678' },
+  } } });
+  assert.equal(keyed0.isError, true);
+  assert.ok(keyed0.structuredContent.domain_error_locations?.every((location) => !location.path.includes('hong')), JSON.stringify(keyed0.structuredContent));
+  assert.ok(!JSON.stringify(keyed0).includes('hong_gildong') && !JSON.stringify(keyed0).includes('1234-5678'));
   // Since subsidy 43cf0a8 (Core 0.11.5) case.counterparty_ref is a strict ID field: a romanised name, a name plus digits
   // and a company name that reads as romanised Korean syllables (SAMSUNG-01, HANA-BANK) are NAME_SHAPED_ID; a short prefix
   // and a number passes. Company names are not recognised as such, so HYUNDAI-01 passes too (documented limit).

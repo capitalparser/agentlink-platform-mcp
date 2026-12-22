@@ -13,6 +13,7 @@ export const FUNDS_DOMAIN_SPEC: StdioDomainSpec<"FUNDS"> = {
   defaultArgs: ["-m", "agentlink_domain_funds_pfv.funds.server"],
   clientName: "agentlink-funds-bridge",
   errorSchema: FUNDS_BRIDGE_ERROR_SCHEMA,
+  locationDomain: "funds",
   domainErrorCodes: new Set([
     "fund_consolidation_invalid", "fund_valuation_invalid", "fund_impairment_invalid", "audit_points_invalid",
     "workflow_guide_invalid", "search_sources_invalid", "source_not_found",

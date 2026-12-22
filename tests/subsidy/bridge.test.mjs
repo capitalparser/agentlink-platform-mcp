@@ -13,9 +13,10 @@ import { discoverAndVerifyTools, inputSchemasCompatible } from '../../dist/domai
 import { SubsidyDomainClient, subsidyConfigFromEnv, subsidyDomainConfigured } from '../../dist/domains/subsidy/bridge.js';
 import { registerSubsidyDomainTools, SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
 import { memoryDomainClient, genericContracts } from '../tax/fixtures/memory-domain-client.mjs';
+import { checkLocationCases } from '../fixtures/location-cases.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.43cf0a8.json', import.meta.url), 'utf8')).tools;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.56284a3.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const SUBSIDY = [...SUBSIDY_DOMAIN_TOOLS];
 const CATALOG = ['status', 'search_sources', 'get_source', 'list_programs', 'list_review_queue', 'get_rule', 'search_rules',
@@ -95,7 +96,7 @@ const recorder = () => {
   return { calls, callTool: async (name, args) => { calls.push([name, args]); return {}; } };
 };
 
-test('C1: contracts match the recorded agentlink-domain-subsidy 43cf0a8 tools/list', () => {
+test('C1: contracts match the recorded agentlink-domain-subsidy 56284a3 tools/list', () => {
   assert.deepEqual(DOMAIN_CONTRACTS.map((c) => c.domainName), SUBSIDY);
   assert.deepEqual(RECORDED.map((tool) => tool.name).sort(), [...SUBSIDY].sort());
   for (const contract of DOMAIN_CONTRACTS) {
@@ -306,10 +307,11 @@ test('T2e: value-free domain errors keep code and safe paths; echoed values and 
     ['FAKE_OPAQUE_SAFE', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
       { path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }, { path: '/#key2', reason: 'KEY_NOT_IDENTIFIER' }] }],
     ['FAKE_OPAQUE_PATTERNS', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
-      { path: '/case/note', reason: 'RESIDENT_REGISTRATION_NUMBER_PATTERN' }, { path: '/execution_facts/stage', reason: 'PHONE_NUMBER_PATTERN' },
-      { path: '/a/0', reason: 'BUSINESS_REGISTRATION_NUMBER_PATTERN' }, { path: '/a/1', reason: 'EMAIL_ADDRESS_PATTERN' },
-      { path: '/a/2', reason: 'CARD_NUMBER_PATTERN' }] }],
-    ['FAKE_OPAQUE_KEY', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' }],
+      { path: '/case/#key', reason: 'RESIDENT_REGISTRATION_NUMBER_PATTERN' }, { path: '/execution_facts/stage', reason: 'PHONE_NUMBER_PATTERN' },
+      // 'note' and 'a' are not public subsidy input fields, so they are replaced by #key.
+      { path: '/#key/0', reason: 'BUSINESS_REGISTRATION_NUMBER_PATTERN' }, { path: '/#key/1', reason: 'EMAIL_ADDRESS_PATTERN' },
+      { path: '/#key/2', reason: 'CARD_NUMBER_PATTERN' }] }],
+    ['FAKE_OPAQUE_KEY', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [{ path: '/#key/#key', reason: 'INVALID_OPAQUE_ID' }] }],
     ['FAKE_OPAQUE_FORGED', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION' }],
     ['FAKE_ECHO_TOKEN', base],
   ];
@@ -320,6 +322,14 @@ test('T2e: value-free domain errors keep code and safe paths; echoed values and 
     const text = JSON.stringify(result);
     for (const leak of ['900101', 'HONG', 'source_catalog_unknown_source']) assert.ok(!text.includes(leak), `${marker} ${leak}`);
   }
+});
+
+test('T2f: PR #49 review: location segments come from the closed subsidy field list', async t => {
+  const subsidy = await fake();
+  const client = await connect(t, subsidy);
+  const run = (text) => call(client, 'reconcile_workflow_finances', { request: { x: `FAKE_TEXT=${text}` } });
+  await checkLocationCases(assert, run, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  await checkLocationCases(assert, run, 'workflow_finance_invalid');
 });
 
 test('T3: opt-in, config defaults, state root and invalid values', () => {

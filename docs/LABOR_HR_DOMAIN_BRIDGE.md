@@ -36,28 +36,28 @@
 
 `document`·`request`·`payment_facts`·`statements` 항목의 내부 스키마는 도메인이 검증하고, 실패하면 값 없이 코드와 경로만 담은 `status: invalid` 결과를 돌려줍니다. 브리지는 최상위 필드와 공용 인수 검사(짝 없는 surrogate, 깊이 20, 262,144바이트, own `__proto__`)만 합니다.
 
-계약은 [`tests/labor-hr/fixtures/domain-tools.98b842e.json`](../tests/labor-hr/fixtures/domain-tools.98b842e.json)에 기록한 labor-hr main `98b842e`(Core 0.11.5)의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. 이 기록의 도구 이름·입력 스키마·annotation은 처음 기록한 `bf4dab5`와 같습니다(`354a1c9`·`98b842e`에서 바뀐 것은 설명, 결과, 실행할 때 하는 입력 검사뿐). 기존 9개 도구와 `build_payroll_facts`의 스키마·annotation은 이전 기록(`2fabb03`)과 같습니다. labor-hr main `70b80f1`(Core 0.9.0), `e3cf0d5`(Core 0.10.0), `3e02e41`(Core 0.11.0), `040805f`(Core 0.11.1), `274a6e6`(Core 0.11.2)의 `tools/list`도 이 기록과 바이트 단위로 같고, `24d3911`(Core 0.11.3), `354a1c9`(Core 0.11.4), `98b842e`(Core 0.11.5)도 도구 이름·입력 스키마·annotation이 이 기록과 같습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요. `health` 결과에는 `legal_figures_registry` 키가 있고, 브리지는 이 값을 그대로 전달합니다.
+계약은 [`tests/labor-hr/fixtures/domain-tools.ceaf370.json`](../tests/labor-hr/fixtures/domain-tools.ceaf370.json)에 기록한 labor-hr main `ceaf370`(Core 0.11.6)의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. 이 기록의 도구 이름·입력 스키마·annotation은 처음 기록한 `bf4dab5`와 같습니다(`354a1c9`·`98b842e`·`ceaf370`에서 바뀐 것은 설명, 결과, 실행할 때 하는 입력 검사뿐). 기존 9개 도구와 `build_payroll_facts`의 스키마·annotation은 이전 기록(`2fabb03`)과 같습니다. labor-hr main `70b80f1`(Core 0.9.0), `e3cf0d5`(Core 0.10.0), `3e02e41`(Core 0.11.0), `040805f`(Core 0.11.1), `274a6e6`(Core 0.11.2)의 `tools/list`도 이 기록과 바이트 단위로 같고, `24d3911`(Core 0.11.3), `354a1c9`(Core 0.11.4), `98b842e`(Core 0.11.5), `ceaf370`(Core 0.11.6)도 도구 이름·입력 스키마·annotation이 이 기록과 같습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요. `health` 결과에는 `legal_figures_registry` 키가 있고, 브리지는 이 값을 그대로 전달합니다.
 
 ## 설치와 설정
 
 실행 Python(`AGENTLINK_LABOR_HR_MCP_COMMAND`)은 Python 3.12입니다. labor-hr main `70b80f1`부터 업무 등록부와 vendor 데이터가 패키지 데이터에 들어 있으므로, 도메인 패키지를 일반(non-editable) 설치해 그대로 실행합니다. 도메인 패키지는 다음에 의존합니다.
 
 - `mcp>=1.30,<2`, `pydantic>=2.7`, `jsonschema>=4.23`
-- Core `agentlink-processing==0.11.5`. [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `ab9e2ec`의 `packages/agentlink-processing`에서 설치합니다. 같은 이름의 다른 패키지는 쓰지 않습니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다.
+- Core `agentlink-processing==0.11.6`. [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`의 `packages/agentlink-processing`에서 설치합니다. 같은 이름의 다른 패키지는 쓰지 않습니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다.
 
 ```sh
 python3.12 -m venv /path/to/labor-venv
-git -C /path/to/agentlink-platform-core archive ab9e2ec packages/agentlink-processing | tar -xf - -C /path/to/core-src
-git -C /path/to/agentlink-domain-labor-hr archive 98b842e services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
+git -C /path/to/agentlink-platform-core archive eba66fb packages/agentlink-processing | tar -xf - -C /path/to/core-src
+git -C /path/to/agentlink-domain-labor-hr archive ceaf370 services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
 /path/to/labor-venv/bin/python -m pip install /path/to/core-src/packages/agentlink-processing
 /path/to/labor-venv/bin/python -m pip install /path/to/labor-src/services/labor-hr-mcp
 ```
 
 이렇게 설치하면 `AGENTLINK_LABOR_HR_MCP_PYTHONPATH`는 설정하지 않습니다. 소스 체크아웃에서 실행하려면 대신 `AGENTLINK_LABOR_HR_MCP_PYTHONPATH`로 `services/labor-hr-mcp/src`를 지정하고, 같은 의존 패키지와 Core를 Python에 설치합니다. Core를 설치하지 않고 PYTHONPATH에 Core의 `packages/agentlink-processing/src`를 경로 구분자(`:`)로 이어 붙여도 됩니다. 이때 Core 의존성 `referencing>=0.37.0`은 Python에 있어야 합니다(`jsonschema`가 함께 설치함).
 
-Core가 없거나 0.11.5보다 옛 버전(예: 0.11.4)이어도 자식은 뜨고 브리지 상태도 `ready`입니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 기본 도구는 그대로 동작합니다. 정지 결과는 오류(`isError`)가 아니라 정상 응답이며, 브리지는 이를 그대로 전달합니다.
+Core가 없거나 0.11.6보다 옛 버전(예: 0.11.5)이어도 자식은 뜨고 브리지 상태도 `ready`입니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 기본 도구는 그대로 동작합니다. 정지 결과는 오류(`isError`)가 아니라 정상 응답이며, 브리지는 이를 그대로 전달합니다.
 
-| 도구 | Core 0.11.5 | Core 없음 | Core 버전 불일치(0.11.5보다 옛 Core, 예: 0.11.4) |
+| 도구 | Core 0.11.6 | Core 없음 | Core 버전 불일치(0.11.6보다 옛 Core, 예: 0.11.5) |
 |---|---|---|---|
 | 기본 도구: `labor_health`, `labor_list_labor_hr_workflows`, `labor_get_workflow_contract`, `labor_list_external_labor_sources` | 동작 | 동작 | 동작 |
 | 법정 숫자를 쓰는 점검 도구(예: `labor_prepare_severance_leave_workpaper`, `labor_build_onboarding_offboarding_checklist`, 근로개시일이나 작성일이 있는 `labor_draft_employment_contract`) | 동작 | `stopped`, `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, `legal_figure_stop.stop_reason=core_package_missing` | `stopped`, `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, `legal_figure_stop.stop_reason=core_version_mismatch` |
@@ -69,9 +69,9 @@ labor-hr `354a1c9`부터 근로계약서는 날짜가 있느냐에 따라 위 �
 
 | 값 | 뜻 | 조치 |
 |---|---|---|
-| `available` | Core 0.11.5가 연결됨 | 없음 |
+| `available` | Core 0.11.6이 연결됨 | 없음 |
 | `unavailable_core_package_missing` | Core가 설치되지 않음 | Core 설치나 PYTHONPATH 확인 |
-| `unavailable_core_version_mismatch` | 설치된 Core가 0.11.5보다 옛 버전(예: 0.11.4)임 | Core를 `ab9e2ec`의 0.11.5로 교체 |
+| `unavailable_core_version_mismatch` | 설치된 Core가 0.11.6보다 옛 버전(예: 0.11.5)임 | Core를 `eba66fb`의 0.11.6으로 교체 |
 
 법정 숫자를 쓰는 결과에는 사용한 숫자를 정리한 `legal_figures_table_md`가 들어갑니다.
 
@@ -100,8 +100,20 @@ labor-hr `cc95aea`(Core 0.11.5)부터 결과가 `ok`일 때 `next_action_ko`는 
 | `ee-1111111111111111` | `invalid` | `111111-1111111`로 읽힘(주민등록번호 모양). 같은 숫자를 16번 쓴 값도 걸립니다 |
 | `py-a01012345678bcde` | `invalid` | `010-1234-5678`을 품음(휴대전화 모양) |
 | `py-ab0212345678cdef` | `invalid` | `02-1234-5678`을 품음(서울 유선전화 모양) |
+| `py-a9013321234567bc` | `invalid`(labor-hr `ceaf370`부터) | 숫자 13자리가 이어짐. 날짜가 맞지 않아도 주민등록번호 자리 수와 같으면 거부합니다 |
 
-거부되면 도구 입력의 칸은 `*_REQUEST_INVALID`, 급여 사실 문서(`lines[].payee_ref`)는 `PAYROLL_FACTS_INVALID`로 `status: invalid`이고, 칸 경로만 담고 값은 담지 않습니다. 급여대장 추출이 만드는 참조는 앞 16자가 번호 모양이면 다음 16자를 쓰므로, 같은 사람의 참조가 이전 판과 다를 수 있습니다(약 0.3%, 참조는 원래 작업마다 다름). 알려진 한계: 계좌번호·사업자등록번호처럼 정해진 모양이 없는 긴 숫자는 막지 못합니다. 실제 식별번호에서 참조를 만들지 마세요.
+거부되면 도구 입력의 칸은 `*_REQUEST_INVALID`, 급여 사실 문서(`lines[].payee_ref`)는 `PAYROLL_FACTS_INVALID`로 `status: invalid`이고, 칸 경로만 담고 값은 담지 않습니다. 급여대장 추출이 만드는 참조는 앞 16자가 번호 모양이면 다음 16자를 쓰므로, 같은 사람의 참조가 이전 판과 다를 수 있습니다(약 0.3%, 참조는 원래 작업마다 다름). labor-hr `ceaf370`(Core 0.11.6)은 번호 판별을 Core로 옮겨, 0.11.5 때 만든 참조의 약 0.15%가 이제 번호 모양으로 거부됩니다. **0.11.5 때 만들어 보관한 급여 사실 문서**를 다시 `labor_check_payroll_facts`나 임금명세서 도구에 넣으면 드물게(행의 약 0.16%) `PAYROLL_FACTS_INVALID`로 거부될 수 있습니다. 그러면 같은 급여대장에서 문서를 다시 추출하세요. 새로 추출한 참조는 항상 통과합니다. 알려진 한계: 계좌번호·사업자등록번호처럼 정해진 모양이 없는 긴 숫자는 막지 못합니다. 실제 식별번호에서 참조를 만들지 마세요.
+
+### 자유 기재 칸의 숫자 줄
+
+근로계약서의 `calculation_method`(계산 방법)·`other_terms`(기타 조건)와 임금명세서의 `calculation_method` 칸은 번호를 숨겨 넣지 못하도록 숫자 줄을 검사합니다. 날짜를 점으로 쓰고 수량과 쉼표 없는 금액을 이어 쓴 줄은 전화번호 같은 식별번호로 보고 `IDENTIFIER_IN_FREE_TEXT`(`status: invalid`, 값 없음)로 거부합니다. 날짜를 하이픈으로 쓰거나 금액에 쉼표를 넣거나 단위를 붙이면 통과합니다.
+
+| 예(합성) | 결과 |
+|---|---|
+| `2026.12.22 12 1200000` | 거부 |
+| `2026-12-22 12 1200000`, `2026.12.22 12 1,200,000`, `209시간 × 10030원 = 2096270원`, `12,000원 × 8시간` | 통과 |
+
+labor-hr `ceaf370`부터는 점으로 나눈 번호(`010.1234.5678`, `900101.1234567`)와 괄호 지역번호(`(02) 123-4567`)도 거부합니다. 업무 내용에 `Windows 10.0.19045.3803` 같은 점 구분 버전 번호를 적어도 거부될 수 있으니 이런 번호는 빼고 적으세요.
 
 ### 근로계약서 기준일(`drafting_date`)
 
@@ -131,7 +143,7 @@ labor-hr `354a1c9`(Core 0.11.4)부터 `labor_draft_employment_contract`는 법�
 AGENTLINK_LABOR_HR_MCP_COMMAND=/path/to/venv/bin/python node dist/index.js
 ```
 
-실제 서버 E2E는 `AGENTLINK_LABOR_HR_E2E_PYTHON`(도메인 패키지와 Core 0.11.5를 설치한 Python)을 설정하면 `node --test tests/labor-hr/e2e.test.mjs`로 실행됩니다. 소스 체크아웃으로 실행할 때만 `AGENTLINK_LABOR_HR_E2E_PYTHONPATH`(labor-hr `src`, 필요하면 Core `src`를 이어 붙임)를 함께 설정합니다. 이 테스트는 12개 도구가 모두 표시되는지, `legal_figures_registry=available`, 퇴직금 후보 값과 `legal_figures_table_md`, `result_state`, 체크리스트가 `as_of_date`와 서류 입력이 없을 때 `needs_information`(빈 입력에 `기준일`과 서류 이름 포함, `report_status=checks_incomplete_see_result_state`, `completed_count=0`), `as_of_date`와 서류를 모두 받음으로 넣었을 때 `ok`인지, 선택 도구 3개의 실제 호출 결과(합성 입력), 근로계약서의 위 기준일 표 세 경우, 주민등록번호·휴대전화·유선전화 숫자를 품은 `employee_ref`·`payee_ref`가 값 없이 `invalid`인지를 확인합니다. 그래서 Core가 없거나 버전이 다른 Python에서는 실패합니다. `AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON`(Core 없음)과 `AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON`(0.11.5보다 옛 Core, 예: 0.11.4)을 지정하면, 위 표대로 점검 도구는 멈추고 기본 도구는 동작하며 health가 맞는 값을 보이는지, 근로계약서가 날짜에 따라 두 정지 코드로 멈추는지도 확인합니다. 이런 Python은 도메인 패키지를 `pip install --no-deps`로 설치하고 `mcp`·`pydantic`·`jsonschema`를 따로 설치해 만듭니다. 버전 불일치용 Python에는 여기에 옛 Core(예: `7311df5`의 0.11.4)를 더 설치합니다. 설정하지 않은 테스트는 건너뜁니다. CI는 Python 자식을 띄우지 않으므로 이 E2E는 로컬에서 실행합니다.
+실제 서버 E2E는 `AGENTLINK_LABOR_HR_E2E_PYTHON`(도메인 패키지와 Core 0.11.6을 설치한 Python)을 설정하면 `node --test tests/labor-hr/e2e.test.mjs`로 실행됩니다. 소스 체크아웃으로 실행할 때만 `AGENTLINK_LABOR_HR_E2E_PYTHONPATH`(labor-hr `src`, 필요하면 Core `src`를 이어 붙임)를 함께 설정합니다. 이 테스트는 12개 도구가 모두 표시되는지, `legal_figures_registry=available`, 퇴직금 후보 값과 `legal_figures_table_md`, `result_state`, 체크리스트가 `as_of_date`와 서류 입력이 없을 때 `needs_information`(빈 입력에 `기준일`과 서류 이름 포함, `report_status=checks_incomplete_see_result_state`, `completed_count=0`), `as_of_date`와 서류를 모두 받음으로 넣었을 때 `ok`인지, 선택 도구 3개의 실제 호출 결과(합성 입력), 근로계약서의 위 기준일 표 세 경우, 주민등록번호·휴대전화·유선전화 숫자를 품은 `employee_ref`·`payee_ref`가 값 없이 `invalid`인지를 확인합니다. 그래서 Core가 없거나 버전이 다른 Python에서는 실패합니다. `AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON`(Core 없음)과 `AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON`(0.11.6보다 옛 Core, 예: 0.11.5)을 지정하면, 위 표대로 점검 도구는 멈추고 기본 도구는 동작하며 health가 맞는 값을 보이는지, 근로계약서가 날짜에 따라 두 정지 코드로 멈추는지도 확인합니다. 이런 Python은 도메인 패키지를 `pip install --no-deps`로 설치하고 `mcp`·`pydantic`·`jsonschema`를 따로 설치해 만듭니다. 버전 불일치용 Python에는 여기에 옛 Core(예: `ab9e2ec`의 0.11.5)를 더 설치합니다. 설정하지 않은 테스트는 건너뜁니다. CI는 Python 자식을 띄우지 않으므로 이 E2E는 로컬에서 실행합니다.
 
 ## 응답·오류
 

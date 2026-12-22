@@ -13,6 +13,7 @@ export const PFV_DOMAIN_SPEC: StdioDomainSpec<"PFV"> = {
   defaultArgs: ["-m", "agentlink_domain_funds_pfv.pfv.server"],
   clientName: "agentlink-pfv-bridge",
   errorSchema: PFV_BRIDGE_ERROR_SCHEMA,
+  locationDomain: "pfv",
   domainErrorCodes: new Set([
     "pf_deal_invalid", "pf_deal_metrics_invalid", "pf_waterfall_invalid", "pfv_requirement_invalid",
     "workflow_guide_invalid", "search_sources_invalid", "source_not_found",

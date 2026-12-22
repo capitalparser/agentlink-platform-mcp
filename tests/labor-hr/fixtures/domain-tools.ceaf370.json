@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-labor-hr main @ 98b842e (python -m agentlink_labor_hr.server --no-ledger-input, tools/list, Core 0.11.5; same schemas and annotations as 354a1c9)",
+ "source": "agentlink-domain-labor-hr main @ ceaf370 (python -m agentlink_labor_hr.server --no-ledger-input, tools/list, Core 0.11.6; same schemas and annotations as 98b842e)",
  "tools": [
   {
    "name": "health",

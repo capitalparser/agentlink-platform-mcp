@@ -10,6 +10,7 @@ import { createServer } from '../../dist/server.js';
 import { RndDomainClient, rndConfigFromEnv, rndDomainConfigured } from '../../dist/domains/rnd/bridge.js';
 import { RND_DOMAIN_TOOLS } from '../../dist/domains/rnd/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
+import { checkLocationCases } from '../fixtures/location-cases.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
 const PUBLIC = RND_DOMAIN_TOOLS.map((name) => `rnd_${name}`);
@@ -165,16 +166,27 @@ test('R10: rejections carry an allowlisted domain_error_code so a personal-data 
   // Core 0.11.4 strict ID fields: a romanised name as researcher_ref is NAME_SHAPED_ID (domain-rnd f4e3542).
   const named = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_NAME_SHAPED' } } });
   assert.deepEqual(named.structuredContent.domain_error_locations, [{ path: '/researchers/0/researcher_ref', reason: 'NAME_SHAPED_ID' }]);
-  // A path through a caller-chosen key may itself be a name: every location drops and only the code is left.
+  // A path through a caller-chosen key may itself be a name: a segment that is not an rnd input field becomes #key.
   const callerKey = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_CALLER_KEY' } } });
   assert.equal(callerKey.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
-  assert.equal('domain_error_locations' in callerKey.structuredContent, false);
+  assert.deepEqual(callerKey.structuredContent.domain_error_locations, [{ path: '/#key/#key', reason: 'INVALID_OPAQUE_ID' }]);
   assert.ok(!JSON.stringify(callerKey).includes('HONG'));
   const invalid = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_INVALID' } } });
   assert.equal(invalid.structuredContent.domain_error_code, 'rnd_researcher_payroll_invalid');
   const echoed = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_PII', ref: '900101-1234567' } } });
   assert.equal('domain_error_code' in echoed.structuredContent, false);
   assert.ok(!JSON.stringify(echoed).includes('900101'));
+});
+
+test('R10b: PR #49 review: location segments come from the closed rnd field list', async (t) => {
+  const rnd = new RndDomainClient({ command: process.execPath, args: [FAKE] }, { PATH: process.env.PATH });
+  const client = await open(t, { rndDomainClient: rnd });
+  const run = (text) => client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request: { x: `FAKE_TEXT=${text}` } } });
+  await checkLocationCases(assert, run, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
+  await checkLocationCases(assert, run, 'rnd_settlement_review_invalid');
+  const field = await run('OPAQUE_INPUT_BOUNDARY_VIOLATION: /researchers/0/researcher_ref NAME_SHAPED_ID, /current/scope/project_id INVALID_OPAQUE_ID');
+  assert.deepEqual(field.structuredContent.domain_error_locations, [{ path: '/researchers/0/researcher_ref', reason: 'NAME_SHAPED_ID' },
+    { path: '/current/scope/project_id', reason: 'INVALID_OPAQUE_ID' }]);
 });
 
 test('R11: rnd_get_workflow_guide is an optional relay; an older child without it keeps the other 13 tools', async (t) => {

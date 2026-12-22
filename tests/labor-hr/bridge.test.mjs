@@ -12,9 +12,10 @@ import {
 } from '../../dist/domains/labor-hr/bridge.js';
 import { MAX_PAYROLL_DOCUMENT_BYTES, registerLaborHrDomainTools } from '../../dist/domains/labor-hr/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
+import { checkLocationCases } from '../fixtures/location-cases.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.98b842e.json', import.meta.url), 'utf8')).tools;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.ceaf370.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const NAMES = ['health', 'list_labor_hr_workflows', 'get_workflow_contract', 'check_payroll_facts', 'prepare_social_insurance_report',
   'list_external_labor_sources', 'review_pay_components', 'prepare_severance_leave_workpaper', 'prepare_labor_audit_workpaper'];
@@ -103,6 +104,12 @@ test('verified over stdio: labor_ read-only tools, passthrough, no ledger tool e
     assert.equal('domain_error_code' in raw.structuredContent, false);
     assert.ok(!JSON.stringify(raw).includes('RAW_DOMAIN_SECRET') && !JSON.stringify(raw).includes('900101'));
   }
+});
+
+test('PR #49 review: location segments come from the closed labor-hr field list', async t => {
+  const client = await open(t, { laborHrDomainClient: fakeClient() });
+  const run = (text) => client.callTool({ name: 'labor_prepare_labor_audit_workpaper', arguments: { request: { x: `FAKE_TEXT=${text}` } } });
+  await checkLocationCases(assert, run, 'OPAQUE_INPUT_BOUNDARY_VIOLATION', { box: 'request', leaf: 'payee_ref' });
 });
 
 test('input guard: bad enum, pattern, empty workers and extra keys are rejected before forwarding', async t => {

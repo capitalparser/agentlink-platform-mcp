@@ -49,7 +49,12 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 main `db38794`(Core `agentlink-processing` 0.11.5, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `ab9e2ec`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 수와 상위 입력 형식은 이전 기준 `709ccd8`(Core 0.11.4)와 같고, 바뀐 것은 몇 도구의 최상위 `status`와 `TaxMatter` 안의 사람 ID 규칙입니다. 아래 표의 값은 브리지가 해석하지 않고 그대로 전달합니다.
+도구 정의는 세무 도메인 main `2b6faab`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 이름·인자·출력 키는 이전 기준 `db38794`(Core 0.11.5)와 같아 이 서버에서 바꾼 것은 없습니다. `2b6faab`에서 달라진 점은 다음 두 가지입니다.
+
+- `py-` 급여 참조 안의 숫자 판별을 Core로 옮겼습니다. 0.11.5가 거부하던 참조는 모두 그대로 거부합니다. 숫자 13자리가 이어지는 참조는 달력에 없는 날짜여도 새로 거부합니다(예: `py-6209316237963525`, 실제 발급 참조에서는 아주 드묾). 이미 거부되던 값의 오류 문구에 `PAYROLL_REF_EMBEDDED_*` 코드가 하나 더 붙을 수 있습니다. 이 브리지는 이 문구를 해석하지 않고 그대로 전달하니, 오류 문구를 글자 그대로 비교하는 쪽이 있으면 확인하세요.
+- 법정 숫자 출처 URL에 기본이 아닌 포트(`:8443`)가 붙으면 거부합니다. 세무 도메인의 출처는 모두 포트 없는 `www.law.go.kr`이라 결과는 그대로입니다.
+
+그 전 기준 `db38794`에서 바뀐 것은 몇 도구의 최상위 `status`와 `TaxMatter` 안의 사람 ID 규칙입니다. 아래 표의 값은 브리지가 해석하지 않고 그대로 전달합니다.
 
 | 도구 | `db38794`(Core 0.11.5)부터 바뀐 것 |
 |---|---|
@@ -96,7 +101,7 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 ## 오프라인 검사와 필수 라이브 검사
 
 `npm test`와 `npm run test:integration`은 오프라인 회귀 검사입니다. 두 번째 명령은 설치된 wheel을 실제 upper MCP stdio 경로로 실행하지만 외부 법령 조회를 끄고 존재하지 않는 자격증명 경로를 사용합니다. 라이브 승인에 쓸 새 wheel은 세무 도메인 저장소에서 외부 scratch에 빌드하고 새 Python 환경에 비편집 설치합니다.
-`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다. 세무 wheel은 Core `agentlink-processing==0.11.5`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `ab9e2ec`의 `packages/agentlink-processing`)에 의존합니다. Core는 패키지 색인에 없으므로 아래처럼 세무 wheel보다 먼저 설치해야 합니다. 순서를 바꾸면 `pip`가 `No matching distribution found for agentlink-processing==0.11.5`로 실패합니다.
+`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다. 세무 wheel은 Core `agentlink-processing==0.11.6`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`의 `packages/agentlink-processing`)에 의존합니다. Core는 패키지 색인에 없으므로 아래처럼 세무 wheel보다 먼저 설치해야 합니다. 순서를 바꾸면 `pip`가 `No matching distribution found for agentlink-processing==0.11.6`로 실패합니다.
 
 ```sh
 TASK_SCRATCH=/path/to/external-scratch
@@ -107,9 +112,9 @@ python3.12 setup.py egg_info --egg-base "$TASK_SCRATCH/egg-info" \
   build --build-base "$TASK_SCRATCH/build/tax" \
   bdist_wheel --bdist-dir "$TASK_SCRATCH/build/bdist" --dist-dir "$TASK_SCRATCH/wheels"
 python3.12 -m venv "$TASK_SCRATCH/installed"
-# Core 0.11.5를 먼저 설치합니다. 세무 wheel은 agentlink-processing==0.11.5를 요구하는데, Core는 패키지 색인에 없습니다.
+# Core 0.11.6을 먼저 설치합니다. 세무 wheel은 agentlink-processing==0.11.6을 요구하는데, Core는 패키지 색인에 없습니다.
 mkdir -p "$TASK_SCRATCH/core-src"
-git -C /path/to/agentlink-platform-core archive ab9e2ec packages/agentlink-processing | tar -xf - -C "$TASK_SCRATCH/core-src"
+git -C /path/to/agentlink-platform-core archive eba66fb packages/agentlink-processing | tar -xf - -C "$TASK_SCRATCH/core-src"
 "$TASK_SCRATCH/installed/bin/python" -m pip install "$TASK_SCRATCH/core-src/packages/agentlink-processing"
 # 그다음 세무 wheel을 설치합니다.
 "$TASK_SCRATCH/installed/bin/python" -m pip install \

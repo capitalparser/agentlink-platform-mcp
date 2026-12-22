@@ -9,7 +9,8 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import type { DomainState } from "../tax/bridge.js";
-import { domainErrorDetail, type DomainErrorLocation } from "../stdio/domain-error.js";
+import { domainErrorDetail, locationFieldsFor, type DomainErrorLocation } from "../stdio/domain-error.js";
+import { LOCATION_FIELDS } from "../stdio/location-fields.js";
 
 export const SUBSIDY_BRIDGE_ERROR_SCHEMA = "subsidy-bridge-error.v1";
 export type SubsidyBridgeErrorCode =
@@ -30,6 +31,8 @@ export interface SubsidyBridgeError {
   domain_error_code?: string;
   /** Opaque-input rejection locations, only when every path segment is a plain field name or index. */
   domain_error_locations?: DomainErrorLocation[];
+  /** Fixed marker: the domain sent more locations than are returned (only the first 10 are). */
+  domain_error_locations_truncated?: true;
 }
 
 export interface SubsidyDomainStatus {
@@ -296,7 +299,8 @@ export class SubsidyDomainClient implements SubsidyDomainClientLike {
     if (!generation.verified.has(name)) return errorResult("SUBSIDY_DOMAIN_TOOL_MISSING");
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
-      if (isRecord(result) && result.isError === true) return errorResult("SUBSIDY_DOMAIN_TOOL_ERROR", domainErrorDetail(SUBSIDY_DOMAIN_ERROR_CODES, name, result));
+      if (isRecord(result) && result.isError === true) return errorResult("SUBSIDY_DOMAIN_TOOL_ERROR", domainErrorDetail(SUBSIDY_DOMAIN_ERROR_CODES, name, result,
+        locationFieldsFor(LOCATION_FIELDS.subsidy, this.contracts.find((contract) => contract.domainName === name)?.inputSchema)));
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) || Array.isArray(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return errorResult("SUBSIDY_DOMAIN_ERROR");
       return result as unknown as CallToolResult;
