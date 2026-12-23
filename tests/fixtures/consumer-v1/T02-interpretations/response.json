@@ -1,0 +1,27 @@
+{
+  "about": {
+    "id": "T02-interpretations",
+    "shape": "synthetic",
+    "reduced": true,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. 세무 해석 검색의 목록 키는 results입니다. 국가연구개발·보조금의 result와 다릅니다. 제목은 합성 문구입니다."
+  },
+  "responses": {
+    "T02": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"ok\",\"results\":[{\"title\":\"합성 시험 해석 제목\"}]}"
+        }
+      ],
+      "structuredContent": {
+        "status": "ok",
+        "results": [
+          {
+            "title": "합성 시험 해석 제목"
+          }
+        ]
+      },
+      "isError": false
+    }
+  }
+}

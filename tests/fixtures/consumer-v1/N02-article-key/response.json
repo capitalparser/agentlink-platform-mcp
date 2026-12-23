@@ -1,0 +1,77 @@
+{
+  "about": {
+    "id": "N02-article-key",
+    "shape": "synthetic",
+    "reduced": true,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. R01에서 한 값만 일부러 어긋나게 바꾼 합성본입니다. 바꾼 값: 근거의 조문 키."
+  },
+  "responses": {
+    "R01a": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"card_id\": \"card.national_rnd.equipment-prior-approval\",\n  \"decision_use_status\": \"blocked_unverified_citation_applicability_and_version\",\n  \"versions\": [\n    {\n      \"version_id\": \"v-current\",\n      \"rule_payload\": {\n        \"legacy_card_fields\": {\n          \"label\": \"연구시설·장비 도입·변경 사전승인\"\n        }\n      },\n      \"source_refs\": [\n        {\n          \"doc_ref_id\": \"admrul.rnd-cost-standard\",\n          \"article_key\": \"0073001\",\n          \"candidate_evidence_ids\": [\n            \"admrul.rnd-cost-standard@2026-38#0073001\"\n          ],\n          \"citation_binding_state\": \"exact_document_version_binding_unverified\"\n        }\n      ]\n    }\n  ]\n}"
+        }
+      ],
+      "structuredContent": {
+        "result": [
+          {
+            "card_id": "card.national_rnd.equipment-prior-approval",
+            "decision_use_status": "blocked_unverified_citation_applicability_and_version",
+            "versions": [
+              {
+                "version_id": "v-current",
+                "rule_payload": {
+                  "legacy_card_fields": {
+                    "label": "연구시설·장비 도입·변경 사전승인"
+                  }
+                },
+                "source_refs": [
+                  {
+                    "doc_ref_id": "admrul.rnd-cost-standard",
+                    "article_key": "0073001",
+                    "candidate_evidence_ids": [
+                      "admrul.rnd-cost-standard@2026-38#0073001"
+                    ],
+                    "citation_binding_state": "exact_document_version_binding_unverified"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "isError": false
+    },
+    "R01b": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"evidence_id\": \"admrul.rnd-cost-standard@2026-38#0073001\",\n  \"source_ref\": {\n    \"doc_ref_id\": \"admrul.rnd-cost-standard\",\n    \"article_key\": \"0000000\",\n    \"locator\": \"제73조\",\n    \"official_url\": \"https://www.law.go.kr/LSW/admRulSideInfoP.do?admRulSeq=2100000278740&chrClsCd=010201&joNo=0073&joBrNo=00&dashNo=&docCls=jo&urlMode=admRulScJoRltInfoR\",\n    \"version_serial\": \"2026-38\",\n    \"effective_date\": \"2026-05-06\"\n  },\n  \"linked_card_refs\": [\n    \"card.national_rnd.equipment-prior-approval\"\n  ],\n  \"review\": {\n    \"verified_card_ids\": []\n  }\n}"
+        }
+      ],
+      "structuredContent": {
+        "result": [
+          {
+            "evidence_id": "admrul.rnd-cost-standard@2026-38#0073001",
+            "source_ref": {
+              "doc_ref_id": "admrul.rnd-cost-standard",
+              "article_key": "0000000",
+              "locator": "제73조",
+              "official_url": "https://www.law.go.kr/LSW/admRulSideInfoP.do?admRulSeq=2100000278740&chrClsCd=010201&joNo=0073&joBrNo=00&dashNo=&docCls=jo&urlMode=admRulScJoRltInfoR",
+              "version_serial": "2026-38",
+              "effective_date": "2026-05-06"
+            },
+            "linked_card_refs": [
+              "card.national_rnd.equipment-prior-approval"
+            ],
+            "review": {
+              "verified_card_ids": []
+            }
+          }
+        ]
+      },
+      "isError": false
+    }
+  }
+}

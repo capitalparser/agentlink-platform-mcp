@@ -1,0 +1,84 @@
+{
+  "about": {
+    "id": "B01",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. 세무만 준비, 국가연구개발 미설정, 보조금 기동 실패를 가짜 자식 프로세스로 만들고 실제 node dist/index.js의 응답을 고정했습니다. 도구 이름은 설치본의 세무 목록과 같습니다."
+  },
+  "responses": {
+    "B01": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"schema_version\":\"agentlink-bridge-status.v1\",\"tax\":{\"configured\":true,\"state\":\"ready\",\"verified_tool_names\":[\"tax_route_question\",\"tax_health\",\"tax_list_workflows\",\"tax_get_workflow_contract\",\"tax_get_automation_offer\",\"tax_plan_work\",\"tax_create_draft_bundle\",\"tax_answer_practitioner_question\",\"tax_export_rule_cards\",\"tax_list_rule_cards\",\"tax_search_law\",\"tax_get_law_article\",\"tax_check_business_status\",\"tax_list_practice_cards\",\"tax_list_holidays\",\"tax_get_schedule\",\"tax_find_office\",\"tax_search_interpretations\",\"tax_get_tribunal_decision\",\"tax_search_forms\",\"tax_list_form_guides\",\"tax_get_form_field_tips\",\"tax_verify_citations\",\"tax_build_tax_calendar\",\"tax_prepare_vat_return_worksheet\"],\"verified_tool_count\":25},\"subsidy\":{\"configured\":true,\"state\":\"unavailable\",\"error_code\":\"SUBSIDY_DOMAIN_UNAVAILABLE\",\"verified_tool_names\":[],\"verified_tool_count\":0},\"rnd\":{\"configured\":false,\"state\":\"not_configured\",\"verified_tool_names\":[],\"verified_tool_count\":0},\"pfv\":{\"configured\":false,\"state\":\"not_configured\",\"verified_tool_names\":[],\"verified_tool_count\":0},\"funds\":{\"configured\":false,\"state\":\"not_configured\",\"verified_tool_names\":[],\"verified_tool_count\":0},\"labor_hr\":{\"configured\":false,\"state\":\"not_configured\",\"verified_tool_names\":[],\"verified_tool_count\":0}}"
+        }
+      ],
+      "structuredContent": {
+        "schema_version": "agentlink-bridge-status.v1",
+        "tax": {
+          "configured": true,
+          "state": "ready",
+          "verified_tool_names": [
+            "tax_route_question",
+            "tax_health",
+            "tax_list_workflows",
+            "tax_get_workflow_contract",
+            "tax_get_automation_offer",
+            "tax_plan_work",
+            "tax_create_draft_bundle",
+            "tax_answer_practitioner_question",
+            "tax_export_rule_cards",
+            "tax_list_rule_cards",
+            "tax_search_law",
+            "tax_get_law_article",
+            "tax_check_business_status",
+            "tax_list_practice_cards",
+            "tax_list_holidays",
+            "tax_get_schedule",
+            "tax_find_office",
+            "tax_search_interpretations",
+            "tax_get_tribunal_decision",
+            "tax_search_forms",
+            "tax_list_form_guides",
+            "tax_get_form_field_tips",
+            "tax_verify_citations",
+            "tax_build_tax_calendar",
+            "tax_prepare_vat_return_worksheet"
+          ],
+          "verified_tool_count": 25
+        },
+        "subsidy": {
+          "configured": true,
+          "state": "unavailable",
+          "error_code": "SUBSIDY_DOMAIN_UNAVAILABLE",
+          "verified_tool_names": [],
+          "verified_tool_count": 0
+        },
+        "rnd": {
+          "configured": false,
+          "state": "not_configured",
+          "verified_tool_names": [],
+          "verified_tool_count": 0
+        },
+        "pfv": {
+          "configured": false,
+          "state": "not_configured",
+          "verified_tool_names": [],
+          "verified_tool_count": 0
+        },
+        "funds": {
+          "configured": false,
+          "state": "not_configured",
+          "verified_tool_names": [],
+          "verified_tool_count": 0
+        },
+        "labor_hr": {
+          "configured": false,
+          "state": "not_configured",
+          "verified_tool_names": [],
+          "verified_tool_count": 0
+        }
+      }
+    }
+  }
+}

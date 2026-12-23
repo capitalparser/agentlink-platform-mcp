@@ -1,0 +1,17 @@
+{
+  "about": {
+    "id": "N01-empty",
+    "shape": "installed",
+    "reduced": false,
+    "note": "설치본에서 확인한 형태입니다. 0건일 때의 실제 응답 전체입니다. content도 빈 배열입니다."
+  },
+  "responses": {
+    "N01": {
+      "content": [],
+      "structuredContent": {
+        "result": []
+      },
+      "isError": false
+    }
+  }
+}

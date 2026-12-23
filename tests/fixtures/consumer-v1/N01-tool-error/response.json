@@ -1,0 +1,24 @@
+{
+  "about": {
+    "id": "N01-tool-error",
+    "shape": "installed",
+    "reduced": false,
+    "note": "설치본에서 확인한 형태입니다. 설치본에 limit 101을 넣어 받은 실제 응답 전체입니다. 도메인의 오류 원문은 들어 있지 않습니다."
+  },
+  "responses": {
+    "N01": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "R&D domain tool reported an error."
+        }
+      ],
+      "structuredContent": {
+        "schema_version": "rnd-bridge-error.v1",
+        "error_code": "RND_DOMAIN_TOOL_ERROR",
+        "message": "R&D domain tool reported an error."
+      }
+    }
+  }
+}

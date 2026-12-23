@@ -1,0 +1,3007 @@
+{
+ "schema_version": "agentlink-consumer-compatibility.v1",
+ "verified_on": "2026-12-23",
+ "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다.",
+ "upper": {
+  "repository": "agentlink-platform-mcp",
+  "base_commit": "db62cd503d8d28c0d0337b1fcc96c827cb61c2f6",
+  "mcp_sdk": "1.32.2",
+  "status_tool": {
+   "name": "agentlink_bridge_status",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "refresh": {
+      "description": "Retry configured domains that are unavailable or invalid.",
+      "type": "boolean"
+     }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   },
+   "examples": [
+    "B01/response.json",
+    "B01-optional-tool-missing/response.json"
+   ]
+  }
+ },
+ "core": {
+  "package": "agentlink-processing",
+  "package_version": "0.11.6",
+  "commit": "eba66fbc613763a98feca3dead6ce04d0656b2f3",
+  "wheel_sha256": "82c08cab1ab6bd6452fd536df8d02bfc7ada1cfceb710ea521238b73e8b2356f",
+  "wheel_rebuild_reproducible": true
+ },
+ "runtime": {
+  "checked": {
+   "os": "macOS arm64",
+   "node": "26.10.0",
+   "python": "3.12.15",
+   "python_mcp": "1.30.0",
+   "pydantic": "2.14.4"
+  },
+  "linux": "not_run",
+  "windows": "not_run"
+ },
+ "agency_api": {
+  "state": "not_run",
+  "reason": "인증키가 필요한 실제 기관 조회는 하지 않았습니다."
+ },
+ "domains": {
+  "tax": {
+   "command_env": "AGENTLINK_TAX_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_tax.server"
+   ],
+   "commit": "2b6faaba70ee3c50fc749955c38b546b319d3e07",
+   "package_version": "0.1.0",
+   "wheel_sha256": "d84d92828cc9eb863081a65793925c67369ceda213978cf711cfbafee21bdb17",
+   "wheel_rebuild_reproducible": false,
+   "verified_state": "ready",
+   "tool_count": 25,
+   "tools": [
+    {
+     "name": "tax_route_question",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "question": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "Tax preparation question, at most 500 characters (세무 준비 질문, 최대 500자)"
+       }
+      },
+      "required": [
+       "question"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_health",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_list_workflows",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_get_workflow_contract",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": "string",
+        "description": "Workflow id (업무 ID)"
+       }
+      },
+      "required": [
+       "workflow_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_get_automation_offer",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": "string",
+        "maxLength": 80
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_plan_work",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "optional_arguments": [
+      "include_calc_crosscheck"
+     ],
+     "note": "원천징수 세액 계산은 멈춰 있습니다(calculation_status: blocked). 질문과 기한 후보만 나옵니다.",
+     "examples": [
+      "T03-withholding-blocked/response.json"
+     ],
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "matter": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {},
+        "description": "TaxMatter object (matter_id, workflow_id, as_of, taxpayer, facts)"
+       },
+       "include_evidence": {
+        "description": "Attach current law text, official form links and evidence candidates from law.go.kr; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default true, 현행 법령 본문·서식 원본·근거 후보 첨부; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)",
+        "type": "boolean"
+       },
+       "include_filling_guide": {
+        "description": "Attach a draft filling guide mapping payments to form fields; not a tax computation (default true, 작성 안내 초안 첨부)",
+        "type": "boolean"
+       },
+       "include_calc_crosscheck": {
+        "description": "Compare per-payment national tax of calculation candidates against an operator-configured external calculator MCP and attach calculation_crosscheck; rows stay unverified when it is not configured. Needs a tax domain server that supports it; true on an older server returns TAX_DOMAIN_OPTION_UNSUPPORTED. calculation_crosscheck.status is ok only when every compared row matches: needs_information when a row differs, partial when a row is unverified, not_found when nothing was compared, disabled when no calculator is configured. It never changes the calculation rows or the work status (default false, 외부 계산기 교차검증 첨부, 모든 행이 일치할 때만 ok)",
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "matter"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_create_draft_bundle",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "matter": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {},
+        "description": "TaxMatter object used to validate the workflow, period, facts, and evidence references"
+       },
+       "draft": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {},
+        "description": "Versioned tax-draft-input.v1 object containing explicit rows or an empty withholding row list"
+       }
+      },
+      "required": [
+       "matter",
+       "draft"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_answer_practitioner_question",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "matter": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {},
+        "description": "TaxMatter object"
+       },
+       "question": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 500
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "conversation_state": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "include_evidence": {
+        "description": "Opt in to current law text and unreviewed interpretation evidence; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default false, 현행 법령 본문·미검토 해석 후보 조회; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)",
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "matter"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_export_rule_cards",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "layer": {
+        "default": "rules",
+        "type": "string",
+        "enum": [
+         "rules",
+         "practice"
+        ]
+       },
+       "workflow_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 80
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_list_rule_cards",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": "string",
+        "description": "Workflow id (업무 ID)"
+       }
+      },
+      "required": [
+       "workflow_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_search_law",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Search query (검색어)"
+       },
+       "target": {
+        "default": "law",
+        "description": "law | admrul | expc",
+        "type": "string",
+        "enum": [
+         "law",
+         "admrul",
+         "expc"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "description": "Max results (1-20)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_get_law_article",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "optional_arguments": [
+      "as_of",
+      "include_addenda"
+     ],
+     "examples": [
+      "T01/response.json",
+      "T01-ok/response.json",
+      "T01-stopped/response.json",
+      "T01-credential-missing/response.json",
+      "T01-option-unsupported/response.json"
+     ],
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "law_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Law name (법령명)"
+       },
+       "article": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20,
+        "description": "Article locator (조문 위치)"
+       },
+       "law_id": {
+        "description": "Optional law ID from tax_search_law (법령 ID)",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 10
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "lookup_basis": {
+        "description": "Optional lookup basis; omitted preserves the child default (promulgation). effective requires a numeric law_id (조회 기준, 생략 시 하위 도구의 공포 기준 기본값 유지; 시행 기준에는 숫자 법령 ID 필요)",
+        "type": "string",
+        "enum": [
+         "promulgation",
+         "effective"
+        ]
+       },
+       "as_of": {
+        "description": "Reference date YYYY-MM-DD; selects the version in force on that date and takes precedence over lookup_basis. Needs a tax domain server that supports it, otherwise TAX_DOMAIN_OPTION_UNSUPPORTED (기준일, 그날 시행본 조회)",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "include_addenda": {
+        "description": "Attach addenda (부칙) excerpts that mention this article in the selected version; defaults to today when as_of is omitted. Needs a tax domain server that supports it. When no addendum mentions the article the top-level status is partial (addenda.status not_found: none found, not a confirmation that none applies); when the addenda lookup fails it is stopped (addenda.status error). Read parts_status and result_state (부칙 발췌 첨부, 기본 false. 부칙 0건은 partial, 조회 실패는 stopped)",
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "law_name",
+       "article"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_check_business_status",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "b_nos": {
+        "minItems": 1,
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Business numbers (사업자등록번호 목록)"
+       }
+      },
+      "required": [
+       "b_nos"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_list_practice_cards",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": "string",
+        "description": "Workflow id (업무 ID)"
+       },
+       "topic_query": {
+        "description": "Substring filter (주제 부분 문자열 필터)",
+        "type": "string",
+        "maxLength": 100
+       }
+      },
+      "required": [
+       "workflow_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_list_holidays",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "year": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 2100,
+        "description": "Year (1900-2100)"
+       }
+      },
+      "required": [
+       "year"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_get_schedule",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "year": {
+        "type": "integer",
+        "minimum": 2000,
+        "maximum": 2100,
+        "description": "Year (2000-2100)"
+       },
+       "query": {
+        "description": "Substring of title/note (세무내용·비고 필터)",
+        "type": "string",
+        "maxLength": 100
+       },
+       "month": {
+        "description": "Month filter (1-12)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12
+       },
+       "limit": {
+        "default": 100,
+        "description": "Max entries (1-300)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 300
+       }
+      },
+      "required": [
+       "year"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_find_office",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Office name or district (세무서명 또는 관할구역)"
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_search_interpretations",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "examples": [
+      "T02-interpretations/response.json"
+     ],
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Search query (검색어)"
+       },
+       "source": {
+        "default": "nts_interpretation",
+        "description": "Interpretation source (해석 출처)",
+        "type": "string",
+        "enum": [
+         "nts_interpretation",
+         "moef_interpretation",
+         "mois_interpretation",
+         "tribunal_decision",
+         "precedent",
+         "admin_rule"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "description": "Max results (1-20)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_get_tribunal_decision",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^\\d{1,12}$",
+        "description": "Decision id (재결례 일련번호)"
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_search_forms",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Form name query (별표·서식명 검색어)"
+       },
+       "law_name": {
+        "description": "Exact related law name filter, e.g. 소득세법 시행규칙 (관련법령명 정확 일치)",
+        "type": "string"
+       },
+       "limit": {
+        "default": 10,
+        "description": "Max results (1-20)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_list_form_guides",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "form_id": {
+        "description": "Form id; omit for all (서식 ID, 생략 시 전체)",
+        "type": "string",
+        "maxLength": 60
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_get_form_field_tips",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "form_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "Form id (서식 ID)"
+       },
+       "code": {
+        "description": "Field key, code (A25) or circled number (칸 key·코드·원문자)",
+        "type": "string",
+        "maxLength": 80
+       },
+       "query": {
+        "description": "Substring of label/instruction (라벨·작성방법 필터)",
+        "type": "string",
+        "maxLength": 100
+       },
+       "limit": {
+        "default": 20,
+        "description": "Max tips (1-50)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       }
+      },
+      "required": [
+       "form_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_verify_citations",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "description": "Answer draft whose statute articles and ruling/decision numbers are checked, at most 20000 characters (검증할 답변 초안)",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 20000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "citations": {
+        "description": "Explicit citations: [{law_name, article}] or [{number}], at most 20 (명시 인용 목록)",
+        "anyOf": [
+         {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {},
+           "additionalProperties": {}
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "as_of": {
+        "description": "Check articles in the version in force on YYYY-MM-DD (기준일)",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "default_law_name": {
+        "description": "Law name for bare article references (법령명 생략 조문의 기본 법령명)",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 100
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_build_tax_calendar",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "profile": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {},
+        "description": "Company profile with opaque ids only; include has_closure_or_change_in_year (true/false) when known (회사 조건, 불투명 ID만; 휴업·폐업·변경 여부를 알면 has_closure_or_change_in_year를 넣음)"
+       },
+       "year": {
+        "type": "integer",
+        "minimum": 2000,
+        "maximum": 2100,
+        "description": "Year (2000-2100)"
+       }
+      },
+      "required": [
+       "profile",
+       "year"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    },
+    {
+     "name": "tax_prepare_vat_return_worksheet",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {},
+        "description": "Worksheet request (작업표 입력, tax-vat-return-worksheet-input.v1)"
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+     }
+    }
+   ],
+   "not_provided_by_this_build": [
+    "tax_prepare_invoice",
+    "tax_get_invoice_status",
+    "tax_get_invoice_handoff"
+   ]
+  },
+  "rnd": {
+   "command_env": "AGENTLINK_RND_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_domain_rnd"
+   ],
+   "commit": "6106e77a681eec509127f8276472131dd7befc83",
+   "package_version": "0.2.0",
+   "wheel_sha256": "39d4383e7762e4b0a1448229955290e362e9138220d6611a90cef1f65445283f",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 14,
+   "tools": [
+    {
+     "name": "rnd_status",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_search_sources",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "query_characters": 200
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string"
+       },
+       "filters": {
+        "anyOf": [
+         {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {
+           "type": "string"
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "examples": [
+      "R01-search-sources/response.json"
+     ]
+    },
+    {
+     "name": "rnd_get_source",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "source_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "source_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_list_programs",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "limit": 100
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_list_review_queue",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "limit": 100
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_get_rule",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "card_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "card_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_search_rules",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "query_characters": 200
+     },
+     "examples": [
+      "R01/response.json",
+      "N01-empty/response.json",
+      "N01-unknown-shape/response.json",
+      "N01-no-structured-content/response.json",
+      "N01-timeout/response.json",
+      "N02-evidence-id/response.json",
+      "N02-article-key/response.json"
+     ],
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string"
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_get_source_evidence",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "limit": 100
+     },
+     "examples": [
+      "R01/response.json",
+      "N01-tool-error/response.json",
+      "E01-invalid-argument/response.json",
+      "N02-evidence-id/response.json",
+      "N02-article-key/response.json"
+     ],
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "source_id": {
+        "type": "string"
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+       }
+      },
+      "required": [
+       "source_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_list_review_tasks",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "limit": 100
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "status": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "kind": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_review_settlement_finances",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_precheck_equipment_purchase",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_precheck_rnd_expense",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_review_researcher_payroll",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "rnd_get_workflow_guide",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 80
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "as_of_date": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 10
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    }
+   ]
+  },
+  "subsidy": {
+   "command_env": "AGENTLINK_SUBSIDY_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_domain_subsidy"
+   ],
+   "commit": "56284a3b6a008f61d56d6dcfec0d80b94d5988c8",
+   "package_version": "0.2.0",
+   "wheel_sha256": "19680f53025fc42801d5a2e3d5bfbda68473f56260669057d13e0ff3ae5ff75a",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 16,
+   "tools": [
+    {
+     "name": "subsidy_status",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_search_sources",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "query_characters": 200
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string"
+       },
+       "filters": {
+        "anyOf": [
+         {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {
+           "type": "string"
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "examples": [
+      "S01-search-sources/response.json"
+     ]
+    },
+    {
+     "name": "subsidy_get_source",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "source_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "source_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_list_programs",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "limit": 100
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_list_review_queue",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "limit": 100
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_get_rule",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "card_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "card_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_search_rules",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "query_characters": 200
+     },
+     "examples": [
+      "S01/response.json"
+     ],
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string"
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_get_source_evidence",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "limit": 100
+     },
+     "examples": [
+      "S01/response.json"
+     ],
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "source_id": {
+        "type": "string"
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+       }
+      },
+      "required": [
+       "source_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_list_review_tasks",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "installed_domain_limits": {
+      "limit": 100
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "status": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "kind": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_query_edition_history",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "family_id": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "kind": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "edition_id": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "response_mode": {
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       },
+       "limit": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "snapshot_id": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_get_workflow_guide",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "workflow_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_check_workflow_readiness",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "evidence": {
+        "maxItems": 30,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "item_id": {
+           "type": "string",
+           "minLength": 1
+          },
+          "state": {
+           "type": "string",
+           "enum": [
+            "provided",
+            "missing",
+            "unknown",
+            "not_applicable"
+           ]
+          }
+         },
+         "required": [
+          "item_id",
+          "state"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "workflow_id",
+       "evidence"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_build_verification_report",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "period_start": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+       },
+       "period_end": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+       },
+       "as_of": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+       },
+       "evidence": {
+        "maxItems": 30,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "item_id": {
+           "type": "string",
+           "minLength": 1
+          },
+          "state": {
+           "type": "string",
+           "enum": [
+            "provided",
+            "missing",
+            "unknown",
+            "not_applicable"
+           ]
+          },
+          "observed_on": {
+           "type": "string",
+           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "due_on": {
+           "type": "string",
+           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+         },
+         "required": [
+          "item_id",
+          "state"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "workflow_id",
+       "period_start",
+       "period_end",
+       "as_of",
+       "evidence"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_precheck_subsidy_expense",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_reconcile_workflow_finances",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "examples": [
+      "E03-needs-information/response.json"
+     ],
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "subsidy_review_settlement_finances",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    }
+   ]
+  },
+  "labor_hr": {
+   "command_env": "AGENTLINK_LABOR_HR_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_labor_hr.server",
+    "--no-ledger-input"
+   ],
+   "commit": "ceaf370a67ac7f54db91bfcbfd606083a45dc312",
+   "package_version": "0.1.0",
+   "wheel_sha256": "b1fb083d162a116d3aabca632a338f4c9534954d526814c79374f7cb7ca6e190",
+   "wheel_rebuild_reproducible": false,
+   "verified_state": "ready",
+   "tool_count": 12,
+   "tools": [
+    {
+     "name": "labor_health",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_list_labor_hr_workflows",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_get_workflow_contract",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       }
+      },
+      "required": [
+       "workflow_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_check_payroll_facts",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "document": {
+        "description": "payroll-payment-facts.v1 or v2 document, at most 262,144 UTF-8 bytes as JSON."
+       }
+      },
+      "required": [
+       "document"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_prepare_social_insurance_report",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "report_kind": {
+        "type": "string",
+        "enum": [
+         "acquisition",
+         "loss",
+         "annual_remuneration"
+        ]
+       },
+       "payment_facts": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "payroll-payment-facts.v2 document."
+       },
+       "events": {
+        "default": [],
+        "minItems": 0,
+        "maxItems": 5000,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "propertyNames": {
+          "type": "string"
+         },
+         "additionalProperties": {}
+        },
+        "description": "Events with payee_ref, event_kind and event_date only."
+       },
+       "report_year": {
+        "default": null,
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 2100
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "report_kind",
+       "payment_facts"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_list_external_labor_sources",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_review_pay_components",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workplace_size": {
+        "type": "string",
+        "enum": [
+         "five_or_more",
+         "under_five",
+         "unknown"
+        ]
+       },
+       "workers": {
+        "minItems": 1,
+        "maxItems": 5000,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "propertyNames": {
+          "type": "string"
+         },
+         "additionalProperties": {}
+        },
+        "description": "Payee-month rows with pseudonymous payee_ref."
+       },
+       "difference_tolerance_krw": {
+        "default": "0",
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,4})$"
+       }
+      },
+      "required": [
+       "workplace_size",
+       "workers"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_prepare_severance_leave_workpaper",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "Severance and leave request object."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_prepare_labor_audit_workpaper",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "Labor audit request object."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_draft_employment_contract",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "Employment contract request object (employee_ref, employment_type, start_date or drafting_date, schedule, wage terms; no names, resident numbers, contacts or account numbers)."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_build_onboarding_offboarding_checklist",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "Onboarding/offboarding request object (kind, employee_ref, event_date, completed_steps, documents)."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "labor_draft_pay_statements",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "payment_facts": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "Reviewed payroll-payment-facts.v2 document."
+       },
+       "statements": {
+        "default": [],
+        "minItems": 0,
+        "maxItems": 5000,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "propertyNames": {
+          "type": "string"
+         },
+         "additionalProperties": {}
+        },
+        "description": "Per payee-month statements with pseudonymous payee_ref, components and deductions."
+       }
+      },
+      "required": [
+       "payment_facts"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    }
+   ]
+  },
+  "pfv": {
+   "command_env": "AGENTLINK_PFV_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_domain_funds_pfv.pfv.server"
+   ],
+   "commit": "9c707db8f698172a30acd712f671c43213dd552d",
+   "package_version": "0.1.0",
+   "wheel_sha256": "ff2a7da5cfbe0ee41a8a4fd1b197540de8f195cb36fb9392c9757ba255bdf587",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 11,
+   "tools": [
+    {
+     "name": "pfv_status",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_get_workflow_guide",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_check_pf_deal_completeness",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "deal": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "pf-deal-input.v1 object."
+       }
+      },
+      "required": [
+       "deal"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_compute_pf_deal_metrics",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "deal": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "pf-deal-input.v1 object."
+       },
+       "presale_rate_scenarios_bp": {
+        "anyOf": [
+         {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "description": "Presale rates in basis points (10000 = 100%)."
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "cash_flows": {
+        "anyOf": [
+         {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "{\"period_unit\": \"month|quarter|year\", \"amounts_krw\": [...]}"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "deal"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_build_repayment_waterfall",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "pf-repayment-waterfall-input.v1 object."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_review_pf_structure",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "deal": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "pf-deal-input.v1 object."
+       }
+      },
+      "required": [
+       "deal"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_check_pfv_requirement_inputs",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "pfv-requirement-input.v1 object."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_precheck_loan_drawdown",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "pfv-loan-drawdown-precheck-input.v1 object."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_build_project_monitoring_pack",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "pfv-project-monitoring-input.v1 object."
+       },
+       "deal": {
+        "anyOf": [
+         {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "Optional pf-deal-input.v1 object."
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "evidence": {
+        "anyOf": [
+         {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "Optional evidence-held object."
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_search_sources",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "Space-separated words; every word must appear in the source."
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "pfv_get_source_evidence",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "item_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "item_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    }
+   ]
+  },
+  "funds": {
+   "command_env": "AGENTLINK_FUNDS_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_domain_funds_pfv.funds.server"
+   ],
+   "commit": "9c707db8f698172a30acd712f671c43213dd552d",
+   "package_version": "0.1.0",
+   "wheel_sha256": "ff2a7da5cfbe0ee41a8a4fd1b197540de8f195cb36fb9392c9757ba255bdf587",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 8,
+   "tools": [
+    {
+     "name": "funds_status",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "funds_get_workflow_guide",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "workflow_id": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "funds_review_fund_consolidation_inputs",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "fund-consolidation-input.v1 object."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "funds_reconcile_fund_valuation",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "fund-valuation-input.v1 object."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "funds_list_impairment_indicators",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "request": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "fund-impairment-input.v1 object."
+       }
+      },
+      "required": [
+       "request"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "funds_list_audit_points",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "topics": {
+        "anyOf": [
+         {
+          "minItems": 1,
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "funds_search_sources",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "Space-separated words; every word must appear in the source."
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "funds_get_source_evidence",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "item_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "item_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     }
+    }
+   ]
+  }
+ }
+}

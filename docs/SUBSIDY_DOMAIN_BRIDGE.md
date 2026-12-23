@@ -38,7 +38,7 @@
 ### 결과 읽기: "문제 없음"이 아닌 경우
 
 - `subsidy_precheck_subsidy_expense`: `result_state`(`ok`·`needs_information`·`stopped`)를 먼저 봅니다. 빈 입력이나 멈춘 점검이 있으면 `ok`가 아닙니다.
-- `subsidy_reconcile_workflow_finances`·`subsidy_review_settlement_finances`: `result_state`가 없습니다. `report_status`를 먼저 봅니다. 넣은 목록 중 하나라도 0행이면 `population_empty`입니다. 대조는 `budgets`·`expenses`·`supporting_amounts`를 보고, 정산은 `current`의 `budgets`·`expenses`를 봅니다. 어느 목록이 비었는지는 예외 작업표의 `empty_collections`에 나옵니다. 그래서 집행이 있어도 `supporting_amounts`가 비어 있으면 대조 결과는 `population_empty`입니다. `population_state`를 `partial`이나 `unknown`으로 보고하면 `population_incomplete`입니다. 둘 다 기간 일부만 본 결과이므로 "예외 없음"으로 읽으면 안 됩니다. 예외가 0건이어도 넣은 숫자끼리 차이가 없다는 뜻일 뿐, 증빙 내용·승인·비용 인정을 확인한 것은 아닙니다.
+- `subsidy_reconcile_workflow_finances`·`subsidy_review_settlement_finances`: `result_state`를 먼저 보고, 그다음 `report_status`를 봅니다. 넣은 목록 중 하나라도 0행이면 `population_empty`입니다. 대조는 `budgets`·`expenses`·`supporting_amounts`를 보고, 정산은 `current`의 `budgets`·`expenses`를 봅니다. 어느 목록이 비었는지는 예외 작업표의 `empty_collections`에 나옵니다. 그래서 집행이 있어도 `supporting_amounts`가 비어 있으면 대조 결과는 `population_empty`입니다. `population_state`를 `partial`이나 `unknown`으로 보고하면 `population_incomplete`입니다. 둘 다 기간 일부만 본 결과이므로 "예외 없음"으로 읽으면 안 됩니다. 예외가 0건이어도 넣은 숫자끼리 차이가 없다는 뜻일 뿐, 증빙 내용·승인·비용 인정을 확인한 것은 아닙니다.
 - `subsidy_check_workflow_readiness`: 보고하지 않은 항목은 `unknown`으로 셉니다. 아무것도 보고하지 않으면 `follow_up_needed`입니다. 모두 `provided`라고 보고해도(`all_items_reported_present`) 호출한 쪽의 말을 되풀이할 뿐이며 `submission_ready`는 항상 `false`입니다.
 - `subsidy_query_edition_history`: `no_records_in_bundled_scope`는 번들에 든 범위에서 찾지 못했다는 뜻이고, 그런 지침이 없다는 뜻이 아닙니다. 어느 판이 적용되는지(`selected_governing_edition`)는 고르지 않습니다.
 - 모든 결과는 `decision_use_allowed=false`입니다. 자격, 비용 인정, 사전 승인 필요 여부, 기한, 제출 가능 여부를 판단하지 않습니다.
@@ -54,7 +54,7 @@
 | `subsidy_list_review_queue` | `list_review_queue` | 선택 `limit` 1–500, `offset` 0 이상 |
 | `subsidy_get_rule` | `get_rule` | `card_id` 1–200자 |
 | `subsidy_search_rules` | `search_rules` | 선택 `query`(최대 500자), `limit` 1–100 |
-| `subsidy_get_source_evidence` | `get_source_evidence` | `source_id` 1–200자, 선택 `limit` 1–200 |
+| `subsidy_get_source_evidence` | `get_source_evidence` | `source_id` 1–200자, 선택 `limit` 1–200(설치된 Core 0.11.6은 100까지만 받음) |
 | `subsidy_list_review_tasks` | `list_review_tasks` | nullable `status`·`kind`(최대 80자), 선택 `limit` 1–500, `offset` |
 | `subsidy_query_edition_history` | `query_edition_history` | nullable `family_id`·`kind`·`edition_id`, 선택 `response_mode`(`full`·`summary`), nullable `limit` 1–50, 선택 `offset`, nullable `snapshot_id`(최대 64자) |
 | `subsidy_get_workflow_guide` | `get_workflow_guide` | `workflow_id`(1–80자). 안내 6개: `recipient.application`, `recipient.execution`, `recipient.settlement`, `grantor.application_review`, `grantor.settlement_review`, `rnd.application_preparation` |
@@ -132,7 +132,7 @@ node dist/index.js
 | 위 거부인데 번호 규칙(배열 번호 3자리, 경로당 숫자 4자리, 번호 연달아 금지)이나 개수·길이 상한을 어김(예: `/010/1234/5678`) | `domain_error_code`만, 위치는 뺌 |
 | 입력 값을 되풀이할 수 있는 문구(`source_catalog_unknown_source:<id>`, 자유 문장 오류) | 고정 문구만 |
 
-거부된 값은 돌아가지 않고, 공개된 입력 필드 이름 목록에 없는 키는 `#key`로 바뀝니다. 위치가 10개를 넘으면 앞의 10개와 `domain_error_locations_truncated: true`를, 1000 이상 배열 번호는 자리를 가린 `#n`을 줍니다. 필드 이름 목록에 있는 이름과 4자리 이하 번호는 위치에 나갈 수 있으니 이름이나 번호를 키로 쓰지 마세요. 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초입니다. 제한시간만 넘으면 자식을 유지하고, 자식이 죽으면 다음 호출에서 다시 연결합니다.
+거부된 값은 돌아가지 않고, 공개된 입력 필드 이름 목록에 없는 키는 `#key`로 바뀝니다. 위치가 10개를 넘으면 앞의 10개와 `domain_error_locations_truncated: true`를, 1000 이상 배열 번호는 자리를 가린 `#n`을 줍니다. 필드 이름 목록에 있는 이름과 4자리 이하 번호는 위치에 나갈 수 있으니 이름이나 번호를 키로 쓰지 마세요. 경로·stderr·예외 원문은 노출하지 않습니다. 호출 제한시간은 30초입니다. 제한시간만 넘으면 자식을 유지하고, 자식이 죽으면 도구를 비활성화합니다. 다음 호출이 저절로 다시 연결하지는 않으니 `agentlink_bridge_status {"refresh": true}`로 다시 연결합니다([소비자 연동 안내](CONSUMER_CONTRACT.md#상태와-다시-연결)).
 
 지출 사전 점검은 거래처와 사람을 가명 ID(`case_ref`, `counterparty_ref`)로만 받습니다. 이름, 주민등록번호·사업자등록번호·전화번호·계좌·카드 번호 모양의 값은 도메인이 Core 불투명 ID 경계로 값 없이 거부하고, 이 브리지는 위 표의 코드와 값 없는 위치만 돌려주므로 입력 값이 대화로 돌아가지 않습니다. 받지 않는 키는 `Unknown field.`로만 거부하고 키 이름을 되풀이하지 않습니다(키에 이름이나 번호를 넣는 실수에 대비). JSON 스키마에는 그대로 `additionalProperties: false`가 남습니다. 브리지는 입력과 출력을 로그에 남기지 않습니다. 이 연결은 로컬 전용입니다.
 

@@ -1,0 +1,37 @@
+{
+  "about": {
+    "id": "T01-ok",
+    "shape": "synthetic",
+    "reduced": true,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. 실제 조문 문구가 아닙니다. 기관 조회에는 인증키가 필요해 설치본으로는 이 상태를 만들지 않았습니다. 필드는 필요한 것만 있습니다. 부칙을 찾은 경우입니다. 이때는 parts_status와 result_state가 붙지 않습니다. 날짜, 출처, 링크도 합성 값입니다. 실제 응답에는 고른 판의 자세한 정보가 더 있으나 뺐습니다."
+  },
+  "responses": {
+    "T01": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"ok\",\"law_name\":\"소득세법\",\"as_of\":\"2020-03-01\",\"effective_date\":\"2020-01-01\",\"article\":{\"label\":\"제20조\",\"text\":\"합성 시험 본문\",\"article_effective_date\":\"2020-01-01\"},\"source\":\"합성 출처\",\"source_link\":\"https://www.law.go.kr/\",\"retrieved_at\":\"2026-12-23T00:00:00+09:00\",\"verification\":\"fetched_text_not_compared\",\"addenda\":{\"status\":\"ok\"}}"
+        }
+      ],
+      "structuredContent": {
+        "status": "ok",
+        "law_name": "소득세법",
+        "as_of": "2020-03-01",
+        "effective_date": "2020-01-01",
+        "article": {
+          "label": "제20조",
+          "text": "합성 시험 본문",
+          "article_effective_date": "2020-01-01"
+        },
+        "source": "합성 출처",
+        "source_link": "https://www.law.go.kr/",
+        "retrieved_at": "2026-12-23T00:00:00+09:00",
+        "verification": "fetched_text_not_compared",
+        "addenda": {
+          "status": "ok"
+        }
+      },
+      "isError": false
+    }
+  }
+}

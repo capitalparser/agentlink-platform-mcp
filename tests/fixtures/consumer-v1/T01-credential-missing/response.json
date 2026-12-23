@@ -1,0 +1,23 @@
+{
+  "about": {
+    "id": "T01-credential-missing",
+    "shape": "installed",
+    "reduced": false,
+    "note": "설치본에서 확인한 형태입니다. 인증키 없이 설치본을 불렀을 때의 실제 응답 전체입니다."
+  },
+  "responses": {
+    "T01": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"status\": \"credential_missing\",\n  \"provider\": \"law_go_kr_oc\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "status": "credential_missing",
+        "provider": "law_go_kr_oc"
+      },
+      "isError": false
+    }
+  }
+}

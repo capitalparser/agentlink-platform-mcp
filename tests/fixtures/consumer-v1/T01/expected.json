@@ -1,0 +1,69 @@
+{
+  "about": {
+    "id": "T01",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T01.isError",
+      "value": false
+    },
+    {
+      "path": "T01.structuredContent.status",
+      "value": "partial"
+    },
+    {
+      "path": "T01.structuredContent.as_of",
+      "value": "2020-03-01"
+    },
+    {
+      "path": "T01.structuredContent.parts_status.article",
+      "value": "ok"
+    },
+    {
+      "path": "T01.structuredContent.parts_status.addenda",
+      "value": "not_found"
+    },
+    {
+      "path": "T01.structuredContent.addenda.status",
+      "value": "not_found"
+    },
+    {
+      "path": "T01.structuredContent.addenda.absence_confirmed",
+      "value": false
+    },
+    {
+      "path": "T01.structuredContent.result_state.may_read_as_ok",
+      "value": false
+    },
+    {
+      "path": "T01.structuredContent.effective_date",
+      "value": "2020-01-01"
+    },
+    {
+      "path": "T01.structuredContent.article.article_effective_date",
+      "value": "2020-01-01"
+    },
+    {
+      "path": "T01.structuredContent.source",
+      "value": "합성 출처"
+    },
+    {
+      "path": "T01.structuredContent.source_link",
+      "value": "https://www.law.go.kr/"
+    },
+    {
+      "path": "T01.structuredContent.verification",
+      "value": "fetched_text_not_compared"
+    }
+  ],
+  "consumer": [
+    "\"본문 확인, 부칙 미확인\"으로 표시합니다.",
+    "부칙이 없다고 단정하지 않습니다.",
+    "다른 예비 조회로 이 상태를 덮지 않습니다.",
+    "기준일(as_of)과 고른 판의 시행일(effective_date)을 구분해 표시합니다. 요청한 기준일과 응답의 as_of가 다르면 쓰지 않습니다.",
+    "출처와 링크, 조회 시각을 함께 표시합니다. verification이 fetched_text_not_compared이면 \"원문 미대조\"로 표시합니다."
+  ]
+}

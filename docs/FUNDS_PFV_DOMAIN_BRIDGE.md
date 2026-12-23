@@ -131,7 +131,7 @@ node dist/index.js
 
 메시지는 고정된 안전 문구이고, 경로·stderr·예외 원문은 노출하지 않습니다. 도메인 도구가 오류를 내면 `TOOL_ERROR`가 됩니다. 이때 도메인 오류 원문이 `Error executing tool <name>: <token>` 형식이고 `<token>`이 허용 목록에 있으면 그 token을 `domain_error_code`로 함께 돌려줍니다. Core 불투명 ID 경계의 거부(`OPAQUE_INPUT_BOUNDARY_VIOLATION: <경로> <코드>`)와 딜 도구 오류(`pf_deal_invalid: <경로> <사유>, …`)는 그 코드를 `domain_error_code`로 돌려주고, 사유가 Core 위치 코드(`NAME_SHAPED_ID`, `INVALID_OPAQUE_ID`, `RESIDENT_REGISTRATION_NUMBER_PATTERN` 등)나 정해 둔 pydantic 오류 종류일 때만 `domain_error_locations`(`path`, `reason`)를 붙입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 그래도 목록에 있는 필드 이름과 4자리 이하 번호는 나갈 수 있으니 이름이나 번호를 키로 쓰지 마세요. 허용 목록의 예는 `pf_deal_invalid`, `precheck_loan_drawdown_invalid`, `build_project_monitoring_pack_invalid`, `fund_valuation_invalid`, `source_not_found`이고, 그 밖의 문자열은 버립니다.
 
-호출 제한시간은 30초입니다. 크래시가 나면 해당 도메인 도구를 비활성화하고, 다음 호출이나 `agentlink_bridge_status {"refresh": true}`로 다시 연결해 검증합니다. 서버를 종료하면 두 자식도 닫습니다.
+호출 제한시간은 30초입니다. 크래시가 나면 해당 도메인 도구를 비활성화합니다. 다음 호출이 저절로 다시 연결하지는 않으니 `agentlink_bridge_status {"refresh": true}`로 다시 연결합니다([소비자 연동 안내](CONSUMER_CONTRACT.md#상태와-다시-연결)). 서버를 종료하면 두 자식도 닫습니다.
 
 브리지는 입력을 로그에 남기거나 저장하지 않습니다. 이 연결은 로컬 전용입니다.
 

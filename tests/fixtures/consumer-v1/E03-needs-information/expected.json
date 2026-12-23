@@ -1,0 +1,38 @@
+{
+  "about": {
+    "id": "E03-needs-information",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "E03.isError",
+      "value": false
+    },
+    {
+      "path": "E03.structuredContent.report_status",
+      "value": "population_empty"
+    },
+    {
+      "path": "E03.structuredContent.result_state.state",
+      "value": "needs_information"
+    },
+    {
+      "path": "E03.structuredContent.result_state.decision_use_allowed",
+      "value": false
+    },
+    {
+      "path": "E03.structuredContent.decision_use_allowed",
+      "value": false
+    },
+    {
+      "path": "E03.structuredContent.submission_ready",
+      "value": false
+    }
+  ],
+  "consumer": [
+    "도구는 성공했지만 업무 정보가 부족한 상태입니다. result_state를 먼저 보고 report_status를 봅니다.",
+    "\"문제 없음\"으로 표시하지 않습니다."
+  ]
+}

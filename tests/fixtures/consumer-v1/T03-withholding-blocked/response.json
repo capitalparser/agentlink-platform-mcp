@@ -1,0 +1,23 @@
+{
+  "about": {
+    "id": "T03-withholding-blocked",
+    "shape": "installed",
+    "reduced": true,
+    "note": "설치본에서 확인한 형태입니다. 값은 필요한 필드만 남겼습니다. 2026-12-23에 인증키 없이 설치본을 불러 받은 결과에서 상태 필드만 남겼습니다. 계산이 멈춘 이유는 인증키 없음입니다."
+  },
+  "responses": {
+    "T03": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"needs_facts\",\"calculation_status\":\"blocked\"}"
+        }
+      ],
+      "structuredContent": {
+        "status": "needs_facts",
+        "calculation_status": "blocked"
+      },
+      "isError": false
+    }
+  }
+}

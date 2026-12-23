@@ -1,0 +1,16 @@
+{
+  "about": {
+    "id": "E02-json-rpc-error",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "도메인을 거치지 않는 응답입니다. 없는 MCP 메서드를 부르면 상위 서버가 직접 돌려주는 JSON-RPC 오류이고, 설치본과 비교하지 않습니다. 결과(result)가 아니라 오류(error)로 옵니다. 없는 도구 이름을 부르면 이 형태가 아니라 isError 결과로 옵니다."
+  },
+  "responses": {
+    "E02": {
+      "error": {
+        "code": -32601,
+        "message": "Method not found"
+      }
+    }
+  }
+}

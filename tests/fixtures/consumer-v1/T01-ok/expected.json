@@ -1,0 +1,51 @@
+{
+  "about": {
+    "id": "T01-ok",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T01.structuredContent.status",
+      "value": "ok"
+    },
+    {
+      "path": "T01.structuredContent.addenda.status",
+      "value": "ok"
+    },
+    {
+      "path": "T01.structuredContent.parts_status",
+      "absent": true
+    },
+    {
+      "path": "T01.structuredContent.as_of",
+      "value": "2020-03-01"
+    },
+    {
+      "path": "T01.structuredContent.effective_date",
+      "value": "2020-01-01"
+    },
+    {
+      "path": "T01.structuredContent.article.article_effective_date",
+      "value": "2020-01-01"
+    },
+    {
+      "path": "T01.structuredContent.source",
+      "value": "합성 출처"
+    },
+    {
+      "path": "T01.structuredContent.source_link",
+      "value": "https://www.law.go.kr/"
+    },
+    {
+      "path": "T01.structuredContent.verification",
+      "value": "fetched_text_not_compared"
+    }
+  ],
+  "consumer": [
+    "ok는 조회가 끝났다는 뜻입니다. 이 거래에 적용된다는 판단이 아닙니다.",
+    "기준일(as_of)과 고른 판의 시행일(effective_date)을 구분해 표시합니다. 요청한 기준일과 응답의 as_of가 다르면 쓰지 않습니다.",
+    "출처와 링크, 조회 시각을 함께 표시합니다. verification이 fetched_text_not_compared이면 \"원문 미대조\"로 표시합니다."
+  ]
+}

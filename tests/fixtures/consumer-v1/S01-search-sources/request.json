@@ -1,0 +1,18 @@
+{
+  "about": {
+    "id": "S01-search-sources",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "S01",
+      "name": "subsidy_search_sources",
+      "arguments": {
+        "query": "보조금",
+        "limit": 5
+      }
+    }
+  ]
+}

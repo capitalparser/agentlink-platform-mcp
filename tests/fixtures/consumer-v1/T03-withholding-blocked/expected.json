@@ -1,0 +1,26 @@
+{
+  "about": {
+    "id": "T03-withholding-blocked",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T03.isError",
+      "value": false
+    },
+    {
+      "path": "T03.structuredContent.status",
+      "value": "needs_facts"
+    },
+    {
+      "path": "T03.structuredContent.calculation_status",
+      "value": "blocked"
+    }
+  ],
+  "consumer": [
+    "원천징수 세액을 표시하지 않습니다.",
+    "isError가 false여도 계산이 끝난 것이 아닙니다."
+  ]
+}

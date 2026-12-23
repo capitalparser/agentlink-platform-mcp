@@ -1,0 +1,19 @@
+{
+  "about": {
+    "id": "E01-invalid-argument",
+    "shape": "installed",
+    "reduced": false,
+    "note": "설치본에서 확인한 형태입니다. 공개 입력 형식을 어긴 호출입니다. 도메인을 부르기 전에 상위 서버가 거부하며 structuredContent가 없습니다."
+  },
+  "responses": {
+    "E01": {
+      "content": [
+        {
+          "type": "text",
+          "text": "MCP error -32602: Input validation error: Invalid arguments for tool rnd_get_source_evidence: Too big: expected number to be <=200 at limit"
+        }
+      ],
+      "isError": true
+    }
+  }
+}

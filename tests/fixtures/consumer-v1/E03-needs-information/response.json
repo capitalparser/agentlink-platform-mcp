@@ -1,0 +1,28 @@
+{
+  "about": {
+    "id": "E03-needs-information",
+    "shape": "installed",
+    "reduced": true,
+    "note": "설치본에서 확인한 형태입니다. 값은 필요한 필드만 남겼습니다. 집행 목록이 빈 합성 입력으로 설치본을 부른 결과에서 상태 필드만 남겼습니다."
+  },
+  "responses": {
+    "E03": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"report_status\":\"population_empty\",\"submission_ready\":false,\"decision_use_allowed\":false,\"result_state\":{\"state\":\"needs_information\",\"decision_use_allowed\":false}}"
+        }
+      ],
+      "structuredContent": {
+        "report_status": "population_empty",
+        "submission_ready": false,
+        "decision_use_allowed": false,
+        "result_state": {
+          "state": "needs_information",
+          "decision_use_allowed": false
+        }
+      },
+      "isError": false
+    }
+  }
+}

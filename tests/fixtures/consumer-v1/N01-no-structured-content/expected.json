@@ -1,0 +1,21 @@
+{
+  "about": {
+    "id": "N01-no-structured-content",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "N01.isError",
+      "value": true
+    },
+    {
+      "path": "N01.structuredContent.error_code",
+      "value": "RND_DOMAIN_ERROR"
+    }
+  ],
+  "consumer": [
+    "\"도구 실패\"로 처리합니다."
+  ]
+}

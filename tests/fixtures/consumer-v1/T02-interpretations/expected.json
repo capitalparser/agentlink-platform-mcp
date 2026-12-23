@@ -1,0 +1,22 @@
+{
+  "about": {
+    "id": "T02-interpretations",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T02.structuredContent.results.length",
+      "value": 1
+    },
+    {
+      "path": "T02.structuredContent.result",
+      "absent": true
+    }
+  ],
+  "consumer": [
+    "tax_search_interpretations는 structuredContent.results[]를 읽습니다.",
+    "목록은 후보이며 적용 판단이 아닙니다."
+  ]
+}

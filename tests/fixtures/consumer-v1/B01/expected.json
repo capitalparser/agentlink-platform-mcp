@@ -1,0 +1,48 @@
+{
+  "about": {
+    "id": "B01",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "B01.structuredContent.schema_version",
+      "value": "agentlink-bridge-status.v1"
+    },
+    {
+      "path": "B01.structuredContent.tax.state",
+      "value": "ready"
+    },
+    {
+      "path": "B01.structuredContent.tax.verified_tool_count",
+      "value": 25
+    },
+    {
+      "path": "B01.structuredContent.rnd.state",
+      "value": "not_configured"
+    },
+    {
+      "path": "B01.structuredContent.rnd.configured",
+      "value": false
+    },
+    {
+      "path": "B01.structuredContent.subsidy.state",
+      "value": "unavailable"
+    },
+    {
+      "path": "B01.structuredContent.subsidy.error_code",
+      "value": "SUBSIDY_DOMAIN_UNAVAILABLE"
+    },
+    {
+      "path": "B01.structuredContent.subsidy.verified_tool_count",
+      "value": 0
+    }
+  ],
+  "consumer": [
+    "ready인 도메인의 verified_tool_names에 있는 도구만 부릅니다.",
+    "미설정·연결 불가 도메인은 부르지 않고 그 사실을 알립니다.",
+    "상태 조회를 업무 수행으로 세지 않습니다.",
+    "ready는 도구 계약을 확인했다는 뜻입니다. 기관 API 연결이나 인증키를 확인했다는 뜻이 아닙니다."
+  ]
+}

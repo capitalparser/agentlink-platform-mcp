@@ -1,0 +1,109 @@
+{
+  "about": {
+    "id": "S01",
+    "shape": "installed",
+    "reduced": true,
+    "note": "설치본에서 확인한 형태입니다. 값은 필요한 필드만 남겼습니다. 규칙 한 건과 근거 한 건만 남겼고, 각 항목의 다른 필드와 다른 근거 연결은 뺐습니다. 실제 응답의 순서와 건수는 다릅니다. 판별 적용 시작일·종료일과 근거의 시행일·원문 링크도 뺐습니다. 판 목록은 빠짐없이 실제 순서대로 있습니다.",
+    "replaced_values": [
+      "S01a.structuredContent.result.0.versions.*.version_id",
+      "S01a.structuredContent.result.0.versions.*.rule_payload.legacy_card_fields.label"
+    ],
+    "complete_lists": [
+      "S01a.structuredContent.result.0.versions"
+    ]
+  },
+  "responses": {
+    "S01a": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"card_id\": \"card.subsidy.settlement-report-verification-threshold\",\n  \"decision_use_status\": \"blocked_unverified_citation_applicability_and_version\",\n  \"versions\": [\n    {\n      \"version_id\": \"v-synthetic-1\",\n      \"rule_payload\": {\n        \"legacy_card_fields\": {\n          \"label\": \"합성 시험 규칙 제목\"\n        }\n      },\n      \"source_refs\": [\n        {\n          \"doc_ref_id\": \"law.subsidy-decree\",\n          \"article_key\": \"0012021\",\n          \"candidate_evidence_ids\": [\n            \"law.subsidy-decree@36626#0012021\"\n          ],\n          \"citation_binding_state\": \"exact_document_version_binding_unverified\"\n        }\n      ]\n    },\n    {\n      \"version_id\": \"v-synthetic-2\",\n      \"rule_payload\": {\n        \"legacy_card_fields\": {\n          \"label\": \"합성 시험 규칙 제목\"\n        }\n      },\n      \"source_refs\": [\n        {\n          \"doc_ref_id\": \"law.subsidy-decree\",\n          \"article_key\": \"0012021\",\n          \"candidate_evidence_ids\": [\n            \"law.subsidy-decree@36626#0012021\"\n          ],\n          \"citation_binding_state\": \"exact_document_version_binding_unverified\"\n        }\n      ]\n    },\n    {\n      \"version_id\": \"v-synthetic-3\",\n      \"rule_payload\": {\n        \"legacy_card_fields\": {\n          \"label\": \"합성 시험 규칙 제목\"\n        }\n      },\n      \"source_refs\": []\n    }\n  ]\n}"
+        }
+      ],
+      "structuredContent": {
+        "result": [
+          {
+            "card_id": "card.subsidy.settlement-report-verification-threshold",
+            "decision_use_status": "blocked_unverified_citation_applicability_and_version",
+            "versions": [
+              {
+                "version_id": "v-synthetic-1",
+                "rule_payload": {
+                  "legacy_card_fields": {
+                    "label": "합성 시험 규칙 제목"
+                  }
+                },
+                "source_refs": [
+                  {
+                    "doc_ref_id": "law.subsidy-decree",
+                    "article_key": "0012021",
+                    "candidate_evidence_ids": [
+                      "law.subsidy-decree@36626#0012021"
+                    ],
+                    "citation_binding_state": "exact_document_version_binding_unverified"
+                  }
+                ]
+              },
+              {
+                "version_id": "v-synthetic-2",
+                "rule_payload": {
+                  "legacy_card_fields": {
+                    "label": "합성 시험 규칙 제목"
+                  }
+                },
+                "source_refs": [
+                  {
+                    "doc_ref_id": "law.subsidy-decree",
+                    "article_key": "0012021",
+                    "candidate_evidence_ids": [
+                      "law.subsidy-decree@36626#0012021"
+                    ],
+                    "citation_binding_state": "exact_document_version_binding_unverified"
+                  }
+                ]
+              },
+              {
+                "version_id": "v-synthetic-3",
+                "rule_payload": {
+                  "legacy_card_fields": {
+                    "label": "합성 시험 규칙 제목"
+                  }
+                },
+                "source_refs": []
+              }
+            ]
+          }
+        ]
+      },
+      "isError": false
+    },
+    "S01b": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"evidence_id\": \"law.subsidy-decree@36626#0012021\",\n  \"source_ref\": {\n    \"doc_ref_id\": \"law.subsidy-decree\",\n    \"article_key\": \"0012021\",\n    \"locator\": \"제12조의2\",\n    \"version_serial\": \"36626\"\n  },\n  \"linked_card_refs\": [\n    \"card.subsidy.settlement-report-verification-threshold\"\n  ],\n  \"review\": {\n    \"verified_card_ids\": []\n  }\n}"
+        }
+      ],
+      "structuredContent": {
+        "result": [
+          {
+            "evidence_id": "law.subsidy-decree@36626#0012021",
+            "source_ref": {
+              "doc_ref_id": "law.subsidy-decree",
+              "article_key": "0012021",
+              "locator": "제12조의2",
+              "version_serial": "36626"
+            },
+            "linked_card_refs": [
+              "card.subsidy.settlement-report-verification-threshold"
+            ],
+            "review": {
+              "verified_card_ids": []
+            }
+          }
+        ]
+      },
+      "isError": false
+    }
+  }
+}

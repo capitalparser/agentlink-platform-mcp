@@ -1,0 +1,33 @@
+{
+  "about": {
+    "id": "R01-search-sources",
+    "shape": "installed",
+    "reduced": true,
+    "note": "설치본에서 확인한 형태입니다. 값은 필요한 필드만 남겼습니다. 자료 한 건만 남겼고 다른 필드는 뺐습니다. 실제 응답의 순서와 건수는 다릅니다. 자료 ID와 제목은 합성 값입니다.",
+    "replaced_values": [
+      "R01.structuredContent.result.0.id",
+      "R01.structuredContent.result.0.title"
+    ]
+  },
+  "responses": {
+    "R01": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"id\": \"synthetic-rnd-source\",\n  \"title\": \"합성 연구개발 자료\",\n  \"effective_date\": null,\n  \"applicability_status\": \"unreviewed\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "result": [
+          {
+            "id": "synthetic-rnd-source",
+            "title": "합성 연구개발 자료",
+            "effective_date": null,
+            "applicability_status": "unreviewed"
+          }
+        ]
+      },
+      "isError": false
+    }
+  }
+}
