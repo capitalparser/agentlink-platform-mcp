@@ -139,6 +139,8 @@ claude mcp add agentlink-korea \
 
 서버는 시작할 때 도메인이 내놓는 도구 목록을 읽고, 미리 정한 계약(입력 형식과 읽기 전용 표시)과 맞는 도구만 보여 줍니다. 맞지 않으면 그 도메인 도구를 숨기고 상태에 오류 코드를 남깁니다.
 
+다른 제품에서 이 서버를 부른다면 [소비자 연동 안내](docs/CONSUMER_CONTRACT.md)를 보세요. 상태 읽는 법, `refresh`와 재시작의 차이, 운영체제별 확인 상태, 되돌리는 방법이 있습니다. 실제 도구 이름과 입력 형식은 [호환 목록](tests/fixtures/consumer-v1/compatibility.json)에, 요청·응답 예제는 [consumer-v1](tests/fixtures/consumer-v1/README.md)에 있습니다.
+
 ## 안전 원칙
 
 - **판단하지 않고 후보만 냅니다.** 결과는 사람이 검토할 초안입니다. 세무 적용 여부, PFV 해당 여부, 딜 적정성 같은 결론을 내지 않습니다. 인사노무·PFV·펀드 결과와 일부 세무 결과에는 `decision_use_allowed=false`가 붙습니다. 신고서를 제출하거나 홈택스를 조작하지 않습니다.
@@ -219,7 +221,7 @@ Core 0.11.5 때 만들어 보관한 급여 사실 문서를 다시 넣으면 아
 ## 자주 묻는 질문과 문제 해결
 
 **`agentlink_bridge_status`에서 `tax`가 `unavailable`(`TAX_DOMAIN_UNAVAILABLE`)로 나옵니다.**
-세무 도메인 패키지를 찾지 못했다는 뜻입니다. 도메인을 설치하지 않았다면 정상이며 다른 기능에는 영향이 없습니다. 설치했다면 `AGENTLINK_TAX_MCP_COMMAND`가 패키지를 설치한 가상환경의 Python을 가리키는지 확인하고 서버를 다시 시작하세요. 경로를 고친 뒤 잠깐의 시작 문제였다면 `agentlink_bridge_status`를 `{"refresh": true}`로 호출해 다시 연결할 수 있습니다. `agentlink-tax-doctor`(저장소에서 빌드했다면 `node dist/tax-doctor.js`)로 연결과 필수 도구를 한 번에 점검할 수도 있습니다. 이 점검은 외부 제공처를 호출하지 않습니다.
+세무 도메인 패키지를 찾지 못했다는 뜻입니다. 도메인을 설치하지 않았다면 정상이며 다른 기능에는 영향이 없습니다. 설치했다면 `AGENTLINK_TAX_MCP_COMMAND`가 패키지를 설치한 가상환경의 Python을 가리키는지 확인하고 서버를 다시 시작하세요. 설정은 그대로이고 잠깐의 시작 문제였다면 `agentlink_bridge_status`를 `{"refresh": true}`로 호출해 다시 연결할 수 있습니다. `agentlink-tax-doctor`(저장소에서 빌드했다면 `node dist/tax-doctor.js`)로 연결과 필수 도구를 한 번에 점검할 수도 있습니다. 이 점검은 외부 제공처를 호출하지 않습니다.
 
 **`labor_health`에서 `legal_figures_registry`가 `unavailable_...`로 나옵니다.**
 인사노무 도메인이 쓰는 공용 처리 패키지(Core `agentlink-processing` 0.11.6)가 설치되지 않았거나 버전이 다릅니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 상태 확인·업무 안내 같은 기본 도구는 그대로 동작합니다. 0.11.5 같은 옛 Core가 깔려 있으면(`unavailable_core_version_mismatch`) Core를 0.11.6으로 바꾸면 됩니다. 멈춘 점검의 오류 코드는 법정 숫자를 찾는 도구면 `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, 그 밖에는 `CORE_VERSION_MISMATCH`입니다. 설치 방법은 [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md)의 표를 보세요.

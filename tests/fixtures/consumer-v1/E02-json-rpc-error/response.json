@@ -1,0 +1,16 @@
+{
+  "about": {
+    "id": "E02-json-rpc-error",
+    "shape": "installed",
+    "reduced": false,
+    "note": "설치본에서 확인한 형태입니다. 값은 필요한 필드만 남겼습니다. 없는 MCP 메서드를 불렀을 때의 JSON-RPC 오류입니다. 결과(result)가 아니라 오류(error)로 옵니다. 없는 도구 이름을 부르면 이 형태가 아니라 isError 결과로 옵니다."
+  },
+  "responses": {
+    "E02": {
+      "error": {
+        "code": -32601,
+        "message": "Method not found"
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "about": {
+    "id": "E03-needs-information",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "E03",
+      "name": "subsidy_reconcile_workflow_finances",
+      "arguments": {
+        "request": {
+          "workflow_id": "recipient.execution",
+          "current": {
+            "scope": {
+              "project_id": "P1",
+              "dataset_id": "Y1",
+              "period_start": "2026-01-01",
+              "period_end": "2026-12-31"
+            },
+            "as_of": "2026-12-31",
+            "population_state": "complete_reported",
+            "budgets": [
+              {
+                "budget_id": "B1",
+                "amount_krw": 1000,
+                "basis_id": "A1"
+              }
+            ],
+            "expenses": [],
+            "supporting_amounts": []
+          }
+        }
+      }
+    }
+  ]
+}

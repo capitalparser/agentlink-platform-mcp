@@ -1,0 +1,17 @@
+{
+  "about": {
+    "id": "T02-interpretations",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "T02",
+      "name": "tax_search_interpretations",
+      "arguments": {
+        "query": "합성 시험 검색어"
+      }
+    }
+  ]
+}

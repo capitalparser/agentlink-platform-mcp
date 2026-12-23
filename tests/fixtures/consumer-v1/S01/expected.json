@@ -1,0 +1,66 @@
+{
+  "about": {
+    "id": "S01",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "S01a.structuredContent.result.0.card_id",
+      "value": "card.subsidy.settlement-report-verification-threshold"
+    },
+    {
+      "path": "S01a.structuredContent.result.0.decision_use_status",
+      "value": "blocked_unverified_citation_applicability_and_version"
+    },
+    {
+      "path": "S01a.structuredContent.result.0.versions.length",
+      "value": 3
+    },
+    {
+      "path": "S01a.structuredContent.result.0.versions.0.source_refs.0.candidate_evidence_ids.0",
+      "value": "law.subsidy-decree@36626#0012021"
+    },
+    {
+      "path": "S01a.structuredContent.result.0.versions.1.source_refs.0.candidate_evidence_ids.0",
+      "value": "law.subsidy-decree@36626#0012021"
+    },
+    {
+      "path": "S01a.structuredContent.result.0.versions.2.source_refs.length",
+      "value": 0
+    },
+    {
+      "path": "S01a.structuredContent.result.0.versions.0.source_refs.0.citation_binding_state",
+      "value": "exact_document_version_binding_unverified"
+    },
+    {
+      "path": "S01b.structuredContent.result.0.evidence_id",
+      "value": "law.subsidy-decree@36626#0012021"
+    },
+    {
+      "path": "S01b.structuredContent.result.0.source_ref.article_key",
+      "value": "0012021"
+    },
+    {
+      "path": "S01b.structuredContent.result.0.source_ref.locator",
+      "value": "제12조의2"
+    },
+    {
+      "path": "S01b.structuredContent.result.0.review.verified_card_ids.length",
+      "value": 0
+    }
+  ],
+  "follow_up": [
+    {
+      "call": "S01b",
+      "argument": "source_id",
+      "from": "S01a.structuredContent.result.0.versions.0.source_refs.0.doc_ref_id"
+    }
+  ],
+  "consumer": [
+    "제12조의2 위치와 적용 시점 미확인을 함께 표시합니다.",
+    "같은 근거가 두 판에 걸려도 한 판을 고르지 않습니다.",
+    "근거 연결이 없는 판도 버리지 않습니다."
+  ]
+}

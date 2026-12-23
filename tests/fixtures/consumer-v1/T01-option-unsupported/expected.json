@@ -1,0 +1,21 @@
+{
+  "about": {
+    "id": "T01-option-unsupported",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T01.isError",
+      "value": true
+    },
+    {
+      "path": "T01.structuredContent.error_code",
+      "value": "TAX_DOMAIN_OPTION_UNSUPPORTED"
+    }
+  ],
+  "consumer": [
+    "기준일을 빼고 다시 불러 현행 조문으로 바꾸지 않습니다. 바꾼다면 현행본임을 표시합니다."
+  ]
+}

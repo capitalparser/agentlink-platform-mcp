@@ -1,0 +1,22 @@
+{
+  "about": {
+    "id": "T01-credential-missing",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T01.isError",
+      "value": false
+    },
+    {
+      "path": "T01.structuredContent.status",
+      "value": "credential_missing"
+    }
+  ],
+  "consumer": [
+    "조회하지 못한 상태입니다. 조문이 없다는 뜻이 아닙니다.",
+    "isError가 false이므로 status를 반드시 봅니다."
+  ]
+}

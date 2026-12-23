@@ -1,0 +1,21 @@
+{
+  "about": {
+    "id": "E02-json-rpc-error",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "E02.error.code",
+      "value": -32601
+    },
+    {
+      "path": "E02.isError",
+      "absent": true
+    }
+  ],
+  "consumer": [
+    "연동 코드나 버전 문제입니다. 업무 결과로 다루지 않습니다."
+  ]
+}

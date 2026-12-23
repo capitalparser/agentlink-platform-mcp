@@ -1,0 +1,26 @@
+{
+  "about": {
+    "id": "S01",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "S01a",
+      "name": "subsidy_search_rules",
+      "arguments": {
+        "query": "정산보고서 외부 검증",
+        "limit": 5
+      }
+    },
+    {
+      "id": "S01b",
+      "name": "subsidy_get_source_evidence",
+      "arguments": {
+        "source_id": "law.subsidy-decree",
+        "limit": 20
+      }
+    }
+  ]
+}

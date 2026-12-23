@@ -1,0 +1,24 @@
+{
+  "about": {
+    "id": "N01-timeout",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. 응답하지 않는 가짜 도메인으로 만든 상위 서버의 실제 오류 형태입니다. 실제 제한시간은 30초입니다."
+  },
+  "responses": {
+    "N01": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "R&D domain server did not respond in time."
+        }
+      ],
+      "structuredContent": {
+        "schema_version": "rnd-bridge-error.v1",
+        "error_code": "RND_DOMAIN_TIMEOUT",
+        "message": "R&D domain server did not respond in time."
+      }
+    }
+  }
+}

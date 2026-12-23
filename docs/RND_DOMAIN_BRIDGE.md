@@ -13,7 +13,7 @@
 | `rnd_list_review_queue` | `list_review_queue` | 선택 `limit` 1–500, `offset` 0 이상 |
 | `rnd_get_rule` | `get_rule` | `card_id` 1–200자 |
 | `rnd_search_rules` | `search_rules` | 선택 `query`(최대 500자), `limit` 1–100 |
-| `rnd_get_source_evidence` | `get_source_evidence` | `source_id` 1–200자, 선택 `limit` 1–200 |
+| `rnd_get_source_evidence` | `get_source_evidence` | `source_id` 1–200자, 선택 `limit` 1–200(설치된 Core 0.11.6은 100까지만 받음) |
 | `rnd_list_review_tasks` | `list_review_tasks` | nullable `status`·`kind`(최대 80자), 선택 `limit` 1–500, `offset` |
 | `rnd_review_settlement_finances` | `review_settlement_finances` | `request` 객체(`rnd-settlement-review-input.v1`) |
 | `rnd_precheck_equipment_purchase` | `precheck_equipment_purchase` | `request` 객체(`rnd-equipment-precheck-input.v1`) |

@@ -1,0 +1,129 @@
+# 소비자 연동 안내 (consumer-v1)
+
+이 서버를 부르는 제품이 볼 문서입니다. 실행 방법, 상태를 읽는 규칙, 다시 연결하는 조건, 되돌리는 방법을 모았습니다.
+
+- 예제와 기대값: [`tests/fixtures/consumer-v1/`](../tests/fixtures/consumer-v1/README.md)
+- 기계가 읽는 호환 목록: [`compatibility.json`](../tests/fixtures/consumer-v1/compatibility.json). 커밋, 휠 해시, 실제 도구 이름, 필수·선택, 입력 스키마, 읽기 전용 표시, 예제 위치가 들어 있습니다.
+
+## 부르는 순서
+
+1. `node dist/index.js`를 stdio로 시작하고 `initialize`를 보냅니다.
+2. `tools/list`를 `nextCursor`가 없을 때까지 모두 읽습니다.
+3. `agentlink_bridge_status`를 부릅니다.
+4. 도메인의 `state`가 `ready`이고, 부르려는 도구가 `verified_tool_names`에 있을 때만 `tools/call`을 보냅니다.
+
+`ready`는 도메인을 시작했고 도구 이름·입력 형식·읽기 전용 표시가 맞는다는 뜻입니다. **기관 API에 연결됐거나 인증키가 있다는 뜻이 아닙니다.** 그것은 실제 호출 결과로만 알 수 있습니다(예: 세무 `status: credential_missing`). 상태 조회는 업무 수행으로 세지 않습니다.
+
+선택 도구가 빠져도 도메인은 `ready`입니다. 개수나 `state`만 보지 말고 이름을 확인하세요.
+
+## 상태와 다시 연결
+
+| 상황 | `state` / 오류 코드 끝부분 | `refresh: true`로 풀리나 | 할 일 |
+|---|---|---|---|
+| 환경 변수를 설정하지 않음 | `not_configured` | 아니요 | 설정하고 서버 재시작 |
+| 설정 형식 오류(예: `ARGS`가 JSON이 아님) | `invalid` / `CONFIG_INVALID` | 아니요 | 고치고 서버 재시작 |
+| 도메인이 시작하지 못함 | `unavailable` / `UNAVAILABLE` | 예, 원인이 없어졌고 설정이 그대로일 때 | 원인을 고치고 `refresh` |
+| 필수 도구 없음 | `TOOL_MISSING` | 예, 같은 경로의 패키지를 바꿨을 때 | 맞는 버전 설치 후 `refresh` |
+| 필수 도구의 형식이 다름 | `SCHEMA_MISMATCH` | 예, 같은 경로의 패키지를 바꿨을 때 | 맞는 버전 설치 후 `refresh` |
+| 쓰는 중에 도메인이 죽음 | `unavailable` | 예 | `refresh` |
+| 이미 `ready`인데 패키지를 바꿈 | `ready` 그대로 | 아니요 | 서버 재시작 |
+
+환경 변수는 서버를 시작할 때 한 번만 읽습니다. 명령 경로나 인자를 바꿨다면 `refresh`가 아니라 서버 재시작이 필요합니다.
+
+도메인이 죽으면 그 도메인의 도구가 목록에서 사라지고, 다른 도메인은 계속 쓸 수 있습니다. **다음 호출이 저절로 다시 연결하지는 않습니다.** 사라진 도구를 부르면 `structuredContent` 없이 `isError: true`가 옵니다. `agentlink_bridge_status`를 `{"refresh": true}`로 부른 다음 `tools/list`를 다시 읽으세요. 호출이 30초를 넘기면 `..._TIMEOUT`이 오지만 이때는 연결이 유지됩니다.
+
+## 결과 읽기
+
+| 도메인 | 목록 위치 | 먼저 볼 상태 |
+|---|---|---|
+| 세무 `tax_search_interpretations` | `structuredContent.results[]` | `status` |
+| 세무 `tax_get_law_article` | 목록 아님 | `status`, `parts_status`, `result_state` |
+| 국가연구개발·보조금의 검색·근거 도구 | `structuredContent.result[]` | `decision_use_status`, `review` |
+
+목록은 한 키에만 있습니다. 두 키를 번갈아 찾아 0건으로 처리하지 말고, 기대한 키가 없으면 "응답 형식 불일치"로 다루세요.
+
+네 가지 실패는 서로 다릅니다.
+
+| 종류 | 모양 | 예제 |
+|---|---|---|
+| 도구 실패 | 결과의 `isError: true`. 도메인 실패면 `structuredContent.error_code`가 있고, 입력 형식 오류면 글만 있습니다 | `N01-tool-error`, `N01-timeout`, `E01-invalid-argument` |
+| JSON-RPC 오류 | 결과가 아니라 `error.code` | `E02-json-rpc-error` |
+| 업무 정보 부족 | `isError: false`이고 `result_state.state`가 `needs_information` | `E03-needs-information`, `T01` |
+| 정상 0건 | `isError: false`이고 목록이 빈 배열 | `N01-empty` |
+
+0건은 "찾지 못함"입니다. 그런 규칙이 없다는 확인이 아닙니다. 규칙과 근거를 이을 때는 `candidate_evidence_ids`와 `evidence_id`, 두 쪽의 `article_key`가 모두 같아야 합니다. 하나라도 다르면 "연결 미확인"으로 두세요.
+
+### 설치된 도메인이 더 좁게 받는 값
+
+공개 입력 형식은 아래 값을 허용하지만, Core 0.11.6을 쓰는 도메인은 거부하고 `..._DOMAIN_TOOL_ERROR`를 돌려줍니다. v1 입력 형식은 바꾸지 않았으니 부르는 쪽에서 지켜 주세요.
+
+| 도구(`rnd_`, `subsidy_` 공통) | 공개 형식 | 실제로 되는 값 |
+|---|---|---|
+| `get_source_evidence`의 `limit` | 200까지 | 100까지 |
+| `list_programs`, `list_review_queue`, `list_review_tasks`의 `limit` | 500까지 | 100까지 |
+| `search_rules`, `search_sources`의 `query` | 500자까지 | 200자까지 |
+
+### 지금 멈춰 있는 기능
+
+`tax_plan_work`의 원천징수 세액 계산은 `calculation_status: blocked`로 멈춥니다. 2026-12-03 시행령 개정 뒤 계산 기준이 맞지 않기 때문입니다. 인증키가 없을 때도 같은 값으로 멈춥니다. 세액을 표시하지 마세요. 예제는 `T03-withholding-blocked`입니다.
+
+## 실행에 필요한 것
+
+- Node 18 이상, Python 3.12 이상, 도메인마다 따로 만든 가상환경
+- 가상환경마다 Core `agentlink-processing` 0.11.6을 먼저 설치하고 그다음 도메인 패키지를 설치합니다. Core와 도메인 저장소는 비공개라 접근 권한이 필요합니다.
+
+`..._MCP_COMMAND`에는 그 가상환경의 Python 절대경로를 넣습니다. 인자는 아래가 기본값이라 보통 넣지 않아도 됩니다.
+
+| 도메인 | 명령 변수 | 기본 인자 | 선택 변수 |
+|---|---|---|---|
+| 세무 | `AGENTLINK_TAX_MCP_COMMAND` | `-m agentlink_tax.server` | `AGENTLINK_TAX_MCP_ARGS`, `AGENTLINK_CREDENTIALS_PATH` |
+| 국가연구개발 | `AGENTLINK_RND_MCP_COMMAND` | `-m agentlink_domain_rnd` | `AGENTLINK_RND_MCP_ARGS`, `AGENTLINK_RND_MCP_STATE_ROOT` |
+| 보조금 | `AGENTLINK_SUBSIDY_MCP_COMMAND` | `-m agentlink_domain_subsidy` | `AGENTLINK_SUBSIDY_MCP_ARGS`, `AGENTLINK_SUBSIDY_MCP_STATE_ROOT` |
+| 인사노무 | `AGENTLINK_LABOR_HR_MCP_COMMAND` | `-m agentlink_labor_hr.server --no-ledger-input` | `AGENTLINK_LABOR_HR_MCP_ARGS` |
+| PFV | `AGENTLINK_PFV_MCP_COMMAND` | `-m agentlink_domain_funds_pfv.pfv.server` | `AGENTLINK_PFV_MCP_ARGS` |
+| 펀드 | `AGENTLINK_FUNDS_MCP_COMMAND` | `-m agentlink_domain_funds_pfv.funds.server` | `AGENTLINK_FUNDS_MCP_ARGS` |
+
+`..._MCP_ARGS`는 JSON 문자열 배열입니다. 소스 폴더에서 돌릴 때만 `..._MCP_PYTHONPATH`를 씁니다.
+
+```sh
+AGENTLINK_RND_MCP_COMMAND=/path/to/rnd-venv/bin/python \
+AGENTLINK_RND_MCP_STATE_ROOT=/path/to/rnd-state \
+AGENTLINK_SUBSIDY_MCP_COMMAND=/path/to/subsidy-venv/bin/python \
+AGENTLINK_SUBSIDY_MCP_STATE_ROOT=/path/to/subsidy-state \
+node dist/index.js
+```
+
+국가연구개발과 보조금의 상태 폴더는 반드시 서로 다르게 둡니다. 설정하지 않으면 패키지에 든 카탈로그를 씁니다.
+
+### 운영체제
+
+| 운영체제 | 상태 |
+|---|---|
+| macOS (arm64) | 확인함. 버전은 `compatibility.json`의 `runtime` |
+| Linux | 확인하지 않음 |
+| Windows | 확인하지 않음. Core가 Windows에 없는 Python 모듈 `fcntl`을 불러오므로 시작하지 못할 수 있습니다 |
+
+## 바뀌거나 없어진 도구
+
+예전 보조금 도구 7개는 없어졌고 별칭도 없습니다. 가까운 새 도구는 [보조금 문서의 표](SUBSIDY_DOMAIN_BRIDGE.md#예전-도구에서-바뀐-점)에 있습니다. 이번 consumer-v1에서 새로 없어지거나 이름이 바뀐 도구는 없습니다.
+
+## 되돌리기
+
+상위 서버, Core, 도메인은 **한 묶음으로** 되돌립니다. 도메인마다 Core 버전을 정확히 고정하므로 하나만 되돌리면 시작하지 못하거나 점검이 멈춥니다.
+
+| | 지금 묶음 | 직전 묶음 |
+|---|---|---|
+| 상위 서버 | `db62cd5` 이후 | `94e4fe4` |
+| Core | 0.11.6 `eba66fb` | 0.11.5 `ab9e2ec` |
+| 세무 | `2b6faab` | `db38794` |
+| 보조금 | `56284a3` | `43cf0a8` |
+| 국가연구개발 | `6106e77` | `3b8ea06` |
+| 인사노무 | `ceaf370` | `98b842e` |
+| PFV·펀드 | `9c707db` | `1eff285` |
+
+1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
+2. 상위 서버를 `94e4fe4`에서 `npm ci && npm run build`로 만듭니다.
+3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
+4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
+
+직전 묶음은 그 커밋의 README에 적힌 조합입니다. 이번 작업에서 다시 설치해 보지는 않았습니다.

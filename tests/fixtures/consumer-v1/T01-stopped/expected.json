@@ -1,0 +1,42 @@
+{
+  "about": {
+    "id": "T01-stopped",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T01.isError",
+      "value": false
+    },
+    {
+      "path": "T01.structuredContent.status",
+      "value": "stopped"
+    },
+    {
+      "path": "T01.structuredContent.parts_status.article",
+      "value": "ok"
+    },
+    {
+      "path": "T01.structuredContent.parts_status.addenda",
+      "value": "error"
+    },
+    {
+      "path": "T01.structuredContent.addenda.status",
+      "value": "error"
+    },
+    {
+      "path": "T01.structuredContent.addenda.absence_confirmed",
+      "absent": true
+    },
+    {
+      "path": "T01.structuredContent.result_state.may_read_as_ok",
+      "value": false
+    }
+  ],
+  "consumer": [
+    "\"부칙 조회 실패\"로 표시합니다. T01의 \"부칙 미확인\"과 다른 상태입니다.",
+    "isError가 false여도 성공으로 읽지 않습니다."
+  ]
+}

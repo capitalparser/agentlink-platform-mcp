@@ -1,0 +1,26 @@
+{
+  "about": {
+    "id": "N02-evidence-id",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "R01a",
+      "name": "rnd_search_rules",
+      "arguments": {
+        "query": "사전승인",
+        "limit": 5
+      }
+    },
+    {
+      "id": "R01b",
+      "name": "rnd_get_source_evidence",
+      "arguments": {
+        "source_id": "admrul.rnd-cost-standard",
+        "limit": 20
+      }
+    }
+  ]
+}

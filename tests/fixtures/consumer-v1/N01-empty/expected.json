@@ -1,0 +1,25 @@
+{
+  "about": {
+    "id": "N01-empty",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "N01.isError",
+      "value": false
+    },
+    {
+      "path": "N01.structuredContent.result.length",
+      "value": 0
+    },
+    {
+      "path": "N01.content.length",
+      "value": 0
+    }
+  ],
+  "consumer": [
+    "\"검색 결과 0건\"으로 표시합니다. 그런 규칙이 없다는 확인도, 문제 없음도 아닙니다."
+  ]
+}

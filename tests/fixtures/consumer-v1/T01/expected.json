@@ -1,0 +1,47 @@
+{
+  "about": {
+    "id": "T01",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T01.isError",
+      "value": false
+    },
+    {
+      "path": "T01.structuredContent.status",
+      "value": "partial"
+    },
+    {
+      "path": "T01.structuredContent.as_of",
+      "value": "2020-03-01"
+    },
+    {
+      "path": "T01.structuredContent.parts_status.article",
+      "value": "ok"
+    },
+    {
+      "path": "T01.structuredContent.parts_status.addenda",
+      "value": "not_found"
+    },
+    {
+      "path": "T01.structuredContent.addenda.status",
+      "value": "not_found"
+    },
+    {
+      "path": "T01.structuredContent.addenda.absence_confirmed",
+      "value": false
+    },
+    {
+      "path": "T01.structuredContent.result_state.may_read_as_ok",
+      "value": false
+    }
+  ],
+  "consumer": [
+    "\"본문 확인, 부칙 미확인\"으로 표시합니다.",
+    "부칙이 없다고 단정하지 않습니다.",
+    "다른 예비 조회로 이 상태를 덮지 않습니다."
+  ]
+}

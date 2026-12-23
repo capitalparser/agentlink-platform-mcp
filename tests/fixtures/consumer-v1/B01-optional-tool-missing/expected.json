@@ -1,0 +1,46 @@
+{
+  "about": {
+    "id": "B01-optional-tool-missing",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "B01.structuredContent.schema_version",
+      "value": "agentlink-bridge-status.v1"
+    },
+    {
+      "path": "B01.structuredContent.tax.state",
+      "value": "ready"
+    },
+    {
+      "path": "B01.structuredContent.tax.verified_tool_count",
+      "value": 24
+    },
+    {
+      "path": "B01.structuredContent.rnd.state",
+      "value": "not_configured"
+    },
+    {
+      "path": "B01.structuredContent.rnd.configured",
+      "value": false
+    },
+    {
+      "path": "B01.structuredContent.subsidy.state",
+      "value": "unavailable"
+    },
+    {
+      "path": "B01.structuredContent.subsidy.error_code",
+      "value": "SUBSIDY_DOMAIN_UNAVAILABLE"
+    },
+    {
+      "path": "B01.structuredContent.subsidy.verified_tool_count",
+      "value": 0
+    }
+  ],
+  "consumer": [
+    "state가 ready여도 verified_tool_names에 없는 도구는 부르지 않습니다.",
+    "개수만 비교하지 말고 이름을 봅니다."
+  ]
+}

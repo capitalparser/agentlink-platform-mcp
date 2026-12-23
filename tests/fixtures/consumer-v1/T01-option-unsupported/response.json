@@ -1,0 +1,24 @@
+{
+  "about": {
+    "id": "T01-option-unsupported",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. as_of를 지원하지 않는 옛 세무 도메인입니다. 상위 서버가 만드는 실제 오류 형태입니다."
+  },
+  "responses": {
+    "T01": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "The connected tax domain server does not support a requested option; omit it or upgrade the tax domain server."
+        }
+      ],
+      "structuredContent": {
+        "schema_version": "tax-bridge-error.v1",
+        "error_code": "TAX_DOMAIN_OPTION_UNSUPPORTED",
+        "message": "The connected tax domain server does not support a requested option; omit it or upgrade the tax domain server."
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "about": {
+    "id": "T01-option-unsupported",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "T01",
+      "name": "tax_get_law_article",
+      "arguments": {
+        "law_name": "소득세법",
+        "article": "제20조",
+        "as_of": "2020-03-01",
+        "include_addenda": true
+      }
+    }
+  ]
+}

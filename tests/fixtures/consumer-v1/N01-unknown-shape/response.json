@@ -1,0 +1,22 @@
+{
+  "about": {
+    "id": "N01-unknown-shape",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. 목록 키가 result가 아닌 응답입니다. 상위 서버는 고치지 않고 그대로 전달합니다."
+  },
+  "responses": {
+    "N01": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"items\":[]}"
+        }
+      ],
+      "structuredContent": {
+        "items": []
+      },
+      "isError": false
+    }
+  }
+}

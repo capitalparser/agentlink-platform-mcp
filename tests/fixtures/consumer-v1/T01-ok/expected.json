@@ -1,0 +1,25 @@
+{
+  "about": {
+    "id": "T01-ok",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T01.structuredContent.status",
+      "value": "ok"
+    },
+    {
+      "path": "T01.structuredContent.addenda.status",
+      "value": "ok"
+    },
+    {
+      "path": "T01.structuredContent.parts_status",
+      "absent": true
+    }
+  ],
+  "consumer": [
+    "ok는 조회가 끝났다는 뜻입니다. 이 거래에 적용된다는 판단이 아닙니다."
+  ]
+}

@@ -1,0 +1,17 @@
+// Public contracts of the six domains, read from the built registrations.
+import { registerTaxDomainTools } from '../../../dist/domains/tax/tools.js';
+import { registerRndDomainTools } from '../../../dist/domains/rnd/tools.js';
+import { registerSubsidyDomainTools } from '../../../dist/domains/subsidy/tools.js';
+import { registerLaborHrDomainTools } from '../../../dist/domains/labor-hr/tools.js';
+import { registerPfvDomainTools } from '../../../dist/domains/pfv/tools.js';
+import { registerFundsDomainTools } from '../../../dist/domains/funds/tools.js';
+
+const REGISTER = {
+  tax: registerTaxDomainTools, rnd: registerRndDomainTools, subsidy: registerSubsidyDomainTools,
+  labor_hr: registerLaborHrDomainTools, pfv: registerPfvDomainTools, funds: registerFundsDomainTools,
+};
+export const DOMAINS = Object.keys(REGISTER);
+
+export function domainContracts(domain, McpServer) {
+  return REGISTER[domain](new McpServer({ name: 'contract-source', version: '0' }), { setStatusListener() {} });
+}

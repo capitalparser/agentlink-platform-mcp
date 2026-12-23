@@ -1,0 +1,18 @@
+{
+  "about": {
+    "id": "N01-empty",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "N01",
+      "name": "rnd_search_rules",
+      "arguments": {
+        "query": "합성 시험 검색어",
+        "limit": 5
+      }
+    }
+  ]
+}

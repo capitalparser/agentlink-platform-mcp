@@ -1,0 +1,24 @@
+{
+  "about": {
+    "id": "N01-no-structured-content",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. 도메인이 structuredContent 없이 글만 준 경우입니다. 상위 서버가 원문을 버리고 고정 오류로 바꿉니다."
+  },
+  "responses": {
+    "N01": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "R&D domain server returned an invalid result."
+        }
+      ],
+      "structuredContent": {
+        "schema_version": "rnd-bridge-error.v1",
+        "error_code": "RND_DOMAIN_ERROR",
+        "message": "R&D domain server returned an invalid result."
+      }
+    }
+  }
+}

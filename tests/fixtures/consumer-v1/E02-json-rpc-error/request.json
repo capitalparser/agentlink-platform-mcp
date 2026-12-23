@@ -1,0 +1,15 @@
+{
+  "about": {
+    "id": "E02-json-rpc-error",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "E02",
+      "method": "no/such",
+      "arguments": {}
+    }
+  ]
+}

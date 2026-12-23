@@ -1,0 +1,31 @@
+{
+  "about": {
+    "id": "T01-ok",
+    "shape": "synthetic",
+    "reduced": true,
+    "note": "합성본입니다. 설치본에서 녹화한 응답이 아닙니다. 실제 조문 문구가 아닙니다. 기관 조회에는 인증키가 필요해 설치본으로는 이 상태를 만들지 않았습니다. 필드는 필요한 것만 있습니다. 부칙을 찾은 경우입니다. 이때는 parts_status와 result_state가 붙지 않습니다."
+  },
+  "responses": {
+    "T01": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"ok\",\"law_name\":\"소득세법\",\"as_of\":\"2020-03-01\",\"article\":{\"label\":\"제20조\",\"text\":\"합성 시험 본문\"},\"addenda\":{\"status\":\"ok\"}}"
+        }
+      ],
+      "structuredContent": {
+        "status": "ok",
+        "law_name": "소득세법",
+        "as_of": "2020-03-01",
+        "article": {
+          "label": "제20조",
+          "text": "합성 시험 본문"
+        },
+        "addenda": {
+          "status": "ok"
+        }
+      },
+      "isError": false
+    }
+  }
+}
