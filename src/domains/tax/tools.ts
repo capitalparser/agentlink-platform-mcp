@@ -12,38 +12,17 @@ import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { TaxDomainClientLike } from "./bridge.js";
 import { bridgeError, isBridgeError } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
+import { inputMeta } from "../input-examples.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { registerInvoiceTools } from "./invoice-tools.js";
 
-// domain-tax 709ccd8 (Core 0.11.4): person IDs are strict, and answers carry result_state.
-// domain-tax db38794 (Core 0.11.5): name-plus-digit IDs are refused, word prefixes and random uuids pass, and a py-
-// payroll reference is refused when its digits read as a resident-registration or phone number.
-// domain-tax 2b6faab (Core 0.11.6): the payroll-reference digit check moved to Core; 13 joined digits are refused.
-const PERSON_IDS =
-  " payee_id and recipient_id are opaque person IDs: a letter prefix and a number (r-001, p1, E001, recipient-1), a letter" +
-  " prefix with 8+ hex characters that include a digit (py-e545e86321bae63b, ab-1f3e9c2d) or a random uuid. A romanised" +
-  " name, also with digits (HONG-GILDONG, kim_cheolsu, GILDONG7, hongkd01, emp-kim-01), a bare word (A, person-a) and a" +
-  " run of nine or more digits return invalid_input without the value. A py-<16 hex> payroll reference may hold a long" +
-  " digit run but is refused when its digits read as a resident-registration or phone number (py-9001011234567abc);" +
-  " since domain-tax 2b6faab (Core 0.11.6) exactly 13 joined digits are refused even when they are not a real date" +
-  " (py-6209316237963525).";
-// domain-tax 8388670: business income paid from 2027-01-01 needs a rate category, and only general is computed (2%).
-const BUSINESS_RATE =
-  " Business income paid from 2027-01-01 needs business_rate_category; send general only when the user confirmed it," +
-  " never guess, else ask. The payment date sets the rate.";
-const ANSWER_STATE =
-  " The answer carries result_state: read it before answer_status. While facts are open it is needs_information; a" +
-  " stopped check reads stopped, with stop_kind update_pending (rules or the tool's date window must be updated first)" +
-  " or source_unavailable (an official-text lookup failed) when every stop has that cause. None of these reads ok.";
-
-// Every tax tool ends with this line. Shared rules live in docs/TAX_DOMAIN_BRIDGE.md, not in each description:
+// Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
+// Longer rules (person ID shapes, calculation scope, result states) live in docs/TAX_DOMAIN_BRIDGE.md:
 // tests/consumer/description-budget.test.mjs fails when the tool list grows back.
-const NOTICE =
-  " 결과는 세무사 검토 전 초안이며 신고·납부를 대신하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.";
-// Withholding calculation scope, only for the two tools that return those calculations.
-const CALCULATION_NOTICE =
-  " Results are review drafts. Per-payment withholding calculations are limited to explicitly selected business_lecture, other_lecture, business_personal_service, and other_personal_service profiles when complete user facts and matched current-law evidence are available; whole-matter applicability remains not_determined. The other_personal_service profile covers only three user-confirmed temporary payment types: manuscript_fee is 원고료 paid to the original author of a qualifying creative work under Article 21(1)(15)(a), not an 인세 royalty under (b) or a creative-work sale or other consideration under (c); expert_advisory is temporary paid use of professional knowledge or special skill under Article 21(1)(19)(c), excluding services under (15)–(17) and receipts of a professional practice or continuing business; broadcast_commentary is temporary explanation, enlightenment, or acting judging through radio, television, or analogous broadcasting media under Article 21(1)(19)(b), not generic committee judging, online content, performances, or consulting. For all three, the user must assert that the receipt is outside the other listed income types, professional-practice or continuing-business revenue, royalties, license fees, rights transfers or use, and inseparable mixed consideration; a one-off payment does not establish that classification. For the supported OTHER profiles, the statute permits actual necessary expenses above the 60% standard allowance, including an amount above gross. The calculator can use a user-supplied whole-won total only when the user confirms that it corresponds to this payment's current-period receipts, is ordinary and deductible, exceeds the 60% standard amount, is supported by records the payer can ascertain, and is within the existing 1,000,000,000,000,000-won input limit. This is an unverified user assertion: the calculator has not inspected or authenticated records and does not resolve allocation, depreciation, statutory limits, timing, duplication, or reimbursement questions. Computed actual rows use expense_method=actual, place the total in expense_amount, set expense_rate to null, and report any amount above gross separately as expense_excess_amount. When the signed payment-level OTHER difference is negative, the result keeps that negative value in income_amount, uses a zero withholding base and zero withholding for that payment, and leaves net_payment at gross. This payment-level calculation does not compute annual OTHER-income netting, cross-income offsets, loss carryforward, or refunds, and does not decide eligibility for them. The user-provided classifications remain unverified. The personal-service profile covers only these explicitly selected continuing independent services: authorship (저술 용역), artwork_design (도안 용역), illustration (삽화 용역), composition (작곡 용역), voice_acting (성우 용역), entertainment_direction (연예에 관한 연출 용역), entertainment_filming (연예에 관한 촬영 용역), proofreading (교정 용역), translation (번역 용역), and shorthand (속기 용역). Facts and calculations remain pending review, and no filing decision or submission is issued." +
-  " (결과는 검토용 초안입니다. 지급별 원천징수 계산은 business_lecture, other_lecture, business_personal_service, other_personal_service 중 명시적으로 선택한 유형에 필요한 사용자 사실이 모두 제공되고 현행 법령 근거가 대조된 경우에만 제공합니다. other_personal_service는 사용자가 조건 충족을 확인한 세 가지 일시적 지급만 다룹니다. manuscript_fee는 소득세법 제21조 제1항 제15호 가목의 창작품 원작자 원고료이며 나목 인세나 다목 창작품 판매·그 밖의 대가가 아닙니다. expert_advisory는 같은 법 제21조 제1항 제19호 다목의 전문지식·특별기능을 활용한 일시적 유상 용역이며 제15호부터 제17호까지의 용역이나 전문직업·계속 사업의 수입이 아닙니다. broadcast_commentary는 제19호 나목의 라디오·텔레비전 또는 유사 방송 매체를 통한 일시적 해설·계몽·연기 심사이며 일반 위원회 심사, 온라인 콘텐츠, 공연, 자문을 뜻하지 않습니다. 세 유형 모두 이자·배당·사업·근로·연금·퇴직·양도소득, 전문직업·계속 사업 수입, 인세·권리 사용료·라이선스·권리 이전 대가 또는 불가분 혼합 대가가 아니라고 사용자가 확인해야 합니다. 일회 지급만으로 그 분류가 확정되지 않습니다. 지원하는 기타소득 유형은 법령상 60% 표준 필요경비를 넘는 실제 필요경비도 반영할 수 있으며 총수입금액보다 큰 금액도 기존 1,000,000,000,000,000원 상한 내에서 입력할 수 있습니다. 사용자가 이번 지급의 해당 과세기간 수입에 대응하는 통상적·공제 가능한 필요경비 총액(원 단위 정수)을 확인하고 지급자가 대응 금액을 확인할 수 있는 기록을 보유한 경우에만 계산합니다. 이는 검증되지 않은 사용자 진술이며 기록을 확인하거나 인증하지 않습니다. 배분, 감가상각, 법정 한도, 시기, 중복 공제 또는 환급·제3자 부담 여부는 별도 검토가 필요합니다. 계산된 actual 행은 expense_method=actual로 표시하고 expense_amount에 총액을 담으며 expense_rate는 null로 두고, 총수입금액 초과분은 expense_excess_amount에 별도로 담습니다. 실제 필요경비가 지급액보다 큰 경우 지급 건별 기타소득 차액만 음수 income_amount로 표시하고 원천징수 계산용 과세표준과 해당 지급의 원천징수는 0원이며 순지급액은 지급액으로 유지합니다. 이 지급별 결과는 연간 기타소득 상계, 다른 소득과의 상계, 결손금 이월 또는 환급을 계산하지 않으며 그 자격을 결정하지 않습니다. 사용자의 분류 확인은 검증되지 않았습니다. business_personal_service는 계속적·독립적으로 제공하는 저술 용역·도안 용역·삽화 용역·작곡 용역·성우 용역·연예에 관한 연출 용역·연예에 관한 촬영 용역·교정 용역·번역 용역·속기 용역만 다룹니다. 전체 사안의 적용 여부는 not_determined로 유지되며 사실과 계산은 검토 대기 중이고 신고 판단이나 제출을 대행하지 않습니다.)";
+const WORKFLOW_ID = "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)";
+const matterFor = (tool: string, description: string) =>
+  z.object({}).passthrough().meta(inputMeta(tool, "matter", description));
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const annotations = (openWorld: boolean) => ({
   readOnlyHint: true,
@@ -171,10 +150,9 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     shape: z.ZodRawShape,
     openWorld = false,
     optionalShape: z.ZodRawShape = {},
-    notice = NOTICE,
   ) => {
     const publicShape = { ...shape, ...optionalShape };
-    const handle = server.tool(name, description + notice, publicShape, annotations(openWorld), async (args) => {
+    const handle = server.tool(name, description, publicShape, annotations(openWorld), async (args) => {
       const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
       if (domainTool === "answer_practitioner_question") {
         const projected = projectPractitionerResult(result, contracts);
@@ -197,146 +175,154 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   };
 
   reg("tax_route_question", "route_tax_question",
-    "Find possible tax workflows from a question using a closed keyword registry. Candidates require user confirmation; this is not legal or semantic classification (질문에서 키워드 기준 세무 업무 후보를 찾습니다. 후보는 사용자가 확인해야 하며 법률·의미 분류가 아닙니다).",
-    { question: z.string().max(500).describe("Tax preparation question, at most 500 characters (세무 준비 질문, 최대 500자)") });
+    "세무 질문이 어느 업무에 해당하는지 모를 때 먼저 후보를 찾습니다. 예: '매입 세금계산서 정리는 어떤 세무 업무인가요?' 꼭 필요한 입력: question에 질문 한 문장. 낱말만 보고 찾은 후보라서 맞는지는 사용자에게 물어보세요. 질문에 답하거나 세액을 계산하지는 않습니다. 이름이나 주민등록번호는 넣지 마세요.",
+    { question: z.string().max(500).describe("세무 질문 한 문장. 500자까지") });
 
   reg("tax_health", "health",
-    "Show tax-domain health and credential-presence booleans only. Credential presence does not prove authorization or successful provider access (세무 도메인 상태와 자격증명 존재 여부만 표시합니다. 자격증명 존재가 인증·제공처 조회 성공을 뜻하지 않습니다).",
-    {});
+    "세무 도구가 연결됐는지, 법령 조회 등에 쓰는 인증키가 있는지 볼 때 씁니다. 예: '세무 조회가 왜 안 되나요?' 입력은 없습니다. 인증키가 있다고 나와도 실제 조회가 된다는 뜻은 아닙니다. 인증키 값은 보여 주지 않습니다.", {});
 
   reg("tax_list_workflows", "list_tax_workflows",
-    "List the tax sub-workflows and their implementation status (세무 하위 업무와 구현 상태 목록).", {});
+    "세무 도구가 다루는 업무 목록과 각 업무가 어디까지 되는지 볼 때 씁니다. 예: '법인세 조정도 도와줄 수 있나요?' 입력은 없습니다. 다른 세무 도구에 넣을 업무 번호(workflow_id)도 여기서 찾습니다. 세액 계산은 원천징수 업무만 되고 나머지는 준비 안내입니다.", {});
 
   reg("tax_get_workflow_contract", "get_workflow_contract",
-    "Get required facts, roles and status contract of a workflow (업무의 필요 사실·역할·상태 계약).",
-    { workflow_id: z.string().describe("Workflow id (업무 ID)") });
+    "세무 업무 하나를 시작하기 전에 어떤 사실을 모아야 하는지 볼 때 씁니다. 예: '종합소득세를 준비하려면 고객에게 무엇을 물어보나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 필요한 사실과 담당 역할만 알려 주고 고객 자료를 점검하지는 않습니다.",
+    { workflow_id: z.string().describe(WORKFLOW_ID) });
 
   reg("tax_get_automation_offer", "get_automation_offer",
-    "Get automation offers separately from legal content (법률 내용과 분리된 자동화 안내 조회).",
-    { workflow_id: z.string().max(80).optional() });
+    "세무 업무를 자동으로 해 주는 서비스 안내가 있는지 볼 때 씁니다. 예: '이 일을 매달 자동으로 돌릴 수 있나요?' 꼭 필요한 입력은 없고, workflow_id를 넣으면 그 업무 것만 봅니다. 안내만 보여 주며 세법 설명이나 세무 판단이 아닙니다.",
+    { workflow_id: z.string().max(80).optional().describe("선택. 업무 번호. 빼면 모두") });
 
   reg("tax_plan_work", "plan_tax_work",
-    "Plan tax work from a TaxMatter: questions, evidence, deadline candidates, unresolved items, and scoped draft withholding calculations for the supported lecture, continuing personal-service, or three temporary other-personal-service types when required facts and current-law evidence are complete. OTHER profiles can use a user-supplied actual-expense total above the 60% standard, including above gross within the input limit, when actual_expense_amount and actual_expense_scope_confirmed are provided, both unverified. Above-gross payments show zero withholding, without annual netting, offsets, carryforward, or refunds." + BUSINESS_RATE + PERSON_IDS + " (TaxMatter 업무 계획·질문·근거·기한 후보·미해결 항목 및 요건 충족 시 두 강의 유형, 열 가지 계속적 인적용역 또는 세 가지 한정된 일시적 기타 인적용역의 지급별 원천징수 계산 초안. 기타소득 실제 필요경비는 60% 표준액이나 총수입금액을 넘어도 상한 내에서 actual_expense_amount와 actual_expense_scope_confirmed를 모두 제공하면 계산하며 진술·증빙은 검증하지 않습니다. 초과 지급의 원천징수는 0원이며 연간 합산·상계·이월·환급은 계산하지 않습니다. 2027-01-01 이후 지급하는 사업소득은 세율 구분이 필요하며, general은 사용자가 확인한 때만 넣고 짐작하지 말고 물으세요. 세율은 지급일 기준입니다).",
+    "강의료·원고료·자문료를 줄 때 얼마를 떼고 언제까지 신고·납부하는지 준비할 때 씁니다. 연말정산, 종합소득세, 부가가치세 준비 목록도 만듭니다. 예: '10월 22일에 강사료 100만 원을 줬는데 얼마를 떼나요?' 꼭 필요한 입력: matter에 업무 종류, 지급일, 지급액, 소득 구분, 받는 사람 구분. 모르는 값은 비워 두면 되묻습니다. 2027년부터 주는 사업소득의 세율 구분 general은 사용자가 확인한 때만 넣으세요. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
     {
-      matter: z.object({}).passthrough().describe("TaxMatter object (matter_id, workflow_id, as_of, taxpayer, facts)"),
-      include_evidence: z.boolean().optional().describe("Attach current law text, official form links and evidence candidates from law.go.kr; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default true, 현행 법령 본문·서식 원본·근거 후보 첨부; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)"),
-      include_filling_guide: z.boolean().optional().describe("Attach a draft filling guide mapping payments to form fields; not a tax computation (default true, 작성 안내 초안 첨부)"),
+      matter: matterFor("tax_plan_work",
+        "세무 업무 내용. matter_id, workflow_id, as_of(기준일), taxpayer, facts를 넣습니다. facts.payments에는 지급 건마다 income_type, payee_type, payment_date," +
+        " gross_amount를 넣고, 금액을 계산하려면 withholding_profile도 넣습니다: business_lecture(계속하는 강의), other_lecture(일시적 강의)," +
+        " business_personal_service(계속하는 번역 등 인적용역), other_personal_service(일시적 원고료, 자문료, 방송 해설)." +
+        " 짐작하지 말고 사용자가 확인한 것만 넣습니다. 2027년부터 주는 사업소득은 business_rate_category도 필요합니다." +
+        " 실제 쓴 경비는 actual_expense_amount와 actual_expense_scope_confirmed를 함께 넣습니다." +
+        " payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다."),
+      include_evidence: z.boolean().optional().describe("현행 법령 문장과 서식 주소를 함께 가져올지(기본 true). 세액을 계산하려면 true여야 합니다."),
+      include_filling_guide: z.boolean().optional().describe("신고서 어느 칸에 적는지 안내 초안을 붙일지(기본 true)"),
     }, true, {
-      include_calc_crosscheck: z.boolean().optional().describe("Compare per-payment national tax of calculation candidates against an operator-configured external calculator MCP and attach calculation_crosscheck; rows stay unverified when it is not configured. Needs a tax domain server that supports it; true on an older server returns TAX_DOMAIN_OPTION_UNSUPPORTED. calculation_crosscheck.status is ok only when every compared row matches: needs_information when a row differs, partial when a row is unverified, not_found when nothing was compared, disabled when no calculator is configured. It never changes the calculation rows or the work status (default false, 외부 계산기 교차검증 첨부, 모든 행이 일치할 때만 ok)"),
-    }, CALCULATION_NOTICE);
+      include_calc_crosscheck: z.boolean().optional().describe("다른 계산기와 세액을 맞춰 볼지(기본 false). 모든 줄이 같을 때만 ok이고, needs_information, partial, not_found, disabled는 맞춰 보지 못했거나 차이가 있다는 뜻입니다. 지원하지 않는 서버는 오류를 냅니다."),
+    });
 
   reg("tax_create_draft_bundle", "create_tax_draft_bundle",
-    "Create an offline, response-only review bundle from explicitly supplied VAT purchase rows, corporate ledger/return rows, user-paired income source and ledger rows with collected expense and prepaid-tax amounts, or existing withholding payment facts. Returns pending JSON and CSV workpapers with traceable input values; income amounts are not aggregated across sources or used for tax computation. It does not fetch sources, decide tax treatment, calculate filing liability, persist artifacts, or file." + PERSON_IDS + " (사용자가 명시적으로 제공한 부가세 매입 행·법인 장부/신고 행·대응 관계를 사용자가 지정한 소득 자료와 장부 행 및 수집 경비·기납부세액 또는 기존 원천징수 지급 사실로 오프라인 검토용 번들을 생성합니다. 추적 가능한 입력 값이 포함된 검토 대기 JSON·CSV 작업표를 반환합니다. 소득 금액을 자료 간 합산하거나 세액 계산에 사용하지 않으며 자료 조회, 세무 판단, 신고세액 계산, 저장 또는 신고는 수행하지 않습니다).",
+    "이미 가진 부가세 매입 내역, 법인 장부와 신고 금액, 소득 자료와 장부, 원천징수 지급 내역을 검토용 표 파일로 묶을 때 씁니다. 예: '매입 내역을 검토용 표로 정리해 주세요.' 꼭 필요한 입력: matter에 업무 종류와 기준일, draft에 정리할 내역. 세액 계산, 저장, 신고는 하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.",
     {
-      matter: z.object({}).passthrough().describe("TaxMatter object used to validate the workflow, period, facts, and evidence references"),
-      draft: z.object({}).passthrough().describe("Versioned tax-draft-input.v1 object containing explicit rows or an empty withholding row list"),
+      matter: matterFor("tax_create_draft_bundle",
+        "세무 업무 내용. matter_id, workflow_id, as_of, facts, evidence를 넣습니다. 업무 종류는 draft의 kind와 맞아야 합니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다."),
+      draft: z.object({}).passthrough().meta(inputMeta("tax_create_draft_bundle", "draft",
+        "정리할 내역(tax-draft-input.v1). rows에 줄을 직접 적습니다. 원천징수는 rows를 비우고 matter의 지급 내역을 씁니다.")),
     });
 
   reg("tax_answer_practitioner_question", "answer_practitioner_question",
-    "Answer a practitioner question using the common practitioner packet. It may project scoped draft withholding calculations for the supported lecture profiles, ten explicitly listed continuing personal-service subtypes, and three user-confirmed temporary other_personal_service types only when complete facts and matched current-law evidence are available. Supported OTHER profiles may use a user-supplied actual_expense_amount above the 60% standard, including above gross within the existing limit, only with actual_expense_scope_confirmed; neither the assertion nor supporting records are verified. Above-gross output preserves signed payment-level income and separate expense_excess_amount, applies zero withholding to that payment, and does not compute annual netting, offsets, carryforward, or refunds. The final decision is not issued." + ANSWER_STATE + PERSON_IDS,
+    "세무 업무 질문에 필요한 사실, 준비 자료, 다음 할 일을 정리해 답할 때 씁니다. 예: '부가세 신고 전에 무엇을 확인해야 하나요?' 꼭 필요한 입력: matter에 업무 종류와 기준일. 금액 계산이 목적이면 tax_plan_work를 쓰세요. 2027년부터 주는 사업소득의 세율 구분 general은 사용자가 확인한 때만 넣으세요. 멈춤이나 정보 부족은 문제없음이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.",
     {
-      matter: z.object({}).passthrough().describe("TaxMatter object"),
-      question: z.string().max(500).nullable().optional(),
-      conversation_state: z.object({}).passthrough().nullable().optional(),
-      include_evidence: z.boolean().optional().describe("Opt in to current law text and unreviewed interpretation evidence; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default false, 현행 법령 본문·미검토 해석 후보 조회; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)"),
-    }, true, {}, CALCULATION_NOTICE);
+      matter: matterFor("tax_answer_practitioner_question",
+        "세무 업무 내용. matter_id, workflow_id, as_of(기준일), facts를 넣습니다. facts는 비워도 되며 부족한 사실을 되묻습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다."),
+      question: z.string().max(500).nullable().optional().describe("사용자의 질문. 500자까지"),
+      conversation_state: z.object({}).passthrough().nullable().optional().describe("앞 답변에서 받은 대화 상태. 이어서 물을 때만 넣습니다."),
+      include_evidence: z.boolean().optional().describe("현행 법령 문장과 해석 후보를 함께 가져올지(기본 false). 세액을 계산하려면 true여야 합니다."),
+    }, true);
 
   reg("tax_export_rule_cards", "export_rule_cards",
-    "Export common rule cards or the separate practice_signal registry.",
+    "세무 규칙 전체나 실무 요령 전체를 한꺼번에 받을 때 씁니다. 예: '가지고 있는 세무 규칙을 모두 내려 주세요.' 꼭 필요한 입력은 없습니다. layer로 규칙과 실무 요령 중 하나를 고릅니다. 한 업무의 규칙만 볼 때는 tax_list_rule_cards를 씁니다. 실무 요령은 검증되지 않은 참고 자료입니다.",
     {
-      layer: z.enum(["rules", "practice"]).default("rules"),
-      workflow_id: z.string().max(80).nullable().optional(),
+      layer: z.enum(["rules", "practice"]).default("rules").describe("rules(규칙), practice(검증되지 않은 실무 요령)"),
+      workflow_id: z.string().max(80).nullable().optional().describe("선택. 업무 번호. 빼면 모두"),
     });
 
   reg("tax_list_rule_cards", "list_rule_cards",
-    "List rule cards of a workflow with verification status (업무의 규칙 카드와 원문 대조 상태).",
-    { workflow_id: z.string().describe("Workflow id (업무 ID)") });
+    "세무 업무 하나에 적용할 규칙과, 그 규칙을 법령 원문과 맞춰 봤는지 볼 때 씁니다. 예: '부가세 업무에는 어떤 규칙이 들어 있나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 원문과 맞춰 보지 않은 규칙은 그대로 판단에 쓰지 마세요. 실무 요령은 tax_list_practice_cards로 봅니다.",
+    { workflow_id: z.string().describe(WORKFLOW_ID) });
 
   reg("tax_search_law", "search_tax_law",
-    "Search law.go.kr for statutes, administrative rules or interpretations; candidates only (법령·행정규칙·해석례 검색, 후보일 뿐).",
+    "세법 이름을 모를 때 법령, 행정규칙, 법령 해석을 낱말로 찾습니다. 예: '접대비 규정이 들어 있는 법령을 찾아 주세요.' 꼭 필요한 입력: 찾을 낱말(query). 조문 문장은 tax_get_law_article로 읽습니다. 찾은 것은 후보이며, 0건은 그런 법령이 없다는 뜻이 아닙니다. 법령 조회 인증키가 필요합니다.",
     {
-      query: z.string().min(1).max(200).describe("Search query (검색어)"),
-      target: z.enum(["law", "admrul", "expc"]).default("law").describe("law | admrul | expc"),
-      limit: z.number().int().min(1).max(20).default(10).describe("Max results (1-20)"),
+      query: z.string().min(1).max(200).describe("찾을 낱말"),
+      target: z.enum(["law", "admrul", "expc"]).default("law").describe("law(법령), admrul(행정규칙), expc(법령 해석)"),
+      limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
     }, true);
 
   reg("tax_get_law_article", "get_law_article",
-    "Fetch current official text for one statute article. Optional lookup_basis selects promulgation or effective wording; when omitted, the child keeps its promulgation default. Effective lookup requires an explicit numeric law_id. This does not establish historical wording, applicability, or completed text verification (법령 조문 본문 조회. lookup_basis는 공포 또는 시행 기준을 선택하며 생략 시 하위 도구의 공포 기준 기본값을 유지합니다. 시행 기준 조회에는 숫자 법령 ID가 필요합니다. 과거 문구·적용 여부·원문 대조 완료를 확정하지 않음).",
+    "법령 이름과 조 번호를 알 때 그 조문의 공식 문장을 읽습니다. 예: '소득세법 제127조 내용을 보여 주세요.' 꼭 필요한 입력: 법령 이름(law_name), 조 번호(article). 특정 날짜의 내용은 as_of에 그날을 넣습니다. 우리 경우에 적용되는지는 판단하지 않습니다. 법령 조회 인증키가 필요합니다.",
     {
-      law_name: z.string().min(1).max(100).describe("Law name (법령명)"),
-      article: z.string().min(1).max(20).describe("Article locator (조문 위치)"),
-      law_id: z.string().max(10).nullable().optional().describe("Optional law ID from tax_search_law (법령 ID)"),
+      law_name: z.string().min(1).max(100).describe("법령 이름. 예: 소득세법"),
+      article: z.string().min(1).max(20).describe("조 번호. 예: 제127조"),
+      law_id: z.string().max(10).nullable().optional().describe("선택. tax_search_law 결과의 법령 번호"),
       lookup_basis: z.enum(["promulgation", "effective"]).optional()
-        .describe("Optional lookup basis; omitted preserves the child default (promulgation). effective requires a numeric law_id (조회 기준, 생략 시 하위 도구의 공포 기준 기본값 유지; 시행 기준에는 숫자 법령 ID 필요)"),
+        .describe("promulgation(공포된 문장, 기본값), effective(시행 중인 문장. 숫자로 된 law_id도 필요)"),
     }, true, {
-      as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional()
-        .describe("Reference date YYYY-MM-DD; selects the version in force on that date and takes precedence over lookup_basis. Needs a tax domain server that supports it, otherwise TAX_DOMAIN_OPTION_UNSUPPORTED (기준일, 그날 시행본 조회)"),
+      as_of: z.string().regex(DATE).nullable().optional()
+        .describe("그날 시행되던 문장을 볼 날짜(YYYY-MM-DD). 넣으면 lookup_basis보다 먼저 봅니다. 지원하지 않는 서버는 오류를 냅니다."),
       include_addenda: z.boolean().optional()
-        .describe("Attach addenda (부칙) excerpts that mention this article in the selected version; defaults to today when as_of is omitted. Needs a tax domain server that supports it. When no addendum mentions the article the top-level status is partial (addenda.status not_found: none found, not a confirmation that none applies); when the addenda lookup fails it is stopped (addenda.status error). Read parts_status and result_state (부칙 발췌 첨부, 기본 false. 부칙 0건은 partial, 조회 실패는 stopped)"),
+        .describe("이 조문을 말하는 부칙도 붙일지(기본 false). 부칙 0건은 partial, 조회 실패는 stopped이며 부칙이 없다는 뜻이 아닙니다."),
     });
 
   reg("tax_check_business_status", "check_business_status",
-    "Check NTS business registration status (국세청 사업자등록 상태 조회: 계속/휴업/폐업).",
-    { b_nos: z.array(z.string()).min(1).max(100).describe("Business numbers (사업자등록번호 목록)") }, true);
+    "사업자등록번호로 거래처가 영업 중인지, 휴업이나 폐업했는지 확인할 때 씁니다. 예: '거래처가 문을 닫지 않았는지 봐 주세요.' 꼭 필요한 입력: 사업자등록번호 목록(b_nos), 한 번에 100개까지. 상호나 대표자 이름으로는 찾지 못합니다. 이름이나 주민등록번호는 넣지 마세요. 조회 인증키가 필요합니다.",
+    { b_nos: z.array(z.string()).min(1).max(100).describe("사업자등록번호 목록") }, true);
 
   reg("tax_list_practice_cards", "list_practice_cards",
-    "List practice cards (unverified practitioner signals) of a workflow, optionally filtered by topic (업무의 실무 카드, 미검증 실무 신호).",
+    "세무 업무 하나에서 실무자가 자주 챙기는 요령과 주의점을 볼 때 씁니다. 예: '원천세 신고할 때 흔히 하는 실수가 있나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 검증되지 않은 참고 자료이며 법적 근거가 아닙니다. 법령에서 온 규칙은 tax_list_rule_cards로 봅니다.",
     {
-      workflow_id: z.string().describe("Workflow id (업무 ID)"),
-      topic_query: z.string().max(100).optional().describe("Substring filter (주제 부분 문자열 필터)"),
+      workflow_id: z.string().describe(WORKFLOW_ID),
+      topic_query: z.string().max(100).optional().describe("선택. 주제에 들어 있는 낱말"),
     });
 
   reg("tax_list_holidays", "list_holidays",
-    "List public holidays of a year from KASI (해당 연도 공휴일·대체공휴일 목록).",
-    { year: z.number().int().min(1900).max(2100).describe("Year (1900-2100)") }, true);
+    "한 해의 공휴일과 대체공휴일을 볼 때 씁니다. 예: '2027년 5월에 쉬는 날이 언제인가요?' 꼭 필요한 입력: 연도(year). 신고 기한을 계산하지는 않으므로 회사 일정은 tax_build_tax_calendar를 씁니다. 조회하지 못한 것은 쉬는 날이 없다는 뜻이 아닙니다. 조회 인증키가 필요합니다.",
+    { year: z.number().int().min(1900).max(2100).describe("연도") }, true);
 
   reg("tax_get_schedule", "get_tax_schedule",
-    "NTS tax calendar entries of a year; deadline candidates only (국세청 세무일정, 기한 후보일 뿐).",
+    "국세청이 공개한 한 해 세무 일정표를 볼 때 씁니다. 예: '국세청 일정표에서 3월 일정을 보여 주세요.' 꼭 필요한 입력: 연도(year). 달(month)이나 낱말(query)로 좁힐 수 있습니다. 모든 사업자에게 공통인 표라 우리 회사에 해당하는지는 모릅니다. 회사에 맞춘 기한은 tax_build_tax_calendar를 씁니다. 조회 인증키가 필요합니다.",
     {
-      year: z.number().int().min(2000).max(2100).describe("Year (2000-2100)"),
-      query: z.string().max(100).optional().describe("Substring of title/note (세무내용·비고 필터)"),
-      month: z.number().int().min(1).max(12).optional().describe("Month filter (1-12)"),
-      limit: z.number().int().min(1).max(300).default(100).describe("Max entries (1-300)"),
+      year: z.number().int().min(2000).max(2100).describe("연도"),
+      query: z.string().max(100).optional().describe("선택. 일정 이름에 들어 있는 낱말"),
+      month: z.number().int().min(1).max(12).optional().describe("선택. 달"),
+      limit: z.number().int().min(1).max(300).default(100).describe("받을 건수"),
     }, true);
 
   reg("tax_find_office", "find_tax_office",
-    "Find candidate tax offices by office name or district (세무서명·관할구역으로 관할 세무서 후보 검색).",
-    { query: z.string().min(1).max(100).describe("Office name or district (세무서명 또는 관할구역)") }, true);
+    "어느 세무서가 맡는 지역인지 찾을 때 씁니다. 예: '강남구 역삼동은 어느 세무서인가요?' 꼭 필요한 입력: 세무서 이름이나 지역(query). 찾은 것은 후보이므로 정확한 관할은 국세청에서 확인하세요. 0건은 맡는 세무서가 없다는 뜻이 아닙니다. 조회 인증키가 필요합니다.",
+    { query: z.string().min(1).max(100).describe("세무서 이름이나 구·동 이름 하나. 예: 역삼동") }, true);
 
   reg("tax_search_interpretations", "search_tax_interpretations",
-    "Search tax interpretation sources: NTS/MOEF/MOIS interpretations, tribunal decisions, precedents, administrative rules; candidates only (세법 해석·재결·판례 검색, 후보일 뿐).",
+    "세법을 실제로 어떻게 풀이했는지, 국세청과 기획재정부 해석, 조세심판 결정, 법원 판례를 낱말로 찾을 때 씁니다. 예: '비슷한 경우에 국세청이 답한 사례가 있나요?' 꼭 필요한 입력: 찾을 낱말(query). source를 빼면 국세청 해석만 찾습니다. 찾은 것은 후보이고 0건은 사례가 없다는 뜻이 아닙니다. 법령 조회 인증키가 필요합니다.",
     {
-      query: z.string().min(1).max(200).describe("Search query (검색어)"),
+      query: z.string().min(1).max(200).describe("찾을 낱말"),
       source: z.enum([
         "nts_interpretation", "moef_interpretation", "mois_interpretation",
         "tribunal_decision", "precedent", "admin_rule",
-      ]).default("nts_interpretation").describe("Interpretation source (해석 출처)"),
-      limit: z.number().int().min(1).max(20).default(10).describe("Max results (1-20)"),
+      ]).default("nts_interpretation").describe("nts_interpretation(국세청), moef_interpretation(기획재정부), mois_interpretation(행정안전부), tribunal_decision(조세심판), precedent(판례), admin_rule(행정규칙)"),
+      limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
     }, true);
 
   reg("tax_get_tribunal_decision", "get_tribunal_decision",
-    "Get a tax tribunal decision detail by id from tax_search_interpretations source=tribunal_decision (조세심판원 재결례 상세).",
-    { id: z.string().regex(/^\d{1,12}$/).describe("Decision id (재결례 일련번호)") }, true);
+    "조세심판 결정 한 건의 자세한 내용을 읽을 때 씁니다. 예: '방금 찾은 심판 결정의 이유를 보여 주세요.' 꼭 필요한 입력: 결정 번호(id). tax_search_interpretations에서 source를 tribunal_decision으로 찾으면 나옵니다. 법원 판례와 국세청 해석은 읽지 못합니다. 법령 조회 인증키가 필요합니다.",
+    { id: z.string().regex(/^\d{1,12}$/).describe("검색 결과의 결정 번호(숫자)") }, true);
 
   reg("tax_search_forms", "search_tax_forms",
-    "Search law.go.kr appendices/forms (licbyl) for official form source HWP/PDF links; not filling guidance (법령정보센터 별표·서식 검색, 서식 원본 링크).",
+    "세무 신고 서식의 원본 파일을 내려받을 주소를 찾을 때 씁니다. 예: '지급명세서 서식 파일은 어디서 받나요?' 꼭 필요한 입력: 서식 이름(query). 적는 방법은 tax_list_form_guides나 tax_get_form_field_tips로 봅니다. 0건은 그런 서식이 없다는 뜻이 아닙니다. 법령 조회 인증키가 필요합니다.",
     {
-      query: z.string().min(1).max(100).describe("Form name query (별표·서식명 검색어)"),
-      law_name: z.string().optional().describe("Exact related law name filter, e.g. 소득세법 시행규칙 (관련법령명 정확 일치)"),
-      limit: z.number().int().min(1).max(20).default(10).describe("Max results (1-20)"),
+      query: z.string().min(1).max(100).describe("서식 이름에 들어 있는 낱말"),
+      law_name: z.string().optional().describe("선택. 서식이 붙은 법령의 정확한 이름. 예: 소득세법 시행규칙"),
+      limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
     }, true);
 
   reg("tax_list_form_guides", "list_form_guides",
-    "List form filling guides and examples from the registry; links only, content unverified, not legal basis (서식 작성요령·예시 자료 목록).",
-    { form_id: z.string().max(60).optional().describe("Form id; omit for all (서식 ID, 생략 시 전체)") });
+    "원천세 서식을 쓰는 방법과 작성 예시가 실린 자료의 주소를 볼 때 씁니다. 예: '원천징수 신고서 작성 예시가 있나요?' 꼭 필요한 입력은 없고, form_id를 빼면 전체와 서식 번호가 나옵니다. 칸마다 무엇을 적는지는 tax_get_form_field_tips로 봅니다. 내용을 확인하지 않은 주소이며 법적 근거가 아닙니다.",
+    { form_id: z.string().max(60).optional().describe("선택. 서식 번호. 빼면 모두") });
 
   reg("tax_get_form_field_tips", "get_form_field_tips",
-    "Get per-field tips of a form in three labeled layers: official instruction, practice signal, guide; do not mix layers (서식 칸별 작성 tips 3계층).",
+    "서식의 어느 칸에 무엇을 적는지 볼 때 씁니다. 원천징수 신고서, 반기별 납부 승인 신청서, 간이지급명세서만 됩니다. 예: '간이지급명세서의 귀속연도 칸에는 무엇을 적나요?' 꼭 필요한 입력: 서식 번호(form_id). 원천징수 신고서는 wh-payment-report이고, 나머지는 tax_list_form_guides에 나옵니다. 공식 작성 방법, 실무 요령, 안내 자료가 따로 나오니 섞지 마세요. 신고 전에 서식 원본을 확인하세요.",
     {
-      form_id: z.string().min(1).max(60).describe("Form id (서식 ID)"),
-      code: z.string().max(80).optional().describe("Field key, code (A25) or circled number (칸 key·코드·원문자)"),
-      query: z.string().max(100).optional().describe("Substring of label/instruction (라벨·작성방법 필터)"),
-      limit: z.number().int().min(1).max(50).default(20).describe("Max tips (1-50)"),
+      form_id: z.string().min(1).max(60).describe("tax_list_form_guides 결과에 나온 서식 번호. 예: wh-payment-report"),
+      code: z.string().max(80).optional().describe("선택. 서식에 적힌 칸 번호나 기호"),
+      query: z.string().max(100).optional().describe("선택. 칸 이름이나 설명에 들어 있는 낱말"),
+      limit: z.number().int().min(1).max(50).default(20).describe("받을 건수"),
     });
 
   // Optional tools: each is enabled only when the connected tax domain server advertises it with a
@@ -345,7 +331,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   const optionalContracts: ToolContract[] = [];
   const optionalHandles: RegisteredTool[] = [];
   const optionalTool = (name: string, domainTool: string, description: string, shape: z.ZodRawShape) => {
-    const handle = server.tool(name, description + NOTICE, shape, optionalAnnotations, async (args) => {
+    const handle = server.tool(name, description, shape, optionalAnnotations, async (args) => {
       const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
       return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
     });
@@ -361,26 +347,32 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   };
 
   optionalTool("tax_verify_citations", "verify_citations",
-    "Citation gate: check that statute articles and NTS/tribunal/court document numbers in an answer draft or explicit citations exist on law.go.kr before exporting them. evidence is confirmed (원문 확인) or unlinked (원문 미연결); when gate is not pass, fix or drop the citation. The top-level status is ok only when gate is pass: blocked reads needs_information, incomplete reads partial and no citations found reads not_found, none of which means the citations are fine. Checks existence only, not content or applicability (인용 검증 게이트, 번호 실존만 확인. status는 gate가 pass일 때만 ok).",
+    "답변이나 보고서를 내보내기 전에, 적어 둔 세법 조문과 해석, 심판, 판결 번호가 실제로 있는지 확인할 때 씁니다. 예: '제가 쓴 답변에 나오는 조문이 실제로 있나요?' 꼭 필요한 입력: text에 글 또는 citations에 번호 목록. gate가 pass가 아니면 통과가 아닙니다. 번호만 보고 내용이 맞는지는 보지 않습니다. 이름이나 주민등록번호는 넣지 마세요.",
     {
-      text: z.string().max(20000).nullable().optional().describe("Answer draft whose statute articles and ruling/decision numbers are checked, at most 20000 characters (검증할 답변 초안)"),
+      text: z.string().max(20000).nullable().optional().describe("확인할 글. 20000자까지"),
       citations: z.array(z.object({}).passthrough()).max(20).nullable().optional()
-        .describe("Explicit citations: [{law_name, article}] or [{number}], at most 20 (명시 인용 목록)"),
-      as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().describe("Check articles in the version in force on YYYY-MM-DD (기준일)"),
-      default_law_name: z.string().max(100).nullable().optional().describe("Law name for bare article references (법령명 생략 조문의 기본 법령명)"),
+        .describe("확인할 조문이나 번호 목록. [{law_name, article}] 또는 [{number}], 20개까지"),
+      as_of: z.string().regex(DATE).nullable().optional().describe("그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)"),
+      default_law_name: z.string().max(100).nullable().optional().describe("글에 법령 이름 없이 조 번호만 있을 때 쓸 법령 이름"),
     });
 
   optionalTool("tax_build_tax_calendar", "build_tax_calendar",
-    "Company tax calendar: from a company profile (entity_type corporation|individual, vat_type general|simplified|exempt, withholding_cycle none|monthly|semiannual, has_employees, has_daily_workers, pays_business_income, fiscal_year_end_month, vat_preliminary_notice, sincerity_confirmation, has_closure_or_change_in_year, optional opaque company_ref; no names or registration numbers) list the year's withholding, VAT, corporate or income tax, local tax and statement deadline candidates, rolled over weekends and holidays. has_closure_or_change_in_year is the user's answer about a suspension, closure, fiscal-year change or VAT-type switch in that year: true = yes, there was one (the calendar does not reflect it, so a question asking for the change and its date stays open); false = no, the user checked (that confirmation question closes); omit when unknown (the question stays open). Do not send false for 'not sure yet'. Deadline candidates are the same in all three cases. Deadline figures come from a human-checked rule file; years it does not cover return status=stopped. status is needs_information while any confirmation question is open or holiday data is missing. Candidates only: applicability and exemptions are not decided (회사별 세무 달력: 기한 후보 목록, 적용·면제 판단 없음, 규칙 파일 밖 연도는 중단. has_closure_or_change_in_year — true: 올해 휴업·폐업·사업 변경 있음 / false: 없음(확인함) / 생략: 모름, 확인 질문이 열림).",
+    "우리 회사 조건에 맞춰 한 해의 원천세, 부가세, 법인세, 소득세, 지방세 기한 후보를 만들 때 씁니다. 예: '반기 납부 사업자의 내년 신고 일정을 만들어 주세요.' 꼭 필요한 입력: year, profile에 법인·개인 구분, 부가세 유형, 원천세 납부 주기. 휴업이나 폐업을 모르면 비워 두세요. 면제되는지는 판단하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.",
     {
-      profile: z.object({}).passthrough().describe("Company profile with opaque ids only; include has_closure_or_change_in_year (true/false) when known (회사 조건, 불투명 ID만; 휴업·폐업·변경 여부를 알면 has_closure_or_change_in_year를 넣음)"),
-      year: z.number().int().min(2000).max(2100).describe("Year (2000-2100)"),
+      profile: z.object({}).passthrough().meta(inputMeta("tax_build_tax_calendar", "profile",
+        "회사 조건. entity_type (corporation | individual), vat_type (general | simplified | exempt), withholding_cycle (none | monthly | semiannual)." +
+        " 더 넣을 수 있는 칸: has_employees, has_daily_workers, pays_business_income, fiscal_year_end_month, vat_preliminary_notice," +
+        " sincerity_confirmation, company_ref(내부 번호). has_closure_or_change_in_year는 그해 휴업, 폐업, 사업 변경이 있으면 true, 없다고 확인했으면 false이고, 모르면 뺍니다.")),
+      year: z.number().int().min(2000).max(2100).describe("연도. 규칙이 없는 해는 멈춥니다."),
     });
 
   optionalTool("tax_prepare_vat_return_worksheet", "prepare_vat_return_worksheet",
-    "VAT return worksheet for preliminary or final filing: maps reconciled sales/purchase rows (opaque row_ref, counterparty_ref) to the general-taxpayer VAT return boxes (1)-(17), card purchases (41)(42) and non-deductible (50); separates card purchases, lists non-deductible candidates and open questions, an evidence checklist, and the period's deadline candidates from the company tax calendar. request.schema_version is tax-vat-return-worksheet-input.v1. Each request.evidence item takes true/false, a status string or {status, value}: only true, 'provided' or 'verified' counts as held; 'missing', 'unverified', 'conflict', 'unknown', 'not_applicable', false and null leave a document request open, so the result is not ok; numbers (0, 1) and unknown strings are rejected as invalid_evidence. In {status, value}, value may only be true or false: a numeric or string value, or 'provided'/'verified' with value false, is invalid_evidence. Box amounts only add user values: no tax payable, penalty or bad-debt computation. Only user-marked rows enter non-deductible boxes; tool-found signals stay candidates. decision_use_allowed and submission_ready are always false; years outside the form map return status=stopped (부가세 신고서 칸 매핑 작업표, 불공제 후보·카드매입 분리, 세액 계산·제출 없음).",
+    "부가세 예정신고나 확정신고 전에 매출과 매입을 신고서 칸별로 나눠 정리할 때 씁니다. 예: '카드로 산 비용은 신고서 어느 칸에 넣나요?' 꼭 필요한 입력: request에 기준일, 신고 기간, 사업자 구분, 매출·매입 내역. 공제받지 못할 수 있는 매입과 빠진 자료도 알려 줍니다. 낼 세액 계산과 제출은 하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.",
     {
-      request: z.object({}).passthrough().describe("Worksheet request (작업표 입력, tax-vat-return-worksheet-input.v1)"),
+      request: z.object({}).passthrough().meta(inputMeta("tax_prepare_vat_return_worksheet", "request",
+        "신고서 정리 내용(tax-vat-return-worksheet-input.v1). rows의 줄과 거래처는 row_ref, counterparty_ref에 이름 대신 내부 번호로 적습니다." +
+        " evidence는 항목마다 true, false 또는 상태(provided, verified, missing, unverified, conflict, unknown, not_applicable)를 적고," +
+        " 숫자는 받지 않습니다. true, provided, verified만 가진 자료로 봅니다.")),
     });
 
   const invoiceTools = registerInvoiceTools(server, client);

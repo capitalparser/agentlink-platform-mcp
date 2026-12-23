@@ -124,8 +124,7 @@ test('T1: exact tax and subsidy tools, notices, annotations and stdio structured
   for (const name of SUBSIDY) {
     const tool = tools.find(x => x.name === `subsidy_${name}`);
     assert.deepEqual(tool.annotations, READ_ONLY);
-    assert.match(tool.description, /decision_use_allowed=false/);
-    assert.match(tool.description, /판단하지 않습니다/);
+    assert.match(tool.description, /^[가-힣]/, name);
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
@@ -142,41 +141,35 @@ test('T1: exact tax and subsidy tools, notices, annotations and stdio structured
 test('T1b: descriptions carry the day-to-day work flow and never present empty or stopped results as clean', async t => {
   const client = await connect(t, recorder());
   const { tools } = await client.listTools();
-  const describe = (name) => tools.find((x) => x.name === `subsidy_${name}`).description;
-  for (const id of ['recipient.application', 'recipient.execution', 'recipient.settlement', 'grantor.application_review',
-    'grantor.settlement_review', 'rnd.application_preparation']) assert.ok(describe('get_workflow_guide').includes(id), id);
-  for (const name of ['status', 'get_workflow_guide']) {
-    for (const step of ['subsidy_precheck_subsidy_expense', 'subsidy_reconcile_workflow_finances', 'subsidy_review_settlement_finances',
-      'subsidy_build_verification_report', 'subsidy_check_workflow_readiness']) assert.ok(describe(name).includes(step), `${name} ${step}`);
+  const tool = (name) => tools.find((x) => x.name === `subsidy_${name}`);
+  const describe = (name) => tool(name).description;
+  const input = (name, key) => tool(name).inputSchema.properties[key].description;
+  for (const name of ['get_workflow_guide', 'check_workflow_readiness', 'build_verification_report']) {
+    for (const id of ['recipient.application', 'recipient.execution', 'recipient.settlement', 'grantor.application_review',
+      'grantor.settlement_review', 'rnd.application_preparation']) assert.ok(input(name, 'workflow_id').includes(id), `${name} ${id}`);
   }
-  assert.match(describe('precheck_subsidy_expense'), /never a clean result/);
-  assert.match(describe('precheck_subsidy_expense'), /opaque IDs only/);
-  assert.match(describe('review_settlement_finances'), /population_empty/);
-  // Since agentlink-domain-subsidy 55d0095 (Core 0.11.4) these five tools carry result_state; the descriptions say to read it first.
-  for (const name of ['review_settlement_finances', 'reconcile_workflow_finances', 'check_workflow_readiness',
-    'build_verification_report', 'query_edition_history']) {
-    assert.match(describe(name), /Read result_state first|read it first/, name);
-    assert.doesNotMatch(describe(name), /returns no result_state/, name);
+  for (const step of ['subsidy_precheck_subsidy_expense', 'subsidy_reconcile_workflow_finances', 'subsidy_review_settlement_finances']) {
+    assert.ok(describe('status').includes(step), step);
   }
-  assert.match(describe('query_edition_history'), /next_page/);
-  assert.match(describe('query_edition_history'), /only the last page can be ok/);
-  assert.match(describe('reconcile_workflow_finances'), /population_empty/);
-  for (const name of ['reconcile_workflow_finances', 'review_settlement_finances']) {
-    assert.match(describe(name), /population_incomplete/, name);
-    assert.match(describe(name), /empty_collections/, name);
-    assert.doesNotMatch(describe(name), /no expenses (were )?supplied/, name);
-    assert.match(describe(name), /not 'no exception'/, name);
+  assert.match(describe('precheck_subsidy_expense'), /멈춤은 정상이 아니며/);
+  assert.match(describe('reconcile_workflow_finances'), /0건이거나 일부면 차이가 없어도 정상이 아닙니다/);
+  assert.match(describe('review_settlement_finances'), /빈 자료는 정상이 아닙니다/);
+  assert.match(describe('build_verification_report'), /빠진 항목이 있으면 정상이 아닙니다/);
+  assert.match(describe('check_workflow_readiness'), /제출해도 된다는 뜻은 아닙니다/);
+  assert.match(describe('query_edition_history'), /다음 쪽이 남으면 아직 다 본 것이 아닙니다/);
+  for (const name of ['search_sources', 'list_programs', 'list_review_queue', 'search_rules', 'get_source_evidence',
+    'list_review_tasks', 'query_edition_history']) {
+    assert.match(describe(name), /0건.*(뜻이 아닙니다|뜻이 아니고)/, name);
   }
-  assert.match(describe('check_workflow_readiness'), /submission_ready is always false/);
-  // subsidy 43cf0a8 (Core 0.11.5): counterparty_ref is a strict ID that also refuses company names read as Korean syllables,
-  // and an empty catalog list is not proof that nothing exists.
-  assert.match(describe('precheck_subsidy_expense'), /NAME_SHAPED_ID/);
-  assert.match(describe('precheck_subsidy_expense'), /SAMSUNG-01, HANA-BANK/);
-  assert.match(describe('precheck_subsidy_expense'), /HYUNDAI-01 or KAKAO-01 passes/);
-  for (const name of ['search_sources', 'list_programs', 'list_review_queue', 'search_rules', 'get_source_evidence', 'list_review_tasks']) {
-    assert.match(describe(name), /An empty list means nothing matched in the bundled catalog/, name);
+  for (const name of ['precheck_subsidy_expense', 'reconcile_workflow_finances', 'review_settlement_finances']) {
+    assert.match(describe(name), /이름이나 주민등록번호는 넣지 마세요/, name);
+    assert.match(input(name, 'request'), /이름 대신 V-017/, name);
   }
-  assert.match(describe('query_edition_history'), /no_records_in_bundled_scope/);
+  // The detailed rules moved from the descriptions to the bridge document.
+  const doc = readFileSync(new URL('../../docs/SUBSIDY_DOMAIN_BRIDGE.md', import.meta.url), 'utf8');
+  for (const rule of ['result_state', 'population_empty', 'population_incomplete', 'empty_collections', 'next_page', '마지막 쪽만 `ok`',
+    'no_records_in_bundled_scope', '`submission_ready`는 항상 `false`', 'NAME_SHAPED_ID', 'SAMSUNG-01', 'HYUNDAI-01',
+    'asset_acquisition', '최대 200줄', 'decision_use_allowed=false']) assert.ok(doc.includes(rule), rule);
 });
 
 test('T2: exact forwarding and valid boundary values', async t => {

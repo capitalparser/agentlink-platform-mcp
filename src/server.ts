@@ -87,8 +87,8 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
   const fundsTools = fundsClient ? registerFundsDomainTools(server, fundsClient) : undefined;
   const laborHrTools = laborHrClient ? registerLaborHrDomainTools(server, laborHrClient) : undefined;
 
-  server.tool("agentlink_bridge_status", "Show which optional domain tools passed MCP discovery, or refresh unavailable domains.",
-    { refresh: z.boolean().optional().describe("Retry configured domains that are unavailable or invalid.") },
+  server.tool("agentlink_bridge_status", "세무, 보조금, 연구개발, 인사노무, PFV, 펀드 도구 묶음이 각각 연결됐는지 볼 때 씁니다. 예: '왜 보조금 도구가 안 보이나요?' 꼭 필요한 입력은 없습니다. refresh를 true로 하면 끊긴 묶음을 다시 연결해 봅니다. 연결됐다는 것은 도구를 쓸 수 있다는 뜻일 뿐, 점검 결과가 정상이라는 뜻이 아닙니다.",
+    { refresh: z.boolean().optional().describe("true면 연결에 실패한 묶음을 다시 연결해 봅니다.") },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     async ({ refresh }) => {
       if (refresh) {

@@ -26,11 +26,11 @@ const LOOKUP_ANNOTATIONS = {
 } as const;
 
 const requestShape: z.ZodRawShape = {
-  request: z.record(z.string(), z.unknown()).describe("Complete owned-invoice request and source provenance envelope"),
+  request: z.record(z.string(), z.unknown()).describe("세금계산서 요청 전체와 값의 출처"),
 };
 
 const requestIdShape: z.ZodRawShape = {
-  request_id: z.string().describe("Stable request identifier (고정 요청 ID)"),
+  request_id: z.string().describe("tax_prepare_invoice 결과의 요청 번호"),
 };
 
 export interface RegisteredInvoiceTools {
@@ -72,7 +72,7 @@ export function registerInvoiceTools(server: McpServer, client: TaxDomainClientL
     client,
     "tax_prepare_invoice",
     "prepare_invoice",
-    "Prepare or correct a locally saved invoice request from explicit structured facts and their provenance. This tool does not connect to an invoice provider or issue an invoice (명시적 구조화 사실과 출처 정보로 로컬 세금계산서 요청을 준비·수정합니다. 제공처에 연결하거나 발급하지 않습니다).",
+    "이 컴퓨터에 저장할 세금계산서 발급 요청을 만들거나 고칠 때 씁니다. 예: '이번 달 용역 대금 세금계산서를 준비해 주세요.' 꼭 필요한 입력: request에 거래 내용과 그 값이 어디서 왔는지. 발급하거나 국세청에 보내지 않습니다. 발급은 사람이 홈택스에서 합니다. 이름이나 주민등록번호는 넣지 마세요.",
     requestShape,
     PREPARE_ANNOTATIONS,
   );
@@ -81,7 +81,7 @@ export function registerInvoiceTools(server: McpServer, client: TaxDomainClientL
     client,
     "tax_get_invoice_status",
     "get_invoice_status",
-    "Read the saved status and frozen facts for an owned invoice request (저장된 요청 상태와 고정된 사실을 읽습니다).",
+    "준비해 둔 세금계산서 요청이 어디까지 됐는지 볼 때 씁니다. 예: '어제 만든 세금계산서 요청은 어떤 상태인가요?' 꼭 필요한 입력: request_id(tax_prepare_invoice 결과에 나온 번호). 이 컴퓨터에 저장된 내용만 읽고, 홈택스에서 실제로 발급됐는지는 조회하지 않습니다.",
     requestIdShape,
     LOOKUP_ANNOTATIONS,
   );
@@ -90,7 +90,7 @@ export function registerInvoiceTools(server: McpServer, client: TaxDomainClientL
     client,
     "tax_get_invoice_handoff",
     "get_invoice_handoff",
-    "Read the neutral HomeTax handoff fields for a prepared request. This tool does not control a browser or submit anything (준비된 요청의 중립적인 홈택스 전달 필드를 읽습니다. 브라우저 제어나 제출은 하지 않습니다).",
+    "준비해 둔 세금계산서 요청을 사람이 홈택스에 옮겨 적을 수 있게 칸별 값으로 볼 때 씁니다. 예: '홈택스에 넣을 값을 칸 순서로 보여 주세요.' 꼭 필요한 입력: request_id(tax_prepare_invoice 결과에 나온 번호). 홈택스를 대신 조작하거나 제출하지 않습니다.",
     requestIdShape,
     LOOKUP_ANNOTATIONS,
   );

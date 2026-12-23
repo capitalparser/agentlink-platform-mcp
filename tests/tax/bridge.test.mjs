@@ -16,6 +16,9 @@ import { registerTaxDomainTools } from "../../dist/domains/tax/tools.js";
 import { memoryDomainClient, genericContracts } from "./fixtures/memory-domain-client.mjs";
 import { assertWorkflowMatrix, FOCUS_EXPECTATIONS, WORKFLOW_EXPECTATIONS } from "./fixtures/review-expectations.mjs";
 
+// Detailed rules live in the bridge document; the tool descriptions stay short.
+const taxDoc = readFileSync(new URL("../../docs/TAX_DOMAIN_BRIDGE.md", import.meta.url), "utf8");
+
 const TAX_TOOLS = [
   "tax_list_workflows", "tax_route_question", "tax_health", "tax_get_workflow_contract", "tax_plan_work", "tax_get_automation_offer",
   "tax_list_rule_cards", "tax_search_law", "tax_get_law_article", "tax_check_business_status",
@@ -238,9 +241,9 @@ test("draft bundle description explains the income collection boundaries", async
   try {
     const { tools } = await client.listTools();
     const description = tools.find((item) => item.name === "tax_create_draft_bundle")?.description ?? "";
-    assert.match(description, /user-paired income source and ledger rows/i);
-    assert.match(description, /collected expense and prepaid-tax amounts/i);
-    assert.match(description, /income amounts are not aggregated across sources or used for tax computation/i);
+    assert.match(description, /소득 자료와 장부/);
+    assert.match(description, /세액 계산, 저장, 신고는 하지 않습니다/);
+    assert.match(taxDoc, /소득 금액을 자료끼리 더하거나 세액 계산에 쓰지 않습니다/);
   } finally {
     await client.close();
   }
@@ -252,38 +255,18 @@ test("lecture and personal-service calculation facts pass through unchanged with
   const { client } = await connect(fake);
   try {
     const { tools } = await client.listTools();
-    const description = (name) => tools.find((tool) => tool.name === name)?.description ?? "";
-    for (const name of ["tax_plan_work", "tax_answer_practitioner_question"]) {
-      assert.match(description(name), /business_lecture/);
-      assert.match(description(name), /other_lecture/);
-      assert.match(description(name), /business_personal_service/);
-      assert.match(description(name), /other_personal_service/);
-      for (const subtype of ["manuscript_fee", "expert_advisory", "broadcast_commentary"]) {
-        assert.match(description(name), new RegExp(subtype));
-      }
-      for (const locator of ["Article 21(1)(15)(a)", "Article 21(1)(19)(c)", "Article 21(1)(19)(b)"]) {
-        assert.ok(description(name).includes(locator), `tool description must include ${locator}`);
-      }
-      for (const phrase of ["original author", "professional knowledge", "analogous broadcasting media",
-        "a one-off payment does not establish that classification", "The user-provided classifications remain unverified",
-        "has not inspected or authenticated records", "above gross", "expense_excess_amount",
-        "zero withholding", "annual netting", "carryforward", "refunds"]) {
-        assert.ok(description(name).includes(phrase), `tool description must include ${phrase}`);
-      }
-      for (const field of ["actual_expense_amount", "actual_expense_scope_confirmed"]) {
-        assert.ok(description(name).includes(field), `tool description must explain ${field}`);
-      }
-      for (const subtype of ["authorship", "artwork_design", "illustration", "composition", "voice_acting",
-        "entertainment_direction", "entertainment_filming", "proofreading", "translation", "shorthand"]) {
-        assert.match(description(name), new RegExp(subtype));
-      }
-      for (const label of ["저술 용역", "도안 용역", "삽화 용역", "작곡 용역", "성우 용역",
-        "연예에 관한 연출 용역", "연예에 관한 촬영 용역", "교정 용역", "번역 용역", "속기 용역"]) {
-        assert.ok(description(name).includes(label), `tool description must include ${label}`);
-      }
-      assert.match(description(name), /matched current-law evidence/);
-      assert.match(description(name), /whole-matter applicability remains not_determined/);
-      assert.doesNotMatch(description(name), /no tax amount is computed/);
+    const matter = tools.find((tool) => tool.name === "tax_plan_work").inputSchema.properties.matter.description;
+    for (const field of ["business_lecture", "other_lecture", "business_personal_service", "other_personal_service",
+      "business_rate_category", "actual_expense_amount", "actual_expense_scope_confirmed"]) {
+      assert.ok(matter.includes(field), `matter input must explain ${field}`);
+    }
+    for (const rule of ["manuscript_fee", "expert_advisory", "broadcast_commentary", "제15호 가목", "제19호 다목", "제19호 나목",
+      "한 번 지급됐다는 사실만으로 기타소득으로 자동 분류하지 않습니다", "검증된 법률 분류가 아닙니다", "기록을 확인하거나 인증하지 않습니다",
+      "expense_excess_amount", "결손금 이월 또는 환급", "`not_determined`",
+      "저술 용역(`authorship`)", "도안 용역(`artwork_design`)", "삽화 용역(`illustration`)", "작곡 용역(`composition`)",
+      "성우 용역(`voice_acting`)", "연예에 관한 연출 용역(`entertainment_direction`)", "연예에 관한 촬영 용역(`entertainment_filming`)",
+      "교정 용역(`proofreading`)", "번역 용역(`translation`)", "속기 용역(`shorthand`)"]) {
+      assert.ok(taxDoc.includes(rule), `bridge document must include ${rule}`);
     }
 
     const lectureMatter = {
