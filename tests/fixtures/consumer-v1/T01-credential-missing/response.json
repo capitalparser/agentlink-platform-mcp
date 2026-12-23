@@ -10,7 +10,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"status\":\"credential_missing\",\"provider\":\"law_go_kr_oc\"}"
+          "text": "{\n  \"status\": \"credential_missing\",\n  \"provider\": \"law_go_kr_oc\"\n}"
         }
       ],
       "structuredContent": {

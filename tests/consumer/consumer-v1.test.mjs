@@ -1,5 +1,5 @@
 // Consumer contract v1: starts node dist/index.js the way a consumer does and replays tests/fixtures/consumer-v1.
-// Domains are stand-ins here. Installed domains are checked by the *_E2E_PYTHON tests.
+// Domains are stand-ins here. installed.test.mjs compares the same files with installed domains.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { createServer } from '../../dist/server.js';
 import { RndDomainClient } from '../../dist/domains/rnd/bridge.js';
+import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 import { mismatchedDomains, REPLAY_CHILD, replayEnv, startUpper } from './fixtures/upper.mjs';
 
@@ -103,8 +104,8 @@ for (const [id, omit] of [['B01', []], ['B01-optional-tool-missing', ['verify_ci
 
 test('N01-timeout: a silent domain gives the timeout error, not an empty list', async (t) => {
   const { env } = replayEnv(t, { rnd: { hang: 'search_rules' } });
-  const rnd = new RndDomainClient({ command: process.execPath, args: JSON.parse(env.AGENTLINK_RND_MCP_ARGS), timeoutMs: 5000 }, { PATH: process.env.PATH });
-  const server = await createServer({ rndDomainClient: rnd });
+  const rnd = new RndDomainClient({ command: process.execPath, args: JSON.parse(env.AGENTLINK_RND_MCP_ARGS), timeoutMs: 10_000 }, { PATH: process.env.PATH });
+  const server = await createServer({ rndDomainClient: rnd, taxDomainClient: new TaxDomainClient({ command: '', args: [], configInvalid: true }) });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'consumer-v1', version: '0' });
   t.after(async () => { await client.close(); await server.close(); });
@@ -129,8 +130,8 @@ test('each failure kind is reported as itself while a healthy domain keeps worki
     ['not configured', null, 'not_configured', undefined, 0],
     ['configuration error', 'bad-args', 'invalid', 'RND_DOMAIN_CONFIG_INVALID', 0],
     ['startup failure', { down_until: '/nonexistent/consumer-v1' }, 'unavailable', 'RND_DOMAIN_UNAVAILABLE', 0],
-    ['required schema mismatch', { break_schema: required }, undefined, 'RND_DOMAIN_SCHEMA_MISMATCH', 0],
-    ['required tool missing', { omit: [required] }, undefined, 'RND_DOMAIN_TOOL_MISSING', 0],
+    ['required schema mismatch', { break_schema: required }, 'invalid', 'RND_DOMAIN_SCHEMA_MISMATCH', 0],
+    ['required tool missing', { omit: [required] }, 'invalid', 'RND_DOMAIN_TOOL_MISSING', 0],
     ['optional tool missing', { omit: [optional] }, 'ready', undefined, contracts.length - 1],
   ];
   await Promise.all(kinds.map(async ([label, config, state, code, count]) => {
@@ -138,8 +139,7 @@ test('each failure kind is reported as itself while a healthy domain keeps worki
     if (config === 'bad-args') Object.assign(env, { AGENTLINK_RND_MCP_COMMAND: process.execPath, AGENTLINK_RND_MCP_ARGS: '{not json' });
     const upper = await startUpper(t, env);
     const [tools, status] = [await upper.tools(), await upper.status()];
-    if (state) assert.equal(status.rnd.state, state, label);
-    else assert.notEqual(status.rnd.state, 'ready', label);
+    assert.equal(status.rnd.state, state, label);
     assert.equal(status.rnd.error_code, code, label);
     assert.equal(status.rnd.verified_tool_count, count, label);
     assert.deepEqual(mismatchedDomains(status, tools), [], label);

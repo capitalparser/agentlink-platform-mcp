@@ -20,13 +20,17 @@
 
 | 상황 | `state` / 오류 코드 끝부분 | `refresh: true`로 풀리나 | 할 일 |
 |---|---|---|---|
-| 환경 변수를 설정하지 않음 | `not_configured` | 아니요 | 설정하고 서버 재시작 |
+| 환경 변수를 설정하지 않음(세무 제외) | `not_configured` | 아니요 | 설정하고 서버 재시작 |
+| 세무를 설정하지 않음 | `unavailable` / `UNAVAILABLE` | 아니요 | 세무는 기본값 `python3`로 연결을 시도합니다. 쓰려면 설정하고 서버 재시작 |
 | 설정 형식 오류(예: `ARGS`가 JSON이 아님) | `invalid` / `CONFIG_INVALID` | 아니요 | 고치고 서버 재시작 |
 | 도메인이 시작하지 못함 | `unavailable` / `UNAVAILABLE` | 예, 원인이 없어졌고 설정이 그대로일 때 | 원인을 고치고 `refresh` |
-| 필수 도구 없음 | `TOOL_MISSING` | 예, 같은 경로의 패키지를 바꿨을 때 | 맞는 버전 설치 후 `refresh` |
-| 필수 도구의 형식이 다름 | `SCHEMA_MISMATCH` | 예, 같은 경로의 패키지를 바꿨을 때 | 맞는 버전 설치 후 `refresh` |
+| 도메인이 시작 중에 응답하지 않음 | `unavailable` / `TIMEOUT` | 예, 원인이 없어졌을 때 | 원인을 고치고 `refresh` |
+| 필수 도구 없음 | `invalid` / `TOOL_MISSING` | 예, 같은 경로의 패키지를 바꿨을 때 | 맞는 버전 설치 후 `refresh` |
+| 필수 도구의 형식이 다름 | `invalid` / `SCHEMA_MISMATCH` | 예, 같은 경로의 패키지를 바꿨을 때 | 맞는 버전 설치 후 `refresh` |
 | 쓰는 중에 도메인이 죽음 | `unavailable` | 예 | `refresh` |
 | 이미 `ready`인데 패키지를 바꿈 | `ready` 그대로 | 아니요 | 서버 재시작 |
+
+서버는 도메인 확인을 모두 마친 뒤에 `initialize`에 답합니다. 응답 없는 도메인이 하나 있으면 서버 전체의 시작이 30초쯤 늦어지니, `initialize` 제한시간은 30초보다 넉넉히 잡으세요.
 
 환경 변수는 서버를 시작할 때 한 번만 읽습니다. 명령 경로나 인자를 바꿨다면 `refresh`가 아니라 서버 재시작이 필요합니다.
 
@@ -65,7 +69,7 @@
 
 ### 지금 멈춰 있는 기능
 
-`tax_plan_work`의 원천징수 세액 계산은 `calculation_status: blocked`로 멈춥니다. 2026-12-03 시행령 개정 뒤 계산 기준이 맞지 않기 때문입니다. 인증키가 없을 때도 같은 값으로 멈춥니다. 세액을 표시하지 마세요. 예제는 `T03-withholding-blocked`입니다.
+`tax_plan_work`의 원천징수 세액 계산은 `calculation_status: blocked`로 멈춥니다. 이번 확인에서는 인증키가 없어서 멈췄습니다. 2026-12-03 시행령 개정 뒤에는 인증키가 있어도 기준 불일치로 멈추는 것으로 알려져 있으나 여기서 재현하지는 않았습니다. 세액을 표시하지 마세요. 예제는 `T03-withholding-blocked`입니다.
 
 ## 실행에 필요한 것
 

@@ -34,4 +34,14 @@
 
 `tests/consumer/consumer-v1.test.mjs`가 이 파일들을 `node dist/index.js`에 stdio로 다시 흘려 보내 같은 응답이 나오는지 확인합니다(`N01-timeout`만 30초를 기다리지 않으려고 같은 서버를 프로세스 안에서 짧은 제한시간으로 돌립니다). 도메인 자리에는 가짜 자식 프로세스를 씁니다.
 
+`tests/consumer/installed.test.mjs`는 `installed`로 표시한 예제를 실제로 설치한 도메인과 비교합니다. 설치본이 없으면 건너뛰며, 건너뛴 것은 통과가 아닙니다.
+
+```sh
+npm run build
+AGENTLINK_RND_E2E_PYTHON=/path/to/rnd-venv/bin/python \
+AGENTLINK_SUBSIDY_E2E_PYTHON=/path/to/subsidy-venv/bin/python \
+AGENTLINK_TEST_TAX_PYTHON=/path/to/tax-venv/bin/python \
+node --test tests/consumer/installed.test.mjs
+```
+
 읽는 규칙, 다시 연결하는 조건, 되돌리는 방법은 [소비자 연동 안내](../../../docs/CONSUMER_CONTRACT.md)에 있습니다.
