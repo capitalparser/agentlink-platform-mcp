@@ -5,6 +5,7 @@ import { z } from "zod";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { isBridgeError, type SubsidyDomainClientLike } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
+import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { inputMeta } from "../input-examples.js";
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
@@ -88,7 +89,7 @@ export interface RegisteredSubsidyTools {
   handles: RegisteredTool[];
 }
 
-/** agentlink-domain-subsidy main 56284a3 (0.2.0, Core 0.11.6; same tools/list as 43cf0a8) stdio tools, all required (same tools/list schemas as b7624a3 apart from the schema titles of six list tools). */
+/** agentlink-domain-subsidy a7d5627 (0.2.0, Core 0.11.6) stdio tools, all required. The list is that of 56284a3 plus the optional `detail` input; a server without that input still connects. */
 export const SUBSIDY_DOMAIN_TOOLS = [
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
   "get_source_evidence", "list_review_tasks", "query_edition_history", "get_workflow_guide", "check_workflow_readiness",
@@ -117,7 +118,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
   const reg = (name: (typeof SUBSIDY_DOMAIN_TOOLS)[number], description: string, shape: z.ZodRawShape) => {
     const publicName = `subsidy_${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: closed(shape), annotations: ANNOTATIONS,
+      description, inputSchema: closed({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
@@ -129,6 +130,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     handles.push(handle);
     contracts.push({
       publicName, domainName: name, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      ...optionalInputSchemas(shape, DETAIL_INPUT),
       expectedAnnotations: CATALOG_TOOLS.has(name) ? undefined : ANNOTATIONS,
     });
   };

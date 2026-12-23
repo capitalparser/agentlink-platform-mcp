@@ -5,6 +5,7 @@ import { z } from "zod";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { isBridgeError, type RndDomainClientLike } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
+import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { inputMeta } from "../input-examples.js";
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
@@ -95,7 +96,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
   const reg = (name: (typeof RND_DOMAIN_TOOLS)[number], description: string, shape: z.ZodRawShape) => {
     const publicName = `rnd_${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: z.object(shape).strict(), annotations: ANNOTATIONS,
+      description, inputSchema: z.object({ ...shape, ...DETAIL_INPUT }).strict(), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
@@ -107,6 +108,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     handles.push(handle);
     contracts.push({
       publicName, domainName: name, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      ...optionalInputSchemas(shape, DETAIL_INPUT),
       expectedAnnotations: CALCULATORS.has(name) || OPTIONAL.has(name) ? ANNOTATIONS : undefined,
       ...(OPTIONAL.has(name) ? { optional: true } : {}),
     });
@@ -169,13 +171,14 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
       " evidence_facts {purchase_request_or_quote, tax_invoice_or_card_slip, transaction_statement, inspection_record," +
       " meeting_minutes_with_attendee_refs, travel_order_and_report, contract_or_agreement, post_period_basis_document}." + FACT + NUMBERS) });
   reg("review_researcher_payroll",
-    "연구원 인건비를 줄 때 여러 과제의 참여율 합계, 동시에 맡은 과제 수, 참여율로 계산한 금액과 준 금액의 차이, 남은 인건비 예산을 볼 때 씁니다. 예: '한 연구원의 참여율이 100%를 넘지 않나요?' 꼭 필요한 입력: request에 기준일, 급여 월, 과제 번호, 연구원별 월급과 참여율. 멈춤이나 연구원 0명은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.",
+    "연구원 인건비를 줄 때 여러 과제의 참여율 합계, 동시에 맡은 과제 수, 참여율로 계산한 금액과 준 금액의 차이, 남은 인건비 예산을 볼 때 씁니다. 예: '한 연구원의 참여율이 100%를 넘지 않나요?' 꼭 필요한 입력: request에 기준일, 급여 월, 과제 번호, 연구원별 월급, 참여율, 과제에서 맡은 역할, 시작일, 종료일, 계획 금액. 멈춤이나 연구원 0명은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.",
     { request: requestFor("rnd_review_researcher_payroll",
       "인건비 점검 내용(rnd-researcher-payroll-input.v1). researchers의 role은 pi(책임자), participant(참여연구원), student(학생), support(지원인력)." +
+      " 연구원마다 과제별 role_in_project (pi | participant), starts_on, ends_on과 계획 금액 planned_cash_krw, planned_in_kind_krw를 넣어야 계획과 지급액을 끝까지 비교합니다." +
       " 더 넣을 수 있는 칸: institution_kind (for_profit | university | government_funded_institute | other);" +
       " personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw};" +
-      " researchers의 employment (existing | new_hire), planned_cash_krw, planned_in_kind_krw, paid_in_kind_krw;" +
-      " researchers.assignments의 role_in_project (pi | participant), national_rnd, starts_on, ends_on;" +
+      " researchers의 employment (existing | new_hire), paid_in_kind_krw;" +
+      " researchers.assignments의 national_rnd;" +
       " evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document," +
       " other_project_participation_list, plan_change_approval}." + NUMBERS) });
   reg("get_workflow_guide",

@@ -36,7 +36,13 @@
 
 `document`·`request`·`payment_facts`·`statements` 항목의 내부 스키마는 도메인이 검증하고, 실패하면 값 없이 코드와 경로만 담은 `status: invalid` 결과를 돌려줍니다. 브리지는 최상위 필드와 공용 인수 검사(짝 없는 surrogate, 깊이 20, 262,144바이트, own `__proto__`)만 합니다.
 
-계약은 [`tests/labor-hr/fixtures/domain-tools.ceaf370.json`](../tests/labor-hr/fixtures/domain-tools.ceaf370.json)에 기록한 labor-hr main `ceaf370`(Core 0.11.6)의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. 이 기록의 도구 이름·입력 스키마·annotation은 처음 기록한 `bf4dab5`와 같습니다(`354a1c9`·`98b842e`·`ceaf370`에서 바뀐 것은 설명, 결과, 실행할 때 하는 입력 검사뿐). 기존 9개 도구와 `build_payroll_facts`의 스키마·annotation은 이전 기록(`2fabb03`)과 같습니다. labor-hr main `70b80f1`(Core 0.9.0), `e3cf0d5`(Core 0.10.0), `3e02e41`(Core 0.11.0), `040805f`(Core 0.11.1), `274a6e6`(Core 0.11.2)의 `tools/list`도 이 기록과 바이트 단위로 같고, `24d3911`(Core 0.11.3), `354a1c9`(Core 0.11.4), `98b842e`(Core 0.11.5), `ceaf370`(Core 0.11.6)도 도구 이름·입력 스키마·annotation이 이 기록과 같습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요. `health` 결과에는 `legal_figures_registry` 키가 있고, 브리지는 이 값을 그대로 전달합니다.
+계약은 [`tests/labor-hr/fixtures/domain-tools.99a5904.json`](../tests/labor-hr/fixtures/domain-tools.99a5904.json)에 기록한 labor-hr `99a5904`(Core 0.11.6)의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. `ceaf370`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `99a5904`에서 점검이 달라진 점은 다음과 같습니다.
+
+- 월 기준시간을 0시간으로 적으면 계산하지 않고 `status: invalid`로 칸 위치만 돌려줍니다. 모르면 0 대신 비워 두세요.
+- 급여 지급 건의 퇴사일이 달력에 없는 날짜이면 4대보험 신고 준비가 `status: invalid`로 멈춥니다.
+- 같은 줄 번호(`line_id`)의 지급 건이 두 번 들어 있거나 합계를 바꾸는 칸이 비어 있으면 정상으로 읽지 않고 묻습니다. 이때 결과는 `needs_information`입니다.
+
+`ceaf370`까지의 기록은 다음과 같습니다. `ceaf370`의 도구 이름·입력 스키마·annotation은 처음 기록한 `bf4dab5`와 같습니다(`354a1c9`·`98b842e`·`ceaf370`에서 바뀐 것은 설명, 결과, 실행할 때 하는 입력 검사뿐). 기존 9개 도구와 `build_payroll_facts`의 스키마·annotation은 이전 기록(`2fabb03`)과 같습니다. labor-hr main `70b80f1`(Core 0.9.0), `e3cf0d5`(Core 0.10.0), `3e02e41`(Core 0.11.0), `040805f`(Core 0.11.1), `274a6e6`(Core 0.11.2)의 `tools/list`도 이 기록과 바이트 단위로 같고, `24d3911`(Core 0.11.3), `354a1c9`(Core 0.11.4), `98b842e`(Core 0.11.5), `ceaf370`(Core 0.11.6)도 도구 이름·입력 스키마·annotation이 이 기록과 같습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요. `health` 결과에는 `legal_figures_registry` 키가 있고, 브리지는 이 값을 그대로 전달합니다.
 
 ## 설치와 설정
 
@@ -48,7 +54,7 @@
 ```sh
 python3.12 -m venv /path/to/labor-venv
 git -C /path/to/agentlink-platform-core archive eba66fb packages/agentlink-processing | tar -xf - -C /path/to/core-src
-git -C /path/to/agentlink-domain-labor-hr archive ceaf370 services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
+git -C /path/to/agentlink-domain-labor-hr archive 99a5904 services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
 /path/to/labor-venv/bin/python -m pip install /path/to/core-src/packages/agentlink-processing
 /path/to/labor-venv/bin/python -m pip install /path/to/labor-src/services/labor-hr-mcp
 ```

@@ -8,6 +8,7 @@ import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from "@modelcontextp
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
+import { forwardableArgs, supportedInputs } from "../detail-option.js";
 import type { DomainState } from "../tax/bridge.js";
 import { domainErrorDetail, errorContent, locationFieldsFor, type DomainErrorLocation } from "../stdio/domain-error.js";
 import { LOCATION_FIELDS } from "../stdio/location-fields.js";
@@ -21,6 +22,7 @@ export type SubsidyBridgeErrorCode =
   | "SUBSIDY_DOMAIN_TOOL_MISSING"
   | "SUBSIDY_DOMAIN_SCHEMA_MISMATCH"
   | "SUBSIDY_DOMAIN_TOOL_UNKNOWN"
+  | "SUBSIDY_DOMAIN_OPTION_UNSUPPORTED"
   | "SUBSIDY_DOMAIN_CONFIG_INVALID";
 
 export interface SubsidyBridgeError {
@@ -76,6 +78,7 @@ const SAFE_MESSAGES: Record<SubsidyBridgeErrorCode, string> = {
   SUBSIDY_DOMAIN_TOOL_MISSING: "Subsidy domain server is missing a required tool.",
   SUBSIDY_DOMAIN_SCHEMA_MISMATCH: "Subsidy domain tool input does not match the supported contract.",
   SUBSIDY_DOMAIN_TOOL_UNKNOWN: "Subsidy domain tool is not supported by this bridge.",
+  SUBSIDY_DOMAIN_OPTION_UNSUPPORTED: "The connected subsidy domain server does not support a requested option; omit it or upgrade the subsidy domain server.",
   SUBSIDY_DOMAIN_CONFIG_INVALID: "Subsidy domain configuration is invalid.",
 };
 
@@ -144,6 +147,7 @@ interface Generation {
   client: Client;
   transport: StdioClientTransport;
   verified: Set<string>;
+  supportedOptionalInputs: Map<string, Set<string>>;
 }
 
 function mappedCode(error: unknown, connecting: boolean): SubsidyBridgeErrorCode {
@@ -268,7 +272,7 @@ export class SubsidyDomainClient implements SubsidyDomainClientLike {
       if (discoveryTimeout <= 0) throw new DiscoveryFailure("DOMAIN_TIMEOUT");
       const tools = await discoverAndVerifyTools(client, this.contracts, discoveryTimeout);
       if (this.terminal || this.pending?.id !== id) throw new Error("closed");
-      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()) };
+      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()), supportedOptionalInputs: supportedInputs(tools) };
       this.generation = generation;
       this.publish({ configured: true, state: "ready", verified_tool_names: [...tools.keys()].map((name) => this.contracts.find((contract) => contract.domainName === name)?.publicName ?? name), verified_tool_count: tools.size });
       return generation;
@@ -294,15 +298,18 @@ export class SubsidyDomainClient implements SubsidyDomainClientLike {
 
   async callToolResult(name: string, args: Record<string, unknown>): Promise<CallToolResult> {
     if (this.terminal) return errorResult("SUBSIDY_DOMAIN_UNAVAILABLE");
-    if (!this.contracts.some((candidate) => candidate.domainName === name)) return errorResult("SUBSIDY_DOMAIN_TOOL_UNKNOWN");
+    const contract = this.contracts.find((candidate) => candidate.domainName === name);
+    if (!contract) return errorResult("SUBSIDY_DOMAIN_TOOL_UNKNOWN");
     let generation: Generation;
     try { generation = await this.ensureGeneration(); }
     catch (error) { return errorResult(this.status.error_code ?? mappedCode(error, true)); }
     if (!generation.verified.has(name)) return errorResult("SUBSIDY_DOMAIN_TOOL_MISSING");
+    const forwarded = forwardableArgs(contract, generation.supportedOptionalInputs.get(name), args);
+    if (forwarded === null) return errorResult("SUBSIDY_DOMAIN_OPTION_UNSUPPORTED");
     try {
-      const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
+      const result: unknown = await generation.client.callTool({ name, arguments: forwarded }, undefined, { timeout: this.timeoutMs });
       if (isRecord(result) && result.isError === true) return errorResult("SUBSIDY_DOMAIN_TOOL_ERROR", domainErrorDetail(SUBSIDY_DOMAIN_ERROR_CODES, name, result,
-        locationFieldsFor(LOCATION_FIELDS.subsidy, this.contracts.find((contract) => contract.domainName === name)?.inputSchema)));
+        locationFieldsFor(LOCATION_FIELDS.subsidy, contract.inputSchema)));
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) || Array.isArray(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return errorResult("SUBSIDY_DOMAIN_ERROR");
       return result as unknown as CallToolResult;

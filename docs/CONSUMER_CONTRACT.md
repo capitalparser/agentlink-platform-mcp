@@ -90,6 +90,15 @@
 | `period_unit`(기간 단위) | `pfv_compute_pf_deal_metrics`의 `cash_flows` | `month`, `quarter`, `year` |
 | `schema_version`(입력 형식 버전) | `request`나 `deal`을 받는 도구 | 각 도구의 입력 설명에 적힌 `.v1`로 끝나는 이름(예: `pf-deal-input.v1`) |
 
+### 결론(`answer`)과 짧은 결과(`detail`)
+
+새 도메인은 결과 맨 앞에 한국어 결론 `answer`를 붙입니다. 다만 검색, 목록, 근거 조회, 규칙 카드 내보내기처럼 자료를 그대로 돌려주는 일부 도구는 `detail`이 `full`이면 `answer` 없이 자료만 주고, `summary`일 때만 붙입니다. 이 서버는 `answer`를 만들거나 고치지 않고 그대로 전달합니다.
+
+- `answer` 안의 `failed`가 `true`이면 도메인이 결론 문장을 만들지 못한 것입니다. 이때는 나머지 자료를 직접 읽으세요. 오류 결과와 `tax_answer_practitioner_question`에는 `answer`가 없을 수 있습니다.
+- `detail`은 결과의 양을 고르는 선택 입력입니다. `full`(기본값)은 전체, `summary`는 결론과 상태, 경고, 질문, 핵심 값만 돌려줍니다. `summary`의 글(`content`)은 JSON이 아니라 읽는 문장이니, 값은 `structuredContent`에서 읽으세요.
+- `detail`이 없는 옛 도메인도 그대로 연결됩니다. 이때 `full`은 빼고 전달하고, `summary`는 무시하지 않고 `..._DOMAIN_OPTION_UNSUPPORTED`로 거부합니다.
+- `tax_answer_practitioner_question`과 세금계산서 준비 도구 세 개는 `detail`을 받지 않습니다.
+
 ### 설치된 도메인이 더 좁게 받는 값
 
 공개 입력 형식은 아래 값을 허용하지만, Core 0.11.6을 쓰는 도메인은 거부하고 `..._DOMAIN_TOOL_ERROR`를 돌려줍니다. v1 입력 형식은 바꾸지 않았으니 부르는 쪽에서 지켜 주세요.
@@ -130,7 +139,7 @@ git -C /path/to/agentlink/core archive eba66fb packages/agentlink-processing | t
 # 국가연구개발
 mkdir -p /path/to/agentlink/rnd-src
 git clone https://github.com/capitalparser/agentlink-domain-rnd.git /path/to/agentlink/rnd
-git -C /path/to/agentlink/rnd archive 6106e77 | tar -xf - -C /path/to/agentlink/rnd-src
+git -C /path/to/agentlink/rnd archive 1f83dc0 | tar -xf - -C /path/to/agentlink/rnd-src
 python3.12 -m venv /path/to/agentlink/rnd-venv
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/rnd-src[mcp]"
@@ -140,7 +149,7 @@ python3.12 -m venv /path/to/agentlink/rnd-venv
 # 보조금
 mkdir -p /path/to/agentlink/subsidy-src
 git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink/subsidy
-git -C /path/to/agentlink/subsidy archive 56284a3 | tar -xf - -C /path/to/agentlink/subsidy-src
+git -C /path/to/agentlink/subsidy archive a7d5627 | tar -xf - -C /path/to/agentlink/subsidy-src
 python3.12 -m venv /path/to/agentlink/subsidy-venv
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/subsidy-src[mcp]"
@@ -150,7 +159,7 @@ python3.12 -m venv /path/to/agentlink/subsidy-venv
 # 인사노무
 mkdir -p /path/to/agentlink/labor-src
 git clone https://github.com/capitalparser/agentlink-domain-labor-hr.git /path/to/agentlink/labor
-git -C /path/to/agentlink/labor archive ceaf370 | tar -xf - -C /path/to/agentlink/labor-src
+git -C /path/to/agentlink/labor archive 99a5904 | tar -xf - -C /path/to/agentlink/labor-src
 python3.12 -m venv /path/to/agentlink/labor-venv
 /path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
 /path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/labor-src/services/labor-hr-mcp
@@ -160,7 +169,7 @@ python3.12 -m venv /path/to/agentlink/labor-venv
 # PFV와 펀드 (패키지 하나를 같이 씀)
 mkdir -p /path/to/agentlink/funds-src
 git clone https://github.com/capitalparser/agentlink-domain-funds-pfv.git /path/to/agentlink/funds
-git -C /path/to/agentlink/funds archive 9c707db | tar -xf - -C /path/to/agentlink/funds-src
+git -C /path/to/agentlink/funds archive fbfc8b2 | tar -xf - -C /path/to/agentlink/funds-src
 python3.12 -m venv /path/to/agentlink/funds-venv
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/funds-src
@@ -224,16 +233,16 @@ node dist/index.js
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `db62cd5` 이후 | `94e4fe4` |
-| Core | 0.11.6 `eba66fb` | 0.11.5 `ab9e2ec` |
-| 세무 | `8388670` | `db38794` |
-| 보조금 | `56284a3` | `43cf0a8` |
-| 국가연구개발 | `6106e77` | `3b8ea06` |
-| 인사노무 | `ceaf370` | `98b842e` |
-| PFV·펀드 | `9c707db` | `1eff285` |
+| 상위 서버 | `62ebf85` 다음 판부터 | `62ebf85` |
+| Core | 0.11.6 `eba66fb` | 같음 |
+| 세무 | `61edf54` | `8388670` |
+| 보조금 | `a7d5627` | `56284a3` |
+| 국가연구개발 | `1f83dc0` | `6106e77` |
+| 인사노무 | `99a5904` | `ceaf370` |
+| PFV·펀드 | `fbfc8b2` | `9c707db` |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `94e4fe4`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `62ebf85`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 

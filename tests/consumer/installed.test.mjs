@@ -2,9 +2,14 @@
 // Set AGENTLINK_RND_E2E_PYTHON and AGENTLINK_SUBSIDY_E2E_PYTHON (AGENTLINK_TEST_TAX_PYTHON adds the tax cases).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { domainContracts } from './fixtures/contracts.mjs';
 import { compareOptions, differences } from './fixtures/compare.mjs';
 import { mismatchedDomains, startUpper } from './fixtures/upper.mjs';
 
@@ -17,6 +22,29 @@ const PYTHON = {
 };
 const missing = (domain) => (PYTHON[domain] && existsSync(PYTHON[domain]) ? false : `No installed ${domain} Python was given.`);
 const env = Object.fromEntries(Object.keys(PYTHON).filter((domain) => !missing(domain)).map((domain) => [`AGENTLINK_${domain.toUpperCase()}_MCP_COMMAND`, PYTHON[domain]]));
+// The recorded replies are older than the written `answer`. It must now be there as an object, the same in the text
+// and in the data; the rest must still equal the record. Only a plain list, { result: [...] }, has none in full.
+const plainList = ({ structuredContent }) => Array.isArray(structuredContent.result) && Object.keys(structuredContent).length === 1;
+function withoutAnswer(reply, id) {
+  const { answer, ...rest } = reply.structuredContent;
+  assert.ok(answer && typeof answer === 'object' && !Array.isArray(answer) && Object.keys(answer).length > 0, `${id} must carry a written answer`);
+  const { answer: written, ...text } = JSON.parse(reply.content[0].text);
+  assert.deepEqual(written, answer, id);
+  return { ...reply, content: [{ ...reply.content[0], text: JSON.stringify(text, null, 2) }, ...reply.content.slice(1)], structuredContent: rest };
+}
+const MODULE = { rnd: 'agentlink_domain_rnd', subsidy: 'agentlink_domain_subsidy', tax: 'agentlink_tax.server' };
+/** The same calls on the domain itself, without this server. */
+async function startDomain(t, domain) {
+  const home = mkdtempSync(join(tmpdir(), 'installed-'));
+  const client = new Client({ name: 'installed', version: '0' });
+  t.after(async () => { await client.close(); rmSync(home, { recursive: true, force: true }); });
+  await client.connect(new StdioClientTransport({ command: PYTHON[domain], args: ['-B', '-m', MODULE[domain]], stderr: 'ignore',
+    env: { PATH: process.env.PATH, HOME: home, AGENTLINK_CREDENTIALS_PATH: join(home, 'none.json') } }));
+  const domainNames = new Map(domainContracts(domain, McpServer).contracts.map((contract) => [contract.publicName, contract.domainName]));
+  return (name, args) => client.callTool({ name: domainNames.get(name), arguments: args });
+}
+/** The same call made again is equal except for its time. */
+const withoutClock = (value) => JSON.parse(JSON.stringify(value).replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|\+00:00)/g, 'TIME'));
 const at = (value, path) => path.split('.').reduce((node, key) => node?.[key], value);
 
 const cases = readdirSync(ROOT, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
@@ -24,7 +52,8 @@ const cases = readdirSync(ROOT, { withFileTypes: true }).filter((entry) => entry
 for (const id of cases) {
   const { calls } = read(id, 'request.json');
   test(`installed ${id}`, { skip: missing(calls[0].name.split('_')[0]) }, async (t) => {
-    const upper = await startUpper(t, env);
+    const domain = calls[0].name.split('_')[0];
+    const [upper, direct] = await Promise.all([startUpper(t, env), startDomain(t, domain)]);
     const { about, responses } = read(id, 'response.json');
     const links = read(id, 'expected.json').follow_up ?? [];
     const live = {};
@@ -32,7 +61,15 @@ for (const id of cases) {
       const args = { ...call.arguments };
       for (const link of links.filter((item) => item.call === call.id)) args[link.argument] = at(live, link.from);
       live[call.id] = await upper.call(call.name, args);
-      if (!about.reduced) assert.deepEqual(live[call.id], responses[call.id]);
+      let compared = live[call.id];
+      if (!compared.isError) {
+        // The written answer is there, and the whole reply is the one that the domain itself gives.
+        if (domain === 'tax' || !plainList(compared)) compared = withoutAnswer(compared, id);
+        const { content, structuredContent } = await direct(call.name, args);
+        const reply = [live[call.id].content, live[call.id].structuredContent];
+        assert.deepEqual(withoutClock(reply), withoutClock([content, structuredContent]), id);
+      }
+      if (!about.reduced) assert.deepEqual(compared, responses[call.id]);
       else assert.deepEqual(differences({ ...responses[call.id], content: undefined }, { ...live[call.id], content: undefined }, [call.id], compareOptions(about)), []);
     }
   });

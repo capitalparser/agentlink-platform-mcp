@@ -1,10 +1,10 @@
 {
  "schema_version": "agentlink-consumer-compatibility.v1",
- "verified_on": "2026-12-23",
+ "verified_on": "2026-12-24",
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "db62cd503d8d28c0d0337b1fcc96c827cb61c2f6",
+  "base_commit": "62ebf856a468eb33bfbf8dded600d72657e45520",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -60,9 +60,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-24",
-   "commit": "83886709095fd9c975d265d3b723b9d4a44bffab",
+   "commit": "61edf544572e95a39b424d238dffc4d4f5ba5350",
    "package_version": "0.1.0",
-   "wheel_sha256": "9a9966e2c714322c538bc16dc09847ce780d44005119cd5c177eafc436048f33",
+   "wheel_sha256": "d4473be0324a873c14dc58c3e5e5624e0fd2b4a192506d582625f1766d2547f9",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 25,
@@ -84,13 +84,24 @@
         "type": "string",
         "maxLength": 500,
         "description": "세무 질문 한 문장. 500자까지"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "question"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_health",
@@ -104,9 +115,21 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_list_workflows",
@@ -120,9 +143,21 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_get_workflow_contract",
@@ -140,13 +175,24 @@
        "workflow_id": {
         "type": "string",
         "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "workflow_id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_get_automation_offer",
@@ -165,10 +211,21 @@
         "description": "선택. 업무 번호. 빼면 모두",
         "type": "string",
         "maxLength": 80
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_plan_work",
@@ -180,9 +237,6 @@
       "idempotentHint": true,
       "openWorldHint": true
      },
-     "optional_arguments": [
-      "include_calc_crosscheck"
-     ],
      "note": "인증키가 없으면 원천징수 세액 계산이 멈춥니다(calculation_status: blocked). 2027-01-01 이후 지급하는 사업소득은 세율 구분이 없으면 금액 없이 질문합니다(calculation_status: not_determined).",
      "examples": [
       "T03-withholding-blocked/response.json",
@@ -226,13 +280,25 @@
        "include_calc_crosscheck": {
         "description": "다른 계산기와 세액을 맞춰 볼지(기본 false). 모든 줄이 같을 때만 ok이고, needs_information, partial, not_found, disabled는 맞춰 보지 못했거나 차이가 있다는 뜻입니다. 지원하지 않는 서버는 오류를 냅니다.",
         "type": "boolean"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "matter"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "include_calc_crosscheck",
+      "detail"
+     ]
     },
     {
      "name": "tax_create_draft_bundle",
@@ -279,6 +345,14 @@
           "rows": []
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -286,7 +360,10 @@
        "draft"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_answer_practitioner_question",
@@ -384,10 +461,21 @@
           "type": "null"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_list_rule_cards",
@@ -405,13 +493,24 @@
        "workflow_id": {
         "type": "string",
         "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "workflow_id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_search_law",
@@ -448,13 +547,24 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 20
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "query"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_get_law_article",
@@ -466,10 +576,6 @@
       "idempotentHint": true,
       "openWorldHint": true
      },
-     "optional_arguments": [
-      "as_of",
-      "include_addenda"
-     ],
      "examples": [
       "T01/response.json",
       "T01-ok/response.json",
@@ -527,6 +633,14 @@
        "include_addenda": {
         "description": "이 조문을 말하는 부칙도 붙일지(기본 false). 부칙 0건은 partial, 조회 실패는 stopped이며 부칙이 없다는 뜻이 아닙니다.",
         "type": "boolean"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -534,7 +648,12 @@
        "article"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "as_of",
+      "include_addenda",
+      "detail"
+     ]
     },
     {
      "name": "tax_check_business_status",
@@ -557,13 +676,24 @@
          "type": "string"
         },
         "description": "사업자등록번호 목록"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "b_nos"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_list_practice_cards",
@@ -586,13 +716,24 @@
         "description": "선택. 주제에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "workflow_id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_list_holidays",
@@ -612,13 +753,24 @@
         "minimum": 1900,
         "maximum": 2100,
         "description": "연도"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "year"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_get_schedule",
@@ -656,13 +808,24 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 300
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "year"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_find_office",
@@ -682,13 +845,24 @@
         "minLength": 1,
         "maxLength": 100,
         "description": "세무서 이름이나 구·동 이름 하나. 예: 역삼동"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "query"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_search_interpretations",
@@ -731,13 +905,24 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 20
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "query"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_get_tribunal_decision",
@@ -756,13 +941,24 @@
         "type": "string",
         "pattern": "^\\d{1,12}$",
         "description": "검색 결과의 결정 번호(숫자)"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_search_forms",
@@ -793,13 +989,24 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 20
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "query"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_list_form_guides",
@@ -818,10 +1025,21 @@
         "description": "선택. 서식 번호. 빼면 모두",
         "type": "string",
         "maxLength": 60
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_get_form_field_tips",
@@ -858,13 +1076,24 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 50
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "form_id"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_verify_citations",
@@ -931,10 +1160,21 @@
           "type": "null"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_build_tax_calendar",
@@ -967,6 +1207,14 @@
         "minimum": 2000,
         "maximum": 2100,
         "description": "연도. 규칙이 없는 해는 멈춥니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -974,7 +1222,10 @@
        "year"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "tax_prepare_vat_return_worksheet",
@@ -1010,13 +1261,24 @@
           "rows": []
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
        "request"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     }
    ],
    "not_provided_by_this_build": [
@@ -1031,9 +1293,9 @@
     "-m",
     "agentlink_domain_rnd"
    ],
-   "commit": "6106e77a681eec509127f8276472131dd7befc83",
+   "commit": "1f83dc0622d7efc62ba4924f5643e90646586170",
    "package_version": "0.2.0",
-   "wheel_sha256": "39d4383e7762e4b0a1448229955290e362e9138220d6611a90cef1f65445283f",
+   "wheel_sha256": "4d0b1bfa603e9d62368754d1f39879577e8236aa6fadcb62238faacdaaae12ab",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 14,
@@ -1050,10 +1312,22 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_search_sources",
@@ -1096,11 +1370,22 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 100
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
+     "optional_arguments": [
+      "detail"
+     ],
      "examples": [
       "R01-search-sources/response.json"
      ]
@@ -1121,6 +1406,14 @@
        "source_id": {
         "type": "string",
         "description": "rnd_search_sources 결과의 자료 번호(id)"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1128,7 +1421,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_list_programs",
@@ -1150,11 +1446,22 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 500
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_list_review_queue",
@@ -1181,11 +1488,22 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_get_rule",
@@ -1203,6 +1521,14 @@
        "card_id": {
         "type": "string",
         "description": "rnd_search_rules 결과의 규칙 번호"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1210,7 +1536,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_search_rules",
@@ -1245,11 +1574,22 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 100
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_get_source_evidence",
@@ -1282,6 +1622,14 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 200
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1289,7 +1637,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_list_review_tasks",
@@ -1330,11 +1681,22 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_review_settlement_finances",
@@ -1408,6 +1770,14 @@
           }
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1415,7 +1785,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_precheck_equipment_purchase",
@@ -1450,6 +1823,14 @@
           }
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1457,7 +1838,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_precheck_rnd_expense",
@@ -1492,6 +1876,14 @@
           }
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1499,7 +1891,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_review_researcher_payroll",
@@ -1520,7 +1915,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "인건비 점검 내용(rnd-researcher-payroll-input.v1). researchers의 role은 pi(책임자), participant(참여연구원), student(학생), support(지원인력). 더 넣을 수 있는 칸: institution_kind (for_profit | university | government_funded_institute | other); personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw}; researchers의 employment (existing | new_hire), planned_cash_krw, planned_in_kind_krw, paid_in_kind_krw; researchers.assignments의 role_in_project (pi | participant), national_rnd, starts_on, ends_on; evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document, other_project_participation_list, plan_change_approval}. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "인건비 점검 내용(rnd-researcher-payroll-input.v1). researchers의 role은 pi(책임자), participant(참여연구원), student(학생), support(지원인력). 연구원마다 과제별 role_in_project (pi | participant), starts_on, ends_on과 계획 금액 planned_cash_krw, planned_in_kind_krw를 넣어야 계획과 지급액을 끝까지 비교합니다. 더 넣을 수 있는 칸: institution_kind (for_profit | university | government_funded_institute | other); personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw}; researchers의 employment (existing | new_hire), paid_in_kind_krw; researchers.assignments의 national_rnd; evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document, other_project_participation_list, plan_change_approval}. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "rnd-researcher-payroll-input.v1",
@@ -1543,6 +1938,14 @@
           ]
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1550,7 +1953,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "rnd_get_workflow_guide",
@@ -1588,11 +1994,22 @@
           "type": "null"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     }
    ]
   },
@@ -1602,9 +2019,9 @@
     "-m",
     "agentlink_domain_subsidy"
    ],
-   "commit": "56284a3b6a008f61d56d6dcfec0d80b94d5988c8",
+   "commit": "a7d5627d28224878089a388bdd08af59eefcf113",
    "package_version": "0.2.0",
-   "wheel_sha256": "19680f53025fc42801d5a2e3d5bfbda68473f56260669057d13e0ff3ae5ff75a",
+   "wheel_sha256": "ccc1def71f4d88424c25bcf00df0e60783d24cacca682bad87e027284bdf7fea",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 16,
@@ -1621,10 +2038,22 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_search_sources",
@@ -1667,11 +2096,22 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 100
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
+     "optional_arguments": [
+      "detail"
+     ],
      "examples": [
       "S01-search-sources/response.json"
      ]
@@ -1692,6 +2132,14 @@
        "source_id": {
         "type": "string",
         "description": "subsidy_search_sources 결과의 자료 번호(id)"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1699,7 +2147,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_list_programs",
@@ -1721,11 +2172,22 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 500
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_list_review_queue",
@@ -1752,11 +2214,22 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_get_rule",
@@ -1774,6 +2247,14 @@
        "card_id": {
         "type": "string",
         "description": "subsidy_search_rules 결과의 규칙 번호"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1781,7 +2262,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_search_rules",
@@ -1810,11 +2294,22 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 100
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_get_source_evidence",
@@ -1843,6 +2338,14 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 200
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1850,7 +2353,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_list_review_tasks",
@@ -1891,11 +2397,22 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_query_edition_history",
@@ -1964,11 +2481,22 @@
          "string",
          "null"
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_get_workflow_guide",
@@ -1987,6 +2515,14 @@
         "type": "string",
         "minLength": 1,
         "description": "업무 종류: recipient.application(신청 준비), recipient.execution(집행 중), recipient.settlement(정산), grantor.application_review(교부기관 신청 검토), grantor.settlement_review(교부기관 정산 검토), rnd.application_preparation(국가연구개발 신청 준비)"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -1994,7 +2530,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_check_workflow_readiness",
@@ -2041,6 +2580,14 @@
          "additionalProperties": false
         },
         "description": "항목 번호(item_id)와 상태(state): provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음). 적지 않은 항목은 모름으로 봅니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2049,7 +2596,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_build_verification_report",
@@ -2119,6 +2669,14 @@
          "additionalProperties": false
         },
         "description": "항목 번호(item_id)와 상태(state): provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음). 확인한 날(observed_on)과 내부 마감일(due_on)도 적을 수 있습니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2130,7 +2688,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_precheck_subsidy_expense",
@@ -2165,6 +2726,14 @@
           }
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2172,7 +2741,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_reconcile_workflow_finances",
@@ -2229,6 +2801,14 @@
           }
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2236,7 +2816,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "subsidy_review_settlement_finances",
@@ -2310,6 +2893,14 @@
           }
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2317,7 +2908,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     }
    ]
   },
@@ -2328,9 +2922,9 @@
     "agentlink_labor_hr.server",
     "--no-ledger-input"
    ],
-   "commit": "ceaf370a67ac7f54db91bfcbfd606083a45dc312",
+   "commit": "99a59046702afcf7053340cd3fa20ffce47e43f4",
    "package_version": "0.1.0",
-   "wheel_sha256": "b1fb083d162a116d3aabca632a338f4c9534954d526814c79374f7cb7ca6e190",
+   "wheel_sha256": "6efe5042742fb53c991c064357f8b8fdb23b2c00db4fbff063e8b00c5372556a",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 12,
@@ -2347,10 +2941,22 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_list_labor_hr_workflows",
@@ -2364,10 +2970,22 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_get_workflow_contract",
@@ -2387,6 +3005,14 @@
         "minLength": 1,
         "maxLength": 80,
         "description": "labor_list_labor_hr_workflows 결과의 업무 번호"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2394,7 +3020,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_check_payroll_facts",
@@ -2438,6 +3067,14 @@
           "calculation_status": "not_computed"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2445,7 +3082,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_prepare_social_insurance_report",
@@ -2531,6 +3171,14 @@
           "type": "null"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2539,7 +3187,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_list_external_labor_sources",
@@ -2553,10 +3204,22 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_review_pay_components",
@@ -2598,6 +3261,14 @@
         "description": "이 금액(원)까지의 차이는 넘어갑니다.",
         "type": "string",
         "pattern": "^(0|[1-9][0-9]{0,4})$"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2606,7 +3277,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_prepare_severance_leave_workpaper",
@@ -2653,6 +3327,14 @@
           "attendance_80_percent_each_year": "unknown"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2660,7 +3342,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_prepare_labor_audit_workpaper",
@@ -2682,6 +3367,14 @@
         },
         "additionalProperties": {},
         "description": "결산 점검 내용. 모두 지금 퇴직한다고 보고 어림하며 보험수리 평가가 아닙니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2689,7 +3382,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_draft_employment_contract",
@@ -2719,6 +3415,14 @@
           "start_date": "2026-03-02"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2726,7 +3430,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_build_onboarding_offboarding_checklist",
@@ -2756,6 +3463,14 @@
           "event_date": "2026-03-02"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2763,7 +3478,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "labor_draft_pay_statements",
@@ -2826,6 +3544,14 @@
          "additionalProperties": {}
         },
         "description": "직원별 한 달 명세. payee_ref와 임금 항목(components), 공제(deductions)를 넣습니다. 계산 방법(calculation_method)의 금액은 1,200,000처럼 적습니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2833,7 +3559,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     }
    ]
   },
@@ -2843,9 +3572,9 @@
     "-m",
     "agentlink_domain_funds_pfv.pfv.server"
    ],
-   "commit": "9c707db8f698172a30acd712f671c43213dd552d",
+   "commit": "fbfc8b29de5f240244bc7eec32275b13dce1a1f0",
    "package_version": "0.1.0",
-   "wheel_sha256": "ff2a7da5cfbe0ee41a8a4fd1b197540de8f195cb36fb9392c9757ba255bdf587",
+   "wheel_sha256": "d375ee8a497da55b6e249412a81ddaf538a243f9ce9a0f27248141166f483f60",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 11,
@@ -2862,10 +3591,22 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_get_workflow_guide",
@@ -2886,11 +3627,22 @@
          "string",
          "null"
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_check_pf_deal_completeness",
@@ -2912,6 +3664,14 @@
         },
         "additionalProperties": {},
         "description": "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2919,7 +3679,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_compute_pf_deal_metrics",
@@ -2973,6 +3736,14 @@
           "type": "null"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -2980,7 +3751,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_build_repayment_waterfall",
@@ -3016,6 +3790,14 @@
           ]
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3023,7 +3805,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_review_pf_structure",
@@ -3045,6 +3830,14 @@
         },
         "additionalProperties": {},
         "description": "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3052,7 +3845,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_check_pfv_requirement_inputs",
@@ -3074,6 +3870,14 @@
         },
         "additionalProperties": {},
         "description": "요건 점검 내용(pfv-requirement-input.v1). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3081,7 +3885,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_precheck_loan_drawdown",
@@ -3116,6 +3923,14 @@
           }
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3123,7 +3938,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_build_project_monitoring_pack",
@@ -3190,6 +4008,14 @@
           "type": "null"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3197,7 +4023,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_search_sources",
@@ -3221,6 +4050,14 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 50
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3228,7 +4065,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "pfv_get_source_evidence",
@@ -3246,6 +4086,14 @@
        "item_id": {
         "type": "string",
         "description": "pfv_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3253,7 +4101,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     }
    ]
   },
@@ -3263,9 +4114,9 @@
     "-m",
     "agentlink_domain_funds_pfv.funds.server"
    ],
-   "commit": "9c707db8f698172a30acd712f671c43213dd552d",
+   "commit": "fbfc8b29de5f240244bc7eec32275b13dce1a1f0",
    "package_version": "0.1.0",
-   "wheel_sha256": "ff2a7da5cfbe0ee41a8a4fd1b197540de8f195cb36fb9392c9757ba255bdf587",
+   "wheel_sha256": "d375ee8a497da55b6e249412a81ddaf538a243f9ce9a0f27248141166f483f60",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 8,
@@ -3282,10 +4133,22 @@
      },
      "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "funds_get_workflow_guide",
@@ -3306,11 +4169,22 @@
          "string",
          "null"
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "funds_review_fund_consolidation_inputs",
@@ -3332,6 +4206,14 @@
         },
         "additionalProperties": {},
         "description": "연결 검토 내용(fund-consolidation-input.v1). 기업회계기준서 제1110호의 힘, 변동이익, 대리인 여부를 묻습니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3339,7 +4221,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "funds_reconcile_fund_valuation",
@@ -3361,6 +4246,14 @@
         },
         "additionalProperties": {},
         "description": "평가 대조 내용(fund-valuation-input.v1). 공정가치 수준 1, 2, 3별로도 대조합니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3368,7 +4261,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "funds_list_impairment_indicators",
@@ -3390,6 +4286,14 @@
         },
         "additionalProperties": {},
         "description": "손상 신호 점검 내용(fund-impairment-input.v1). 사람과 회사는 이름 대신 내부 번호로 적습니다."
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3397,7 +4301,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "funds_list_audit_points",
@@ -3427,11 +4334,22 @@
           "type": "null"
          }
         ]
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "funds_search_sources",
@@ -3455,6 +4373,14 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 50
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3462,7 +4388,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     },
     {
      "name": "funds_get_source_evidence",
@@ -3480,6 +4409,14 @@
        "item_id": {
         "type": "string",
         "description": "funds_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"
+       },
+       "detail": {
+        "description": "full(전체, 기본값), summary(짧게)",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
        }
       },
       "required": [
@@ -3487,7 +4424,10 @@
       ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
-     }
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     }
    ]
   }

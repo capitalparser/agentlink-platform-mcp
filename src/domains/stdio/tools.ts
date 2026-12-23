@@ -3,6 +3,7 @@ import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { z } from "zod";
 import type { ToolContract } from "../discovery.js";
+import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { inputMeta } from "../input-examples.js";
 import { isStdioBridgeError, type StdioDomainClientLike, type StdioDomainSpec } from "./client.js";
 
@@ -87,7 +88,7 @@ export function registerStdioDomainTools<P extends string>(
   for (const { name, description, shape, optional } of definitions) {
     const publicName = `${publicPrefix}${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: z.object(shape).strict(), annotations: READ_ONLY_ANNOTATIONS,
+      description, inputSchema: z.object({ ...shape, ...DETAIL_INPUT }).strict(), annotations: READ_ONLY_ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
@@ -100,6 +101,7 @@ export function registerStdioDomainTools<P extends string>(
     contracts.push({
       publicName, domainName: name, expectedAnnotations: READ_ONLY_ANNOTATIONS,
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      ...optionalInputSchemas(shape, DETAIL_INPUT),
       ...(optional ? { optional: true } : {}),
     });
   }

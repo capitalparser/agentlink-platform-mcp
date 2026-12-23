@@ -35,12 +35,12 @@ test("base contracts stay unchanged; new options live only in optionalInputSchem
   const byDomain = new Map(contracts().map((contract) => [contract.domainName, contract]));
   const lawArticle = byDomain.get("get_law_article");
   assert.deepEqual(Object.keys(lawArticle.inputSchema.properties).sort(), ["article", "law_id", "law_name", "lookup_basis"]);
-  assert.deepEqual(Object.keys(lawArticle.optionalInputSchemas).sort(), ["as_of", "include_addenda"]);
+  assert.deepEqual(Object.keys(lawArticle.optionalInputSchemas).sort(), ["as_of", "detail", "include_addenda"]);
   assert.ok(lawArticle.optionalInputSchemas.as_of.properties.as_of);
   assert.equal(lawArticle.optional, undefined);
   const plan = byDomain.get("plan_tax_work");
   assert.deepEqual(Object.keys(plan.inputSchema.properties).sort(), ["include_evidence", "include_filling_guide", "matter"]);
-  assert.deepEqual(Object.keys(plan.optionalInputSchemas), ["include_calc_crosscheck"]);
+  assert.deepEqual(Object.keys(plan.optionalInputSchemas), ["include_calc_crosscheck", "detail"]);
   const citations = byDomain.get("verify_citations");
   assert.equal(citations.publicName, "tax_verify_citations");
   assert.equal(citations.optional, true);

@@ -209,7 +209,7 @@ test('R12: the workflow guide says its answer format, the rnd_ prefix and that i
   assert.match(guide.inputSchema.properties.workflow_id.description, /앞에 rnd_를 붙이고/);
   const doc = readFileSync(new URL('../../docs/RND_DOMAIN_BRIDGE.md', import.meta.url), 'utf8');
   for (const rule of ['practitioner-answer.v1', '{workflows: [{steps…}]}', '`rnd_precheck_rnd_expense`로 부릅니다', 'may_read_as_ok=false']) assert.ok(doc.includes(rule), rule);
-  assert.deepEqual(Object.keys(guide.inputSchema.properties).sort(), ['as_of_date', 'workflow_id']);
+  assert.deepEqual(Object.keys(guide.inputSchema.properties).sort(), ['as_of_date', 'detail', 'workflow_id']);
   const args = { workflow_id: 'rnd.practice.expense_precheck', as_of_date: '2026-12-21' };
   const result = await client.callTool({ name: 'rnd_get_workflow_guide', arguments: args });
   assert.notEqual(result.isError, true);

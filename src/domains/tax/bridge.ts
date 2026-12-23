@@ -5,6 +5,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
+import { forwardableArgs, supportedInputs } from "../detail-option.js";
 
 export const TAX_BRIDGE_ERROR_SCHEMA = "tax-bridge-error.v1";
 export type TaxBridgeErrorCode =
@@ -115,32 +116,14 @@ function childEnv(config: TaxDomainConfig, env: NodeJS.ProcessEnv): Record<strin
   return out;
 }
 
+export { forwardableArgs } from "../detail-option.js";
+
 interface Generation {
   id: number;
   client: Client;
   transport: StdioClientTransport;
   verified: Set<string>;
   supportedOptionalInputs: Map<string, Set<string>>;
-}
-
-/**
- * Drop unsupported optional inputs whose value is the "off" default (undefined, null or false) so an
- * older child behaves exactly as before; reject any other value instead of silently ignoring it.
- */
-export function forwardableArgs(
-  contract: ToolContract,
-  supported: ReadonlySet<string> | undefined,
-  args: Record<string, unknown>,
-): Record<string, unknown> | null {
-  if (contract.optionalInputSchemas === undefined) return args;
-  const forwarded = { ...args };
-  for (const key of Object.keys(contract.optionalInputSchemas)) {
-    if (supported?.has(key) || !Object.hasOwn(forwarded, key)) continue;
-    const value = forwarded[key];
-    if (value !== undefined && value !== null && value !== false) return null;
-    delete forwarded[key];
-  }
-  return forwarded;
 }
 
 function mappedCode(error: unknown, connecting: boolean): TaxBridgeErrorCode {
@@ -271,7 +254,7 @@ export class TaxDomainClient implements TaxDomainClientLike {
       const tools = await discoverAndVerifyTools(client, this.contracts, discoveryTimeout);
       if (this.terminal || this.pending?.id !== id) throw new Error("closed");
       const generation: Generation = { id, client, transport, verified: new Set(tools.keys()),
-        supportedOptionalInputs: new Map([...tools].map(([name, tool]) => [name, new Set(tool.supportedOptionalInputs ?? [])])) };
+        supportedOptionalInputs: supportedInputs(tools) };
       this.generation = generation;
       this.publish({ configured: true, state: "ready", verified_tool_names: [...tools.keys()].map((name) => this.contracts.find((contract) => contract.domainName === name)?.publicName ?? name), verified_tool_count: tools.size });
       return generation;

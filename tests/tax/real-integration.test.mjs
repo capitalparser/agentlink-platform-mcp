@@ -100,6 +100,15 @@ function parseCsv(text) {
   return { headers, rows: parsedRows };
 }
 
+// Newer tax servers put a written `answer` first. It must be there and be an object; the rest is compared as before.
+function withoutAnswer(result, context) {
+  const { answer, ...rest } = result;
+  assert.ok(answer && typeof answer === "object" && !Array.isArray(answer) && Object.keys(answer).length > 0,
+    `${context} must carry the domain's written answer`);
+  assert.equal(Object.keys(result)[0], "answer", `${context} must start with the answer`);
+  return rest;
+}
+
 function assertDraftExports(result) {
   assert.equal(result.schema_version, "tax-draft-bundle.v1");
   assert.equal(result.status, "draft");
@@ -372,7 +381,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
     const draftBundleTool = tools.find((tool) => tool.name === "tax_create_draft_bundle");
     assert.ok(draftBundleTool, "the public draft bundle tool must be advertised after child discovery");
     assert.deepEqual(draftBundleTool.inputSchema.required?.slice().sort(), ["draft", "matter"]);
-    assert.deepEqual(Object.keys(draftBundleTool.inputSchema.properties).sort(), ["draft", "matter"]);
+    assert.deepEqual(Object.keys(draftBundleTool.inputSchema.properties).sort(), ["detail", "draft", "matter"]);
     assert.notEqual(draftBundleTool.inputSchema.properties.matter.additionalProperties, false,
       "the upper contract must pass through future matter fields");
     assert.notEqual(draftBundleTool.inputSchema.properties.draft.additionalProperties, false,
@@ -729,10 +738,10 @@ test("installed tax child matches the native and upper review matrix over MCP st
           const jsonExport = upperResult.exports.find((item) => item.filename === "draft.json");
           const jsonBundle = JSON.parse(jsonExport.text);
           assert.ok(!Object.hasOwn(jsonBundle, "exports"), "draft.json must omit the transport exports key");
-          const { exports: transportExports, ...expectedJsonBundle } = upperResult;
+          const { exports: transportExports, ...expectedJsonBundle } = withoutAnswer(upperResult, "income draft");
           assert.equal(transportExports.length, 2);
           assert.deepEqual(jsonBundle, expectedJsonBundle,
-            "draft.json must preserve the complete result except for its top-level transport exports");
+            "draft.json must preserve the complete result except for its transport exports and the written answer");
         } else {
           assert.equal(upperResult.kind, "withholding");
           assert.equal(upperResult.workflow_id, "withholding-payment");
@@ -774,7 +783,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
       ]);
       assert.deepEqual(upperMalformed, nativeMalformed,
         "malformed references must fail identically across native and upper surfaces");
-      assert.deepEqual(upperMalformed, {
+      assert.deepEqual(withoutAnswer(upperMalformed, "upperMalformed"), {
         error: "invalid_input", field: "draft", code: "invalid_reference",
       });
       assert.ok(!Object.hasOwn(upperMalformed, "draft") && !Object.hasOwn(upperMalformed, "exports"),
@@ -790,7 +799,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
       ]);
       assert.deepEqual(upperWrongFocus, nativeWrongFocus,
         "unsupported income focus must fail identically across native and upper surfaces");
-      assert.deepEqual(upperWrongFocus, {
+      assert.deepEqual(withoutAnswer(upperWrongFocus, "upperWrongFocus"), {
         error: "invalid_input", field: "matter", code: "workflow_mismatch",
       });
       assert.ok(!Object.hasOwn(upperWrongFocus, "draft") && !Object.hasOwn(upperWrongFocus, "exports"),
@@ -805,7 +814,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
       ]);
       assert.deepEqual(upperUnknownIncomeEvidence, nativeUnknownIncomeEvidence,
         "unknown income evidence must fail identically across native and upper surfaces");
-      assert.deepEqual(upperUnknownIncomeEvidence, {
+      assert.deepEqual(withoutAnswer(upperUnknownIncomeEvidence, "upperUnknownIncomeEvidence"), {
         error: "invalid_input", field: "draft", code: "invalid_reference",
       });
       assert.ok(!Object.hasOwn(upperUnknownIncomeEvidence, "draft")
