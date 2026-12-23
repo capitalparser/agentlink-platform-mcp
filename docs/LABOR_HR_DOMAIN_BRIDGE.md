@@ -28,9 +28,9 @@
 | `labor_review_pay_components` | `review_pay_components` | `workplace_size` (`five_or_more`·`under_five`·`unknown`), `workers` 객체 배열 1–5000, 선택 `difference_tolerance_krw` (`0`–`99999`, 기본 `"0"`) |
 | `labor_prepare_severance_leave_workpaper` | `prepare_severance_leave_workpaper` | `request` 객체 |
 | `labor_prepare_labor_audit_workpaper` | `prepare_labor_audit_workpaper` | `request` 객체 |
-| `labor_draft_employment_contract` (선택) | `draft_employment_contract` | `request` 객체 |
-| `labor_build_onboarding_offboarding_checklist` (선택) | `build_onboarding_offboarding_checklist` | `request` 객체 |
-| `labor_draft_pay_statements` (선택) | `draft_pay_statements` | `payment_facts` 객체(검토를 마친 payroll-payment-facts.v2), 선택 `statements` 객체 배열(최대 5000, 기본 `[]`) |
+| `labor_draft_employment_contract` (선택) | `draft_employment_contract` | `request` 객체. 꼭 필요한 칸은 `employee_ref`, `employment_type`(고용 형태), `workplace_size`(사업장 규모: `five_or_more`, `under_five`, 모르면 `unknown`)입니다. `regular`는 기간을 정하지 않은 고용이며, 다른 형태이거나 모르면 `regular`로 적지 말고 사용자에게 알립니다 |
+| `labor_build_onboarding_offboarding_checklist` (선택) | `build_onboarding_offboarding_checklist` | `request` 객체. 꼭 필요한 칸은 `kind`(`onboarding`, `offboarding`), `employee_ref`, `employment_type`(고용 형태), `event_date`(입사일 또는 마지막 근무일)입니다 |
+| `labor_draft_pay_statements` (선택) | `draft_pay_statements` | `payment_facts` 객체(검토를 마친 payroll-payment-facts.v2), 선택 `statements` 객체 배열(최대 5000, 기본 `[]`). 초안의 칸은 근로기준법 제48조 제2항과 같은 법 시행령 제27조의2의 기재 사항 순서입니다 |
 
 (선택) 도구는 선택 릴레이입니다. 자식 `tools/list`에 같은 이름으로 있고, 입력 스키마가 계약과 호환되며, annotation이 위 읽기 전용 값과 정확히 같을 때만 표시합니다. 없거나 다르면 그 도구만 숨기고 나머지 9개 도구와 `labor_hr` 상태(`ready`)는 그대로입니다. 그래서 labor-hr `bf4dab5` 이전 자식에서도 기존 도구는 계속 동작합니다. 세 도구 모두 사용자가 넣은 값이나 검토를 마친 사실만 받고 급여대장 파일이나 작업 ID를 받지 않습니다.
 

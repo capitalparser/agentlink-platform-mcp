@@ -18,7 +18,7 @@
     "type": "object",
     "properties": {
      "refresh": {
-      "description": "Retry configured domains that are unavailable or invalid.",
+      "description": "true면 연결에 실패한 묶음을 다시 연결해 봅니다.",
       "type": "boolean"
      }
     },
@@ -83,7 +83,7 @@
        "question": {
         "type": "string",
         "maxLength": 500,
-        "description": "Tax preparation question, at most 500 characters (세무 준비 질문, 최대 500자)"
+        "description": "세무 질문 한 문장. 500자까지"
        }
       },
       "required": [
@@ -139,7 +139,7 @@
       "properties": {
        "workflow_id": {
         "type": "string",
-        "description": "Workflow id (업무 ID)"
+        "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        }
       },
       "required": [
@@ -162,6 +162,7 @@
       "type": "object",
       "properties": {
        "workflow_id": {
+        "description": "선택. 업무 번호. 빼면 모두",
         "type": "string",
         "maxLength": 80
        }
@@ -194,18 +195,36 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "TaxMatter object (matter_id, workflow_id, as_of, taxpayer, facts)"
+        "description": "세무 업무 내용. matter_id, workflow_id, as_of(기준일), taxpayer, facts를 넣습니다. facts.payments에는 지급 건마다 income_type, payee_type, payment_date, gross_amount를 넣고, 금액을 계산하려면 withholding_profile도 넣습니다: business_lecture(계속하는 강의), other_lecture(일시적 강의), business_personal_service(계속하는 번역 등 인적용역), other_personal_service(일시적 원고료, 자문료, 방송 해설). 짐작하지 말고 사용자가 확인한 것만 넣고, 모르는 값은 비워 두면 되묻습니다. 2027년부터 주는 사업소득은 business_rate_category도 필요합니다. 실제 쓴 경비는 actual_expense_amount와 actual_expense_scope_confirmed를 함께 넣습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "matter_id": "m-1",
+          "workflow_id": "withholding-payment",
+          "as_of": "2026-10-22",
+          "facts": {
+           "payments": [
+            {
+             "payment_id": "p-1",
+             "income_type": "business",
+             "payee_type": "resident",
+             "payment_date": "2026-10-22",
+             "gross_amount": 1000000
+            }
+           ]
+          }
+         }
+        ]
        },
        "include_evidence": {
-        "description": "Attach current law text, official form links and evidence candidates from law.go.kr; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default true, 현행 법령 본문·서식 원본·근거 후보 첨부; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)",
+        "description": "현행 법령 문장과 서식 주소를 함께 가져올지(기본 true). 세액을 계산하려면 true여야 합니다.",
         "type": "boolean"
        },
        "include_filling_guide": {
-        "description": "Attach a draft filling guide mapping payments to form fields; not a tax computation (default true, 작성 안내 초안 첨부)",
+        "description": "신고서 어느 칸에 적는지 안내 초안을 붙일지(기본 true)",
         "type": "boolean"
        },
        "include_calc_crosscheck": {
-        "description": "Compare per-payment national tax of calculation candidates against an operator-configured external calculator MCP and attach calculation_crosscheck; rows stay unverified when it is not configured. Needs a tax domain server that supports it; true on an older server returns TAX_DOMAIN_OPTION_UNSUPPORTED. calculation_crosscheck.status is ok only when every compared row matches: needs_information when a row differs, partial when a row is unverified, not_found when nothing was compared, disabled when no calculator is configured. It never changes the calculation rows or the work status (default false, 외부 계산기 교차검증 첨부, 모든 행이 일치할 때만 ok)",
+        "description": "다른 계산기와 세액을 맞춰 볼지(기본 false). 모든 줄이 같을 때만 ok이고, needs_information, partial, not_found, disabled는 맞춰 보지 못했거나 차이가 있다는 뜻입니다. 지원하지 않는 서버는 오류를 냅니다.",
         "type": "boolean"
        }
       },
@@ -232,13 +251,34 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "TaxMatter object used to validate the workflow, period, facts, and evidence references"
+        "description": "세무 업무 내용. matter_id, workflow_id, as_of, facts, evidence를 넣습니다. 업무 종류는 draft의 kind와 맞아야 합니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "matter_id": "m-1",
+          "workflow_id": "withholding-payment",
+          "as_of": "2026-11-14",
+          "facts": {},
+          "evidence": []
+         }
+        ]
        },
        "draft": {
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "Versioned tax-draft-input.v1 object containing explicit rows or an empty withholding row list"
+        "description": "정리할 내역(tax-draft-input.v1). rows에 줄을 직접 적습니다. 원천징수는 rows를 비우고 matter의 지급 내역을 씁니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "tax-draft-input.v1",
+          "kind": "withholding",
+          "context": {
+           "jurisdiction": "KR",
+           "book_state": "unknown",
+           "assumptions": []
+          },
+          "rows": []
+         }
+        ]
        }
       },
       "required": [
@@ -265,9 +305,18 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "TaxMatter object"
+        "description": "세무 업무 내용. matter_id, workflow_id, as_of(기준일), facts를 넣습니다. facts는 비워도 되며 부족한 사실을 되묻습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "matter_id": "m-1",
+          "workflow_id": "vat-return",
+          "as_of": "2026-10-24",
+          "facts": {}
+         }
+        ]
        },
        "question": {
+        "description": "사용자의 질문. 500자까지",
         "anyOf": [
          {
           "type": "string",
@@ -279,6 +328,7 @@
         ]
        },
        "conversation_state": {
+        "description": "앞 답변에서 받은 대화 상태. 이어서 물을 때만 넣습니다.",
         "anyOf": [
          {
           "type": "object",
@@ -291,7 +341,7 @@
         ]
        },
        "include_evidence": {
-        "description": "Opt in to current law text and unreviewed interpretation evidence; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default false, 현행 법령 본문·미검토 해석 후보 조회; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)",
+        "description": "현행 법령 문장과 해석 후보를 함께 가져올지(기본 false). 세액을 계산하려면 true여야 합니다.",
         "type": "boolean"
        }
       },
@@ -316,6 +366,7 @@
       "properties": {
        "layer": {
         "default": "rules",
+        "description": "rules(규칙), practice(검증되지 않은 실무 요령)",
         "type": "string",
         "enum": [
          "rules",
@@ -323,6 +374,7 @@
         ]
        },
        "workflow_id": {
+        "description": "선택. 업무 번호. 빼면 모두",
         "anyOf": [
          {
           "type": "string",
@@ -352,7 +404,7 @@
       "properties": {
        "workflow_id": {
         "type": "string",
-        "description": "Workflow id (업무 ID)"
+        "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        }
       },
       "required": [
@@ -378,11 +430,11 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "Search query (검색어)"
+        "description": "찾을 낱말"
        },
        "target": {
         "default": "law",
-        "description": "law | admrul | expc",
+        "description": "law(법령), admrul(행정규칙), expc(법령 해석)",
         "type": "string",
         "enum": [
          "law",
@@ -392,7 +444,7 @@
        },
        "limit": {
         "default": 10,
-        "description": "Max results (1-20)",
+        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
@@ -432,16 +484,16 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "Law name (법령명)"
+        "description": "법령 이름. 예: 소득세법"
        },
        "article": {
         "type": "string",
         "minLength": 1,
         "maxLength": 20,
-        "description": "Article locator (조문 위치)"
+        "description": "조 번호. 예: 제127조"
        },
        "law_id": {
-        "description": "Optional law ID from tax_search_law (법령 ID)",
+        "description": "선택. tax_search_law 결과의 법령 번호",
         "anyOf": [
          {
           "type": "string",
@@ -453,7 +505,7 @@
         ]
        },
        "lookup_basis": {
-        "description": "Optional lookup basis; omitted preserves the child default (promulgation). effective requires a numeric law_id (조회 기준, 생략 시 하위 도구의 공포 기준 기본값 유지; 시행 기준에는 숫자 법령 ID 필요)",
+        "description": "promulgation(공포된 문장, 기본값. 아직 시행 전일 수 있음), effective(시행 중인 문장. 숫자로 된 law_id도 필요)",
         "type": "string",
         "enum": [
          "promulgation",
@@ -461,7 +513,7 @@
         ]
        },
        "as_of": {
-        "description": "Reference date YYYY-MM-DD; selects the version in force on that date and takes precedence over lookup_basis. Needs a tax domain server that supports it, otherwise TAX_DOMAIN_OPTION_UNSUPPORTED (기준일, 그날 시행본 조회)",
+        "description": "그날 시행되던 문장을 볼 날짜(YYYY-MM-DD). 넣으면 lookup_basis보다 먼저 봅니다. 지원하지 않는 서버는 오류를 냅니다.",
         "anyOf": [
          {
           "type": "string",
@@ -473,7 +525,7 @@
         ]
        },
        "include_addenda": {
-        "description": "Attach addenda (부칙) excerpts that mention this article in the selected version; defaults to today when as_of is omitted. Needs a tax domain server that supports it. When no addendum mentions the article the top-level status is partial (addenda.status not_found: none found, not a confirmation that none applies); when the addenda lookup fails it is stopped (addenda.status error). Read parts_status and result_state (부칙 발췌 첨부, 기본 false. 부칙 0건은 partial, 조회 실패는 stopped)",
+        "description": "이 조문을 말하는 부칙도 붙일지(기본 false). 부칙 0건은 partial, 조회 실패는 stopped이며 부칙이 없다는 뜻이 아닙니다.",
         "type": "boolean"
        }
       },
@@ -504,7 +556,7 @@
         "items": {
          "type": "string"
         },
-        "description": "Business numbers (사업자등록번호 목록)"
+        "description": "사업자등록번호 목록"
        }
       },
       "required": [
@@ -528,10 +580,10 @@
       "properties": {
        "workflow_id": {
         "type": "string",
-        "description": "Workflow id (업무 ID)"
+        "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        },
        "topic_query": {
-        "description": "Substring filter (주제 부분 문자열 필터)",
+        "description": "선택. 주제에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        }
@@ -559,7 +611,7 @@
         "type": "integer",
         "minimum": 1900,
         "maximum": 2100,
-        "description": "Year (1900-2100)"
+        "description": "연도"
        }
       },
       "required": [
@@ -585,22 +637,22 @@
         "type": "integer",
         "minimum": 2000,
         "maximum": 2100,
-        "description": "Year (2000-2100)"
+        "description": "연도"
        },
        "query": {
-        "description": "Substring of title/note (세무내용·비고 필터)",
+        "description": "선택. 일정 이름에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        },
        "month": {
-        "description": "Month filter (1-12)",
+        "description": "선택. 달",
         "type": "integer",
         "minimum": 1,
         "maximum": 12
        },
        "limit": {
         "default": 100,
-        "description": "Max entries (1-300)",
+        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 300
@@ -629,7 +681,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "Office name or district (세무서명 또는 관할구역)"
+        "description": "세무서 이름이나 구·동 이름 하나. 예: 역삼동"
        }
       },
       "required": [
@@ -658,11 +710,11 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "Search query (검색어)"
+        "description": "찾을 낱말"
        },
        "source": {
         "default": "nts_interpretation",
-        "description": "Interpretation source (해석 출처)",
+        "description": "nts_interpretation(국세청), moef_interpretation(재정경제부, 옛 기획재정부), mois_interpretation(행정안전부), tribunal_decision(조세심판), precedent(판례), admin_rule(행정규칙)",
         "type": "string",
         "enum": [
          "nts_interpretation",
@@ -675,7 +727,7 @@
        },
        "limit": {
         "default": 10,
-        "description": "Max results (1-20)",
+        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
@@ -703,7 +755,7 @@
        "id": {
         "type": "string",
         "pattern": "^\\d{1,12}$",
-        "description": "Decision id (재결례 일련번호)"
+        "description": "검색 결과의 결정 번호(숫자)"
        }
       },
       "required": [
@@ -729,15 +781,15 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "Form name query (별표·서식명 검색어)"
+        "description": "서식 이름에 들어 있는 낱말"
        },
        "law_name": {
-        "description": "Exact related law name filter, e.g. 소득세법 시행규칙 (관련법령명 정확 일치)",
+        "description": "선택. 서식이 붙은 법령의 정확한 이름. 예: 소득세법 시행규칙",
         "type": "string"
        },
        "limit": {
         "default": 10,
-        "description": "Max results (1-20)",
+        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
@@ -763,7 +815,7 @@
       "type": "object",
       "properties": {
        "form_id": {
-        "description": "Form id; omit for all (서식 ID, 생략 시 전체)",
+        "description": "선택. 서식 번호. 빼면 모두",
         "type": "string",
         "maxLength": 60
        }
@@ -788,21 +840,21 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 60,
-        "description": "Form id (서식 ID)"
+        "description": "tax_list_form_guides 결과에 나온 서식 번호. 예: wh-payment-report"
        },
        "code": {
-        "description": "Field key, code (A25) or circled number (칸 key·코드·원문자)",
+        "description": "선택. 서식에 적힌 칸 번호나 기호",
         "type": "string",
         "maxLength": 80
        },
        "query": {
-        "description": "Substring of label/instruction (라벨·작성방법 필터)",
+        "description": "선택. 칸 이름이나 설명에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        },
        "limit": {
         "default": 20,
-        "description": "Max tips (1-50)",
+        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 50
@@ -828,7 +880,7 @@
       "type": "object",
       "properties": {
        "text": {
-        "description": "Answer draft whose statute articles and ruling/decision numbers are checked, at most 20000 characters (검증할 답변 초안)",
+        "description": "확인할 글. 20000자까지",
         "anyOf": [
          {
           "type": "string",
@@ -840,7 +892,7 @@
         ]
        },
        "citations": {
-        "description": "Explicit citations: [{law_name, article}] or [{number}], at most 20 (명시 인용 목록)",
+        "description": "확인할 조문이나 번호 목록. [{law_name, article}] 또는 [{number}], 20개까지",
         "anyOf": [
          {
           "maxItems": 20,
@@ -857,7 +909,7 @@
         ]
        },
        "as_of": {
-        "description": "Check articles in the version in force on YYYY-MM-DD (기준일)",
+        "description": "그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)",
         "anyOf": [
          {
           "type": "string",
@@ -869,7 +921,7 @@
         ]
        },
        "default_law_name": {
-        "description": "Law name for bare article references (법령명 생략 조문의 기본 법령명)",
+        "description": "글에 법령 이름 없이 조 번호만 있을 때 쓸 법령 이름",
         "anyOf": [
          {
           "type": "string",
@@ -901,13 +953,20 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "Company profile with opaque ids only; include has_closure_or_change_in_year (true/false) when known (회사 조건, 불투명 ID만; 휴업·폐업·변경 여부를 알면 has_closure_or_change_in_year를 넣음)"
+        "description": "회사 조건. entity_type (corporation | individual), vat_type (general | simplified | exempt), withholding_cycle (none | monthly | semiannual). 더 넣을 수 있는 칸: has_employees, has_daily_workers, pays_business_income, fiscal_year_end_month, vat_preliminary_notice, sincerity_confirmation, company_ref(내부 번호). has_closure_or_change_in_year는 그해 휴업, 폐업, 사업 변경이 있으면 true, 없다고 확인했으면 false이고, 모르면 뺍니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "entity_type": "corporation",
+          "vat_type": "general",
+          "withholding_cycle": "monthly"
+         }
+        ]
        },
        "year": {
         "type": "integer",
         "minimum": 2000,
         "maximum": 2100,
-        "description": "Year (2000-2100)"
+        "description": "연도. 규칙이 없는 해는 멈춥니다."
        }
       },
       "required": [
@@ -934,7 +993,23 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "Worksheet request (작업표 입력, tax-vat-return-worksheet-input.v1)"
+        "description": "신고서 정리 내용(tax-vat-return-worksheet-input.v1). rows의 줄과 거래처는 row_ref, counterparty_ref에 이름 대신 내부 번호로 적습니다. evidence는 항목마다 true, false 또는 상태(provided, verified, missing, unverified, conflict, unknown, not_applicable)를 적고, 숫자는 받지 않습니다. true, provided, verified만 가진 자료로 봅니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "tax-vat-return-worksheet-input.v1",
+          "as_of_date": "2027-04-10",
+          "period": {
+           "year": 2027,
+           "term": 1,
+           "stage": "preliminary"
+          },
+          "taxpayer": {
+           "entity_type": "corporation",
+           "vat_type": "general"
+          },
+          "rows": []
+         }
+        ]
        }
       },
       "required": [
@@ -997,9 +1072,11 @@
       "type": "object",
       "properties": {
        "query": {
+        "description": "찾을 낱말",
         "type": "string"
        },
        "filters": {
+        "description": "선택. 분류로 좁히는 조건",
         "anyOf": [
          {
           "type": "object",
@@ -1042,7 +1119,8 @@
       "type": "object",
       "properties": {
        "source_id": {
-        "type": "string"
+        "type": "string",
+        "description": "rnd_search_sources 결과의 자료 번호(id)"
        }
       },
       "required": [
@@ -1123,7 +1201,8 @@
       "type": "object",
       "properties": {
        "card_id": {
-        "type": "string"
+        "type": "string",
+        "description": "rnd_search_rules 결과의 규칙 번호"
        }
       },
       "required": [
@@ -1159,6 +1238,7 @@
       "type": "object",
       "properties": {
        "query": {
+        "description": "찾을 낱말. 문장보다 짧은 낱말이 잘 찾습니다.",
         "type": "string"
        },
        "limit": {
@@ -1195,7 +1275,8 @@
       "type": "object",
       "properties": {
        "source_id": {
-        "type": "string"
+        "type": "string",
+        "description": "rnd_search_sources 결과의 자료 번호(id)"
        },
        "limit": {
         "type": "integer",
@@ -1227,12 +1308,14 @@
       "type": "object",
       "properties": {
        "status": {
+        "description": "선택. 검토 상태로 좁히기",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
+        "description": "선택. 검토 종류로 좁히기",
         "type": [
          "string",
          "null"
@@ -1271,7 +1354,60 @@
         "propertyNames": {
          "type": "string"
         },
-        "additionalProperties": {}
+        "additionalProperties": {},
+        "description": "정산 내용(rnd-settlement-review-input.v1). workflow_id는 rnd.recipient.execution(집행 점검), rnd.recipient.settlement(정산), rnd.agency.settlement_review(전문기관 검토) 중 하나. category_code는 PERSONNEL(인건비), STUDENT_PERSONNEL(학생인건비), EQUIPMENT(연구시설·장비비), RESEARCH_MATERIAL(연구재료비), COMMISSIONED_RND(위탁연구개발비), INTERNATIONAL_JOINT_RND(국제공동연구개발비), RND_BURDEN(연구개발부담비), RESEARCH_ACTIVITY(연구활동비), RESEARCH_ALLOWANCE(연구수당), SECURITY_ALLOWANCE(보안수당), RESEARCH_INNOVATION(연구혁신비), INDIRECT(간접비) 중 하나. 여러 해 과제는 한 해씩 나눠 넣고, 금액은 원 단위 정수입니다. 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs, include_report_draft. 문서 번호는 영문으로 시작하고 이어진 숫자를 8자리까지만 씁니다(예: EXP-2026-0001). 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "rnd-settlement-review-input.v1",
+          "workflow_id": "rnd.recipient.settlement",
+          "award_terms": {
+           "terms_id": "T-1",
+           "project_period_start": "2026-01-01",
+           "project_period_end": "2026-12-31",
+           "grant_amount_krw": 1000000,
+           "self_funding_amount_krw": 0,
+           "categories": [
+            {
+             "category_code": "RESEARCH_MATERIAL",
+             "awarded_amount_krw": 1000000
+            }
+           ]
+          },
+          "budget_categories": [
+           {
+            "budget_id": "B1",
+            "category_code": "RESEARCH_MATERIAL"
+           }
+          ],
+          "current": {
+           "scope": {
+            "project_id": "P1",
+            "dataset_id": "D1",
+            "period_start": "2026-01-01",
+            "period_end": "2026-12-31"
+           },
+           "as_of": "2026-12-31",
+           "population_state": "unknown",
+           "budgets": [
+            {
+             "budget_id": "B1",
+             "amount_krw": 1000000,
+             "basis_id": "A1"
+            }
+           ],
+           "expenses": [
+            {
+             "expense_id": "E1",
+             "budget_id": "B1",
+             "amount_krw": 300000,
+             "occurred_on": "2026-03-02",
+             "evidence_ids": []
+            }
+           ],
+           "supporting_amounts": []
+          }
+         }
+        ]
        }
       },
       "required": [
@@ -1299,7 +1435,21 @@
         "propertyNames": {
          "type": "string"
         },
-        "additionalProperties": {}
+        "additionalProperties": {},
+        "description": "장비 점검 내용(rnd-equipment-precheck-input.v1). prior_approval_facts는 사전 승인 사실, completion_facts는 검수 완료 사실입니다. 아직 일어나지 않은 납품 예정일이나 계약일은 완료 사실로 넣지 않습니다. 비워 두면 물어볼 항목이 나옵니다. 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "rnd-equipment-precheck-input.v1",
+          "as_of_date": "2026-10-22",
+          "prior_approval_facts": {
+           "action": "purchase",
+           "original_plan_included": {
+            "status": "unverified",
+            "value": false
+           }
+          }
+         }
+        ]
        }
       },
       "required": [
@@ -1327,7 +1477,21 @@
         "propertyNames": {
          "type": "string"
         },
-        "additionalProperties": {}
+        "additionalProperties": {},
+        "description": "지출 점검 내용(rnd-expense-precheck-input.v1). category_id는 research_material(연구재료비), research_activity(연구활동비), commissioned_rnd(위탁), international_joint_rnd(국제공동), rnd_burden(부담비), research_allowance(연구수당), security_allowance(보안수당), research_innovation(연구혁신비), indirect(간접비) 중 하나. 더 넣을 수 있는 칸: agreement_facts {period_start, period_end, category_budget_krw, category_spent_krw, institution_act_art2_item3_letter, simplified_inspection_rule_adopted, simplified_inspection_used_this_project_year_krw}; payment_facts {payment_method (research_card | corporate_card_before_research_card | bank_transfer | cash), cash_reason_code, post_period_cost_kind, activity_kind (meeting | travel | service | other), material_purchase}; evidence_facts {purchase_request_or_quote, tax_invoice_or_card_slip, transaction_statement, inspection_record, meeting_minutes_with_attendee_refs, travel_order_and_report, contract_or_agreement, post_period_basis_document}. 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "rnd-expense-precheck-input.v1",
+          "as_of_date": "2026-11-20",
+          "case": {
+           "case_ref": "EXP-0001",
+           "category_id": "research_material",
+           "amount_krw": 800000,
+           "occurred_on": "2026-11-18",
+           "counterparty_ref": "V-0007"
+          }
+         }
+        ]
        }
       },
       "required": [
@@ -1355,7 +1519,30 @@
         "propertyNames": {
          "type": "string"
         },
-        "additionalProperties": {}
+        "additionalProperties": {},
+        "description": "인건비 점검 내용(rnd-researcher-payroll-input.v1). researchers의 role은 pi(책임자), participant(참여연구원), student(학생), support(지원인력). 더 넣을 수 있는 칸: institution_kind (for_profit | university | government_funded_institute | other); personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw}; researchers의 employment (existing | new_hire), planned_cash_krw, planned_in_kind_krw, paid_in_kind_krw; researchers.assignments의 role_in_project (pi | participant), national_rnd, starts_on, ends_on; evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document, other_project_participation_list, plan_change_approval}. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "rnd-researcher-payroll-input.v1",
+          "as_of_date": "2026-11-25",
+          "payroll_month": "2026-11",
+          "project_ref": "PRJ-1",
+          "researchers": [
+           {
+            "researcher_ref": "R-001",
+            "role": "participant",
+            "monthly_base_pay_krw": 4000000,
+            "assignments": [
+             {
+              "project_ref": "PRJ-1",
+              "rate_percent": 30
+             }
+            ],
+            "paid_cash_krw": 1200000
+           }
+          ]
+         }
+        ]
        }
       },
       "required": [
@@ -1379,6 +1566,7 @@
       "type": "object",
       "properties": {
        "workflow_id": {
+        "description": "업무 종류: rnd.practice.expense_precheck(지출), rnd.practice.researcher_payroll(인건비), rnd.practice.equipment_purchase(장비), rnd.practice.settlement_preparation(정산). 결과에 나온 도구 이름은 앞에 rnd_를 붙이고, 사실을 채운 뒤 부릅니다.",
         "anyOf": [
          {
           "type": "string",
@@ -1390,6 +1578,7 @@
         ]
        },
        "as_of_date": {
+        "description": "기준일(YYYY-MM-DD)",
         "anyOf": [
          {
           "type": "string",
@@ -1454,9 +1643,11 @@
       "type": "object",
       "properties": {
        "query": {
+        "description": "찾을 낱말",
         "type": "string"
        },
        "filters": {
+        "description": "선택. 분류로 좁히는 조건",
         "anyOf": [
          {
           "type": "object",
@@ -1499,7 +1690,8 @@
       "type": "object",
       "properties": {
        "source_id": {
-        "type": "string"
+        "type": "string",
+        "description": "subsidy_search_sources 결과의 자료 번호(id)"
        }
       },
       "required": [
@@ -1580,7 +1772,8 @@
       "type": "object",
       "properties": {
        "card_id": {
-        "type": "string"
+        "type": "string",
+        "description": "subsidy_search_rules 결과의 규칙 번호"
        }
       },
       "required": [
@@ -1610,6 +1803,7 @@
       "type": "object",
       "properties": {
        "query": {
+        "description": "찾을 낱말. 문장보다 짧은 낱말이 잘 찾습니다.",
         "type": "string"
        },
        "limit": {
@@ -1642,7 +1836,8 @@
       "type": "object",
       "properties": {
        "source_id": {
-        "type": "string"
+        "type": "string",
+        "description": "subsidy_search_sources 결과의 자료 번호(id)"
        },
        "limit": {
         "type": "integer",
@@ -1674,12 +1869,14 @@
       "type": "object",
       "properties": {
        "status": {
+        "description": "선택. 검토 상태로 좁히기",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
+        "description": "선택. 검토 종류로 좁히기",
         "type": [
          "string",
          "null"
@@ -1714,24 +1911,28 @@
       "type": "object",
       "properties": {
        "family_id": {
+        "description": "선택. 한 문서 묶음의 번호",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
+        "description": "선택. 문서 종류",
         "type": [
          "string",
          "null"
         ]
        },
        "edition_id": {
+        "description": "선택. 판 하나를 자세히 볼 때 그 번호",
         "type": [
          "string",
          "null"
         ]
        },
        "response_mode": {
+        "description": "full(전체, 기본값), summary(짧은 목록)",
         "type": "string",
         "enum": [
          "full",
@@ -1739,6 +1940,7 @@
         ]
        },
        "limit": {
+        "description": "summary에서 한 쪽에 볼 건수",
         "anyOf": [
          {
           "type": "integer",
@@ -1751,11 +1953,13 @@
         ]
        },
        "offset": {
+        "description": "다음 쪽은 앞 결과의 next_offset을 넣습니다.",
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
        },
        "snapshot_id": {
+        "description": "다음 쪽을 볼 때 앞 결과의 snapshot_id를 그대로 넣습니다.",
         "type": [
          "string",
          "null"
@@ -1781,7 +1985,8 @@
       "properties": {
        "workflow_id": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "description": "업무 종류: recipient.application(신청 준비), recipient.execution(집행 중), recipient.settlement(정산), grantor.application_review(교부기관 신청 검토), grantor.settlement_review(교부기관 정산 검토), rnd.application_preparation(국가연구개발 신청 준비)"
        }
       },
       "required": [
@@ -1806,7 +2011,8 @@
       "properties": {
        "workflow_id": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "description": "업무 종류: recipient.application(신청 준비), recipient.execution(집행 중), recipient.settlement(정산), grantor.application_review(교부기관 신청 검토), grantor.settlement_review(교부기관 정산 검토), rnd.application_preparation(국가연구개발 신청 준비)"
        },
        "evidence": {
         "maxItems": 30,
@@ -1833,7 +2039,8 @@
           "state"
          ],
          "additionalProperties": false
-        }
+        },
+        "description": "항목 번호(item_id)와 상태(state): provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음). 적지 않은 항목은 모름으로 봅니다."
        }
       },
       "required": [
@@ -1859,19 +2066,23 @@
       "properties": {
        "workflow_id": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "description": "업무 종류: recipient.application(신청 준비), recipient.execution(집행 중), recipient.settlement(정산), grantor.application_review(교부기관 신청 검토), grantor.settlement_review(교부기관 정산 검토), rnd.application_preparation(국가연구개발 신청 준비)"
        },
        "period_start": {
         "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "기간 시작일(YYYY-MM-DD)"
        },
        "period_end": {
         "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "기간 끝일(YYYY-MM-DD)"
        },
        "as_of": {
         "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "보고서 기준일(YYYY-MM-DD)"
        },
        "evidence": {
         "maxItems": 30,
@@ -1906,7 +2117,8 @@
           "state"
          ],
          "additionalProperties": false
-        }
+        },
+        "description": "항목 번호(item_id)와 상태(state): provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음). 확인한 날(observed_on)과 내부 마감일(due_on)도 적을 수 있습니다."
        }
       },
       "required": [
@@ -1938,7 +2150,21 @@
         "propertyNames": {
          "type": "string"
         },
-        "additionalProperties": {}
+        "additionalProperties": {},
+        "description": "지출 점검 내용(subsidy-expense-precheck-input.v1). category_id는 personnel(인건비), travel(여비), meeting(회의), event(행사), outsourcing(용역), materials(재료), asset_acquisition(자산 취득), other(기타) 중 하나. 더 넣을 수 있는 칸: award_terms(교부 조건), award_category_code, execution_facts, evidence_held, held_evidence_kinds. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "subsidy-expense-precheck-input.v1",
+          "as_of_date": "2026-11-20",
+          "case": {
+           "case_ref": "EXP-1",
+           "category_id": "materials",
+           "amount_krw": 800000,
+           "occurred_on": "2026-11-18",
+           "counterparty_ref": "V-017"
+          }
+         }
+        ]
        }
       },
       "required": [
@@ -1969,7 +2195,40 @@
         "propertyNames": {
          "type": "string"
         },
-        "additionalProperties": {}
+        "additionalProperties": {},
+        "description": "대조할 내용. workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다. population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다. 지난번과 비교하려면 previous에 같은 모양으로 넣습니다. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "workflow_id": "recipient.execution",
+          "current": {
+           "scope": {
+            "project_id": "P1",
+            "dataset_id": "D1",
+            "period_start": "2026-01-01",
+            "period_end": "2026-03-31"
+           },
+           "as_of": "2026-03-31",
+           "population_state": "unknown",
+           "budgets": [
+            {
+             "budget_id": "B1",
+             "amount_krw": 1000000,
+             "basis_id": "A1"
+            }
+           ],
+           "expenses": [
+            {
+             "expense_id": "E1",
+             "budget_id": "B1",
+             "amount_krw": 300000,
+             "occurred_on": "2026-03-02",
+             "evidence_ids": []
+            }
+           ],
+           "supporting_amounts": []
+          }
+         }
+        ]
        }
       },
       "required": [
@@ -1997,7 +2256,60 @@
         "propertyNames": {
          "type": "string"
         },
-        "additionalProperties": {}
+        "additionalProperties": {},
+        "description": "정산 내용(subsidy-settlement-review-input.v1). award_terms는 교부 조건, budget_categories는 예산과 비목을 잇는 표입니다. workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다. population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다. 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs(allocation_method 등), include_report_draft. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "subsidy-settlement-review-input.v1",
+          "workflow_id": "recipient.settlement",
+          "award_terms": {
+           "terms_id": "T-1",
+           "project_period_start": "2026-01-01",
+           "project_period_end": "2026-12-31",
+           "grant_amount_krw": 1000000,
+           "self_funding_amount_krw": 0,
+           "categories": [
+            {
+             "category_code": "materials",
+             "awarded_amount_krw": 1000000
+            }
+           ]
+          },
+          "budget_categories": [
+           {
+            "budget_id": "B1",
+            "category_code": "materials"
+           }
+          ],
+          "current": {
+           "scope": {
+            "project_id": "P1",
+            "dataset_id": "D1",
+            "period_start": "2026-01-01",
+            "period_end": "2026-12-31"
+           },
+           "as_of": "2026-12-31",
+           "population_state": "unknown",
+           "budgets": [
+            {
+             "budget_id": "B1",
+             "amount_krw": 1000000,
+             "basis_id": "A1"
+            }
+           ],
+           "expenses": [
+            {
+             "expense_id": "E1",
+             "budget_id": "B1",
+             "amount_krw": 300000,
+             "occurred_on": "2026-03-02",
+             "evidence_ids": []
+            }
+           ],
+           "supporting_amounts": []
+          }
+         }
+        ]
        }
       },
       "required": [
@@ -2073,7 +2385,8 @@
        "workflow_id": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 80
+        "maxLength": 80,
+        "description": "labor_list_labor_hr_workflows 결과의 업무 번호"
        }
       },
       "required": [
@@ -2097,7 +2410,34 @@
       "type": "object",
       "properties": {
        "document": {
-        "description": "payroll-payment-facts.v1 or v2 document, at most 262,144 UTF-8 bytes as JSON."
+        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. v1 형식도 받으며 262,144바이트까지입니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "payroll-payment-facts.v2",
+          "producer": {
+           "adapter_id": "labor_hr.payroll_ledger",
+           "adapter_version": "1.0.0",
+           "owner_note": "core_transitional_move_to_agentlink-domain-labor-hr"
+          },
+          "job_id": "job_00000000000000000000000000000001",
+          "source_attachments": [
+           {
+            "attachment_id": "att_00000000000000000000000000000001",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+           }
+          ],
+          "lines": [],
+          "excluded_lines": [],
+          "issues": [],
+          "pii": {
+           "resident_id_columns_read": false,
+           "payee_names_included": false,
+           "payee_ref_method": "hmac_sha256_job_secret_16hex"
+          },
+          "review_basis": "accepted_or_edited_facts_only",
+          "calculation_status": "not_computed"
+         }
+        ]
        }
       },
       "required": [
@@ -2126,7 +2466,8 @@
          "acquisition",
          "loss",
          "annual_remuneration"
-        ]
+        ],
+        "description": "acquisition(취득), loss(상실), annual_remuneration(연간 보수총액)"
        },
        "payment_facts": {
         "type": "object",
@@ -2134,7 +2475,34 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "payroll-payment-facts.v2 document."
+        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "payroll-payment-facts.v2",
+          "producer": {
+           "adapter_id": "labor_hr.payroll_ledger",
+           "adapter_version": "1.0.0",
+           "owner_note": "core_transitional_move_to_agentlink-domain-labor-hr"
+          },
+          "job_id": "job_00000000000000000000000000000001",
+          "source_attachments": [
+           {
+            "attachment_id": "att_00000000000000000000000000000001",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+           }
+          ],
+          "lines": [],
+          "excluded_lines": [],
+          "issues": [],
+          "pii": {
+           "resident_id_columns_read": false,
+           "payee_names_included": false,
+           "payee_ref_method": "hmac_sha256_job_secret_16hex"
+          },
+          "review_basis": "accepted_or_edited_facts_only",
+          "calculation_status": "not_computed"
+         }
+        ]
        },
        "events": {
         "default": [],
@@ -2148,10 +2516,11 @@
          },
          "additionalProperties": {}
         },
-        "description": "Events with payee_ref, event_kind and event_date only."
+        "description": "취득과 상실 날짜 목록. payee_ref, event_kind, event_date만 넣습니다."
        },
        "report_year": {
         "default": null,
+        "description": "보수총액 신고의 대상 연도",
         "anyOf": [
          {
           "type": "integer",
@@ -2208,7 +2577,8 @@
          "five_or_more",
          "under_five",
          "unknown"
-        ]
+        ],
+        "description": "five_or_more(5인 이상), under_five(5인 미만), unknown(모름)"
        },
        "workers": {
         "minItems": 1,
@@ -2221,10 +2591,11 @@
          },
          "additionalProperties": {}
         },
-        "description": "Payee-month rows with pseudonymous payee_ref."
+        "description": "직원 한 명의 한 달이 한 줄입니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다."
        },
        "difference_tolerance_krw": {
         "default": "0",
+        "description": "이 금액(원)까지의 차이는 넘어갑니다.",
         "type": "string",
         "pattern": "^(0|[1-9][0-9]{0,4})$"
        }
@@ -2256,7 +2627,32 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "Severance and leave request object."
+        "description": "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 그렇다고 확인했으면 yes, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "payee_ref": "py-00000000000000aa",
+          "start_date": "2023-01-01",
+          "last_working_day": "2025-12-31",
+          "weekly_hours_15_or_more": "unknown",
+          "last_3_months_wages": [
+           {
+            "month": "2025-10",
+            "wages_krw": "3000000"
+           },
+           {
+            "month": "2025-11",
+            "wages_krw": "3000000"
+           },
+           {
+            "month": "2025-12",
+            "wages_krw": "3000000"
+           }
+          ],
+          "annual_bonus_krw": "1200000",
+          "annual_leave_allowance_krw": "300000",
+          "attendance_80_percent_each_year": "unknown"
+         }
+        ]
        }
       },
       "required": [
@@ -2285,7 +2681,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "Labor audit request object."
+        "description": "결산 점검 내용. 모두 지금 퇴직한다고 보고 어림하며 보험수리 평가가 아닙니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다."
        }
       },
       "required": [
@@ -2314,7 +2710,15 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "Employment contract request object (employee_ref, employment_type, start_date or drafting_date, schedule, wage terms; no names, resident numbers, contacts or account numbers)."
+        "description": "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "employee_ref": "ee-1a1a1a1a1a1a1a1a",
+          "employment_type": "regular",
+          "workplace_size": "unknown",
+          "start_date": "2026-03-02"
+         }
+        ]
        }
       },
       "required": [
@@ -2343,7 +2747,15 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "Onboarding/offboarding request object (kind, employee_ref, event_date, completed_steps, documents)."
+        "description": "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "kind": "onboarding",
+          "employee_ref": "ee-1a1a1a1a1a1a1a1a",
+          "employment_type": "regular",
+          "event_date": "2026-03-02"
+         }
+        ]
        }
       },
       "required": [
@@ -2372,7 +2784,34 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "Reviewed payroll-payment-facts.v2 document."
+        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "payroll-payment-facts.v2",
+          "producer": {
+           "adapter_id": "labor_hr.payroll_ledger",
+           "adapter_version": "1.0.0",
+           "owner_note": "core_transitional_move_to_agentlink-domain-labor-hr"
+          },
+          "job_id": "job_00000000000000000000000000000001",
+          "source_attachments": [
+           {
+            "attachment_id": "att_00000000000000000000000000000001",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+           }
+          ],
+          "lines": [],
+          "excluded_lines": [],
+          "issues": [],
+          "pii": {
+           "resident_id_columns_read": false,
+           "payee_names_included": false,
+           "payee_ref_method": "hmac_sha256_job_secret_16hex"
+          },
+          "review_basis": "accepted_or_edited_facts_only",
+          "calculation_status": "not_computed"
+         }
+        ]
        },
        "statements": {
         "default": [],
@@ -2386,7 +2825,7 @@
          },
          "additionalProperties": {}
         },
-        "description": "Per payee-month statements with pseudonymous payee_ref, components and deductions."
+        "description": "직원별 한 달 명세. payee_ref와 임금 항목(components), 공제(deductions)를 넣습니다. 계산 방법(calculation_method)의 금액은 1,200,000처럼 적습니다."
        }
       },
       "required": [
@@ -2442,6 +2881,7 @@
       "type": "object",
       "properties": {
        "workflow_id": {
+        "description": "업무 종류: pf.structure_review(구조 검토), pfv.establishment(설립), pf.construction_period(공사 기간 매월), pfv.operation(운영). 비우면 모두. 결과에 나온 도구 이름은 앞에 pfv_를 붙여 부릅니다.",
         "type": [
          "string",
          "null"
@@ -2471,7 +2911,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "pf-deal-input.v1 object."
+        "description": "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다."
        }
       },
       "required": [
@@ -2500,7 +2940,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "pf-deal-input.v1 object."
+        "description": "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다."
        },
        "presale_rate_scenarios_bp": {
         "anyOf": [
@@ -2512,7 +2952,7 @@
            "minimum": -9007199254740991,
            "maximum": 9007199254740991
           },
-          "description": "Presale rates in basis points (10000 = 100%)."
+          "description": "따져 볼 분양률 목록. 10000이 100%입니다."
          },
          {
           "type": "null"
@@ -2527,7 +2967,7 @@
            "type": "string"
           },
           "additionalProperties": {},
-          "description": "{\"period_unit\": \"month|quarter|year\", \"amounts_krw\": [...]}"
+          "description": "기간별 현금 흐름 {period_unit: month | quarter | year, amounts_krw: [금액]}"
          },
          {
           "type": "null"
@@ -2561,7 +3001,21 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "pf-repayment-waterfall-input.v1 object."
+        "description": "상환 내용(pf-repayment-waterfall-input.v1). 대출마다 interest_due_krw와 principal_due_krw를 모두 적습니다. 원금을 갚지 않는 달은 principal_due_krw에 0을 적습니다. 나누는 방식은 by_rank(순위대로) 또는 interest_first(이자 먼저). 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "pf-repayment-waterfall-input.v1",
+          "available_cash_krw": 1000,
+          "tranches": [
+           {
+            "tranche_id": "T-1",
+            "repayment_rank": 1,
+            "interest_due_krw": 100,
+            "principal_due_krw": 0
+           }
+          ]
+         }
+        ]
        }
       },
       "required": [
@@ -2590,7 +3044,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "pf-deal-input.v1 object."
+        "description": "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다."
        }
       },
       "required": [
@@ -2619,7 +3073,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "pfv-requirement-input.v1 object."
+        "description": "요건 점검 내용(pfv-requirement-input.v1). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다."
        }
       },
       "required": [
@@ -2648,7 +3102,20 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "pfv-loan-drawdown-precheck-input.v1 object."
+        "description": "인출 점검 내용(pfv-loan-drawdown-precheck-input.v1). case.category_id는 construction, land, interest, fees, mixed, other 중 하나. 비율은 10000이 100%입니다. 더 넣을 수 있는 칸: facility {commitment_krw, drawn_to_date_krw, availability_start_on, availability_end_on, drawdown_seq, min_drawdown_krw, draw_progress_tolerance_bp, construction_commitment_krw, construction_drawn_to_date_krw, notice_business_days}; progress {certified_progress_bp, planned_progress_bp, this_period_certified_krw, equity_required_krw, equity_paid_krw}; uses {use_construction_krw, use_land_krw, use_interest_krw, use_fees_krw, use_other_krw}; conditions {no_default_confirmed, representations_repeated, insurance_in_force, drawdown_notice_delivered, equity_injection_evidenced, trust_registration_done, building_permit_obtained, security_documents_executed, construction_commenced, completion_undertaking_in_force, progress_confirmed_by_supervisor, proceeds_to_controlled_account, construction_paid_to_contractor_directly}; evidence {doc_drawdown_request, doc_progress_certificate, doc_contractor_invoice, doc_payment_schedule, doc_previous_usage_report, doc_controlled_account_statement, doc_insurance_certificate, doc_equity_evidence, doc_officer_certificate}. conditions와 evidence의 값은 true, false 또는 {status: verified | unverified | conflict, value}. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "pfv-loan-drawdown-precheck-input.v1",
+          "as_of_date": "2026-12-15",
+          "case": {
+           "case_ref": "DD-1",
+           "category_id": "construction",
+           "amount_krw": 100000000,
+           "occurred_on": "2026-12-20",
+           "counterparty_ref": "BANK-01"
+          }
+         }
+        ]
        }
       },
       "required": [
@@ -2677,7 +3144,22 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "pfv-project-monitoring-input.v1 object."
+        "description": "월간 보고 내용(pfv-project-monitoring-input.v1). 비율은 10000이 100%이고, 공정과 분양은 누적, 현금은 그달 금액입니다. 더 넣을 수 있는 칸: total_sales_krw, total_units, opening_cash_balance_krw; periods의 planned_presale_contracted_krw, presale_contracted_krw, presale_collected_krw, presale_units, inflow_equity_krw, inflow_loan_krw, inflow_presale_krw, inflow_other_krw, outflow_land_krw, outflow_construction_krw, outflow_interest_krw, outflow_fees_krw, outflow_other_krw, planned_inflow_krw, planned_outflow_krw; covenants [{covenant_ref, metric (presale_rate_bp | collection_rate_bp | progress_bp | progress_gap_bp | cash_balance_krw), bound (min | max), threshold_bp 또는 threshold_krw, test_month, clause_ref}]; deadlines {completion_due_on, completion_grace_days, completion_clause_ref, maturity_on, maturity_clause_ref, lender_report_day, lender_report_months_after, lender_report_clause_ref, last_report_submitted_month}; presale {regime (building_sale_act | housing_supply_rules | other | not_applicable | unknown), presale_started_on, protection, frame_progress_bp_at_start, construction_reported_before_start}; not_applicable에는 해당 없는 묶음(covenants | completion_due_on | maturity_on | lender_report_day). 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "pfv-project-monitoring-input.v1",
+          "as_of_date": "2026-12-15",
+          "project_ref": "PF-001",
+          "report_month": "2026-11",
+          "periods": [
+           {
+            "month": "2026-11",
+            "planned_progress_bp": 4500,
+            "actual_progress_bp": 4200
+           }
+          ]
+         }
+        ]
        },
        "deal": {
         "anyOf": [
@@ -2687,7 +3169,7 @@
            "type": "string"
           },
           "additionalProperties": {},
-          "description": "Optional pf-deal-input.v1 object."
+          "description": "선택. PF 사업 내용(pf-deal-input.v1). 분양 총액, 준공 기한, 만기를 여기서 가져옵니다."
          },
          {
           "type": "null"
@@ -2702,7 +3184,7 @@
            "type": "string"
           },
           "additionalProperties": {},
-          "description": "Optional evidence-held object."
+          "description": "선택. 가진 자료 표시: doc_progress_report, doc_sales_status, doc_controlled_account_statement, doc_payment_ledger, doc_loan_agreement_covenants"
          },
          {
           "type": "null"
@@ -2732,7 +3214,7 @@
       "properties": {
        "query": {
         "type": "string",
-        "description": "Space-separated words; every word must appear in the source."
+        "description": "찾을 낱말. 띄어 쓴 낱말이 모두 들어 있는 자료만 나옵니다."
        },
        "limit": {
         "default": 10,
@@ -2762,7 +3244,8 @@
       "type": "object",
       "properties": {
        "item_id": {
-        "type": "string"
+        "type": "string",
+        "description": "pfv_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"
        }
       },
       "required": [
@@ -2818,6 +3301,7 @@
       "type": "object",
       "properties": {
        "workflow_id": {
+        "description": "업무 종류: fund.setup(설정), fund.operation_accounting(운용 중 회계), fund.daily_operation(매일과 매월), fund.audit_reporting(결산과 감사). 비우면 모두. 결과에 나온 도구 이름은 앞에 funds_를 붙여 부릅니다.",
         "type": [
          "string",
          "null"
@@ -2847,7 +3331,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "fund-consolidation-input.v1 object."
+        "description": "연결 검토 내용(fund-consolidation-input.v1). 기업회계기준서 제1110호의 힘, 변동이익, 대리인 여부를 묻습니다."
        }
       },
       "required": [
@@ -2876,7 +3360,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "fund-valuation-input.v1 object."
+        "description": "평가 대조 내용(fund-valuation-input.v1). 공정가치 수준 1, 2, 3별로도 대조합니다."
        }
       },
       "required": [
@@ -2905,7 +3389,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "fund-impairment-input.v1 object."
+        "description": "손상 신호 점검 내용(fund-impairment-input.v1). 사람과 회사는 이름 대신 내부 번호로 적습니다."
        }
       },
       "required": [
@@ -2929,6 +3413,7 @@
       "type": "object",
       "properties": {
        "topics": {
+        "description": "주제: reporting(보고), valuation(평가), consolidation(연결), impairment(손상), contingencies(우발부채), presentation(표시). 전부 보려면 빼세요. 빈 목록은 받지 않습니다.",
         "anyOf": [
          {
           "minItems": 1,
@@ -2963,7 +3448,7 @@
       "properties": {
        "query": {
         "type": "string",
-        "description": "Space-separated words; every word must appear in the source."
+        "description": "찾을 낱말. 띄어 쓴 낱말이 모두 들어 있는 자료만 나옵니다."
        },
        "limit": {
         "default": 10,
@@ -2993,7 +3478,8 @@
       "type": "object",
       "properties": {
        "item_id": {
-        "type": "string"
+        "type": "string",
+        "description": "funds_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"
        }
       },
       "required": [

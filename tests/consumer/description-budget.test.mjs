@@ -6,11 +6,24 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { replayEnv, startUpper } from './fixtures/upper.mjs';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
-const MAX_DESCRIPTION_CHARS = 80_000; // all tools together, Unicode characters
-const MAX_LIST_BYTES = 140_000; // the whole tools/list result as JSON
-const MAX_HEALTH_CHARS = 300; // tax_health is a short description plus the notice every tax tool ends with
-const NOTICE = '결과는 세무사 검토 전 초안이며 신고·납부를 대신하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.';
-const LONG_NOTICE = ['tax_plan_work', 'tax_answer_practitioner_question']; // keep the withholding calculation scope
+const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
+const MAX_DESCRIPTION_CHARS = 17_500; // all tools together
+const MAX_LIST_BYTES = 114_000; // the whole tools/list result as JSON
+const PRIVACY = '이름이나 주민등록번호는 넣지 마세요';
+const EXAMPLE_NOTE = '예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.';
+// Tools that take facts about a person, a payment or a case.
+const PERSON_INPUT = [
+  'tax_route_question', 'tax_plan_work', 'tax_create_draft_bundle', 'tax_answer_practitioner_question',
+  'tax_check_business_status', 'tax_verify_citations', 'tax_build_tax_calendar', 'tax_prepare_vat_return_worksheet',
+  'subsidy_precheck_subsidy_expense', 'subsidy_reconcile_workflow_finances', 'subsidy_review_settlement_finances',
+  'rnd_review_settlement_finances', 'rnd_precheck_equipment_purchase', 'rnd_precheck_rnd_expense',
+  'rnd_review_researcher_payroll', 'pfv_check_pf_deal_completeness', 'pfv_compute_pf_deal_metrics',
+  'pfv_review_pf_structure', 'pfv_build_repayment_waterfall', 'pfv_check_pfv_requirement_inputs', 'pfv_precheck_loan_drawdown', 'pfv_build_project_monitoring_pack',
+  'funds_review_fund_consolidation_inputs', 'funds_reconcile_fund_valuation', 'funds_list_impairment_indicators', 'labor_check_payroll_facts',
+  'labor_prepare_social_insurance_report', 'labor_review_pay_components', 'labor_prepare_severance_leave_workpaper',
+  'labor_prepare_labor_audit_workpaper', 'labor_draft_employment_contract',
+  'labor_build_onboarding_offboarding_checklist', 'labor_draft_pay_statements',
+];
 const COMPATIBILITY = JSON.parse(readFileSync(new URL('../fixtures/consumer-v1/compatibility.json', import.meta.url), 'utf8'));
 
 // Lists what the checked domain packages provide, so the numbers are those a real client reads.
@@ -33,9 +46,25 @@ test('tool descriptions stay within the size budget with all six domains connect
   const bytes = Buffer.byteLength(JSON.stringify({ tools }));
   assert.ok(bytes <= MAX_LIST_BYTES, `tools/list: ${bytes} bytes, limit ${MAX_LIST_BYTES}; largest: ${largest}`);
 
-  const health = tools.find((tool) => tool.name === 'tax_health');
-  assert.ok(chars(health) <= MAX_HEALTH_CHARS, `tax_health: ${chars(health)} characters, limit ${MAX_HEALTH_CHARS}`);
-  for (const tool of tools.filter(({ name }) => name.startsWith('tax_') && !LONG_NOTICE.includes(name))) {
-    assert.ok(tool.description.endsWith(NOTICE), `${tool.name} must end with the short notice`);
+  for (const tool of tools) {
+    assert.ok(chars(tool) <= MAX_TOOL_CHARS, `${tool.name}: ${chars(tool)} characters, limit ${MAX_TOOL_CHARS}`);
+    assert.match(tool.description, /^[가-힣]/, `${tool.name} must start in Korean`);
+    assert.match(tool.description, /예: '[^']+'/, `${tool.name} must show an example question`);
   }
+});
+
+test('object inputs with an example say it is made up, and case inputs say to leave names out', async (t) => {
+  const upper = await startUpper(t, replayEnv(t, Object.fromEntries(DOMAINS.map((domain) => [domain, provided(domain)]))).env);
+  let examples = 0;
+  for (const tool of await upper.tools()) {
+    for (const [key, schema] of Object.entries(tool.inputSchema.properties ?? {})) {
+      if (/[a-z]/i.test(schema.description ?? '')) assert.match(schema.description, /[가-힣]/, `${tool.name}.${key} must be explained in Korean`);
+      if (!schema.examples) continue;
+      examples += 1;
+      assert.equal(schema.examples.length, 1, `${tool.name}.${key}`);
+      assert.ok(schema.description.endsWith(EXAMPLE_NOTE), `${tool.name}.${key} must say the example is made up`);
+    }
+    if (PERSON_INPUT.includes(tool.name)) assert.ok(tool.description.includes(PRIVACY), `${tool.name} must say to leave names out`);
+  }
+  assert.equal(examples, 22);
 });

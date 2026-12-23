@@ -122,7 +122,7 @@ test('both bridges verified over stdio: prefixed read-only tools, passthrough, s
     for (const name of publicNames) {
       const tool = tools.find((x) => x.name === name);
       assert.deepEqual(tool.annotations, READ_ONLY);
-      assert.match(tool.description, /decision_use_allowed=false/);
+      assert.match(tool.description, /^[가-힣]/, name);
       assert.equal(tool.inputSchema.additionalProperties, false);
     }
     const ok = await client.callTool({ name: `${key}_${spec.objectTool}`, arguments: { [spec.objectArg]: { a: 1, nested: { b: [1, null, '원문'] } } } });
@@ -275,23 +275,18 @@ test('pf.construction_period tools: drawdown precheck and monitoring pack forwar
   const drawdown = tools.find((tool) => tool.name === 'pfv_precheck_loan_drawdown');
   const monitoring = tools.find((tool) => tool.name === 'pfv_build_project_monitoring_pack');
   const guide = tools.find((tool) => tool.name === 'pfv_get_workflow_guide');
-  for (const tool of [drawdown, monitoring]) {
-    assert.match(tool.description, /pf\.construction_period/);
-    assert.match(tool.description, /not (a clean result|'no issue')/);
-  }
-  assert.match(drawdown.description, /Read result_state first/);
-  assert.match(drawdown.description, /NAME_SHAPED_ID/);
-  assert.doesNotMatch(drawdown.description, /returns no result_state|is not detected/);
   const waterfall = tools.find((tool) => tool.name === 'pfv_build_repayment_waterfall');
-  assert.match(waterfall.description, /principal_due_krw: 0/);
-  assert.match(waterfall.description, /blank input, not zero/);
-  assert.match(drawdown.description, /not_supplied/);
-  assert.match(monitoring.description, /result_state is not ok/);
+  assert.match(drawdown.description, /멈춤이나 빈칸은 정상이 아닙니다/);
+  assert.match(drawdown.description, /이름이나 주민등록번호는 넣지 마세요/);
+  assert.match(monitoring.description, /빈칸이 있으면 정상이 아닙니다/);
+  assert.match(waterfall.description, /비워 두면 모르는 값으로 봅니다/);
+  assert.match(waterfall.inputSchema.properties.request.description, /principal_due_krw에 0을 적습니다/);
+  const doc = readFileSync(new URL('../../docs/FUNDS_PFV_DOMAIN_BRIDGE.md', import.meta.url), 'utf8');
+  for (const rule of ['pf.construction_period', 'not_supplied', 'NAME_SHAPED_ID', 'decision_use_allowed=false', 'principal_due_krw: 0',
+    'pfv_precheck_loan_drawdown', 'pfv_build_project_monitoring_pack', 'doc_officer_certificate', 'lender_report_clause_ref']) assert.ok(doc.includes(rule), rule);
   assert.deepEqual(drawdown.inputSchema.required, ['request']);
   assert.deepEqual(Object.keys(monitoring.inputSchema.properties).sort(), ['deal', 'evidence', 'request']);
-  assert.match(guide.description, /pfv_precheck_loan_drawdown/);
-  assert.match(guide.description, /pfv_build_project_monitoring_pack/);
-  assert.doesNotMatch(guide.description, /not relayed/);
+  assert.match(guide.inputSchema.properties.workflow_id.description, /pf\.construction_period/);
 
   const request = { schema_version: 'pfv-loan-drawdown-precheck-input.v1', case: { case_ref: 'SYN-DD-07' } };
   assert.notEqual((await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request } })).isError, true);

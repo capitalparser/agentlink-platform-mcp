@@ -2,6 +2,7 @@
 // tax_prepare_vat_return_worksheet (domain-tax #51). Inputs are synthetic.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -178,18 +179,16 @@ test("calendar and worksheet descriptions follow domain-tax 4bfb369 inputs, and 
     const { tools } = await client.listTools();
     const calendar = tools.find((tool) => tool.name === "tax_build_tax_calendar");
     // true / false / omitted carry three different meanings; the agent must not send false for "unknown".
-    assert.match(calendar.description, /has_closure_or_change_in_year/);
-    assert.match(calendar.description, /true = yes/);
-    assert.match(calendar.description, /false = no, the user checked/);
-    assert.match(calendar.description, /omit when unknown/);
-    assert.match(calendar.description, /true: 올해 휴업·폐업·사업 변경 있음 \/ false: 없음\(확인함\) \/ 생략: 모름/);
-    assert.match(calendar.inputSchema.properties.profile.description, /has_closure_or_change_in_year/);
+    const profileInput = calendar.inputSchema.properties.profile.description;
+    assert.match(profileInput, /has_closure_or_change_in_year/);
+    const doc = readFileSync(new URL("../../docs/TAX_DOMAIN_BRIDGE.md", import.meta.url), "utf8");
+    assert.ok(doc.includes("has_closure_or_change_in_year"));
     const worksheet = tools.find((tool) => tool.name === "tax_prepare_vat_return_worksheet");
-    assert.match(worksheet.description, /'missing', 'unverified', 'conflict'/);
-    assert.match(worksheet.description, /numbers .* invalid_evidence/);
     // domain-tax 9580737: value is true/false only; a number or string value, or provided/verified with false, is rejected.
-    assert.match(worksheet.description, /value may only be true or false/);
-    assert.match(worksheet.description, /'provided'\/'verified' with value false, is invalid_evidence/);
+    assert.match(worksheet.inputSchema.properties.request.description, /missing, unverified, conflict/);
+    assert.match(worksheet.inputSchema.properties.request.description, /숫자는 받지 않습니다/);
+    assert.match(doc, /`value`는 자료가 있는지만 나타내므로 `true`\/`false`만 씁니다/);
+    assert.ok(doc.includes('{ "status": "provided", "value": false }'));
 
     for (const answer of [true, false]) {
       calls.length = 0;

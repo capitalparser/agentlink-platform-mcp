@@ -172,8 +172,8 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
     researchers: [{ ...payrollRequest.researchers[0], researcher_ref: 'researcher-001' }, payrollRequest.researchers[1]] } });
   assert.deepEqual(wordPrefix.researcher_rows.map((row) => row.researcher_ref).sort(), ['R-002', 'researcher-001']);
   for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll']) {
-    const description = (await client.listTools()).tools.find((tool) => tool.name === name).description;
-    assert.match(description, /NAME_SHAPED_ID/);
+    const tool = (await client.listTools()).tools.find((entry) => entry.name === name);
+    assert.match(tool.inputSchema.properties.request.description, /이름 대신 R-001/);
   }
 
   // Workflow guide (f4e3542): a practitioner-answer.v1 answer that is never ok; next tools are domain names called with rnd_.

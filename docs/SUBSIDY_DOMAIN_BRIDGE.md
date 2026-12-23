@@ -6,7 +6,7 @@
 
 ## 일상 실무 흐름
 
-보조사업 담당자가 반복하는 일과 도구입니다. 업무 안내(`subsidy_get_workflow_guide`)와 `subsidy_status` 설명에도 같은 흐름을 적어 두었습니다.
+보조사업 담당자가 반복하는 일과 도구입니다. `subsidy_status` 설명에는 지출 전, 매월, 정산 때 쓰는 도구만 적어 두었습니다.
 
 | 누가 | 언제 | 하는 일 | 도구 |
 |---|---|---|---|
@@ -31,7 +31,7 @@
 
 개정 이력 요약은 쪽 단위로 읽습니다. 예를 들어 전체 47건 중 첫 20건을 받은 쪽은 `ok`가 아니고, `result_state.information_requests`에 `request_id: "next_page"` 요청이 붙습니다. 요청 문장은 "이 쪽은 전체 47건 중 20건(1~20번째)입니다. 남은 27건은 offset=20과 이 응답의 snapshot_id로 다음 쪽을 불러 읽으세요." 같은 모양입니다. 응답의 `pagination.next_offset`과 `pagination.snapshot_id`를 그대로 넣어 다시 부르면 되고, 마지막 쪽만 `ok`가 될 수 있습니다. 전체 응답(`response_mode` 생략)에는 `result_state`가 없습니다.
 
-`get_workflow_guide`는 입력을 점검하지 않는 고정 안내라 `result_state`가 없습니다. Core 카탈로그 도구 9개(`search_sources` 등)도 `result_state`가 없고, 0건 검색은 빈 목록(`{"result": []}`)만 돌려줍니다. 빈 목록을 "근거 없음"으로 읽지 마세요. 묶음 자료에서 맞는 것을 찾지 못했다는 뜻일 뿐, 그런 출처나 규칙이 없다는 확인이 아닙니다. 목록을 돌려주는 6개 도구(`subsidy_search_sources`, `subsidy_list_programs`, `subsidy_list_review_queue`, `subsidy_search_rules`, `subsidy_get_source_evidence`, `subsidy_list_review_tasks`)의 설명에도 이 문장을 붙였습니다.
+`get_workflow_guide`는 입력을 점검하지 않는 고정 안내라 `result_state`가 없습니다. Core 카탈로그 도구 9개(`search_sources` 등)도 `result_state`가 없고, 0건 검색은 빈 목록(`{"result": []}`)만 돌려줍니다. 빈 목록을 "근거 없음"으로 읽지 마세요. 묶음 자료에서 맞는 것을 찾지 못했다는 뜻일 뿐, 그런 출처나 규칙이 없다는 확인이 아닙니다. 목록을 돌려주는 6개 도구(`subsidy_search_sources`, `subsidy_list_programs`, `subsidy_list_review_queue`, `subsidy_search_rules`, `subsidy_get_source_evidence`, `subsidy_list_review_tasks`)의 설명에도 0건이 '없다'는 뜻이 아니라고 짧게 적었습니다.
 
 근거를 찾을 때는 `subsidy_search_sources`·`subsidy_get_source_evidence`(해시로 고정한 조문 발췌), `subsidy_search_rules`·`subsidy_get_rule`(규칙 카드, 모두 결정 사용 차단 상태), `subsidy_query_edition_history`(지침·법령 개정 이력)를 씁니다.
 
@@ -63,6 +63,16 @@
 | `subsidy_precheck_subsidy_expense` | `precheck_subsidy_expense` | `request` 객체(`subsidy-expense-precheck-input.v1`) |
 | `subsidy_reconcile_workflow_finances` | `reconcile_workflow_finances` | `request` 객체(`workflow_id`, `current`, 선택 `previous`) |
 | `subsidy_review_settlement_finances` | `review_settlement_finances` | `request` 객체(`subsidy-settlement-review-input.v1`) |
+
+도구 설명은 언제 쓰는지, 예시 질문, 꼭 필요한 입력, 하지 않는 것만 짧게 적습니다(도구마다 300자 이하). 칸 이름과 고를 수 있는 값은 입력 설명에, 그 밖의 자세한 규칙은 이 문서에 있습니다.
+
+| 입력 | 규칙 |
+|---|---|
+| 지출 사전 점검 `case.category_id` | `personnel`, `travel`, `meeting`, `event`, `outsourcing`, `materials`, `asset_acquisition`, `other` |
+| 지출 사전 점검의 선택 칸 | `execution_facts`, `evidence_held`, `award_terms`(정산 검토와 같은 모양), `award_category_code`, `held_evidence_kinds` |
+| 대조·정산의 `current` | `scope`, `as_of`, `population_state`(`complete_reported`·`partial`·`unknown`), `budgets`, `expenses`, `supporting_amounts`. 목록마다 최대 200줄, 한 기간은 최대 366일, 금액은 원 단위 정수, ID는 영문·숫자 |
+| 정산의 선택 칸 | `evidence_kinds`, `settlement_inputs`, `include_report_draft`. 교부 조건을 교부 결정서와 대조하거나 반납액을 정하지는 않습니다 |
+| 점검 보고서의 `due_on` | 내부 마감일이며 법정 기한이 아닙니다 |
 
 `request` 안의 필드 규칙은 도메인이 검증합니다. 브리지는 최상위 필드의 형식·범위, 짝 없는 UTF-16 surrogate, 객체의 enumerable own `__proto__` 키, 중첩 깊이 20, 인수 크기 256 KiB(UTF-8)를 먼저 검사하고, 어기면 자식을 부르지 않고 고정 문구로 거부합니다. 문자 수는 Python과 같은 Unicode 코드 포인트 수입니다.
 

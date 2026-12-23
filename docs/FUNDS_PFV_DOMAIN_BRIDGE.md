@@ -55,9 +55,36 @@ PFV 딜·당사자 ID와 인출 점검의 거래처 ID는 엄격 ID 칸입니다
 | 칸 | 예전에 받던 값 중 이제 거부되는 것 | 오류 |
 |---|---|---|
 | 인출 점검 `case.counterparty_ref`, 월간 모니터링 `project_ref`(함께 넣은 `deal`의 ID 포함) | `P-BANK1`, `HONG-GILDONG`, `LENDER-A` | `OPAQUE_INPUT_BOUNDARY_VIOLATION`과 위치. 예: `domain_error_locations: [{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}]` |
-| 딜 도구(완결성·지표·구조)의 `deal_id`, `parties[].party_id`, `trustee_party_id`, `provider_party_id`, `lender_party_ids` | 숫자만(`2026-001`, `20261201`), 접두어가 여러 마디(`KB-PF-2026-001`, `SH-PF-01`), 숫자 없는 글자(`LENDER-A`, `BANK-A`, `A`, `AB`) | `pf_deal_invalid`(지표 도구의 `cash_flows`는 `pf_deal_metrics_invalid`)와, funds-pfv `9c707db`부터는 위치. 예: `domain_error_locations: [{"path": "/deal/parties/0/party_id", "reason": "NAME_SHAPED_ID"}]`. 아래 '딜 도구 오류의 위치'를 보세요 |
+| 딜 도구(완결성·지표·구조)의 `deal_id`, `parties[].party_id`, `trustee_party_id`, `provider_party_id`, `lender_party_ids` | 숫자만(`2026-001`, `20261201`), 접두어가 여러 마디(`KB-PF-2026-001`, `SH-PF-01`), 숫자 없는 글자(`HANGANG-CNT`, `LENDER-A`, `BANK-A`, `A`, `AB`) | `pf_deal_invalid`(지표 도구의 `cash_flows`는 `pf_deal_metrics_invalid`)와, funds-pfv `9c707db`부터는 위치. 예: `domain_error_locations: [{"path": "/deal/parties/0/party_id", "reason": "NAME_SHAPED_ID"}]`. 아래 '딜 도구 오류의 위치'를 보세요 |
 
 funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDONG7`, `hongkd01`, `hangang1`)도 이름으로 보고 거부합니다(오류 코드는 위 표와 같음). 그 밖의 형식 계약은 그대로라서 위 표의 거부 예(`P-BANK1`, `KB-PF-2026-001`)도 그대로 거부됩니다. funds-pfv `9c707db`부터 딜 당사자 ID는 AgentLink가 발급하는 가명 참조 모양(`py-` 또는 `ee-` + 숫자가 든 소문자 16진 16자, 예: `py-3f9a1b2c4d5e6f70`)도 받습니다. 성씨 같은 다른 접두어에 16진을 붙인 값(`KIM-bead1234`)은 그대로 거부합니다. 트랜치·약정·신탁 ID(`T-A`, `CE-1`)는 계약서 안 위치라 기본 규칙만 봅니다. 모양만 보는 검사라서 성에 번호만 붙인 값(`KIM01`, `kim1`)은 여전히 통과하므로 이름을 넣지 않는 규칙은 그대로입니다. 어느 오류에도 넣은 값은 들어가지 않습니다.
+
+### 도구 설명에서 옮긴 입력 규칙
+
+도구 설명은 언제 쓰는지, 예시 질문, 꼭 필요한 입력, 하지 않는 것만 짧게 적습니다(도구마다 300자 이하). 칸 이름과 고를 수 있는 값은 입력 설명에, 그 밖의 자세한 규칙은 이 문서에 있습니다. `/`로 나눈 것은 고를 수 있는 값이고, 이름이 `_bp`로 끝나는 칸은 10000이 100%입니다.
+
+인출 전 점검(`pfv_precheck_loan_drawdown`)의 칸입니다. `conditions`와 `evidence`의 값은 참·거짓이거나 `{"status": "verified" / "unverified" / "conflict", "value": ...}`입니다.
+
+| 묶음 | 칸 |
+|---|---|
+| `case` | `{case_ref, category_id (construction / land / interest / fees / mixed / other), amount_krw, occurred_on (인출 희망일), counterparty_ref}` |
+| `facility` | `{commitment_krw, drawn_to_date_krw, availability_start_on, availability_end_on, drawdown_seq, min_drawdown_krw, draw_progress_tolerance_bp, construction_commitment_krw, construction_drawn_to_date_krw, notice_business_days}` |
+| `progress` | `{certified_progress_bp, planned_progress_bp, this_period_certified_krw, equity_required_krw, equity_paid_krw}` |
+| `uses` | `{use_construction_krw, use_land_krw, use_interest_krw, use_fees_krw, use_other_krw}` |
+| `conditions` | `{no_default_confirmed, representations_repeated, insurance_in_force, drawdown_notice_delivered, equity_injection_evidenced, trust_registration_done, building_permit_obtained, security_documents_executed, construction_commenced, completion_undertaking_in_force, progress_confirmed_by_supervisor, proceeds_to_controlled_account, construction_paid_to_contractor_directly}` |
+| `evidence` | `{doc_drawdown_request, doc_progress_certificate, doc_contractor_invoice, doc_payment_schedule, doc_previous_usage_report, doc_controlled_account_statement, doc_insurance_certificate, doc_equity_evidence, doc_officer_certificate}` |
+
+월간 모니터링(`pfv_build_project_monitoring_pack`)의 칸입니다. 공정과 분양은 누적, 현금은 그달 금액입니다. 꼭 필요한 칸은 `as_of_date`, `project_ref`, `report_month`(YYYY-MM)이고, `total_sales_krw`, `total_units`, `opening_cash_balance_krw`도 넣을 수 있습니다. 해당 없는 묶음은 `not_applicable`에 적습니다(`covenants`, `completion_due_on`, `maturity_on`, `lender_report_day`). 기한 후보는 공휴일을 반영하지 않습니다.
+
+| 묶음 | 칸 |
+|---|---|
+| `periods` | `[{month, planned_progress_bp, actual_progress_bp, planned_presale_contracted_krw, presale_contracted_krw, presale_collected_krw, presale_units, inflow_equity_krw, inflow_loan_krw, inflow_presale_krw, inflow_other_krw, outflow_land_krw, outflow_construction_krw, outflow_interest_krw, outflow_fees_krw, outflow_other_krw, planned_inflow_krw, planned_outflow_krw}]` |
+| `covenants` | `[{covenant_ref, metric (presale_rate_bp / collection_rate_bp / progress_bp / progress_gap_bp / cash_balance_krw), bound (min / max), threshold_bp 또는 threshold_krw, test_month, clause_ref}]` |
+| `deadlines` | `{completion_due_on, completion_grace_days, completion_clause_ref, maturity_on, maturity_clause_ref, lender_report_day (1~31 또는 end), lender_report_months_after, lender_report_clause_ref, last_report_submitted_month}` |
+| `presale` | `{regime (building_sale_act / housing_supply_rules / other / not_applicable / unknown), presale_started_on, protection, frame_progress_bp_at_start, construction_reported_before_start}` |
+| `evidence` | `{doc_progress_report, doc_sales_status, doc_controlled_account_statement, doc_payment_ledger, doc_loan_agreement_covenants}` |
+
+상환 배분(`pfv_build_repayment_waterfall`)은 대출마다 `interest_due_krw`와 `principal_due_krw`를 모두 적습니다. 빼면 0이 아니라 빈 입력으로 보아 `needs_information`입니다. 이자만 내는 달은 `principal_due_krw: 0`을 적습니다. 나누는 방식은 `by_rank`나 `interest_first`이고, 실제 약정과는 대조하지 않습니다.
 
 ### 딜 도구 오류의 위치 (funds-pfv `9c707db`, Core 0.11.6부터)
 

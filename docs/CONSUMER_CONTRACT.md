@@ -88,7 +88,7 @@
 | `workflow_id`(업무 종류) | `funds_get_workflow_guide` | `fund.setup`, `fund.operation_accounting`, `fund.daily_operation`, `fund.audit_reporting` |
 | `workflow_id`(업무 종류) | `labor_get_workflow_contract` | `labor_list_labor_hr_workflows` 결과에 나온 값 |
 | `period_unit`(기간 단위) | `pfv_compute_pf_deal_metrics`의 `cash_flows` | `month`, `quarter`, `year` |
-| `schema_version`(입력 형식 버전) | `request`나 `deal`을 받는 도구 | 각 도구 설명에 적힌 `.v1`로 끝나는 이름(예: `pf-deal-input.v1`) |
+| `schema_version`(입력 형식 버전) | `request`나 `deal`을 받는 도구 | 각 도구의 입력 설명에 적힌 `.v1`로 끝나는 이름(예: `pf-deal-input.v1`) |
 
 ### 설치된 도메인이 더 좁게 받는 값
 

@@ -61,7 +61,7 @@ test('R3: stdio child passes discovery; rnd_ tools are exposed with annotations 
   assert.deepEqual(names, [...PUBLIC].sort());
   for (const tool of tools.filter((x) => x.name.startsWith('rnd_'))) {
     assert.equal(tool.annotations.readOnlyHint, true);
-    assert.ok(tool.description.includes('decision_use_allowed=false'));
+    assert.match(tool.description, /^[가-힣]/, tool.name);
   }
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.rnd.state, 'ready');
@@ -127,14 +127,10 @@ test('R8: daily expense and monthly payroll tools are listed with their work flo
   const payroll = tools.find((tool) => tool.name === 'rnd_review_researcher_payroll');
   const status = tools.find((tool) => tool.name === 'rnd_status');
   assert.deepEqual(expense.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-  assert.match(expense.description, /each payment|one national R&D payment/);
-  assert.match(expense.description, /never a clean result/);
-  assert.match(payroll.description, /Monthly payroll work/);
-  assert.match(payroll.description, /not 'no issue'/);
-  assert.match(payroll.description, /opaque researcher IDs/);
-  for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll', 'rnd_review_settlement_finances']) {
-    assert.ok(status.description.includes(name), name);
-  }
+  assert.match(expense.description, /비용 인정 여부는 판단하지 않습니다/);
+  assert.match(payroll.description, /멈춤이나 연구원 0명은 정상이 아닙니다/);
+  for (const tool of [expense, payroll]) assert.match(tool.description, /이름이나 주민등록번호는 넣지 마세요/);
+  assert.match(status.description, /rnd_get_workflow_guide/);
   const request = { schema_version: 'rnd-researcher-payroll-input.v1', payroll_month: '2026-11', researchers: [{ researcher_ref: 'R-001' }] };
   const result = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request } });
   assert.notEqual(result.isError, true);
@@ -209,10 +205,10 @@ test('R12: the workflow guide says its answer format, the rnd_ prefix and that i
   const client = await open(t, { rndDomainClient: rnd });
   const guide = (await client.listTools()).tools.find((tool) => tool.name === 'rnd_get_workflow_guide');
   assert.deepEqual(guide.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-  assert.match(guide.description, /practitioner-answer\.v1/);
-  assert.match(guide.description, /not the \{workflows: \[\.\.\.\]\} list/);
-  assert.match(guide.description, /call it here as rnd_precheck_rnd_expense/);
-  assert.match(guide.description, /never ok/);
+  assert.match(guide.description, /점검은 하지 않습니다/);
+  assert.match(guide.inputSchema.properties.workflow_id.description, /앞에 rnd_를 붙이고/);
+  const doc = readFileSync(new URL('../../docs/RND_DOMAIN_BRIDGE.md', import.meta.url), 'utf8');
+  for (const rule of ['practitioner-answer.v1', '{workflows: [{steps…}]}', '`rnd_precheck_rnd_expense`로 부릅니다', 'may_read_as_ok=false']) assert.ok(doc.includes(rule), rule);
   assert.deepEqual(Object.keys(guide.inputSchema.properties).sort(), ['as_of_date', 'workflow_id']);
   const args = { workflow_id: 'rnd.practice.expense_precheck', as_of_date: '2026-12-21' };
   const result = await client.callTool({ name: 'rnd_get_workflow_guide', arguments: args });
@@ -225,21 +221,17 @@ test('R12: the workflow guide says its answer format, the rnd_ prefix and that i
   assert.ok(tooLong, 'as_of_date longer than 10 characters is rejected before the child');
 });
 
-test('R13: payroll and expense descriptions name the strict ID shape and NAME_SHAPED_ID', async (t) => {
+test('R13: inputs ask for internal codes and the bridge document keeps the strict ID rules', async (t) => {
   const rnd = new RndDomainClient({ command: process.execPath, args: [FAKE] }, { PATH: process.env.PATH });
   const client = await open(t, { rndDomainClient: rnd });
   const { tools } = await client.listTools();
-  for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll']) {
-    const description = tools.find((tool) => tool.name === name).description;
-    assert.match(description, /NAME_SHAPED_ID/);
-    assert.match(description, /HONG-GILDONG/);
-    assert.match(description, /domain_error_locations/);
-    assert.doesNotMatch(description, /not detected/);
-    // domain-rnd 3b8ea06 (Core 0.11.5): a name plus digits is refused, a word prefix and a number passes.
-    assert.match(description, /GILDONG7, hongkd01/);
-    assert.match(description, /researcher-001/);
-    assert.doesNotMatch(description, /\(hongkd01\) still passes/);
-    assert.doesNotMatch(description, /ext-expert-3, LG-ELEC-01\) is rejected/);
+  for (const name of ['rnd_precheck_rnd_expense', 'rnd_review_researcher_payroll', 'rnd_review_settlement_finances', 'rnd_precheck_equipment_purchase']) {
+    const tool = tools.find((entry) => entry.name === name);
+    assert.match(tool.description, /이름이나 주민등록번호는 넣지 마세요/, name);
+    assert.match(tool.inputSchema.properties.request.description, /이름 대신 R-001, V-0007/, name);
   }
-  assert.match(tools.find((tool) => tool.name === 'rnd_precheck_equipment_purchase').description, /never ok/);
+  const doc = readFileSync(new URL('../../docs/RND_DOMAIN_BRIDGE.md', import.meta.url), 'utf8');
+  for (const rule of ['NAME_SHAPED_ID', 'HONG-GILDONG', 'GILDONG7', 'hongkd01', 'researcher-001', 'domain_error_locations', 'STUDENT_PERSONNEL',
+    'meeting_minutes_with_attendee_refs', 'other_project_participation_list', '연차마다 한 번']) assert.ok(doc.includes(rule), rule);
+  assert.match(tools.find((tool) => tool.name === 'rnd_precheck_equipment_purchase').description, /멈춤은 정상이 아니며/);
 });

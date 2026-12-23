@@ -2,38 +2,44 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { FUNDS_DOMAIN_SPEC, type FundsDomainClientLike } from "./bridge.js";
-import { jsonObject, nullable, registerStdioDomainTools, text, type RegisteredStdioTools, type StdioToolDefinition } from "../stdio/tools.js";
+import { exampleObject, nullable, registerStdioDomainTools, text, type RegisteredStdioTools, type StdioToolDefinition } from "../stdio/tools.js";
 
-const NOTICE =
-  " Results are review aids with decision_use_allowed=false; they do not conclude on control, fair value or impairment." +
-  " (결과는 검토 보조 자료이며 decision_use_allowed=false입니다. 지배력·공정가치·손상 여부는 판단하지 않습니다.)";
-
+// Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
+// Longer rules live in docs/FUNDS_PFV_DOMAIN_BRIDGE.md.
 export const FUNDS_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
-  { name: "status", description: "Funds domain package version, tool list and source pack SHA-256.", shape: {} },
-  { name: "get_workflow_guide", description: "Steps, required inputs and helpful tools for fund.setup, fund.operation_accounting, fund.daily_operation (day-to-day and monthly work: NAV check, investment limits, fees and distributions, PF exposure) and fund.audit_reporting. Steps with no tool yet show tool=null and tool_available=false. A step tool named x is called here as funds_x. Omit workflow_id for all.", shape: {
-    workflow_id: nullable(text(80)),
+  { name: "status", description:
+    "펀드 회계와 감사 도구가 연결됐는지, 어떤 판인지 볼 때 씁니다. 예: '펀드 도구가 지금 켜져 있나요?' 입력은 없습니다. 판 번호와 도구 목록만 나오고 펀드 내용은 점검하지 않습니다. 업무 순서는 funds_get_workflow_guide에서 봅니다.", shape: {} },
+  { name: "get_workflow_guide", description:
+    "펀드 설정, 운용 중 회계, 매일과 매월 업무, 결산과 감사에서 무엇을 어떤 순서로 하는지 볼 때 씁니다. 예: '펀드 기준가격은 어떤 자료로 맞춰 보나요?' 꼭 필요한 입력은 없고, workflow_id를 넣으면 그 업무만 봅니다. 도구가 없다고 나온 단계는 사람이 직접 해야 합니다. 순서만 알려 주고 점검은 하지 않습니다.", shape: {
+    workflow_id: nullable(text(80)).describe("업무 종류: fund.setup(설정), fund.operation_accounting(운용 중 회계), fund.daily_operation(매일과 매월), fund.audit_reporting(결산과 감사). 비우면 모두. 결과에 나온 도구 이름은 앞에 funds_를 붙여 부릅니다."),
   } },
-  { name: "review_fund_consolidation_inputs", description: "fund-consolidation-input.v1: K-IFRS 1110 control questions (power, variable returns, principal/agent) with input status and paragraph references. Does not decide consolidation.", shape: {
-    request: jsonObject("fund-consolidation-input.v1 object."),
+  { name: "review_fund_consolidation_inputs", description:
+    "투자한 펀드를 연결 대상으로 볼지 검토할 때, 회계기준이 묻는 질문과 아직 모르는 사실을 정리합니다. 예: '우리가 지분 40%를 가진 펀드를 지배하는지 무엇으로 따지나요?' 꼭 필요한 입력: request에 펀드 번호와 의사결정 권한, 수익 노출 등 확인한 사실. 연결해야 하는지는 결론 내지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("funds_review_fund_consolidation_inputs", "request", "연결 검토 내용(fund-consolidation-input.v1). 기업회계기준서 제1110호의 힘, 변동이익, 대리인 여부를 묻습니다."),
   } },
-  { name: "reconcile_fund_valuation", description: "fund-valuation-input.v1: opening-to-closing fair value roll-forward per asset, differences from recognised valuation gains/losses and a level 1/2/3 reconciliation.", shape: {
-    request: jsonObject("fund-valuation-input.v1 object."),
+  { name: "reconcile_fund_valuation", description:
+    "펀드 자산의 기초 평가액에서 기말 평가액까지 움직임을 맞춰 보고, 장부의 평가손익과 다른 곳을 찾을 때 씁니다. 예: '기말 평가액과 평가손익이 자산별로 맞나요?' 꼭 필요한 입력: request에 펀드 번호와 자산별 기초·기말 평가액, 취득·처분, 평가손익. 평가액이 적정한지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("funds_reconcile_fund_valuation", "request", "평가 대조 내용(fund-valuation-input.v1). 공정가치 수준 1, 2, 3별로도 대조합니다."),
   } },
-  { name: "list_impairment_indicators", description: "fund-impairment-input.v1: impairment signals entered per PF loan, associate, FVPL equity or guarantee with paragraph references. Does not assign ECL stage or impairment.", shape: {
-    request: jsonObject("fund-impairment-input.v1 object."),
+  { name: "list_impairment_indicators", description:
+    "펀드가 가진 PF 대출, 관계기업 투자, 지분, 보증에 가치가 떨어진 신호가 있는지 모아 볼 때 씁니다. 예: '만기를 두 번 늘린 대출은 무엇을 확인해야 하나요?' 꼭 필요한 입력: request에 자산별 연체 일수, 만기 연장, 공사 지연, 신용등급 하락 여부. 손상 여부나 손실 금액은 정하지 않습니다. 신호 0건은 손상이 없다는 뜻이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("funds_list_impairment_indicators", "request", "손상 신호 점검 내용(fund-impairment-input.v1). 사람과 회사는 이름 대신 내부 번호로 적습니다."),
   } },
-  { name: "list_audit_points", description: "Reporting and audit checkpoints, optionally filtered by topics: reporting, valuation, consolidation, impairment, contingencies, presentation. Omit topics (or pass null) for every checkpoint; an empty list is rejected, because zero checkpoints would read as nothing to check.", shape: {
-    topics: nullable(z.array(text(80, 1)).min(1).max(20)),
+  { name: "list_audit_points", description:
+    "펀드 결산과 회계감사를 앞두고 확인할 항목 목록을 볼 때 씁니다. 예: '펀드 감사 전에 우발부채는 무엇을 봐야 하나요?' 꼭 필요한 입력은 없습니다. topics를 넣으면 그 주제만, 빼면 전부 나옵니다. 우리 펀드 자료를 점검하지는 않고 확인할 항목만 알려 줍니다.", shape: {
+    topics: nullable(z.array(text(80, 1)).min(1).max(20)).describe("주제: reporting(보고), valuation(평가), consolidation(연결), impairment(손상), contingencies(우발부채), presentation(표시). 전부 보려면 빼세요. 빈 목록은 받지 않습니다."),
   } },
-  { name: "search_sources", description: "Search the hash-pinned fund sources (Capital Markets Act excerpts, K-IFRS paragraph references).", shape: {
-    query: text(200, 1).describe("Space-separated words; every word must appear in the source."),
+  { name: "search_sources", description:
+    "펀드 관련 자본시장법 조문과 회계기준 문단 번호를 낱말로 찾을 때 씁니다. 예: '집합투자재산 평가를 정한 조문이 있나요?' 꼭 필요한 입력: 찾을 낱말(query). 조문 문장은 funds_get_source_evidence로 읽습니다. 묶어 둔 자료만 찾으므로 0건은 그런 조문이 없다는 뜻이 아닙니다.", shape: {
+    query: text(200, 1).describe("찾을 낱말. 띄어 쓴 낱말이 모두 들어 있는 자료만 나옵니다."),
     limit: z.number().int().min(1).max(50).default(10),
   } },
-  { name: "get_source_evidence", description: "Return a statute excerpt with its hash, or a K-IFRS paragraph reference (no text), for a source_id or excerpt_id.", shape: {
-    item_id: text(200, 1),
+  { name: "get_source_evidence", description:
+    "펀드 관련 조문 하나의 실제 문장과 출처를 볼 때 씁니다. 예: '방금 찾은 자본시장법 조문을 그대로 보여 주세요.' 꼭 필요한 입력: item_id(funds_search_sources 결과에 나온 번호). 회계기준은 문단 번호만 나오고 문장은 나오지 않습니다. 지금 시행 중인 내용인지는 출처에서 확인하세요.", shape: {
+    item_id: text(200, 1).describe("funds_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"),
   } },
 ];
 
 export function registerFundsDomainTools(server: McpServer, client: FundsDomainClientLike): RegisteredStdioTools {
-  return registerStdioDomainTools(server, client, FUNDS_DOMAIN_SPEC, "funds_", NOTICE, FUNDS_TOOL_DEFINITIONS);
+  return registerStdioDomainTools(server, client, FUNDS_DOMAIN_SPEC, "funds_", FUNDS_TOOL_DEFINITIONS);
 }

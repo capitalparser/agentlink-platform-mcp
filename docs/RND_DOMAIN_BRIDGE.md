@@ -60,6 +60,31 @@ domain-rnd `f4e3542`(Core 0.11.4)부터 `researcher_ref`와 `counterparty_ref`�
 
 모양만 보는 검사라서 성만 붙인 번호(`KIM01`), 이니셜(`hkd01`), 한국어 음절로 읽히지 않는 회사 이름(`HYUNDAI-01`, `KAKAO-01`, `LG-ELEC-01`)은 통과합니다. 이런 값도 넣지 말고 `R-001`처럼 기관 안에서만 뜻이 통하는 번호를 쓰세요. Core 0.11.4가 접두어 + 16진 16자 참조의 약 5%를 잘못 거부하던 한계는 0.11.5에서 약 3%로 줄었습니다(숫자 10자리 이상이 이어지는 무작위 16진은 계좌번호와 모양으로 구별할 수 없어 여전히 거부). 거부를 피해야 하면 16진 32자 이상이나 uuid를 쓰세요. 입력과 출력은 로그에 남기지 않습니다. 결과에는 가명 ID와 금액만 들어 있으므로, ID와 실제 사람의 대조는 기관 안 급여대장에서 하고 대화에 옮기지 마세요. 이 동작은 `tests/rnd/bridge.test.mjs`(R9 값을 되풀이하는 가짜 도메인, R10 위치 전달과 호출자 키를 `#key`로 바꿈, R10b 이름·번호·지시문 모양 경로)와 `tests/rnd/e2e.test.mjs`(실제 도메인에 주민등록번호 모양 ID, 이름 필드, 로마자 이름 ID를 넣어 봄)로 확인합니다.
 
+### 도구 설명에서 옮긴 입력 규칙
+
+도구 설명은 언제 쓰는지, 예시 질문, 꼭 필요한 입력, 하지 않는 것만 짧게 적습니다(도구마다 300자 이하). 칸 이름과 고를 수 있는 값은 입력 설명에, 그 밖의 자세한 규칙은 이 문서에 있습니다. `/`로 나눈 것은 고를 수 있는 값입니다.
+
+연구비 집행 사전점검(`rnd_precheck_rnd_expense`)의 `category_id`는 `research_material`, `research_activity`, `commissioned_rnd`, `international_joint_rnd`, `rnd_burden`, `research_allowance`, `security_allowance`, `research_innovation`, `indirect`입니다. 장비는 `rnd_precheck_equipment_purchase`, 인건비와 학생인건비는 `rnd_review_researcher_payroll`로 봅니다. 사실 값은 참·거짓, 원 단위 정수, 짧은 코드, 날짜이거나 `{"status": "verified" / "unverified" / "conflict", "value": ...}`입니다.
+
+| 묶음 | 칸 |
+|---|---|
+| `case` | `{case_ref, category_id, amount_krw, occurred_on, counterparty_ref}` |
+| `agreement_facts` | `{period_start, period_end, category_budget_krw, category_spent_krw, institution_act_art2_item3_letter, simplified_inspection_rule_adopted, simplified_inspection_used_this_project_year_krw}` |
+| `payment_facts` | `{payment_method (research_card / corporate_card_before_research_card / bank_transfer / cash), cash_reason_code, post_period_cost_kind, activity_kind (meeting / travel / service / other), material_purchase}` |
+| `evidence_facts` | `{purchase_request_or_quote, tax_invoice_or_card_slip, transaction_statement, inspection_record, meeting_minutes_with_attendee_refs, travel_order_and_report, contract_or_agreement, post_period_basis_document}` |
+
+인건비 점검(`rnd_review_researcher_payroll`)의 칸입니다. `rate_percent`는 정수나 소수 둘째 자리까지의 문자열입니다.
+
+| 묶음 | 칸 |
+|---|---|
+| `personnel_budget` | `{cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw}` |
+| `researchers` | `[{researcher_ref, role (pi / participant / student / support), employment (existing / new_hire), monthly_base_pay_krw, assignments [{project_ref, rate_percent, role_in_project (pi / participant), national_rnd (bool), starts_on, ends_on}], planned_cash_krw, planned_in_kind_krw, paid_cash_krw, paid_in_kind_krw}]` |
+| `evidence_facts` | `{participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document, other_project_participation_list, plan_change_approval}` |
+
+정산 검토(`rnd_review_settlement_finances`)의 `category_code`는 `PERSONNEL`, `STUDENT_PERSONNEL`, `EQUIPMENT`, `RESEARCH_MATERIAL`, `COMMISSIONED_RND`, `INTERNATIONAL_JOINT_RND`, `RND_BURDEN`, `RESEARCH_ACTIVITY`, `RESEARCH_ALLOWANCE`, `SECURITY_ALLOWANCE`, `RESEARCH_INNOVATION`, `INDIRECT`입니다. 여러 해 협약은 그해 금액과 기간으로 연차마다 한 번씩 부릅니다(한 번에 최대 366일, 연차를 넘는 합계는 내지 않음).
+
+장비 사전점검(`rnd_precheck_equipment_purchase`)에는 납품 예정일이나 계약일을 완료 사실로 넣지 않습니다. 모든 결과는 `final_decision=not_issued`, `decision_use_allowed=false`입니다.
+
 `request`의 필드 규칙(연구개발 비목 코드 12개, 다년 과제는 연차마다 한 번 호출 등)은 도메인 리포가 검증합니다. 브리지는 객체 여부, 잘못된 UTF-16, 중첩 깊이 20, 인수 크기 256 KiB만 먼저 거부합니다. 정산 요청은 비용 행이 최대 200개라 보조금 브리지(64 KiB)보다 크게 잡았습니다.
 
 ## 발견 계약
@@ -129,5 +154,5 @@ domain-rnd `6106e77`(Core 0.11.6)부터 달라진 점은 다음과 같습니다.
 
 ## 시험
 
-- `tests/rnd/bridge.test.mjs`: 옵트인, 설정 파싱, 가짜 stdio 자식 발견·전달, 도구 누락 시 비활성, 자식 불가 시 세무 유지, 인수 거부, 오류 위치 전달(R10), 업무 안내가 없는 옛 자식(R11), 업무 안내 설명과 전달(R12), 엄격 ID 안내(R13)
+- `tests/rnd/bridge.test.mjs`: 옵트인, 설정 파싱, 가짜 stdio 자식 발견·전달, 도구 누락 시 비활성, 자식 불가 시 세무 유지, 인수 거부, 오류 위치 전달(R10), 업무 안내가 없는 옛 자식(R11), 업무 안내 설명과 전달(R12), 설명과 문서에 남긴 ID 규칙(R13)
 - `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(main `6106e77` 이상)와 Core 0.11.6을 설치한 Python을 지정하면 실제 자식으로 14개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름·이름 + 숫자 ID(`HONG-GILDONG`, `GILDONG7`, `hongkd01`: `NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되고 낱말 접두어 ID(`researcher-001`)는 통과하는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지, 정산 문서번호(`EXP-2026-0001` 통과, `2026-0001`·`DOC-2026-03-15-0007` 거부)와 장비 사실의 전화번호가 값 없이 거부되고 모르는 키가 고정 코드로만 돌아오는지도 봅니다. 지정하지 않으면 건너뜁니다.

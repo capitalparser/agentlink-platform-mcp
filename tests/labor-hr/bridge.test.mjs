@@ -89,7 +89,7 @@ test('verified over stdio: labor_ read-only tools, passthrough, no ledger tool e
     for (const name of publicNames) {
       const tool = tools.find((x) => x.name === name);
       assert.deepEqual(tool.annotations, READ_ONLY);
-      assert.match(tool.description, /decision_use_allowed=false/);
+      assert.match(tool.description, /^[가-힣]/, name);
       assert.equal(tool.inputSchema.additionalProperties, false);
     }
     const request = { payee_ref: 'py-0000000000000001', start_date: '2024-01-01', last_working_day: '2025-12-31' };

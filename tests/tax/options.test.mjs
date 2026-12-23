@@ -1,6 +1,7 @@
 // Version-gated tax options: as_of/include_addenda, include_calc_crosscheck and tax_verify_citations.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -152,33 +153,30 @@ test("domain-tax 2b6faab (Core 0.11.6): descriptions say which statuses are not 
   try {
     const { tools } = await client.listTools();
     const tool = (name) => tools.find((entry) => entry.name === name);
+    const doc = readFileSync(new URL("../../docs/TAX_DOMAIN_BRIDGE.md", import.meta.url), "utf8");
     // verify_citations: only a passing gate reads ok.
-    const citations = tool("tax_verify_citations").description;
-    assert.match(citations, /ok only when gate is pass/);
-    for (const state of ["needs_information", "partial", "not_found"]) assert.match(citations, new RegExp(state));
+    assert.match(tool("tax_verify_citations").description, /gate가 pass가 아니면 통과가 아닙니다/);
+    assert.match(doc, /`gate`가 `pass`일 때만 `ok`/);
     // get_law_article with addenda: zero addenda is partial, a failed lookup is stopped.
     const addenda = tool("tax_get_law_article").inputSchema.properties.include_addenda.description;
     assert.match(addenda, /partial/);
     assert.match(addenda, /stopped/);
-    assert.match(addenda, /not a confirmation that none applies/);
     // calculation_crosscheck: ok only when every compared row matches.
     const crosscheck = tool("tax_plan_work").inputSchema.properties.include_calc_crosscheck.description;
-    assert.match(crosscheck, /ok only when every compared row matches/);
+    assert.match(crosscheck, /모든 줄이 같을 때만 ok/);
     for (const state of ["needs_information", "partial", "not_found", "disabled"]) assert.match(crosscheck, new RegExp(state));
     // 8388670: business income paid from 2027-01-01 needs a category the user confirmed; the payment date sets the rate.
-    const plan = tool("tax_plan_work").description;
-    assert.match(plan, /paid from 2027-01-01 needs business_rate_category; send general only when the user confirmed it, never guess/);
-    assert.match(plan, /payment date sets the rate/);
-    assert.match(plan, /general은 사용자가 확인한 때만/);
+    for (const name of ["tax_plan_work", "tax_answer_practitioner_question"]) {
+      assert.match(tool(name).description, /2027년부터 주는 사업소득의 세율 구분 general은 사용자가 확인한 때만 넣으세요/, name);
+    }
+    assert.match(tool("tax_plan_work").inputSchema.properties.matter.description, /business_rate_category/);
+    assert.match(doc, /세율은 용역 제공일이 아니라 지급일로 정합니다/);
     // Person IDs: a name plus digits and a py- reference holding personal-number digits are refused.
     for (const name of ["tax_plan_work", "tax_answer_practitioner_question", "tax_create_draft_bundle"]) {
-      const description = tool(name).description;
-      assert.match(description, /GILDONG7, hongkd01/);
-      assert.match(description, /py-9001011234567abc/);
-      // 2b6faab (Core 0.11.6): 13 joined digits are refused even when they are not a real date.
-      assert.match(description, /py-6209316237963525/);
-      assert.doesNotMatch(description, /uuid that starts with a letter/);
+      assert.match(tool(name).description, /이름이나 주민등록번호는 넣지 마세요/, name);
+      assert.match(tool(name).inputSchema.properties.matter.description, /이름 대신 r-001/, name);
     }
+    for (const id of ["GILDONG7", "hongkd01", "py-9001011234567abc", "py-6209316237963525"]) assert.ok(doc.includes(id), id);
   } finally {
     await client.close();
     await server.close();

@@ -3,6 +3,7 @@ import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { z } from "zod";
 import type { ToolContract } from "../discovery.js";
+import { inputMeta } from "../input-examples.js";
 import { isStdioBridgeError, type StdioDomainClientLike, type StdioDomainSpec } from "./client.js";
 
 export const READ_ONLY_ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -48,6 +49,9 @@ export const text = (max: number, min = 0) => z.string().refine(
 );
 /** A JSON object forwarded as-is; the domain validates its own input schema (e.g. pf-deal-input.v1). */
 export const jsonObject = (description: string) => z.record(z.string(), z.unknown()).describe(description);
+/** jsonObject for one tool input, with its runnable example when input-examples.ts has one. */
+export const exampleObject = (tool: string, input: string, description: string) =>
+  z.record(z.string(), z.unknown()).meta(inputMeta(tool, input, description));
 export const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional();
 
 export interface StdioToolDefinition {
@@ -76,7 +80,6 @@ export function registerStdioDomainTools<P extends string>(
   client: StdioDomainClientLike<P>,
   spec: StdioDomainSpec<P>,
   publicPrefix: string,
-  notice: string,
   definitions: readonly StdioToolDefinition[],
 ): RegisteredStdioTools {
   const contracts: ToolContract[] = [];
@@ -84,7 +87,7 @@ export function registerStdioDomainTools<P extends string>(
   for (const { name, description, shape, optional } of definitions) {
     const publicName = `${publicPrefix}${name}`;
     const handle = server.registerTool(publicName, {
-      description: description + notice, inputSchema: z.object(shape).strict(), annotations: READ_ONLY_ANNOTATIONS,
+      description, inputSchema: z.object(shape).strict(), annotations: READ_ONLY_ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
