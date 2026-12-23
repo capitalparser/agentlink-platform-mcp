@@ -165,6 +165,11 @@ test("domain-tax 2b6faab (Core 0.11.6): descriptions say which statuses are not 
     const crosscheck = tool("tax_plan_work").inputSchema.properties.include_calc_crosscheck.description;
     assert.match(crosscheck, /ok only when every compared row matches/);
     for (const state of ["needs_information", "partial", "not_found", "disabled"]) assert.match(crosscheck, new RegExp(state));
+    // 8388670: business income paid from 2027-01-01 needs a category the user confirmed; the payment date sets the rate.
+    const plan = tool("tax_plan_work").description;
+    assert.match(plan, /paid from 2027-01-01 needs business_rate_category; send general only when the user confirmed it, never guess/);
+    assert.match(plan, /payment date sets the rate/);
+    assert.match(plan, /general은 사용자가 확인한 때만/);
     // Person IDs: a name plus digits and a py- reference holding personal-number digits are refused.
     for (const name of ["tax_plan_work", "tax_answer_practitioner_question", "tax_create_draft_bundle"]) {
       const description = tool(name).description;

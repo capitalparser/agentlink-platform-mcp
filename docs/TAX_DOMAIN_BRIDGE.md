@@ -49,7 +49,12 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 main `2b6faab`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 이름·인자·출력 키는 이전 기준 `db38794`(Core 0.11.5)와 같아 이 서버에서 바꾼 것은 없습니다. `2b6faab`에서 달라진 점은 다음 두 가지입니다.
+도구 정의는 세무 도메인 main `8388670`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 이름과 입력 스키마는 이전 기준 `2b6faab`와 같고, 이 서버에서는 `tax_plan_work` 설명만 바꿨습니다. `8388670`에서 달라진 점은 다음과 같습니다.
+
+- 2027-01-01 이후 지급하는 사업소득은 지급 사실에 세율 구분 `business_rate_category`가 필요합니다. 사용자가 `general`(일반)로 확인한 때만 국세 2%로 계산하고, 없거나 `unknown`이면 금액 없이 질문하며, 나머지 구분은 계산하지 않고 멈춥니다. 세율은 용역 제공일이 아니라 지급일로 정합니다. 2026-12-31까지 지급분은 이 값 없이 3%입니다.
+- 기타소득 과세최저한(건별 5만원 이하)의 근거 위치가 소득세법 제84조 제4호에서 제3호로 바뀌었습니다. 지금 시행 중인 본문의 호 번호에 맞춘 것이고 금액 기준은 같습니다.
+
+그 전 기준 `2b6faab`(Core 0.11.6)도 도구 이름·인자·출력 키가 `db38794`(Core 0.11.5)와 같았습니다. `2b6faab`에서 달라진 점은 다음 두 가지입니다.
 
 - `py-` 급여 참조 안의 숫자 판별을 Core로 옮겼습니다. 0.11.5가 거부하던 참조는 모두 그대로 거부합니다. 숫자 13자리가 이어지는 참조는 달력에 없는 날짜여도 새로 거부합니다(예: `py-6209316237963525`, 실제 발급 참조에서는 아주 드묾). 이미 거부되던 값의 오류 문구에 `PAYROLL_REF_EMBEDDED_*` 코드가 하나 더 붙을 수 있습니다. 이 브리지는 이 문구를 해석하지 않고 그대로 전달하니, 오류 문구를 글자 그대로 비교하는 쪽이 있으면 확인하세요.
 - 법정 숫자 출처 URL에 기본이 아닌 포트(`:8443`)가 붙으면 거부합니다. 세무 도메인의 출처는 모두 포트 없는 `www.law.go.kr`이라 결과는 그대로입니다.

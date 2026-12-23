@@ -1,0 +1,42 @@
+{
+  "about": {
+    "id": "T03-rate-category-question",
+    "shape": "installed",
+    "reduced": true,
+    "note": "2026-12-24에 인증키 없이 설치본을 불러 받은 결과에서 필요한 필드만 남겼습니다. 도메인의 시계를 2027-01-05와 2027-03-02로 옮겨도 이 필드들은 같았습니다. 멈춘 이유는 인증키가 아니라 세율 구분이 없는 것입니다. 실제 questions에는 질문 문장(text)도 있습니다."
+  },
+  "responses": {
+    "T03": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"needs_facts\",\"calculation_status\":\"not_determined\",\"withholding_calculations\":[{\"payment_id\":\"lecture-1\",\"status\":\"needs_facts\",\"missing_facts\":[\"business_rate_category\"],\"national_rate\":null,\"national_tax\":null,\"local_tax\":null,\"total_withholding\":null,\"net_payment\":null}],\"questions\":[{\"fact_key\":\"payments[lecture-1].business_rate_category\"}]}"
+        }
+      ],
+      "structuredContent": {
+        "status": "needs_facts",
+        "calculation_status": "not_determined",
+        "withholding_calculations": [
+          {
+            "payment_id": "lecture-1",
+            "status": "needs_facts",
+            "missing_facts": [
+              "business_rate_category"
+            ],
+            "national_rate": null,
+            "national_tax": null,
+            "local_tax": null,
+            "total_withholding": null,
+            "net_payment": null
+          }
+        ],
+        "questions": [
+          {
+            "fact_key": "payments[lecture-1].business_rate_category"
+          }
+        ]
+      },
+      "isError": false
+    }
+  }
+}

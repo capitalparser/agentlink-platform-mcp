@@ -27,6 +27,10 @@ const PERSON_IDS =
   " digit run but is refused when its digits read as a resident-registration or phone number (py-9001011234567abc);" +
   " since domain-tax 2b6faab (Core 0.11.6) exactly 13 joined digits are refused even when they are not a real date" +
   " (py-6209316237963525).";
+// domain-tax 8388670: business income paid from 2027-01-01 needs a rate category, and only general is computed (2%).
+const BUSINESS_RATE =
+  " Business income paid from 2027-01-01 needs business_rate_category; send general only when the user confirmed it," +
+  " never guess, else ask. The payment date sets the rate.";
 const ANSWER_STATE =
   " The answer carries result_state: read it before answer_status. While facts are open it is needs_information; a" +
   " stopped check reads stopped, with stop_kind update_pending (rules or the tool's date window must be updated first)" +
@@ -206,7 +210,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     { workflow_id: z.string().max(80).optional() });
 
   reg("tax_plan_work", "plan_tax_work",
-    "Plan tax work from a TaxMatter: questions, evidence, deadline candidates, unresolved items, and scoped draft withholding calculations for the supported lecture, continuing personal-service, or three explicitly listed temporary other-personal-service types when required facts and current-law evidence are complete. Supported OTHER profiles can use a user-supplied actual-expense total above the 60% standard, including above gross within the existing input limit, when actual_expense_amount and actual_expense_scope_confirmed are provided; the assertion and supporting records remain unverified. Above-gross results preserve signed payment-level income and report expense_excess_amount separately, show zero withholding for that payment, and do not calculate annual netting, offsets, carryforward, or refunds." + PERSON_IDS + " (TaxMatter 업무 계획·질문·근거·기한 후보·미해결 항목 및 요건 충족 시 두 강의 유형, 열 가지 계속적 인적용역 또는 세 가지 한정된 일시적 기타 인적용역의 지급별 원천징수 계산 초안. 지원하는 기타소득 유형은 실제 필요경비 총액이 60% 표준액을 초과하고 총수입금액보다 큰 경우에도 기존 상한 내에서 actual_expense_amount와 actual_expense_scope_confirmed를 모두 제공하면 계산할 수 있으며 진술과 증빙은 검증되지 않습니다. 초과 지급의 음수 지급별 소득금액과 초과 필요경비는 따로 표시하고 해당 지급의 원천징수는 0원으로 계산하며 연간 합산·상계·이월·환급은 계산하지 않습니다).",
+    "Plan tax work from a TaxMatter: questions, evidence, deadline candidates, unresolved items, and scoped draft withholding calculations for the supported lecture, continuing personal-service, or three temporary other-personal-service types when required facts and current-law evidence are complete. OTHER profiles can use a user-supplied actual-expense total above the 60% standard, including above gross within the input limit, when actual_expense_amount and actual_expense_scope_confirmed are provided, both unverified. Above-gross payments show zero withholding, without annual netting, offsets, carryforward, or refunds." + BUSINESS_RATE + PERSON_IDS + " (TaxMatter 업무 계획·질문·근거·기한 후보·미해결 항목 및 요건 충족 시 두 강의 유형, 열 가지 계속적 인적용역 또는 세 가지 한정된 일시적 기타 인적용역의 지급별 원천징수 계산 초안. 기타소득 실제 필요경비는 60% 표준액이나 총수입금액을 넘어도 상한 내에서 actual_expense_amount와 actual_expense_scope_confirmed를 모두 제공하면 계산하며 진술·증빙은 검증하지 않습니다. 초과 지급의 원천징수는 0원이며 연간 합산·상계·이월·환급은 계산하지 않습니다. 2027-01-01 이후 지급하는 사업소득은 세율 구분이 필요하며, general은 사용자가 확인한 때만 넣고 짐작하지 말고 물으세요. 세율은 지급일 기준입니다).",
     {
       matter: z.object({}).passthrough().describe("TaxMatter object (matter_id, workflow_id, as_of, taxpayer, facts)"),
       include_evidence: z.boolean().optional().describe("Attach current law text, official form links and evidence candidates from law.go.kr; selected lecture, personal-service, and other_personal_service calculations require matched current-law evidence (default true, 현행 법령 본문·서식 원본·근거 후보 첨부; 선택한 강의·인적용역 계산은 현행 법령 대조 필요)"),

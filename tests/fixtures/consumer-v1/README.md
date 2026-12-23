@@ -24,6 +24,7 @@
 | `T01-option-unsupported` | 옛 도메인이 기준일을 지원하지 않음 | 합성 |
 | `T02-interpretations` | 해석 목록은 `results[]` | 합성 |
 | `T03-withholding-blocked` | 인증키가 없어 원천징수 계산이 멈춤 | 설치본, 줄임 |
+| `T03-rate-category-question` | 2027년 지급 사업소득의 세율 구분을 몰라 금액 없이 질문함 | 설치본, 줄임 |
 | `R01` | 국가연구개발 규칙 → 근거 | 설치본, 줄임 |
 | `S01` | 보조금 규칙(판 여러 개) → 근거 | 설치본, 줄임 |
 | `R01-search-sources`, `S01-search-sources` | 자료 검색(`search_sources`) | 설치본, 줄임 |
