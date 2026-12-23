@@ -35,6 +35,25 @@ export const LOCATION_CASES = [
     [{ path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }, { path: '/#key2', reason: 'KEY_NOT_IDENTIFIER' }, { path: '/case/#key', reason: 'extra_forbidden' }], []],
 ];
 
+// Guidance comes exactly with locations: one Korean text per location, in order, and the same text as a second content
+// item. Without locations the answer keeps its old shape (one fixed message, no guidance field).
+export function checkGuidance(assert, result, label) {
+  const { domain_error_locations: locations, domain_error_guidance: guidance, message } = result.structuredContent;
+  assert.equal(result.content[0].text, message, label);
+  if (!locations) {
+    assert.equal('domain_error_guidance' in result.structuredContent, false, label);
+    assert.equal(result.content.length, 1, label);
+    return;
+  }
+  assert.equal(guidance.length, locations.length, label);
+  guidance.forEach((text, i) => {
+    assert.match(text, /[가-힣].*(?:세요|습니다)\.$/, `${label}: ${text}`);
+    if (locations[i].path !== '/') assert.ok(text.includes(locations[i].path), `${label}: ${text}`);
+    assert.ok(!text.includes(locations[i].reason) && !text.includes('undefined'), `${label}: ${text}`);
+  });
+  assert.deepEqual(result.content.slice(1), [{ type: 'text', text: guidance.join('\n') }], label);
+}
+
 // Runs every case through one public tool. call(text) must return the CallToolResult for a child error
 // "Error executing tool <name>: <code>: <text>".
 // names: { box, leaf } replaces "case" and "counterparty_ref" with a container and a field the domain lists.
@@ -49,6 +68,7 @@ export async function checkLocationCases(assert, call, code, names = { box: 'cas
       assert.deepEqual(result.structuredContent.domain_error_locations, want, label);
     } else assert.equal('domain_error_locations' in result.structuredContent, false, `${label}: ${JSON.stringify(result.structuredContent)}`);
     assert.equal(result.structuredContent.domain_error_locations_truncated, truncated ? true : undefined, label);
+    checkGuidance(assert, result, label);
     for (const leak of leaks) assert.ok(!JSON.stringify(result).includes(leak), `${label}: ${leak} must not come back`);
   }
 }

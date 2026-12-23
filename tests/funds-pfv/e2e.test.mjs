@@ -8,6 +8,7 @@ import { createServer } from '../../dist/server.js';
 import { PfvDomainClient, pfvConfigFromEnv } from '../../dist/domains/pfv/bridge.js';
 import { FundsDomainClient, fundsConfigFromEnv } from '../../dist/domains/funds/bridge.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
+import { checkGuidance } from '../fixtures/location-cases.mjs';
 
 const PY = process.env.AGENTLINK_FUNDS_PFV_E2E_PYTHON;
 const SRC = process.env.AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH;
@@ -159,6 +160,7 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
     assert.equal(result.structuredContent.error_code, 'PFV_DOMAIN_TOOL_ERROR', label);
     assert.equal(result.structuredContent.domain_error_code, code, `${label}: ${JSON.stringify(result.structuredContent)}`);
     assert.deepEqual(result.structuredContent.domain_error_locations, locations.map(([path, reason]) => ({ path, reason })), label);
+    checkGuidance(assert, result, label);
     assert.ok(!JSON.stringify(result).includes(leak), `${label}: ${leak} must not come back`);
   }
 

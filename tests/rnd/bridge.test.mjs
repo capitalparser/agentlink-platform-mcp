@@ -10,7 +10,7 @@ import { createServer } from '../../dist/server.js';
 import { RndDomainClient, rndConfigFromEnv, rndDomainConfigured } from '../../dist/domains/rnd/bridge.js';
 import { RND_DOMAIN_TOOLS } from '../../dist/domains/rnd/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
-import { checkLocationCases } from '../fixtures/location-cases.mjs';
+import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
 const PUBLIC = RND_DOMAIN_TOOLS.map((name) => `rnd_${name}`);
@@ -162,7 +162,9 @@ test('R10: rejections carry an allowlisted domain_error_code so a personal-data 
   // Field-name locations are passed on without the rejected value, so the caller knows which ID to fix.
   assert.deepEqual(opaque.structuredContent, { schema_version: 'rnd-bridge-error.v1', error_code: 'RND_DOMAIN_TOOL_ERROR',
     message: 'R&D domain tool reported an error.', domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION',
-    domain_error_locations: [{ path: '/researchers/0/researcher_ref', reason: 'INVALID_OPAQUE_ID' }] });
+    domain_error_locations: [{ path: '/researchers/0/researcher_ref', reason: 'INVALID_OPAQUE_ID' }],
+    domain_error_guidance: ['1번째 항목의 연구원 번호(/researchers/0/researcher_ref): 내부 번호로 쓸 수 없는 값입니다. V-0007처럼 영문자와 숫자로 된 내부 번호를 쓰세요. 한글, 띄어쓰기, 길게 이어진 숫자는 쓸 수 없습니다.'] });
+  checkGuidance(assert, opaque, 'opaque');
   // Core 0.11.4 strict ID fields: a romanised name as researcher_ref is NAME_SHAPED_ID (domain-rnd f4e3542).
   const named = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_NAME_SHAPED' } } });
   assert.deepEqual(named.structuredContent.domain_error_locations, [{ path: '/researchers/0/researcher_ref', reason: 'NAME_SHAPED_ID' }]);

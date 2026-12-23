@@ -8,6 +8,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../../dist/server.js';
 import { RndDomainClient } from '../../dist/domains/rnd/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
+import { checkGuidance } from '../fixtures/location-cases.mjs';
 
 // Python environment with agentlink-domain-rnd (main 6106e77 or later) and Core agentlink-processing 0.11.6 installed.
 const PY = process.env.AGENTLINK_RND_E2E_PYTHON;
@@ -158,6 +159,7 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   assert.equal(romanised.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
   assert.deepEqual(romanised.structuredContent.domain_error_locations, [{ path: '/researchers/0/researcher_ref', reason: 'NAME_SHAPED_ID' }]);
   assert.ok(!JSON.stringify(romanised).includes('HONG'));
+  checkGuidance(assert, romanised, 'romanised');
   // domain-rnd 3b8ea06 (Core 0.11.5) also refuses a romanised name plus digits, and accepts a word prefix plus a number.
   for (const ref of ['GILDONG7', 'hongkd01']) {
     const refused = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { ...payrollRequest,

@@ -55,6 +55,20 @@
 | 업무 정보 부족 | `isError: false`이고 `result_state.state`가 `needs_information` | `E03-needs-information`, `T01` |
 | 정상 0건 | `isError: false`이고 목록이 빈 배열 | `N01-empty` |
 
+도메인 실패에 칸 위치(`domain_error_locations`)가 있으면 고치는 법을 적은 한국어 안내 `domain_error_guidance`가 함께 옵니다. 위치마다 한 줄이고 순서가 같습니다. 같은 글이 `content`의 두 번째 항목에도 들어 있어, 글만 보여 주는 화면에서도 읽을 수 있습니다. 첫 번째 항목은 전과 같은 고정 문구입니다. 위치가 없는 오류에는 안내도 두 번째 항목도 없습니다.
+
+```json
+{
+  "domain_error_locations": [{ "path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID" }],
+  "domain_error_guidance": ["거래처 번호(/case/counterparty_ref): 이름처럼 보이거나 내부 번호 모양이 아닌 값입니다. V-0007처럼 영문자와 숫자로 된 내부 번호를 쓰세요. 사람 이름이나 회사 이름은 줄여서도 넣지 마세요."]
+}
+```
+
+- 안내는 사람에게 그대로 보여 줘도 됩니다. 프로그램은 안내 문장이 아니라 `reason`으로 판단하세요. 문장은 바뀔 수 있습니다.
+- 안내는 이유 코드가 말하는 것까지만 적습니다. 거절된 값은 안내에도 들어가지 않습니다.
+- 위치의 번호는 0부터, 안내의 "1번째 항목"은 1부터 셉니다. `#key`는 이름을 가린 칸, `#n`은 순서를 가린 항목입니다.
+- `V-0007`은 모양을 보여 주는 예시입니다. 그대로 넣지 말고 기관 안에서 쓰는 번호를 넣으세요.
+
 0건은 "찾지 못함"입니다. 그런 규칙이 없다는 확인이 아닙니다. 규칙과 근거를 이을 때는 `candidate_evidence_ids`와 `evidence_id`, 두 쪽의 `article_key`가 모두 같아야 합니다. 하나라도 다르면 "연결 미확인"으로 두세요.
 
 ### 설치된 도메인이 더 좁게 받는 값
