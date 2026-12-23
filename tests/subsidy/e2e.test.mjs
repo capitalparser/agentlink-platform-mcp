@@ -9,6 +9,7 @@ import { createServer } from '../../dist/server.js';
 import { SubsidyDomainClient } from '../../dist/domains/subsidy/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
+import { checkGuidance } from '../fixtures/location-cases.mjs';
 
 // Python with agentlink-domain-subsidy[mcp] (main 56284a3 or later) and Core agentlink-processing 0.11.6 installed.
 const PY = process.env.AGENTLINK_SUBSIDY_E2E_PYTHON;
@@ -112,6 +113,7 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   assert.equal(pii.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
   assert.deepEqual(pii.structuredContent.domain_error_locations, [{ path: '/case/counterparty_ref', reason: 'INVALID_OPAQUE_ID' }]);
   assert.ok(!JSON.stringify(pii).includes('900101'));
+  checkGuidance(assert, pii, 'pii');
   // A caller-chosen lowercase key under case comes back from the domain as /case/hong_gildong; the bridge replaces it (PR #49 review).
   const keyed0 = await client.callTool({ name: 'subsidy_precheck_subsidy_expense', arguments: { request: {
     schema_version: 'subsidy-expense-precheck-input.v1', as_of_date: '2026-11-20',

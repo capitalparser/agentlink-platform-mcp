@@ -12,7 +12,7 @@ import { FundsDomainClient, fundsConfigFromEnv, fundsDomainConfigured } from '..
 import { registerPfvDomainTools } from '../../dist/domains/pfv/tools.js';
 import { registerFundsDomainTools } from '../../dist/domains/funds/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
-import { checkLocationCases } from '../fixtures/location-cases.mjs';
+import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
 const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.9c707db.json', import.meta.url), 'utf8')).domains;
@@ -191,8 +191,9 @@ test('funds-pfv 9c707db deal errors: allowlisted code plus value-free locations,
     const result = await call(tool, arg, text);
     assert.equal(result.isError, true, label);
     const expected = { schema_version: 'pfv-bridge-error.v1', error_code: 'PFV_DOMAIN_TOOL_ERROR', message: result.content[0].text, domain_error_code: code };
-    if (locations) expected.domain_error_locations = locations;
+    if (locations) Object.assign(expected, { domain_error_locations: locations, domain_error_guidance: result.structuredContent.domain_error_guidance });
     assert.deepEqual(result.structuredContent, expected, label);
+    checkGuidance(assert, result, label);
   }
   for (const [label, text, code, leak] of DEAL_ERROR_DROPS) {
     const result = await call('check_pf_deal_completeness', 'deal', text);

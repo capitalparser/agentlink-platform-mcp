@@ -61,7 +61,7 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 
 ### 딜 도구 오류의 위치 (funds-pfv `9c707db`, Core 0.11.6부터)
 
-딜 완결성·지표·구조 도구(`pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_review_pf_structure`)는 입력이 틀리면 고정 코드 뒤에 어느 칸이 왜 틀렸는지 붙입니다. 이 서버는 코드를 `domain_error_code`로, 위치를 `domain_error_locations`로 옮깁니다. 이 결과는 오류(`isError: true`)이고 점검 결과가 아닙니다. 넣은 값은 돌아오지 않고, 입력 필드 이름 목록에 없는 키는 `#key`로 가려집니다.
+딜 완결성·지표·구조 도구(`pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_review_pf_structure`)는 입력이 틀리면 고정 코드 뒤에 어느 칸이 왜 틀렸는지 붙입니다. 이 서버는 코드를 `domain_error_code`로, 위치를 `domain_error_locations`로 옮깁니다. 위치마다 고치는 법을 적은 고정 한국어 안내가 `domain_error_guidance`로 함께 갑니다([소비자 연동 안내](CONSUMER_CONTRACT.md#결과-읽기)). 이 결과는 오류(`isError: true`)이고 점검 결과가 아닙니다. 넣은 값은 돌아오지 않고, 입력 필드 이름 목록에 없는 키는 `#key`로 가려집니다.
 
 | 입력(합성) | `domain_error_code` | `domain_error_locations` |
 |---|---|---|

@@ -9,7 +9,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import type { DomainState } from "../tax/bridge.js";
-import { domainErrorDetail, locationFieldsFor, type DomainErrorDetail, type DomainErrorLocation } from "../stdio/domain-error.js";
+import { domainErrorDetail, errorContent, locationFieldsFor, type DomainErrorDetail, type DomainErrorLocation } from "../stdio/domain-error.js";
 import { LOCATION_FIELDS } from "../stdio/location-fields.js";
 
 export const RND_BRIDGE_ERROR_SCHEMA = "rnd-bridge-error.v1";
@@ -33,6 +33,8 @@ export interface RndBridgeError {
   domain_error_locations?: DomainErrorLocation[];
   /** Fixed marker: the domain sent more locations than are returned (only the first 10 are). */
   domain_error_locations_truncated?: true;
+  /** Fixed Korean "how to fix it" text, one per returned location in the same order. */
+  domain_error_guidance?: string[];
 }
 
 /** Fixed domain error tokens the bridge may pass on; the domain's raw error text never is. */
@@ -158,7 +160,7 @@ function mappedCode(error: unknown, connecting: boolean): RndBridgeErrorCode {
 
 function errorResult(code: RndBridgeErrorCode, detail?: DomainErrorDetail): CallToolResult {
   const error: RndBridgeError = { ...bridgeError(code), ...(detail ?? {}) };
-  return { isError: true, content: [{ type: "text", text: error.message }], structuredContent: { ...error } };
+  return { isError: true, content: errorContent(error.message, detail), structuredContent: { ...error } };
 }
 
 export class RndDomainClient implements RndDomainClientLike {
