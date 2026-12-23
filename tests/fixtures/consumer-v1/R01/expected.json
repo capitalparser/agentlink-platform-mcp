@@ -45,6 +45,30 @@
     {
       "path": "R01b.structuredContent.result.0.review.verified_card_ids.length",
       "value": 0
+    },
+    {
+      "path": "R01a.structuredContent.result.0.versions.0.version_id",
+      "value": "v-current"
+    },
+    {
+      "path": "R01a.structuredContent.result.0.versions.0.source_refs.0.doc_ref_id",
+      "value": "admrul.rnd-cost-standard"
+    },
+    {
+      "path": "R01a.structuredContent.result.0.versions.0.source_refs.0.article_key",
+      "value": "0073001"
+    },
+    {
+      "path": "R01b.structuredContent.result.0.source_ref.doc_ref_id",
+      "value": "admrul.rnd-cost-standard"
+    },
+    {
+      "path": "R01b.structuredContent.result.0.source_ref.official_url",
+      "value": "https://www.law.go.kr/LSW/admRulSideInfoP.do?admRulSeq=2100000278740&chrClsCd=010201&joNo=0073&joBrNo=00&dashNo=&docCls=jo&urlMode=admRulScJoRltInfoR"
+    },
+    {
+      "path": "R01b.structuredContent.result.0.linked_card_refs.0",
+      "value": "card.national_rnd.equipment-prior-approval"
     }
   ],
   "follow_up": [

@@ -1,7 +1,7 @@
 // Stdio stand-in for any of the six domains. tools/list comes from the public registrations in dist/;
 // tools/call replays results given in a JSON config, so a test sees what the upper server does with them.
 // argv: <tax|rnd|subsidy|labor_hr|pfv|funds> [config.json]
-// config: omit [tool], no_options (leave out optional arguments), break_schema tool, results {tool: CallToolResult}, crash tool, hang tool,
+// config: omit [tool], no_options (leave out optional arguments), break_schema tool, results {tool: CallToolResult}, any_result (for every other tool), crash tool, hang tool,
 //         down_until path (exit at start until that file exists)
 import { existsSync, readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -35,6 +35,6 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   if (config.crash === params.name) process.exit(3);
   if (config.hang === params.name) return new Promise(() => {});
   const structuredContent = { tool: params.name, arguments: params.arguments ?? {} };
-  return config.results?.[params.name] ?? { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError: false };
+  return config.results?.[params.name] ?? config.any_result ?? { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError: false };
 });
 await server.connect(new StdioServerTransport());

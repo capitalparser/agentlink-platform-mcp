@@ -3,7 +3,7 @@
     "id": "T01-credential-missing",
     "shape": "installed",
     "reduced": false,
-    "note": "설치본에서 확인한 형태입니다. 값은 필요한 필드만 남겼습니다. 인증키 없이 설치본을 불렀을 때의 실제 응답 전체입니다."
+    "note": "설치본에서 확인한 형태입니다. 인증키 없이 설치본을 불렀을 때의 실제 응답 전체입니다."
   },
   "responses": {
     "T01": {

@@ -67,14 +67,80 @@
 | `list_programs`, `list_review_queue`, `list_review_tasks`의 `limit` | 500까지 | 100까지 |
 | `search_rules`, `search_sources`의 `query` | 500자까지 | 200자까지 |
 
-### 지금 멈춰 있는 기능
+### 인증키가 없으면 멈추는 기능
 
-`tax_plan_work`의 원천징수 세액 계산은 `calculation_status: blocked`로 멈춥니다. 이번 확인에서는 인증키가 없어서 멈췄습니다. 2026-12-03 시행령 개정 뒤에는 인증키가 있어도 기준 불일치로 멈추는 것으로 알려져 있으나 여기서 재현하지는 않았습니다. 세액을 표시하지 마세요. 예제는 `T03-withholding-blocked`입니다.
+`tax_plan_work`의 원천징수 세액 계산은 인증키가 없으면 `calculation_status: blocked`로 멈춥니다. 이때 세액을 표시하지 마세요. 예제는 `T03-withholding-blocked`입니다.
 
 ## 실행에 필요한 것
 
 - Node 18 이상, Python 3.12 이상, 도메인마다 따로 만든 가상환경
-- 가상환경마다 Core `agentlink-processing` 0.11.6을 먼저 설치하고 그다음 도메인 패키지를 설치합니다. Core와 도메인 저장소는 비공개라 접근 권한이 필요합니다.
+- Core와 도메인 저장소를 내려받을 권한(비공개 저장소)
+
+### 설치
+
+Core와 도메인 패키지는 패키지 색인에 없습니다. 가상환경마다 Core를 **먼저** 설치하고 그다음 도메인을 설치합니다. 국가연구개발과 보조금은 Core와 도메인을 모두 `[mcp]`로 설치해야 합니다. `[mcp]`를 빼면 설치는 되지만 `No module named 'pydantic'`으로 시작하지 못합니다. 나머지 도메인은 필요한 패키지가 함께 설치되므로 `[mcp]`가 필요 없습니다.
+
+`/path/to/agentlink`를 비어 있는 폴더 경로로 바꿔 실행하세요. Core는 한 번만 받고, 도메인은 쓸 것만 설치하면 됩니다.
+
+```sh
+# Core 0.11.6 (모든 도메인에 필요)
+mkdir -p /path/to/agentlink/core-src
+git clone https://github.com/capitalparser/agentlink-platform-core.git /path/to/agentlink/core
+git -C /path/to/agentlink/core archive eba66fb packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-src
+```
+
+```sh
+# 국가연구개발
+mkdir -p /path/to/agentlink/rnd-src
+git clone https://github.com/capitalparser/agentlink-domain-rnd.git /path/to/agentlink/rnd
+git -C /path/to/agentlink/rnd archive 6106e77 | tar -xf - -C /path/to/agentlink/rnd-src
+python3.12 -m venv /path/to/agentlink/rnd-venv
+/path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
+/path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/rnd-src[mcp]"
+```
+
+```sh
+# 보조금
+mkdir -p /path/to/agentlink/subsidy-src
+git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink/subsidy
+git -C /path/to/agentlink/subsidy archive 56284a3 | tar -xf - -C /path/to/agentlink/subsidy-src
+python3.12 -m venv /path/to/agentlink/subsidy-venv
+/path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
+/path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/subsidy-src[mcp]"
+```
+
+```sh
+# 인사노무
+mkdir -p /path/to/agentlink/labor-src
+git clone https://github.com/capitalparser/agentlink-domain-labor-hr.git /path/to/agentlink/labor
+git -C /path/to/agentlink/labor archive ceaf370 | tar -xf - -C /path/to/agentlink/labor-src
+python3.12 -m venv /path/to/agentlink/labor-venv
+/path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
+/path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/labor-src/services/labor-hr-mcp
+```
+
+```sh
+# PFV와 펀드 (패키지 하나를 같이 씀)
+mkdir -p /path/to/agentlink/funds-src
+git clone https://github.com/capitalparser/agentlink-domain-funds-pfv.git /path/to/agentlink/funds
+git -C /path/to/agentlink/funds archive 9c707db | tar -xf - -C /path/to/agentlink/funds-src
+python3.12 -m venv /path/to/agentlink/funds-venv
+/path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
+/path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/funds-src
+```
+
+세무는 소스가 아니라 **전달받은 휠**로 설치합니다. 휠에 맞는 레지스트리가 함께 들어 있습니다. 자세한 절차는 [세무 단독 설치 안내](TAX_ONLY_SETUP.md)에 있습니다.
+
+```sh
+# 세무
+python3.12 -m venv /path/to/agentlink/tax-venv
+/path/to/agentlink/tax-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
+/path/to/agentlink/tax-venv/bin/python -m pip install /path/to/authorized/tax-domain.whl
+```
+
+받은 휠은 `compatibility.json`의 `wheel_sha256`과 대조할 수 있습니다. 다만 **세무와 인사노무는 같은 커밋이라도 다시 빌드할 때마다 해시가 달라집니다.** 이 두 곳은 해시가 다르다고 다른 코드라고 보지 말고 커밋으로 확인하세요(`wheel_rebuild_reproducible: false`). Core, 국가연구개발, 보조금, PFV·펀드는 두 번 빌드한 해시가 같았습니다.
+
+### 실행
 
 `..._MCP_COMMAND`에는 그 가상환경의 Python 절대경로를 넣습니다. 인자는 아래가 기본값이라 보통 넣지 않아도 됩니다.
 
@@ -89,15 +155,19 @@
 
 `..._MCP_ARGS`는 JSON 문자열 배열입니다. 소스 폴더에서 돌릴 때만 `..._MCP_PYTHONPATH`를 씁니다.
 
+상위 서버는 이 저장소에서 `npm ci && npm run build`로 만듭니다. 아래는 여섯 도메인을 모두 켜는 예시입니다. 쓰지 않는 도메인의 줄은 빼세요.
+
 ```sh
-AGENTLINK_RND_MCP_COMMAND=/path/to/rnd-venv/bin/python \
-AGENTLINK_RND_MCP_STATE_ROOT=/path/to/rnd-state \
-AGENTLINK_SUBSIDY_MCP_COMMAND=/path/to/subsidy-venv/bin/python \
-AGENTLINK_SUBSIDY_MCP_STATE_ROOT=/path/to/subsidy-state \
+AGENTLINK_TAX_MCP_COMMAND=/path/to/agentlink/tax-venv/bin/python \
+AGENTLINK_RND_MCP_COMMAND=/path/to/agentlink/rnd-venv/bin/python \
+AGENTLINK_SUBSIDY_MCP_COMMAND=/path/to/agentlink/subsidy-venv/bin/python \
+AGENTLINK_LABOR_HR_MCP_COMMAND=/path/to/agentlink/labor-venv/bin/python \
+AGENTLINK_PFV_MCP_COMMAND=/path/to/agentlink/funds-venv/bin/python \
+AGENTLINK_FUNDS_MCP_COMMAND=/path/to/agentlink/funds-venv/bin/python \
 node dist/index.js
 ```
 
-국가연구개발과 보조금의 상태 폴더는 반드시 서로 다르게 둡니다. 설정하지 않으면 패키지에 든 카탈로그를 씁니다.
+국가연구개발과 보조금은 상태 폴더(`..._MCP_STATE_ROOT`)를 설정하지 않으면 패키지에 든 카탈로그를 씁니다. 설정한다면 두 폴더를 반드시 서로 다르게 둡니다.
 
 ### 운영체제
 

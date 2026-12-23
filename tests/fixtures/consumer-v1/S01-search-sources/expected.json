@@ -1,0 +1,35 @@
+{
+  "about": {
+    "id": "S01-search-sources",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "S01.isError",
+      "value": false
+    },
+    {
+      "path": "S01.structuredContent.result.0.id",
+      "value": "synthetic-subsidy-source"
+    },
+    {
+      "path": "S01.structuredContent.result.0.title",
+      "value": "합성 보조금 자료"
+    },
+    {
+      "path": "S01.structuredContent.result.0.effective_date",
+      "value": "2026-01-01"
+    },
+    {
+      "path": "S01.structuredContent.result.0.applicability_status",
+      "value": "unreviewed"
+    }
+  ],
+  "consumer": [
+    "자료 목록은 structuredContent.result[]에서 읽습니다.",
+    "applicability_status가 unreviewed이면 \"적용 여부 미검토\"로 표시합니다. 찾았다는 것이 이 거래에 적용된다는 뜻이 아닙니다.",
+    "effective_date가 null이면 시행일을 추정하지 않고 \"시행일 미확인\"으로 표시합니다."
+  ]
+}

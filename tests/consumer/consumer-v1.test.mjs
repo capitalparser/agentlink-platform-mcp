@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { createServer } from '../../dist/server.js';
 import { RndDomainClient } from '../../dist/domains/rnd/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
+import { compareOptions, differences } from './fixtures/compare.mjs';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 import { mismatchedDomains, REPLAY_CHILD, replayEnv, startUpper } from './fixtures/upper.mjs';
 
@@ -207,6 +208,81 @@ test('compatibility.json lists exactly the public tools, schemas and annotations
       assert.equal(row.required, contract.optional !== true, row.name);
       assert.deepEqual(row.optional_arguments ?? [], Object.keys(contract.optionalInputSchemas ?? {}), row.name);
     }
+  }
+});
+
+// Smallest arguments a public input schema accepts.
+function sampleArguments(schema) {
+  const value = (node) => {
+    if (node.anyOf) return value(node.anyOf[0]);
+    if (node.enum) return node.enum[0];
+    if (node.const !== undefined) return node.const;
+    if (node.type === 'array') return Array.from({ length: node.minItems ?? 0 }, () => value(node.items ?? {}));
+    if (node.type === 'integer' || node.type === 'number') return node.minimum ?? 1;
+    if (node.type === 'boolean') return false;
+    if (node.type === 'object') return sampleArguments(node);
+    return /\{4\}-/.test(node.pattern ?? '') ? '2026-01-01' : '1'.repeat(Math.max(1, node.minLength ?? 1));
+  };
+  return Object.fromEntries((schema.required ?? []).map((name) => [name, value(schema.properties[name])]));
+}
+
+test('every domain tool passes unknown fields and blocked-use flags through unchanged', async (t) => {
+  // Made-up field names: the upper server cannot know them, so dropping or rewriting any of them shows here.
+  const flags = { decision_use_allowed: false, may_read_as_ok: false };
+  const structuredContent = {
+    ...flags,
+    result: [{ ...flags, made_up_field: 'kept', made_up_null: null, made_up_list: [], made_up_parent: { ...flags, made_up_child: [{ ...flags, made_up_zero: 0 }] } }],
+    made_up_top: { made_up_text: '원문 그대로', made_up_empty: '' },
+    // tax_answer_practitioner_question accepts only this shape; tool names inside next_actions are the one thing the server rewrites.
+    schema_version: 'practitioner-answer.v1', next_actions: [],
+  };
+  const reply = { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError: false };
+  const upper = await startUpper(t, replayEnv(t, Object.fromEntries(DOMAINS.map((domain) => [domain, { any_result: reply }]))).env);
+  const tools = (await upper.tools()).filter((tool) => tool.name !== 'agentlink_bridge_status');
+  for (const domain of DOMAINS) assert.ok(tools.some((tool) => BARE.has(tool.name) && tool.name.startsWith(`${domain === 'labor_hr' ? 'labor' : domain}_`)), domain);
+  for (const tool of tools) assert.deepEqual(await upper.call(tool.name, sampleArguments(tool.inputSchema)), reply, tool.name);
+});
+
+test('the installed comparison notices a missing edition or missing evidence in S01', () => {
+  const { about, responses } = read('S01', 'response.json');
+  const compare = (change) => {
+    const fixture = structuredClone(responses);
+    change(fixture.S01a.structuredContent.result[0].versions, fixture);
+    return differences(fixture, responses, [], compareOptions(about));
+  };
+  assert.deepEqual(compare(() => {}), []);
+  const versions = 'S01a.structuredContent.result.0';
+  assert.deepEqual(compare((list) => list.splice(1, 1)), [versions]);
+  assert.deepEqual(compare((list) => { list[1].source_refs = []; }), [versions]);
+  assert.deepEqual(compare((list) => { list[1].source_refs[0].candidate_evidence_ids = []; }), [versions]);
+  assert.deepEqual(compare((list, fixture) => { fixture.S01b.structuredContent.result = []; }), ['S01b.structuredContent.result']);
+});
+
+test('compatibility.json agrees with the documents on commits, read-only marks and unchecked systems', () => {
+  const file = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  const [guide, readme] = [file('docs/CONSUMER_CONTRACT.md'), file('README.md')];
+  const { core, domains, upper, runtime } = COMPATIBILITY;
+  const row = (text, label) => text.split('\n').find((line) => line.startsWith(`| ${label} |`));
+  const bundle = guide.slice(guide.indexOf('## 되돌리기'));
+  const labels = { tax: '세무', rnd: '국가연구개발', subsidy: '보조금', labor_hr: '인사노무', pfv: 'PFV·펀드', funds: 'PFV·펀드' };
+  // The guide and README give short commits, so the full value is checked by its prefix and form.
+  const same = (text, commit) => { assert.match(commit, /^[0-9a-f]{40}$/); assert.ok(text?.includes(`\`${commit.slice(0, 7)}\``), `${commit}: ${text}`); };
+  const current = (label) => row(bundle, label).split('|')[2];
+  same(current('상위 서버'), upper.base_commit);
+  same(current('Core'), core.commit);
+  assert.ok(current('Core').includes(core.package_version));
+  assert.ok(guide.includes(`archive ${core.commit.slice(0, 7)} packages/agentlink-processing`));
+  assert.deepEqual(Object.keys(domains).sort(), Object.keys(labels).sort());
+  for (const [domain, entry] of Object.entries(domains)) {
+    same(current(labels[domain]), entry.commit);
+    same(row(readme.slice(readme.indexOf('실제 도메인을 연결해 시험한 기준')), labels[domain]), entry.commit);
+    if (domain !== 'tax') assert.ok(guide.includes(`archive ${entry.commit.slice(0, 7)} |`), `${domain}: install command`); // tax is a supplied wheel
+    for (const tool of entry.tools) assert.equal(tool.read_only, tool.annotations.readOnlyHint, tool.name);
+  }
+  assert.deepEqual(Object.entries(domains).filter(([, entry]) => !entry.wheel_rebuild_reproducible).map(([domain]) => domain).sort(), ['labor_hr', 'tax']);
+  for (const [key, label] of [['linux', 'Linux'], ['windows', 'Windows']]) {
+    assert.equal(runtime[key], 'not_run');
+    assert.match(row(guide, label), /확인하지 않음/);
   }
 });
 

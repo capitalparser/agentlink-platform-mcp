@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compareOptions, differences } from './fixtures/compare.mjs';
 import { mismatchedDomains, startUpper } from './fixtures/upper.mjs';
 
 const ROOT = fileURLToPath(new URL('../fixtures/consumer-v1/', import.meta.url));
@@ -18,19 +19,6 @@ const missing = (domain) => (PYTHON[domain] && existsSync(PYTHON[domain]) ? fals
 const env = Object.fromEntries(Object.keys(PYTHON).filter((domain) => !missing(domain)).map((domain) => [`AGENTLINK_${domain.toUpperCase()}_MCP_COMMAND`, PYTHON[domain]]));
 const at = (value, path) => path.split('.').reduce((node, key) => node?.[key], value);
 
-/** Paths where the reduced fixture says something the live value does not. Array items may sit at any index. */
-function differences(expected, actual, path, replaced) {
-  if (replaced.some((pattern) => pattern.length === path.length && pattern.every((part, index) => part === '*' || part === path[index]))) return [];
-  if (Array.isArray(expected)) {
-    if (!Array.isArray(actual) || (expected.length === 0 && actual.length > 0)) return [path.join('.')];
-    return expected.flatMap((item, index) => (actual.some((other) => differences(item, other, [...path, String(index)], replaced).length === 0) ? [] : [[...path, index].join('.')]));
-  }
-  if (expected && typeof expected === 'object') {
-    return Object.keys(expected).flatMap((key) => differences(expected[key], actual?.[key], [...path, key], replaced));
-  }
-  return expected === actual ? [] : [path.join('.')];
-}
-
 const cases = readdirSync(ROOT, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
   .filter((id) => read(id, 'response.json').about.shape === 'installed' && read(id, 'request.json').calls.every((call) => call.name));
 for (const id of cases) {
@@ -38,7 +26,6 @@ for (const id of cases) {
   test(`installed ${id}`, { skip: missing(calls[0].name.split('_')[0]) }, async (t) => {
     const upper = await startUpper(t, env);
     const { about, responses } = read(id, 'response.json');
-    const replaced = (about.replaced_values ?? []).map((path) => path.split('.'));
     const links = read(id, 'expected.json').follow_up ?? [];
     const live = {};
     for (const call of calls) {
@@ -46,7 +33,7 @@ for (const id of cases) {
       for (const link of links.filter((item) => item.call === call.id)) args[link.argument] = at(live, link.from);
       live[call.id] = await upper.call(call.name, args);
       if (!about.reduced) assert.deepEqual(live[call.id], responses[call.id]);
-      else assert.deepEqual(differences({ ...responses[call.id], content: undefined }, { ...live[call.id], content: undefined }, [call.id], replaced), []);
+      else assert.deepEqual(differences({ ...responses[call.id], content: undefined }, { ...live[call.id], content: undefined }, [call.id], compareOptions(about)), []);
     }
   });
 }

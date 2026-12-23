@@ -25,6 +25,10 @@
     {
       "path": "E03.structuredContent.decision_use_allowed",
       "value": false
+    },
+    {
+      "path": "E03.structuredContent.submission_ready",
+      "value": false
     }
   ],
   "consumer": [

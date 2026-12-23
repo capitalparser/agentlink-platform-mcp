@@ -12,6 +12,7 @@
 - `shape: installed`는 설치한 도메인을 실제로 불러 확인한 형태, `shape: synthetic`은 합성본입니다. 둘 다 기관 조회 성공의 증거가 아닙니다.
 - `reduced: true`는 필드나 항목을 뺐다는 뜻입니다. 실제 응답에는 여기 없는 필드가 더 있습니다. 모르는 필드가 있다고 실패로 처리하지 마세요.
 - `replaced_values`는 형태는 그대로 두고 값만 합성 값으로 바꾼 자리입니다.
+- `complete_lists`는 항목을 빼지 않고 실제 순서대로 둔 목록입니다. 다른 목록은 일부 항목만 있을 수 있습니다.
 
 | ID | 상황 | 형태 |
 |---|---|---|
@@ -22,14 +23,16 @@
 | `T01-credential-missing` | 인증키 없음 | 설치본 |
 | `T01-option-unsupported` | 옛 도메인이 기준일을 지원하지 않음 | 합성 |
 | `T02-interpretations` | 해석 목록은 `results[]` | 합성 |
-| `T03-withholding-blocked` | 원천징수 계산이 멈춤 | 설치본, 줄임 |
+| `T03-withholding-blocked` | 인증키가 없어 원천징수 계산이 멈춤 | 설치본, 줄임 |
 | `R01` | 국가연구개발 규칙 → 근거 | 설치본, 줄임 |
 | `S01` | 보조금 규칙(판 여러 개) → 근거 | 설치본, 줄임 |
+| `R01-search-sources`, `S01-search-sources` | 자료 검색(`search_sources`) | 설치본, 줄임 |
 | `N01-empty` | 정상 0건 | 설치본 |
 | `N01-unknown-shape`, `N01-no-structured-content`, `N01-timeout` | 모르는 형식, 구조 없는 응답, 시간 초과 | 합성 |
 | `N01-tool-error` | 도구 실패 | 설치본 |
 | `N02-evidence-id`, `N02-article-key` | 근거 ID나 조문 키 하나만 어긋남 | 합성 |
-| `E01-invalid-argument`, `E02-json-rpc-error` | 입력 형식 오류, JSON-RPC 오류 | 설치본 |
+| `E01-invalid-argument` | 입력 형식 오류 | 설치본 |
+| `E02-json-rpc-error` | JSON-RPC 오류(도메인을 거치지 않음) | 합성 |
 | `E03-needs-information` | 업무 정보 부족 | 설치본, 줄임 |
 
 `tests/consumer/consumer-v1.test.mjs`가 이 파일들을 `node dist/index.js`에 stdio로 다시 흘려 보내 같은 응답이 나오는지 확인합니다(`N01-timeout`만 30초를 기다리지 않으려고 같은 서버를 프로세스 안에서 짧은 제한시간으로 돌립니다). 도메인 자리에는 가짜 자식 프로세스를 씁니다.
