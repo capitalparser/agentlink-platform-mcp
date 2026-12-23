@@ -163,7 +163,7 @@ test('R10: rejections carry an allowlisted domain_error_code so a personal-data 
   assert.deepEqual(opaque.structuredContent, { schema_version: 'rnd-bridge-error.v1', error_code: 'RND_DOMAIN_TOOL_ERROR',
     message: 'R&D domain tool reported an error.', domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION',
     domain_error_locations: [{ path: '/researchers/0/researcher_ref', reason: 'INVALID_OPAQUE_ID' }],
-    domain_error_guidance: ['1번째 항목의 연구원 번호(/researchers/0/researcher_ref): 내부 번호로 쓸 수 없는 값입니다. V-0007처럼 영문자와 숫자로 된 내부 번호를 쓰세요. 한글, 띄어쓰기, 길게 이어진 숫자는 쓸 수 없습니다.'] });
+    domain_error_guidance: ['1번째 항목의 연구원 번호(/researchers/0/researcher_ref): 내부 번호로 쓸 수 없는 값입니다. 기관에서 쓰는 내부 번호를 V-0007처럼 영문자로 시작하는 64자 이하로 넣으세요(한글, 띄어쓰기, 길게 이어진 숫자는 안 됨). 번호를 모르면 지어내지 말고 확인하세요.'] });
   checkGuidance(assert, opaque, 'opaque');
   // Core 0.11.4 strict ID fields: a romanised name as researcher_ref is NAME_SHAPED_ID (domain-rnd f4e3542).
   const named = await client.callTool({ name: 'rnd_review_researcher_payroll', arguments: { request: { marker: 'FAKE_NAME_SHAPED' } } });

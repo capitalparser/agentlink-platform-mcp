@@ -322,8 +322,8 @@ test('T2e: value-free domain errors keep code and safe paths; echoed values and 
     assert.deepEqual(rest, expected, marker);
     checkGuidance(assert, result, marker);
     if (marker === 'FAKE_OPAQUE_SAFE') assert.deepEqual(guidance, [
-      '거래처 번호(/case/counterparty_ref): 내부 번호로 쓸 수 없는 값입니다. V-0007처럼 영문자와 숫자로 된 내부 번호를 쓰세요. 한글, 띄어쓰기, 길게 이어진 숫자는 쓸 수 없습니다.',
-      '이름을 가린 칸(/#key2): 칸 이름으로 쓸 수 없는 이름입니다. 도구 설명이나 연결 문서에 있는 영문 칸 이름을 그대로 쓰고, 사람 이름이나 번호를 칸 이름으로 쓰지 마세요.']);
+      '거래처 번호(/case/counterparty_ref): 내부 번호로 쓸 수 없는 값입니다. 기관에서 쓰는 내부 번호를 V-0007처럼 영문자로 시작하는 64자 이하로 넣으세요(한글, 띄어쓰기, 길게 이어진 숫자는 안 됨). 번호를 모르면 지어내지 말고 확인하세요.',
+      '이름을 가린 칸(/#key2): 칸 이름으로 쓸 수 없는 이름입니다. 입력 양식에 있는 영문 칸 이름을 그대로 쓰고, 사람 이름이나 번호를 칸 이름으로 쓰지 마세요.']);
     const text = JSON.stringify(result);
     for (const leak of ['900101', 'HONG', 'source_catalog_unknown_source']) assert.ok(!text.includes(leak), `${marker} ${leak}`);
   }
