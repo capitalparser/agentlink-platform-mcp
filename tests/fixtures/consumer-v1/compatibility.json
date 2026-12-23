@@ -59,9 +59,10 @@
     "-m",
     "agentlink_tax.server"
    ],
-   "commit": "2b6faaba70ee3c50fc749955c38b546b319d3e07",
+   "verified_on": "2026-12-24",
+   "commit": "83886709095fd9c975d265d3b723b9d4a44bffab",
    "package_version": "0.1.0",
-   "wheel_sha256": "d84d92828cc9eb863081a65793925c67369ceda213978cf711cfbafee21bdb17",
+   "wheel_sha256": "9a9966e2c714322c538bc16dc09847ce780d44005119cd5c177eafc436048f33",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 25,
@@ -181,9 +182,10 @@
      "optional_arguments": [
       "include_calc_crosscheck"
      ],
-     "note": "원천징수 세액 계산은 멈춰 있습니다(calculation_status: blocked). 질문과 기한 후보만 나옵니다.",
+     "note": "인증키가 없으면 원천징수 세액 계산이 멈춥니다(calculation_status: blocked). 2027-01-01 이후 지급하는 사업소득은 세율 구분이 없으면 금액 없이 질문합니다(calculation_status: not_determined).",
      "examples": [
-      "T03-withholding-blocked/response.json"
+      "T03-withholding-blocked/response.json",
+      "T03-rate-category-question/response.json"
      ],
      "inputSchema": {
       "type": "object",

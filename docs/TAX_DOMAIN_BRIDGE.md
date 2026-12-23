@@ -47,9 +47,62 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 결과의 `evidence_status`에 항목별로 어떻게 읽었는지(`state`, `label_ko`)가 붙습니다.
 
+### 도구 설명에서 옮긴 공통 규칙
+
+예전에는 세무 도구마다 설명 끝에 원천징수 계산 범위 전체가 붙어 있었습니다. 지금은 다음 한 줄만 붙습니다.
+
+> 결과는 세무사 검토 전 초안이며 신고·납부를 대신하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.
+
+계산 결과를 돌려주는 `tax_plan_work`와 `tax_answer_practitioner_question`에는 긴 안내문이 그대로 있습니다. 세금계산서 도구 세 개에는 전부터 공통 안내문이 없습니다. 설명이 다시 길어지면 `tests/consumer/description-budget.test.mjs`가 실패합니다.
+
+| 규칙 | 볼 곳 |
+|---|---|
+| `payee_id`·`recipient_id`에 받는 모양과 거부하는 모양 | 아래 [기준이 된 세무 도메인 버전](#기준이-된-세무-도메인-버전)의 `db38794` 표. 이 값을 받는 세 도구의 설명에도 남아 있습니다 |
+| 상태 읽는 법 | 같은 절의 표. `stopped`, `partial`, `needs_information`, `not_found`는 문제가 없다는 뜻이 아닙니다. `result_state`가 있으면 그것부터 읽습니다 |
+| 원천징수 계산의 범위 | 바로 아래 |
+
+**계산하는 경우**
+
+- 계속·반복하는 독립 강의 지급의 `business_lecture`, 일시적인 강의 지급의 `other_lecture`, 열 가지로 한정한 계속적 독립 인적용역 지급의 `business_personal_service`, 그리고 세 가지로 한정한 일시적 기타 인적용역 지급의 `other_personal_service`에 대해 완전한 사용자 사실과 대조된 현행 법령 근거가 있을 때만 지급별 계산을 제공합니다.
+- 계산을 위해 `include_evidence=true`가 필요하며, 그 외 유형·불완전한 사실·근거 미확인 상태에서는 금액을 제시하지 않습니다.
+- 일반 프리랜서 활동 전체를 이 유형으로 분류하지 않습니다.
+- 전체 사안의 적용 여부는 `not_determined`이고 최종 신고 판단이나 제출을 대행하지 않습니다.
+- 입력한 실제 `withheld_amount`는 계산 결과와 별도 값으로 유지됩니다.
+
+**일시적 기타 인적용역(`other_personal_service`) 세 유형**
+
+- `other_personal_service`는 사용자가 유형과 아래의 세부 조건을 모두 확인한 경우에만 검토합니다.
+- `manuscript_fee`는 문예·학술·미술·음악·사진 창작품의 원작자에게 지급하는 소득세법 제21조 제1항 제15호 가목의 원고료이며, 법률상 포함되는 삽화와 창작품·고전의 번역은 포함하지만 인세인 나목이나 창작품 판매 등 다목의 대가는 포함하지 않습니다.
+- `expert_advisory`는 제19호 다목의 전문지식 또는 특별한 기능을 가진 사람이 그 지식·기능을 활용해 일시적으로 제공하고 보수를 받는 용역이며, 제15호부터 제17호까지의 용역이나 전문직업·계속 사업 수입은 포함하지 않습니다.
+- `broadcast_commentary`는 제19호 나목의 라디오·텔레비전 방송 등 방송 매체를 통한 일시적인 해설·계몽·연기 심사 용역이며, 일반 위원회 심사·온라인 콘텐츠·공연·자문은 포함하지 않습니다.
+- 세 유형 모두 이자·배당·사업·근로·연금·퇴직·양도소득, 전문직업 또는 계속 사업의 수입, 인세·라이선스·권리 사용·양도 대가 및 그러한 대가와 분리할 수 없는 혼합 지급이 아니라고 사용자가 확인해야 합니다.
+- 한 번 지급됐다는 사실만으로 기타소득으로 자동 분류하지 않습니다.
+- 이 확인은 사용자 진술이며 검증된 법률 분류가 아닙니다.
+
+**기타소득의 실제 필요경비**
+
+- 지원하는 기타소득 유형은 법령상 60% 표준 필요경비를 넘는 실제 필요경비도 반영할 수 있습니다.
+- 사용자가 이번 지급의 해당 과세기간 수입에 대응하는 통상적·공제 가능한 필요경비의 총액(원 단위 정수)을 입력하고, 총액은 60% 표준액을 넘어야 하며 총수입보다 커도 기존 1,000,000,000,000,000원 상한까지 입력할 수 있고, 지급자가 확인할 수 있는 기록을 갖추었다고 확인한 경우에만 계산합니다.
+- 이는 검증되지 않은 사용자 진술이며 기록을 확인하거나 인증하지 않습니다.
+- 배분, 감가상각, 법정 한도, 시기, 중복 공제 또는 환급·제3자 부담 여부는 별도 검토가 필요합니다.
+- 계산된 actual 행은 `expense_method=actual`로 표시하고 `expense_amount`에 실제 필요경비 총액을 담으며, 실제 금액이므로 `expense_rate`는 `null`입니다.
+- 총수입 초과분은 `expense_excess_amount`에 따로 표시합니다.
+- 필요경비가 지급액을 넘으면 지급 건별 기타소득 차액은 음수 `income_amount`로 보존하고, 해당 지급의 원천징수 계산용 과세표준과 원천징수액은 0원, 순지급액은 지급액으로 표시합니다.
+- 이 결과는 지급 한 건의 원천징수 계산이며 연간 기타소득 합산, 다른 소득과의 상계, 결손금 이월 또는 환급을 계산하거나 그 자격을 결정하지 않습니다.
+
+**계속적 인적용역(`business_personal_service`) 열 유형**
+
+- 기존 인적용역 하위 유형은 저술 용역(`authorship`), 도안 용역(`artwork_design`), 삽화 용역(`illustration`), 작곡 용역(`composition`), 성우 용역(`voice_acting`), 연예에 관한 연출 용역(`entertainment_direction`), 연예에 관한 촬영 용역(`entertainment_filming`), 교정 용역(`proofreading`), 번역 용역(`translation`), 속기 용역(`shorthand`)입니다.
+- 인적용역 계산은 거주 개인이 국내에서 계속·독립적으로 제공한 선택 유형의 용역이고, 고용관계가 없으며 사업용 물적 시설을 갖추지 않고 근로자를 고용하지 않으며 고용 외의 형태로 해당 용역의 주된 업무에 대해 타인의 노무 등을 제공받지 않고 특별 세금 처리가 없으며 지급이 완결된 경우만 검토합니다.
+
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 main `2b6faab`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 이름·인자·출력 키는 이전 기준 `db38794`(Core 0.11.5)와 같아 이 서버에서 바꾼 것은 없습니다. `2b6faab`에서 달라진 점은 다음 두 가지입니다.
+도구 정의는 세무 도메인 main `8388670`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 이름과 입력 스키마는 이전 기준 `2b6faab`와 같고, 이 서버에서는 `tax_plan_work` 설명만 바꿨습니다. `8388670`에서 달라진 점은 다음과 같습니다.
+
+- 2027-01-01 이후 지급하는 사업소득은 지급 사실에 세율 구분 `business_rate_category`가 필요합니다. 사용자가 `general`(일반)로 확인한 때만 국세 2%로 계산하고, 없거나 `unknown`이면 금액 없이 질문하며, 나머지 구분은 계산하지 않고 멈춥니다. 세율은 용역 제공일이 아니라 지급일로 정합니다. 2026-12-31까지 지급분은 이 값 없이 3%입니다.
+- 기타소득 과세최저한(건별 5만원 이하)의 근거 위치가 소득세법 제84조 제4호에서 제3호로 바뀌었습니다. 지금 시행 중인 본문의 호 번호에 맞춘 것이고 금액 기준은 같습니다.
+
+그 전 기준 `2b6faab`(Core 0.11.6)도 도구 이름·인자·출력 키가 `db38794`(Core 0.11.5)와 같았습니다. `2b6faab`에서 달라진 점은 다음 두 가지입니다.
 
 - `py-` 급여 참조 안의 숫자 판별을 Core로 옮겼습니다. 0.11.5가 거부하던 참조는 모두 그대로 거부합니다. 숫자 13자리가 이어지는 참조는 달력에 없는 날짜여도 새로 거부합니다(예: `py-6209316237963525`, 실제 발급 참조에서는 아주 드묾). 이미 거부되던 값의 오류 문구에 `PAYROLL_REF_EMBEDDED_*` 코드가 하나 더 붙을 수 있습니다. 이 브리지는 이 문구를 해석하지 않고 그대로 전달하니, 오류 문구를 글자 그대로 비교하는 쪽이 있으면 확인하세요.
 - 법정 숫자 출처 URL에 기본이 아닌 포트(`:8443`)가 붙으면 거부합니다. 세무 도메인의 출처는 모두 포트 없는 `www.law.go.kr`이라 결과는 그대로입니다.
@@ -96,7 +149,7 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 `tax_create_draft_bundle`은 부가세 매입 내역, 법인세 장부·신고 금액 대사, 원천세 작성 안내를 검토용 JSON·CSV로 제공합니다. 누락 값과 0원을 구분하고 입력 행·증빙 참조를 유지합니다. 서버에 파일을 저장하지 않으며 세액 확정이나 신고 제출을 수행하지 않습니다. 자세한 입력·설치 검증은 [세무 전용 설정 안내](TAX_ONLY_SETUP.md)를 참고하세요.
 
-기존 세무 도구 (읽기 전용): `tax_route_question`, `tax_health`, `tax_create_draft_bundle`, `tax_list_workflows`, `tax_get_workflow_contract`, `tax_plan_work`, `tax_get_automation_offer`, `tax_list_rule_cards`, `tax_search_law`, `tax_get_law_article`, `tax_check_business_status`, `tax_list_practice_cards`, `tax_list_holidays`, `tax_get_schedule`, `tax_find_office`, `tax_search_interpretations`, `tax_get_tribunal_decision`, `tax_search_forms`, `tax_list_form_guides`, `tax_get_form_field_tips`, `tax_answer_practitioner_question`, `tax_export_rule_cards`. `tax_plan_work`는 선택 인자 `include_evidence`(현행 법령 본문, 해석 후보와 서식 원본 조회)와 `include_filling_guide`(작성 안내 초안 첨부)를 받습니다. `tax_get_law_article`은 법령의 현재 조문 본문과 조회 정보를 반환합니다. `tax_answer_practitioner_question`은 기본적으로 현행 법령 본문·해석 후보·서식 원본을 조회하지 않으며, `include_evidence=true`일 때만 `source_evidence`와 `evidence_lookup` 섹션에 근거 조회 결과를 추가합니다. 현행 본문은 과거 시점 법령이나 사건에 대한 적용 판단이 아니며, 원문 대조 전 상태로 표시됩니다. 성공 결과는 도메인 서버의 `structuredContent`를 그대로 반환하며(오류 결과의 원문은 전달하지 않고 고정된 안전한 메시지의 `TAX_DOMAIN_TOOL_ERROR`로 대체), 검토 대기 초안입니다. 계속·반복하는 독립 강의 지급의 `business_lecture`, 일시적인 강의 지급의 `other_lecture`, 열 가지로 한정한 계속적 독립 인적용역 지급의 `business_personal_service`, 그리고 세 가지로 한정한 일시적 기타 인적용역 지급의 `other_personal_service`에 대해 완전한 사용자 사실과 대조된 현행 법령 근거가 있을 때만 지급별 계산을 제공합니다. `other_personal_service`는 사용자가 유형과 아래의 세부 조건을 모두 확인한 경우에만 검토합니다. `manuscript_fee`는 문예·학술·미술·음악·사진 창작품의 원작자에게 지급하는 소득세법 제21조 제1항 제15호 가목의 원고료이며, 법률상 포함되는 삽화와 창작품·고전의 번역은 포함하지만 인세인 나목이나 창작품 판매 등 다목의 대가는 포함하지 않습니다. `expert_advisory`는 제19호 다목의 전문지식 또는 특별한 기능을 가진 사람이 그 지식·기능을 활용해 일시적으로 제공하고 보수를 받는 용역이며, 제15호부터 제17호까지의 용역이나 전문직업·계속 사업 수입은 포함하지 않습니다. `broadcast_commentary`는 제19호 나목의 라디오·텔레비전 방송 등 방송 매체를 통한 일시적인 해설·계몽·연기 심사 용역이며, 일반 위원회 심사·온라인 콘텐츠·공연·자문은 포함하지 않습니다. 세 유형 모두 이자·배당·사업·근로·연금·퇴직·양도소득, 전문직업 또는 계속 사업의 수입, 인세·라이선스·권리 사용·양도 대가 및 그러한 대가와 분리할 수 없는 혼합 지급이 아니라고 사용자가 확인해야 합니다. 한 번 지급됐다는 사실만으로 기타소득으로 자동 분류하지 않습니다. 지원하는 기타소득 유형은 법령상 60% 표준 필요경비를 넘는 실제 필요경비도 반영할 수 있습니다. 계산된 actual 행은 `expense_method=actual`로 표시하고 `expense_amount`에 실제 필요경비 총액을 담으며, 실제 금액이므로 `expense_rate`는 `null`입니다. 총수입 초과분은 `expense_excess_amount`에 따로 표시합니다. 필요경비가 지급액을 넘으면 지급 건별 기타소득 차액은 음수 `income_amount`로 보존하고, 해당 지급의 원천징수 계산용 과세표준과 원천징수액은 0원, 순지급액은 지급액으로 표시합니다. 이 결과는 지급 한 건의 원천징수 계산이며 연간 기타소득 합산, 다른 소득과의 상계, 결손금 이월 또는 환급을 계산하거나 그 자격을 결정하지 않습니다. 사용자가 이번 지급의 해당 과세기간 수입에 대응하는 통상적·공제 가능한 필요경비의 총액(원 단위 정수)을 입력하고, 총액은 60% 표준액을 넘어야 하며 총수입보다 커도 기존 1,000,000,000,000,000원 상한까지 입력할 수 있고, 지급자가 확인할 수 있는 기록을 갖추었다고 확인한 경우에만 계산합니다. 이는 검증되지 않은 사용자 진술이며 기록을 확인하거나 인증하지 않습니다. 배분, 감가상각, 법정 한도, 시기, 중복 공제 또는 환급·제3자 부담 여부는 별도 검토가 필요합니다. 이 확인은 사용자 진술이며 검증된 법률 분류가 아닙니다. 기존 인적용역 하위 유형은 저술 용역(`authorship`), 도안 용역(`artwork_design`), 삽화 용역(`illustration`), 작곡 용역(`composition`), 성우 용역(`voice_acting`), 연예에 관한 연출 용역(`entertainment_direction`), 연예에 관한 촬영 용역(`entertainment_filming`), 교정 용역(`proofreading`), 번역 용역(`translation`), 속기 용역(`shorthand`)입니다. 인적용역 계산은 거주 개인이 국내에서 계속·독립적으로 제공한 선택 유형의 용역이고, 고용관계가 없으며 사업용 물적 시설을 갖추지 않고 근로자를 고용하지 않으며 고용 외의 형태로 해당 용역의 주된 업무에 대해 타인의 노무 등을 제공받지 않고 특별 세금 처리가 없으며 지급이 완결된 경우만 검토합니다. 일반 프리랜서 활동 전체를 이 유형으로 분류하지 않습니다. 계산을 위해 `include_evidence=true`가 필요하며, 그 외 유형·불완전한 사실·근거 미확인 상태에서는 금액을 제시하지 않습니다. 전체 사안의 적용 여부는 `not_determined`이고 최종 신고 판단이나 제출을 대행하지 않습니다. 입력한 실제 `withheld_amount`는 계산 결과와 별도 값으로 유지됩니다. 호출 제한시간은 30초이며, 실패 시 `tax-bridge-error.v1` (`TAX_DOMAIN_UNAVAILABLE` / `TAX_DOMAIN_TIMEOUT` / `TAX_DOMAIN_TOOL_ERROR` / `TAX_DOMAIN_ERROR`)을 반환합니다.
+기존 세무 도구 (읽기 전용): `tax_route_question`, `tax_health`, `tax_create_draft_bundle`, `tax_list_workflows`, `tax_get_workflow_contract`, `tax_plan_work`, `tax_get_automation_offer`, `tax_list_rule_cards`, `tax_search_law`, `tax_get_law_article`, `tax_check_business_status`, `tax_list_practice_cards`, `tax_list_holidays`, `tax_get_schedule`, `tax_find_office`, `tax_search_interpretations`, `tax_get_tribunal_decision`, `tax_search_forms`, `tax_list_form_guides`, `tax_get_form_field_tips`, `tax_answer_practitioner_question`, `tax_export_rule_cards`. `tax_plan_work`는 선택 인자 `include_evidence`(현행 법령 본문, 해석 후보와 서식 원본 조회)와 `include_filling_guide`(작성 안내 초안 첨부)를 받습니다. `tax_get_law_article`은 법령의 현재 조문 본문과 조회 정보를 반환합니다. `tax_answer_practitioner_question`은 기본적으로 현행 법령 본문·해석 후보·서식 원본을 조회하지 않으며, `include_evidence=true`일 때만 `source_evidence`와 `evidence_lookup` 섹션에 근거 조회 결과를 추가합니다. 현행 본문은 과거 시점 법령이나 사건에 대한 적용 판단이 아니며, 원문 대조 전 상태로 표시됩니다. 성공 결과는 도메인 서버의 `structuredContent`를 그대로 반환하며(오류 결과의 원문은 전달하지 않고 고정된 안전한 메시지의 `TAX_DOMAIN_TOOL_ERROR`로 대체), 검토 대기 초안입니다. 지급별 원천징수 계산의 범위와 읽는 법은 [도구 설명에서 옮긴 공통 규칙](#도구-설명에서-옮긴-공통-규칙)에 있습니다. 호출 제한시간은 30초이며, 실패 시 `tax-bridge-error.v1` (`TAX_DOMAIN_UNAVAILABLE` / `TAX_DOMAIN_TIMEOUT` / `TAX_DOMAIN_TOOL_ERROR` / `TAX_DOMAIN_ERROR`)을 반환합니다.
 
 ## 오프라인 검사와 필수 라이브 검사
 

@@ -1,0 +1,50 @@
+{
+  "about": {
+    "id": "T03-rate-category-question",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "checks는 response.json의 responses를 기준으로 한 경로와 값입니다. 경로가 없어야 하면 absent를 씁니다."
+  },
+  "checks": [
+    {
+      "path": "T03.isError",
+      "value": false
+    },
+    {
+      "path": "T03.structuredContent.status",
+      "value": "needs_facts"
+    },
+    {
+      "path": "T03.structuredContent.calculation_status",
+      "value": "not_determined"
+    },
+    {
+      "path": "T03.structuredContent.withholding_calculations.0.status",
+      "value": "needs_facts"
+    },
+    {
+      "path": "T03.structuredContent.withholding_calculations.0.missing_facts",
+      "value": [
+        "business_rate_category"
+      ]
+    },
+    {
+      "path": "T03.structuredContent.withholding_calculations.0.national_tax",
+      "value": null
+    },
+    {
+      "path": "T03.structuredContent.withholding_calculations.0.total_withholding",
+      "value": null
+    },
+    {
+      "path": "T03.structuredContent.questions.0.fact_key",
+      "value": "payments[lecture-1].business_rate_category"
+    }
+  ],
+  "consumer": [
+    "세액을 표시하지 않습니다. null은 0원이 아닙니다.",
+    "사용자에게 세율 구분을 묻고, 답을 받은 뒤 business_rate_category를 넣어 다시 부릅니다.",
+    "general(일반)은 사용자가 직접 확인한 때만 넣습니다. 모르면 unknown으로 두며, 이때도 금액 없이 같은 질문이 돌아옵니다.",
+    "세율은 용역 제공일이 아니라 지급일로 정합니다."
+  ]
+}
