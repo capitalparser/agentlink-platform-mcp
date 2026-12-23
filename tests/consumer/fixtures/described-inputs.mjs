@@ -35,7 +35,7 @@ export const DESCRIBED = {
   } },
   subsidy_precheck_subsidy_expense: { input: 'request', value: {
     ...example('subsidy_precheck_subsidy_expense'), award_terms: example('subsidy_review_settlement_finances').award_terms,
-    award_category_code: 'materials', execution_facts: null, evidence_held: { quotes: false }, held_evidence_kinds: ['invoice'],
+    award_category_code: 'materials', execution_facts: null, evidence_held: {}, held_evidence_kinds: [],
   } },
   subsidy_reconcile_workflow_finances: { input: 'request', value: { ...reconcile, previous: structuredClone(reconcile.current) } },
   subsidy_review_settlement_finances: { input: 'request', value: settlement('subsidy_review_settlement_finances') },
@@ -66,7 +66,6 @@ export const DESCRIBED = {
       other_project_participation_list plan_change_approval`, false),
   } },
   pfv_build_repayment_waterfall: { input: 'request', value: example('pfv_build_repayment_waterfall') },
-  pfv_check_pfv_requirement_inputs: { input: 'request', value: example('pfv_check_pfv_requirement_inputs') },
   pfv_precheck_loan_drawdown: { input: 'request', value: {
     ...example('pfv_precheck_loan_drawdown'),
     facility: {
@@ -137,7 +136,6 @@ export const REQUIRED_WORDING = {
   rnd_precheck_rnd_expense: { 기준일: 'as_of_date', '건 정보': 'case', 비목: 'case.category_id', 금액: 'case.amount_krw', 사용일: 'case.occurred_on' },
   rnd_review_researcher_payroll: { 기준일: 'as_of_date', '급여 월': 'payroll_month', '과제 번호': 'project_ref', '연구원별 월급': 'researchers.0.monthly_base_pay_krw', 참여율: 'researchers.0.assignments.0.rate_percent' },
   pfv_build_repayment_waterfall: { '쓸 수 있는 돈': 'available_cash_krw', '대출별 순위': 'tranches.0.repayment_rank', 이자: 'tranches.0.interest_due_krw', 원금: 'tranches.0.principal_due_krw' },
-  pfv_check_pfv_requirement_inputs: { 'facts에 확인한 사실': 'facts' },
   pfv_precheck_loan_drawdown: { 기준일: 'as_of_date', '건 정보': 'case', 용도: 'case.category_id', 금액: 'case.amount_krw', 희망일: 'case.occurred_on' },
   pfv_build_project_monitoring_pack: { 기준일: 'as_of_date', '사업 번호': 'project_ref', '보고 월': 'report_month', '월별 실적': 'periods' },
   labor_prepare_severance_leave_workpaper: {
@@ -176,12 +174,12 @@ export const CHOICES = {
     'covenants.0.metric': ['presale_rate_bp', 'collection_rate_bp', 'progress_bp', 'progress_gap_bp'], 'covenants.1.metric': ['cash_balance_krw'],
     'presale.regime': ['building_sale_act', 'housing_supply_rules', 'other', 'not_applicable', 'unknown'],
   },
-  labor_prepare_severance_leave_workpaper: { weekly_hours_15_or_more: ['yes', 'no', 'unknown'], attendance_80_percent_each_year: ['yes', 'no', 'unknown'] },
+  labor_prepare_severance_leave_workpaper: { weekly_hours_15_or_more: ['yes', 'unknown'], attendance_80_percent_each_year: ['yes', 'unknown'] },
   labor_draft_employment_contract: {
-    employment_type: ['regular', 'fixed_term', 'part_time', 'fixed_term_part_time'], workplace_size: ['five_or_more', 'under_five', 'unknown'],
+    employment_type: ['regular'], workplace_size: ['five_or_more', 'under_five', 'unknown'],
   },
   labor_build_onboarding_offboarding_checklist: {
-    employment_type: ['regular', 'fixed_term', 'part_time', 'fixed_term_part_time'], kind: ['onboarding', 'offboarding'],
+    employment_type: ['regular'], kind: ['onboarding', 'offboarding'],
   },
 };
 

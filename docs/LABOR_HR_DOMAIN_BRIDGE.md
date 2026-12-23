@@ -28,7 +28,7 @@
 | `labor_review_pay_components` | `review_pay_components` | `workplace_size` (`five_or_more`·`under_five`·`unknown`), `workers` 객체 배열 1–5000, 선택 `difference_tolerance_krw` (`0`–`99999`, 기본 `"0"`) |
 | `labor_prepare_severance_leave_workpaper` | `prepare_severance_leave_workpaper` | `request` 객체 |
 | `labor_prepare_labor_audit_workpaper` | `prepare_labor_audit_workpaper` | `request` 객체 |
-| `labor_draft_employment_contract` (선택) | `draft_employment_contract` | `request` 객체. 꼭 필요한 칸은 `employee_ref`, `employment_type`(고용 형태: `regular`, `fixed_term`, `part_time`, `fixed_term_part_time`), `workplace_size`(사업장 규모: `five_or_more`, `under_five`, 모르면 `unknown`)입니다. 고용 형태에는 `unknown`이 없으므로 모르면 사용자에게 묻습니다 |
+| `labor_draft_employment_contract` (선택) | `draft_employment_contract` | `request` 객체. 꼭 필요한 칸은 `employee_ref`, `employment_type`(고용 형태), `workplace_size`(사업장 규모: `five_or_more`, `under_five`, 모르면 `unknown`)입니다. `regular`는 기간을 정하지 않은 고용이며, 다른 형태이거나 모르면 `regular`로 적지 말고 사용자에게 알립니다 |
 | `labor_build_onboarding_offboarding_checklist` (선택) | `build_onboarding_offboarding_checklist` | `request` 객체. 꼭 필요한 칸은 `kind`(`onboarding`, `offboarding`), `employee_ref`, `employment_type`(고용 형태), `event_date`(입사일 또는 마지막 근무일)입니다 |
 | `labor_draft_pay_statements` (선택) | `draft_pay_statements` | `payment_facts` 객체(검토를 마친 payroll-payment-facts.v2), 선택 `statements` 객체 배열(최대 5000, 기본 `[]`). 초안의 칸은 근로기준법 제48조 제2항과 같은 법 시행령 제27조의2의 기재 사항 순서입니다 |
 

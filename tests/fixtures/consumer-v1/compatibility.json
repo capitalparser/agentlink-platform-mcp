@@ -2627,7 +2627,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 yes, no, unknown 중 하나이고, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 그렇다고 확인했으면 yes, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "payee_ref": "py-00000000000000aa",
@@ -2710,7 +2710,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 regular(기간 정함 없음), fixed_term(기간제), part_time(단시간), fixed_term_part_time(기간제 단시간) 중 사용자가 말한 것만 적고, 모르면 물어보세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "employee_ref": "ee-1a1a1a1a1a1a1a1a",
@@ -2747,7 +2747,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 regular(기간 정함 없음), fixed_term(기간제), part_time(단시간), fixed_term_part_time(기간제 단시간) 중 사용자가 말한 것만 적고, 모르면 물어보세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "kind": "onboarding",
@@ -3073,13 +3073,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "요건 점검 내용(pfv-requirement-input.v1). facts를 빈 채로 보내면 필요한 사실이 무엇인지 나옵니다. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
-        "examples": [
-         {
-          "schema_version": "pfv-requirement-input.v1",
-          "facts": {}
-         }
-        ]
+        "description": "요건 점검 내용(pfv-requirement-input.v1). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다."
        }
       },
       "required": [

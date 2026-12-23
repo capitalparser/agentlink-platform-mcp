@@ -62,7 +62,7 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   } },
   { name: "prepare_severance_leave_workpaper", description:
     "퇴사하는 직원의 퇴직금과 남은 연차 수당을 어림하고, 이미 준 금액과 비교할 때 씁니다. 예: '2023년에 입사해 작년 말 퇴사한 직원의 퇴직금은 얼마인가요?' 꼭 필요한 입력: request에 직원 가명 번호, 입사일, 마지막 근무일, 마지막 석 달 임금, 상여, 연차수당, 주 15시간 여부, 출근율 80% 여부. 여부를 모르면 unknown. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("labor_prepare_severance_leave_workpaper", "request", "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 yes, no, unknown 중 하나이고, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다." + REF),
+    request: exampleObject("labor_prepare_severance_leave_workpaper", "request", "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 그렇다고 확인했으면 yes, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다." + REF),
   } },
   { name: "prepare_labor_audit_workpaper", description:
     "결산이나 감사 때 재직 직원 전체의 퇴직금 추계액, 못 준 임금, 남은 연차 금액을 장부 잔액과 비교할 때 씁니다. 예: '기말에 미지급 급여가 장부와 맞나요?' 꼭 필요한 입력: request에 기준일, 직원별 입사일과 임금, 장부 잔액. 퇴사자 한 명은 labor_prepare_severance_leave_workpaper를 씁니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
@@ -71,11 +71,11 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   // Optional relays (labor-hr main bf4dab5 and later): shown only when the child lists them with the same schema and annotations.
   { name: "draft_employment_contract", optional: true, description:
     "새 직원의 근로계약서 초안을 만들고, 빠진 조건과 최저임금보다 낮은 임금을 찾을 때 씁니다. 예: '주 5일 월급제 근로계약서를 만들어 주세요.' 꼭 필요한 입력: request에 직원 가명 번호, 고용 형태, 사업장 규모(five_or_more, under_five, 모르면 unknown). 입사일이 없으면 법정 기준 점검이 멈춥니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("labor_draft_employment_contract", "request", "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 regular(기간 정함 없음), fixed_term(기간제), part_time(단시간), fixed_term_part_time(기간제 단시간) 중 사용자가 말한 것만 적고, 모르면 물어보세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다." + REF),
+    request: exampleObject("labor_draft_employment_contract", "request", "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다." + REF),
   } },
   { name: "build_onboarding_offboarding_checklist", optional: true, description:
     "직원 한 명이 입사하거나 퇴사할 때 회사가 할 일, 기한 후보, 받을 서류를 목록으로 만들 때 씁니다. 예: '퇴사 처리할 때 무엇을 빠뜨리면 안 되나요?' 꼭 필요한 입력: request에 입사·퇴사 구분, 직원 가명 번호, 고용 형태, 날짜. 기한은 공휴일을 반영하기 전입니다. 신고를 대신하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("labor_build_onboarding_offboarding_checklist", "request", "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 regular(기간 정함 없음), fixed_term(기간제), part_time(단시간), fixed_term_part_time(기간제 단시간) 중 사용자가 말한 것만 적고, 모르면 물어보세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다." + REF),
+    request: exampleObject("labor_build_onboarding_offboarding_checklist", "request", "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다." + REF),
   } },
   { name: "draft_pay_statements", optional: true, description:
     "직원에게 줄 임금명세서 초안을 만들 때 씁니다. 예: '12월 임금명세서를 만들어 주세요.' 꼭 필요한 입력: 검토를 마친 급여 자료(payment_facts). 직원별 임금 항목과 공제는 statements에 넣습니다. 소득세나 보험료 공제액은 계산하지 않으며, 급여 자료와 합계가 다르면 알려 줍니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {

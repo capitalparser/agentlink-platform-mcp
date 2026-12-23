@@ -72,9 +72,9 @@ export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     deal: exampleObject("pfv_review_pf_structure", "deal", DEAL),
   } },
   { name: "check_pfv_requirement_inputs", description:
-    "프로젝트금융투자회사(PFV)가 배당 소득공제를 받기 위한 법령 요건마다 가진 자료가 조건과 맞는지 볼 때 씁니다. 예: '우리 PFV 자본금이 소득공제 요건에 맞나요?' 꼭 필요한 입력: request의 facts에 확인한 사실. 비워 두면 물어볼 항목이 나옵니다. PFV에 해당하는지, 공제를 받을 수 있는지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    "프로젝트금융투자회사(PFV)가 배당 소득공제를 받기 위한 법령 요건마다 가진 자료가 조건과 맞는지 볼 때 씁니다. 예: '우리 PFV 자본금이 소득공제 요건에 맞나요?' 꼭 필요한 입력: request에 확인한 사실. PFV에 해당하는지, 공제를 받을 수 있는지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     request: exampleObject("pfv_check_pfv_requirement_inputs", "request",
-      "요건 점검 내용(pfv-requirement-input.v1). facts를 빈 채로 보내면 필요한 사실이 무엇인지 나옵니다. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다."),
+      "요건 점검 내용(pfv-requirement-input.v1). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다."),
   } },
   { name: "precheck_loan_drawdown", description:
     "공사 중 PF 대출을 인출하겠다고 요청하기 전에 남은 한도, 인출 가능 기간, 공정률, 선행조건, 첨부 서류를 점검할 때 씁니다. 예: '이번 달 기성금을 대출로 받으려면 어떤 서류를 붙이나요?' 꼭 필요한 입력: request에 기준일과 건 정보(용도, 금액, 희망일). 멈춤이나 빈칸은 정상이 아닙니다. 인출해도 되는지는 판단하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {

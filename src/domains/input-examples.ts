@@ -85,7 +85,6 @@ export const INPUT_EXAMPLES: Readonly<Record<string, Readonly<Record<string, Rec
     schema_version: "pf-repayment-waterfall-input.v1", available_cash_krw: 1000,
     tranches: [{ tranche_id: "T-1", repayment_rank: 1, interest_due_krw: 100, principal_due_krw: 0 }],
   } },
-  pfv_check_pfv_requirement_inputs: { request: { schema_version: "pfv-requirement-input.v1", facts: {} } },
   pfv_precheck_loan_drawdown: { request: {
     schema_version: "pfv-loan-drawdown-precheck-input.v1", as_of_date: "2026-12-15",
     case: { case_ref: "DD-1", category_id: "construction", amount_krw: 100000000, occurred_on: "2026-12-20", counterparty_ref: "BANK-01" },

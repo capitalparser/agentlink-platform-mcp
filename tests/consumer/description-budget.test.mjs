@@ -66,5 +66,5 @@ test('object inputs with an example say it is made up, and case inputs say to le
     }
     if (PERSON_INPUT.includes(tool.name)) assert.ok(tool.description.includes(PRIVACY), `${tool.name} must say to leave names out`);
   }
-  assert.equal(examples, 23);
+  assert.equal(examples, 22);
 });

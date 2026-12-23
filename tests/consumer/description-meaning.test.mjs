@@ -71,6 +71,11 @@ const SAYS = {
   labor_build_onboarding_offboarding_checklist: [HALT, LABOR_DRAFT], labor_draft_pay_statements: [HALT, LABOR_DRAFT],
   agentlink_bridge_status: ['점검 결과가 정상이라는 뜻이 아닙니다.'],
 };
+// The example says regular, so the wording must stop a client from copying it for someone else.
+const EMPLOYMENT = [
+  '고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다.',
+  '다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요.',
+];
 /** "tool.input" -> sentences its input description must contain. */
 const INPUT_SAYS = {
   'tax_build_tax_calendar.profile': ['그해 휴업, 폐업, 사업 변경이 있으면 true, 없다고 확인했으면 false이고, 모르면 뺍니다.'],
@@ -82,8 +87,9 @@ const INPUT_SAYS = {
   'labor_prepare_social_insurance_report.payment_facts': ['확인 전이면 이 도구를 부르지 마세요.'],
   'labor_draft_pay_statements.payment_facts': ['확인 전이면 이 도구를 부르지 마세요.'],
   'labor_prepare_severance_leave_workpaper.request': ['확인하지 않았으면 unknown입니다.'],
-  'labor_draft_employment_contract.request': ['사용자가 말한 것만 적고, 모르면 물어보세요.'],
-  'labor_build_onboarding_offboarding_checklist.request': ['사용자가 말한 것만 적고, 모르면 물어보세요.'],
+  'labor_draft_employment_contract.request': EMPLOYMENT,
+  'labor_build_onboarding_offboarding_checklist.request': EMPLOYMENT,
+  'pfv_check_pfv_requirement_inputs.request': ['값을 지어내지 말고 사용자에게 알리세요.'],
 };
 /** Tools that need a key, and what the key is for. No other tool may say so. */
 const KEYS = {

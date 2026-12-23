@@ -95,7 +95,7 @@ test('pfv: the deal fields are described at the place the domain takes them', { 
     assert.equal((await call(name, { deal })).refused, false, name);
     for (const path of describedPaths(tools.get(name).inputSchema.properties.deal.description)) assert.notEqual(at(deal, path).length, 0, `${name}: ${path}`);
     for (const key of Object.keys(DEAL_FIELDS)) assert.ok(at(deal, key).length, `${name}: ${key}`);
-    // A party number belongs inside an arrangement, an undertaking or a tranche, never next to deal_id.
+    // A party number belongs inside another list, never next to deal_id.
     for (const key of ['trustee_party_id', 'provider_party_id', 'lender_party_ids']) {
       const misplaced = await call(name, { deal: { ...deal, [key]: 'TRUST-01' } });
       assert.equal(misplaced.refused, true, `${name}: ${key}`);

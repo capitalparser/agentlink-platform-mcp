@@ -59,12 +59,12 @@ const NOT_INPUT = {
   `,
   labor_hr: `
     annual_remuneration basis_date build_onboarding_offboarding_checklist check_payroll_facts
-    draft_employment_contract draft_pay_statements five_or_more fixed_term fixed_term_part_time get_workflow_contract
+    draft_employment_contract draft_pay_statements five_or_more get_workflow_contract
     labor_build_onboarding_offboarding_checklist labor_check_payroll_facts labor_draft_employment_contract
     labor_draft_pay_statements labor_get_workflow_contract labor_list_labor_hr_workflows
     labor_prepare_labor_audit_workpaper labor_prepare_severance_leave_workpaper
     labor_prepare_social_insurance_report labor_review_pay_components list_external_labor_sources
-    list_labor_hr_workflows part_time prepare_labor_audit_workpaper prepare_severance_leave_workpaper
+    list_labor_hr_workflows prepare_labor_audit_workpaper prepare_severance_leave_workpaper
     prepare_social_insurance_report report_kind review_pay_components under_five workflow_id
   `,
 };
