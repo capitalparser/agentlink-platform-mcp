@@ -7,9 +7,10 @@ import { exampleObject, jsonObject, nullable, registerStdioDomainTools, text, ty
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
 // Longer rules (ID shapes, error locations, result states) live in docs/FUNDS_PFV_DOMAIN_BRIDGE.md.
 const DEAL =
-  "PF 사업 내용(pf-deal-input.v1). 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다." +
-  " 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 넣을 수 있는 칸: parties, cost_budget, trustee_party_id," +
-  " provider_party_id, lender_party_ids. 형식이 틀리면 오류가 칸 위치를 알려 줍니다.";
+  "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에)." +
+  " 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요." +
+  " 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다." +
+  " 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다.";
 const DRAWDOWN =
   "인출 점검 내용(pfv-loan-drawdown-precheck-input.v1). case.category_id는 construction, land, interest, fees, mixed, other 중 하나." +
   " 비율은 10000이 100%입니다. 더 넣을 수 있는 칸:" +
@@ -62,7 +63,7 @@ export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     cash_flows: nullable(jsonObject("기간별 현금 흐름 {period_unit: month | quarter | year, amounts_krw: [금액]}")),
   } },
   { name: "build_repayment_waterfall", description:
-    "이번에 쓸 수 있는 돈을 비용, 선순위, 후순위 순서로 나눠 어디서 모자라는지 볼 때 씁니다. 예: '1,000원으로 신탁보수와 두 대출의 원리금을 순서대로 갚으면 얼마가 모자라나요?' 꼭 필요한 입력: request에 쓸 수 있는 돈, 대출별 순위, 이자, 원금. 낼 돈이 없으면 0을 적으세요. 비워 두면 모르는 값으로 봅니다. 실제 약정의 지급 순서와는 대조하지 않습니다.", shape: {
+    "이번에 쓸 수 있는 돈을 비용, 선순위, 후순위 순서로 나눠 어디서 모자라는지 볼 때 씁니다. 예: '1,000원으로 신탁보수와 두 대출의 원리금을 순서대로 갚으면 얼마가 모자라나요?' 꼭 필요한 입력: request에 쓸 수 있는 돈, 대출별 순위, 이자, 원금. 낼 돈이 없으면 0을 적으세요. 비워 두면 모르는 값으로 봅니다. 실제 약정의 지급 순서와는 대조하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     request: exampleObject("pfv_build_repayment_waterfall", "request",
       "상환 내용(pf-repayment-waterfall-input.v1). 대출마다 interest_due_krw와 principal_due_krw를 모두 적습니다. 원금을 갚지 않는 달은 principal_due_krw에 0을 적습니다. 나누는 방식은 by_rank(순위대로) 또는 interest_first(이자 먼저)."),
   } },
@@ -71,7 +72,7 @@ export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     deal: exampleObject("pfv_review_pf_structure", "deal", DEAL),
   } },
   { name: "check_pfv_requirement_inputs", description:
-    "프로젝트금융투자회사(PFV)가 배당 소득공제를 받기 위한 법령 요건마다 가진 자료가 조건과 맞는지 볼 때 씁니다. 예: '우리 PFV 자본금이 소득공제 요건에 맞나요?' 꼭 필요한 입력: request의 facts에 확인한 사실. 비워 두면 물어볼 항목이 나옵니다. PFV에 해당하는지, 공제를 받을 수 있는지는 판단하지 않습니다.", shape: {
+    "프로젝트금융투자회사(PFV)가 배당 소득공제를 받기 위한 법령 요건마다 가진 자료가 조건과 맞는지 볼 때 씁니다. 예: '우리 PFV 자본금이 소득공제 요건에 맞나요?' 꼭 필요한 입력: request의 facts에 확인한 사실. 비워 두면 물어볼 항목이 나옵니다. PFV에 해당하는지, 공제를 받을 수 있는지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     request: exampleObject("pfv_check_pfv_requirement_inputs", "request",
       "요건 점검 내용(pfv-requirement-input.v1). facts를 빈 채로 보내면 필요한 사실이 무엇인지 나옵니다. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다."),
   } },

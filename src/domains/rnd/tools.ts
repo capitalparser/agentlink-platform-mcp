@@ -131,7 +131,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     card_id: text(200, 1).describe("rnd_search_rules 결과의 규칙 번호"),
   });
   reg("search_rules",
-    "국가 연구개발비를 쓰고 정산하는 규칙을 낱말로 찾아 제목과 근거 조문 목록을 받을 때 씁니다. 예: '학생인건비를 정한 규칙이 있나요?' 꼭 필요한 입력: 찾을 낱말(query). 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 규칙이 없다는 뜻이 아닙니다. 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
+    "국가 연구개발비를 쓰고 정산하는 규칙을 낱말로 찾아 제목과 근거 조문 목록을 받을 때 씁니다. 예: '학생인건비를 정한 규칙이 있나요?' 꼭 필요한 입력은 없고, query를 빼면 전체 목록이 나옵니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 규칙이 없다는 뜻이 아닙니다. 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
     query: text(500).optional().describe("찾을 낱말. 문장보다 짧은 낱말이 잘 찾습니다."), limit: limit(100),
   });
   reg("get_source_evidence",
@@ -157,7 +157,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
       "장비 점검 내용(rnd-equipment-precheck-input.v1). prior_approval_facts는 사전 승인 사실, completion_facts는 검수 완료 사실입니다." +
       " 아직 일어나지 않은 납품 예정일이나 계약일은 완료 사실로 넣지 않습니다. 비워 두면 물어볼 항목이 나옵니다." + FACT + NUMBERS) });
   reg("precheck_rnd_expense",
-    "국가 연구개발비로 재료를 사거나 회의비 등을 쓰기 전후에, 기간·남은 예산·결제 방법·검수 서류를 점검할 때 씁니다. 장비 구매와 인건비는 다른 도구를 씁니다. 예: '연구재료 80만 원을 연구비카드로 샀는데 빠진 서류가 있나요?' 꼭 필요한 입력: request에 기준일과 건 정보(비목, 금액, 사용일). 협약 기간과 예산, 결제 방법, 가진 증빙도 넣으면 더 점검합니다. 이름이나 주민등록번호는 넣지 마세요. 비용 인정 여부는 판단하지 않습니다.",
+    "국가 연구개발비로 재료를 사거나 회의비 등을 쓰기 전후에, 기간·남은 예산·결제 방법·검수 서류를 점검할 때 씁니다. 장비 구매와 인건비는 다른 도구를 씁니다. 예: '연구재료 80만 원을 연구비카드로 샀는데 빠진 서류가 있나요?' 꼭 필요한 입력: request에 기준일과 건 정보(비목, 금액, 사용일). 협약 기간, 결제 방법, 증빙도 넣으면 더 봅니다. 멈춤이나 정보 부족은 정상이 아닙니다. 비용 인정 여부는 판단하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.",
     { request: requestFor("rnd_precheck_rnd_expense",
       "지출 점검 내용(rnd-expense-precheck-input.v1). category_id는 research_material(연구재료비), research_activity(연구활동비), commissioned_rnd(위탁)," +
       " international_joint_rnd(국제공동), rnd_burden(부담비), research_allowance(연구수당), security_allowance(보안수당), research_innovation(연구혁신비)," +
@@ -175,7 +175,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
       " 더 넣을 수 있는 칸: institution_kind (for_profit | university | government_funded_institute | other);" +
       " personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw};" +
       " researchers의 employment (existing | new_hire), planned_cash_krw, planned_in_kind_krw, paid_in_kind_krw;" +
-      " assignments의 role_in_project (pi | participant), national_rnd, starts_on, ends_on;" +
+      " researchers.assignments의 role_in_project (pi | participant), national_rnd, starts_on, ends_on;" +
       " evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document," +
       " other_project_participation_list, plan_change_approval}." + NUMBERS) });
   reg("get_workflow_guide",

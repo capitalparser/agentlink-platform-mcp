@@ -403,16 +403,20 @@ test('T3: safe unavailable, timeout, tool and malformed-result errors', async t 
 
 test('T3: crash reconnect, first-call concurrency, timeout leaves shared child intact', async t => {
   const log = spawnLog();
-  const c = await fake({ args: [FAKE, log], timeoutMs: 500 });
+  // The limit also covers starting the child, which can take over 500 ms on a busy machine, so only the sleep call gets a short one.
+  const c = await fake({ args: [FAKE, log], timeoutMs: 10_000 });
   t.after(() => c.close());
   const results = await Promise.all([1, 2, 3, 4].map(() => c.callTool('ping', {})));
   assert.equal(new Set(results.map(r => r.pid)).size, 1);
   assert.equal(pids(log).length, 1);
+  c.timeoutMs = 300;
   assert.equal((await c.callTool('sleep', {})).error_code, 'SUBSIDY_DOMAIN_TIMEOUT');
+  c.timeoutMs = 10_000;
   assert.equal((await c.callTool('ping', {})).pid, results[0].pid);
   assert.equal(pids(log).length, 1);
   assert.equal((await c.callTool('crash', {})).error_code, 'SUBSIDY_DOMAIN_UNAVAILABLE');
   const reconnected = await c.callTool('ping', {});
+  assert.equal(typeof reconnected.pid, 'number', JSON.stringify(reconnected));
   assert.notEqual(reconnected.pid, results[0].pid);
   assert.equal(pids(log).length, 2);
 });

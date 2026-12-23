@@ -106,6 +106,7 @@ const WORKFLOW_IDS =
   " rnd.application_preparation(국가연구개발 신청 준비)";
 const STATES = "provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음)";
 const SNAPSHOT =
+  "workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. " +
   "current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다." +
   " population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다.";
 const NUMBERS = " 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다.";
@@ -152,7 +153,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     card_id: text(200, 1).describe("subsidy_search_rules 결과의 규칙 번호"),
   });
   reg("search_rules",
-    "보조금 집행·정산 규칙을 낱말로 찾아 제목과 근거 조문 목록을 받을 때 씁니다. 예: '정산할 때 감사보고서를 내야 하는 금액 기준이 있나요?' 꼭 필요한 입력: 찾을 낱말(query). 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 규칙이 없다는 뜻이 아닙니다. 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
+    "보조금 집행·정산 규칙을 낱말로 찾아 제목과 근거 조문 목록을 받을 때 씁니다. 예: '정산할 때 감사보고서를 내야 하는 금액 기준이 있나요?' 꼭 필요한 입력은 없고, query를 빼면 전체 목록이 나옵니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 규칙이 없다는 뜻이 아닙니다. 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
     query: text(500).optional().describe("찾을 낱말. 문장보다 짧은 낱말이 잘 찾습니다."), limit: limit(100),
   });
   reg("get_source_evidence",
@@ -197,7 +198,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     { request: requestFor("subsidy_reconcile_workflow_finances",
       "대조할 내용. " + SNAPSHOT + " 지난번과 비교하려면 previous에 같은 모양으로 넣습니다." + NUMBERS) });
   reg("review_settlement_finances",
-    "보조사업이 끝난 뒤 정산할 때, 비목별로 쓴 돈과 돌려줄 수 있는 금액 후보, 빠진 증빙을 정리할 때 씁니다. 예: '정산 보고서에 적을 비목별 집행률을 내 주세요.' 꼭 필요한 입력: request에 교부 조건, 비목별 예산, 지출. 반납액을 확정하지 않습니다. 빈 자료는 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.",
+    "보조사업이 끝난 뒤 정산할 때, 비목별로 쓴 돈과 돌려줄 수 있는 금액 후보, 빠진 증빙을 정리할 때 씁니다. 예: '정산 보고서에 적을 비목별 집행률을 내 주세요.' 꼭 필요한 입력: request에 업무 종류, 교부 조건, 비목별 예산, 지출. 반납액을 확정하지 않습니다. 빈 자료는 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.",
     { request: requestFor("subsidy_review_settlement_finances",
       "정산 내용(subsidy-settlement-review-input.v1). award_terms는 교부 조건, budget_categories는 예산과 비목을 잇는 표입니다. " + SNAPSHOT +
       " 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs(allocation_method 등), include_report_draft." + NUMBERS) });

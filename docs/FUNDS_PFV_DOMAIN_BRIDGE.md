@@ -55,7 +55,7 @@ PFV 딜·당사자 ID와 인출 점검의 거래처 ID는 엄격 ID 칸입니다
 | 칸 | 예전에 받던 값 중 이제 거부되는 것 | 오류 |
 |---|---|---|
 | 인출 점검 `case.counterparty_ref`, 월간 모니터링 `project_ref`(함께 넣은 `deal`의 ID 포함) | `P-BANK1`, `HONG-GILDONG`, `LENDER-A` | `OPAQUE_INPUT_BOUNDARY_VIOLATION`과 위치. 예: `domain_error_locations: [{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}]` |
-| 딜 도구(완결성·지표·구조)의 `deal_id`, `parties[].party_id`, `trustee_party_id`, `provider_party_id`, `lender_party_ids` | 숫자만(`2026-001`, `20261201`), 접두어가 여러 마디(`KB-PF-2026-001`, `SH-PF-01`), 숫자 없는 글자(`LENDER-A`, `BANK-A`, `A`, `AB`) | `pf_deal_invalid`(지표 도구의 `cash_flows`는 `pf_deal_metrics_invalid`)와, funds-pfv `9c707db`부터는 위치. 예: `domain_error_locations: [{"path": "/deal/parties/0/party_id", "reason": "NAME_SHAPED_ID"}]`. 아래 '딜 도구 오류의 위치'를 보세요 |
+| 딜 도구(완결성·지표·구조)의 `deal_id`, `parties[].party_id`, `trustee_party_id`, `provider_party_id`, `lender_party_ids` | 숫자만(`2026-001`, `20261201`), 접두어가 여러 마디(`KB-PF-2026-001`, `SH-PF-01`), 숫자 없는 글자(`HANGANG-CNT`, `LENDER-A`, `BANK-A`, `A`, `AB`) | `pf_deal_invalid`(지표 도구의 `cash_flows`는 `pf_deal_metrics_invalid`)와, funds-pfv `9c707db`부터는 위치. 예: `domain_error_locations: [{"path": "/deal/parties/0/party_id", "reason": "NAME_SHAPED_ID"}]`. 아래 '딜 도구 오류의 위치'를 보세요 |
 
 funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDONG7`, `hongkd01`, `hangang1`)도 이름으로 보고 거부합니다(오류 코드는 위 표와 같음). 그 밖의 형식 계약은 그대로라서 위 표의 거부 예(`P-BANK1`, `KB-PF-2026-001`)도 그대로 거부됩니다. funds-pfv `9c707db`부터 딜 당사자 ID는 AgentLink가 발급하는 가명 참조 모양(`py-` 또는 `ee-` + 숫자가 든 소문자 16진 16자, 예: `py-3f9a1b2c4d5e6f70`)도 받습니다. 성씨 같은 다른 접두어에 16진을 붙인 값(`KIM-bead1234`)은 그대로 거부합니다. 트랜치·약정·신탁 ID(`T-A`, `CE-1`)는 계약서 안 위치라 기본 규칙만 봅니다. 모양만 보는 검사라서 성에 번호만 붙인 값(`KIM01`, `kim1`)은 여전히 통과하므로 이름을 넣지 않는 규칙은 그대로입니다. 어느 오류에도 넣은 값은 들어가지 않습니다.
 

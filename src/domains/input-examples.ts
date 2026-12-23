@@ -5,7 +5,7 @@
  */
 
 /** Added to the input description whenever an example is attached. */
-export const EXAMPLE_NOTE = " 예시의 번호, 날짜, 금액은 지어낸 값이니 그대로 쓰지 마세요.";
+export const EXAMPLE_NOTE = " 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.";
 
 const payrollFacts = {
   schema_version: "payroll-payment-facts.v2",
@@ -23,7 +23,7 @@ const payrollFacts = {
 
 const financeSnapshot = (periodEnd: string) => ({
   scope: { project_id: "P1", dataset_id: "D1", period_start: "2026-01-01", period_end: periodEnd },
-  as_of: periodEnd, population_state: "complete_reported",
+  as_of: periodEnd, population_state: "unknown",
   budgets: [{ budget_id: "B1", amount_krw: 1000000, basis_id: "A1" }],
   expenses: [{ expense_id: "E1", budget_id: "B1", amount_krw: 300000, occurred_on: "2026-03-02", evidence_ids: [] }],
   supporting_amounts: [],
@@ -98,14 +98,14 @@ export const INPUT_EXAMPLES: Readonly<Record<string, Readonly<Record<string, Rec
   labor_prepare_social_insurance_report: { payment_facts: payrollFacts },
   labor_draft_pay_statements: { payment_facts: payrollFacts },
   labor_prepare_severance_leave_workpaper: { request: {
-    payee_ref: "py-00000000000000aa", start_date: "2023-01-01", last_working_day: "2025-12-31", weekly_hours_15_or_more: "yes",
+    payee_ref: "py-00000000000000aa", start_date: "2023-01-01", last_working_day: "2025-12-31", weekly_hours_15_or_more: "unknown",
     last_3_months_wages: [
       { month: "2025-10", wages_krw: "3000000" }, { month: "2025-11", wages_krw: "3000000" }, { month: "2025-12", wages_krw: "3000000" },
     ],
-    annual_bonus_krw: "0", annual_leave_allowance_krw: "0", attendance_80_percent_each_year: "yes",
+    annual_bonus_krw: "1200000", annual_leave_allowance_krw: "300000", attendance_80_percent_each_year: "unknown",
   } },
   labor_draft_employment_contract: { request: {
-    employee_ref: "ee-1a1a1a1a1a1a1a1a", employment_type: "regular", workplace_size: "five_or_more", start_date: "2026-03-02",
+    employee_ref: "ee-1a1a1a1a1a1a1a1a", employment_type: "regular", workplace_size: "unknown", start_date: "2026-03-02",
   } },
   labor_build_onboarding_offboarding_checklist: { request: {
     kind: "onboarding", employee_ref: "ee-1a1a1a1a1a1a1a1a", employment_type: "regular", event_date: "2026-03-02",

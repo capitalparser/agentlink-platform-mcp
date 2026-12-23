@@ -10,7 +10,7 @@ const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
 const MAX_DESCRIPTION_CHARS = 17_500; // all tools together
 const MAX_LIST_BYTES = 114_000; // the whole tools/list result as JSON
 const PRIVACY = '이름이나 주민등록번호는 넣지 마세요';
-const EXAMPLE_NOTE = '예시의 번호, 날짜, 금액은 지어낸 값이니 그대로 쓰지 마세요.';
+const EXAMPLE_NOTE = '예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.';
 // Tools that take facts about a person, a payment or a case.
 const PERSON_INPUT = [
   'tax_route_question', 'tax_plan_work', 'tax_create_draft_bundle', 'tax_answer_practitioner_question',
@@ -18,8 +18,8 @@ const PERSON_INPUT = [
   'subsidy_precheck_subsidy_expense', 'subsidy_reconcile_workflow_finances', 'subsidy_review_settlement_finances',
   'rnd_review_settlement_finances', 'rnd_precheck_equipment_purchase', 'rnd_precheck_rnd_expense',
   'rnd_review_researcher_payroll', 'pfv_check_pf_deal_completeness', 'pfv_compute_pf_deal_metrics',
-  'pfv_review_pf_structure', 'pfv_precheck_loan_drawdown', 'pfv_build_project_monitoring_pack',
-  'funds_review_fund_consolidation_inputs', 'funds_reconcile_fund_valuation', 'labor_check_payroll_facts',
+  'pfv_review_pf_structure', 'pfv_build_repayment_waterfall', 'pfv_check_pfv_requirement_inputs', 'pfv_precheck_loan_drawdown', 'pfv_build_project_monitoring_pack',
+  'funds_review_fund_consolidation_inputs', 'funds_reconcile_fund_valuation', 'funds_list_impairment_indicators', 'labor_check_payroll_facts',
   'labor_prepare_social_insurance_report', 'labor_review_pay_components', 'labor_prepare_severance_leave_workpaper',
   'labor_prepare_labor_audit_workpaper', 'labor_draft_employment_contract',
   'labor_build_onboarding_offboarding_checklist', 'labor_draft_pay_statements',

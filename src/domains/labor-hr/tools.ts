@@ -26,7 +26,7 @@ function documentWithinLimit(value: unknown): boolean {
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
 // Longer rules (reference shapes, free-text lines, result states) live in docs/LABOR_HR_DOMAIN_BRIDGE.md.
 const REF = " 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다.";
-const PAY_DOCUMENT = "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). lines에 직원별 지급 내역이 들어갑니다." + REF;
+const PAY_DOCUMENT = "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다." + REF;
 
 const records = (min: number, max: number, description: string) =>
   z.array(z.record(z.string(), z.unknown())).min(min).max(max).describe(description);
@@ -46,7 +46,7 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
       .meta(inputMeta("labor_check_payroll_facts", "document", PAY_DOCUMENT + " v1 형식도 받으며 262,144바이트까지입니다.")),
   } },
   { name: "prepare_social_insurance_report", description:
-    "직원의 4대보험 취득 신고, 상실 신고, 연간 보수총액 신고에 적을 내용을 미리 정리할 때 씁니다. 예: '작년 보수총액 신고에 적을 금액을 정리해 주세요.' 꼭 필요한 입력: 신고 종류(report_kind), 검토를 마친 급여 자료(payment_facts). 취득과 상실은 날짜도 넣습니다. 보험료 계산과 신고는 하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    "직원의 4대보험 취득 신고, 상실 신고, 연간 보수총액 신고에 적을 내용을 미리 정리할 때 씁니다. 예: '작년 보수총액 신고에 적을 금액을 정리해 주세요.' 꼭 필요한 입력: 신고 종류(report_kind), 검토를 마친 급여 자료(payment_facts). 취득과 상실은 날짜도 넣습니다. 보험료 계산과 신고는 하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     report_kind: z.enum(["acquisition", "loss", "annual_remuneration"]).describe("acquisition(취득), loss(상실), annual_remuneration(연간 보수총액)"),
     payment_facts: exampleObject("labor_prepare_social_insurance_report", "payment_facts", PAY_DOCUMENT),
     events: records(0, 5000, "취득과 상실 날짜 목록. payee_ref, event_kind, event_date만 넣습니다.").default([]),
@@ -55,30 +55,30 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "list_external_labor_sources", description:
     "노동법 조문, 고용노동부 해석, 노동위원회 판정을 찾아볼 수 있는 바깥 서비스를 알고 싶을 때 씁니다. 예: '해고 관련 판정례는 어디서 찾나요?' 입력은 없습니다. 연결 방법만 알려 주고 직접 찾아 주지는 않습니다. 그 서비스에 급여 자료나 직원 정보를 보내지 마세요.", shape: {} },
   { name: "review_pay_components", description:
-    "직원별 한 달 급여가 최저임금에 못 미치는지, 연장·야간·휴일 수당이 덜 나갔는지 점검할 때 씁니다. 예: '3월 급여 2,156,879원이면 최저임금을 지킨 건가요?' 꼭 필요한 입력: 사업장 규모, 직원별 가명 번호, 월, 최저임금에 넣는 임금, 기준 시간. 수당까지 보려면 통상시급, 연장·야간·휴일 시간, 지급한 수당. 이름이나 주민등록번호는 넣지 마세요. 위반 여부는 판정하지 않습니다.", shape: {
+    "직원별 한 달 급여가 최저임금에 못 미치는지, 연장·야간·휴일 수당이 덜 나갔는지 점검할 때 씁니다. 예: '3월 급여 2,156,879원이면 최저임금을 지킨 건가요?' 꼭 필요한 입력: 사업장 규모, 직원별 가명 번호, 월, 최저임금에 넣는 임금, 기준 시간. 수당까지 보려면 통상시급, 연장·야간·휴일 시간, 지급한 수당. 이름이나 주민등록번호는 넣지 마세요. 위반 여부는 판정하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다.", shape: {
     workplace_size: z.enum(["five_or_more", "under_five", "unknown"]).describe("five_or_more(5인 이상), under_five(5인 미만), unknown(모름)"),
     workers: records(1, 5000, "직원 한 명의 한 달이 한 줄입니다." + REF),
     difference_tolerance_krw: z.string().regex(/^(0|[1-9][0-9]{0,4})$/).default("0").describe("이 금액(원)까지의 차이는 넘어갑니다."),
   } },
   { name: "prepare_severance_leave_workpaper", description:
-    "퇴사하는 직원 한 명의 퇴직금과 남은 연차 수당이 얼마인지 어림하고, 이미 준 금액과 비교할 때 씁니다. 예: '2023년에 입사해 작년 말 퇴사한 직원의 퇴직금은 얼마인가요?' 꼭 필요한 입력: request에 입사일, 마지막 근무일, 마지막 석 달 임금, 상여와 연차수당. 확정 금액이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("labor_prepare_severance_leave_workpaper", "request", "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다." + REF),
+    "퇴사하는 직원의 퇴직금과 남은 연차 수당을 어림하고, 이미 준 금액과 비교할 때 씁니다. 예: '2023년에 입사해 작년 말 퇴사한 직원의 퇴직금은 얼마인가요?' 꼭 필요한 입력: request에 직원 가명 번호, 입사일, 마지막 근무일, 마지막 석 달 임금, 상여, 연차수당, 주 15시간 여부, 출근율 80% 여부. 여부를 모르면 unknown. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("labor_prepare_severance_leave_workpaper", "request", "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 yes, no, unknown 중 하나이고, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다." + REF),
   } },
   { name: "prepare_labor_audit_workpaper", description:
-    "결산이나 감사 때 재직 직원 전체의 퇴직금 추계액, 못 준 임금, 남은 연차 금액을 장부 잔액과 비교할 때 씁니다. 예: '기말에 미지급 급여가 장부와 맞나요?' 꼭 필요한 입력: request에 기준일, 직원별 입사일과 임금, 장부 잔액. 퇴사자 한 명은 labor_prepare_severance_leave_workpaper를 씁니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    "결산이나 감사 때 재직 직원 전체의 퇴직금 추계액, 못 준 임금, 남은 연차 금액을 장부 잔액과 비교할 때 씁니다. 예: '기말에 미지급 급여가 장부와 맞나요?' 꼭 필요한 입력: request에 기준일, 직원별 입사일과 임금, 장부 잔액. 퇴사자 한 명은 labor_prepare_severance_leave_workpaper를 씁니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     request: exampleObject("labor_prepare_labor_audit_workpaper", "request", "결산 점검 내용. 모두 지금 퇴직한다고 보고 어림하며 보험수리 평가가 아닙니다." + REF),
   } },
   // Optional relays (labor-hr main bf4dab5 and later): shown only when the child lists them with the same schema and annotations.
   { name: "draft_employment_contract", optional: true, description:
-    "새 직원의 근로계약서 초안을 만들고, 빠진 조건과 최저임금보다 낮은 임금을 찾을 때 씁니다. 예: '주 5일 월급제 근로계약서를 만들어 주세요.' 꼭 필요한 입력: request에 직원 가명 번호, 고용 형태, 입사일. 근무 시간과 임금도 넣으면 더 채웁니다. 날짜가 없으면 법정 기준 점검이 멈추며, 멈춤은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("labor_draft_employment_contract", "request", "계약 내용. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다." + REF),
+    "새 직원의 근로계약서 초안을 만들고, 빠진 조건과 최저임금보다 낮은 임금을 찾을 때 씁니다. 예: '주 5일 월급제 근로계약서를 만들어 주세요.' 꼭 필요한 입력: request에 직원 가명 번호, 고용 형태, 사업장 규모(five_or_more, under_five, 모르면 unknown). 입사일이 없으면 법정 기준 점검이 멈춥니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("labor_draft_employment_contract", "request", "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 regular(기간 정함 없음), fixed_term(기간제), part_time(단시간), fixed_term_part_time(기간제 단시간) 중 사용자가 말한 것만 적고, 모르면 물어보세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다." + REF),
   } },
   { name: "build_onboarding_offboarding_checklist", optional: true, description:
-    "직원 한 명이 입사하거나 퇴사할 때 회사가 할 일, 기한 후보, 받을 서류를 목록으로 만들 때 씁니다. 예: '퇴사 처리할 때 무엇을 빠뜨리면 안 되나요?' 꼭 필요한 입력: request에 입사·퇴사 구분, 직원 가명 번호, 날짜. 기한은 공휴일을 반영하기 전입니다. 신고를 대신하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("labor_build_onboarding_offboarding_checklist", "request", "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다." + REF),
+    "직원 한 명이 입사하거나 퇴사할 때 회사가 할 일, 기한 후보, 받을 서류를 목록으로 만들 때 씁니다. 예: '퇴사 처리할 때 무엇을 빠뜨리면 안 되나요?' 꼭 필요한 입력: request에 입사·퇴사 구분, 직원 가명 번호, 고용 형태, 날짜. 기한은 공휴일을 반영하기 전입니다. 신고를 대신하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("labor_build_onboarding_offboarding_checklist", "request", "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 regular(기간 정함 없음), fixed_term(기간제), part_time(단시간), fixed_term_part_time(기간제 단시간) 중 사용자가 말한 것만 적고, 모르면 물어보세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다." + REF),
   } },
   { name: "draft_pay_statements", optional: true, description:
-    "직원에게 줄 임금명세서 초안을 만들 때 씁니다. 예: '12월 임금명세서를 만들어 주세요.' 꼭 필요한 입력: 검토를 마친 급여 자료(payment_facts). 직원별 임금 항목과 공제는 statements에 넣습니다. 소득세나 보험료 공제액은 계산하지 않으며, 급여 자료와 합계가 다르면 알려 줍니다. 직원 이름은 회사가 나중에 채웁니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    "직원에게 줄 임금명세서 초안을 만들 때 씁니다. 예: '12월 임금명세서를 만들어 주세요.' 꼭 필요한 입력: 검토를 마친 급여 자료(payment_facts). 직원별 임금 항목과 공제는 statements에 넣습니다. 소득세나 보험료 공제액은 계산하지 않으며, 급여 자료와 합계가 다르면 알려 줍니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     payment_facts: exampleObject("labor_draft_pay_statements", "payment_facts", PAY_DOCUMENT),
     statements: records(0, 5000, "직원별 한 달 명세. payee_ref와 임금 항목(components), 공제(deductions)를 넣습니다. 계산 방법(calculation_method)의 금액은 1,200,000처럼 적습니다.").default([]),
   } },
