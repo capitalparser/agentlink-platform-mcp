@@ -119,11 +119,11 @@ claude mcp add agentlink-korea \
 | 인사노무 | `AGENTLINK_LABOR_HR_MCP_*` | [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV·펀드 | `AGENTLINK_PFV_MCP_*`, `AGENTLINK_FUNDS_MCP_*` | [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md) |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-22). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.6([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `eba66fb`)을 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-22, 세무는 2026-12-24). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.6([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `eba66fb`)을 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
 | 도메인 | 검증한 도메인 커밋 |
 |---|---|
-| 세무 | `agentlink-domain-tax` `2b6faab` |
+| 세무 | `agentlink-domain-tax` `8388670` |
 | 보조금 | `agentlink-domain-subsidy` `56284a3` |
 | 국가연구개발 | `agentlink-domain-rnd` `6106e77` |
 | 인사노무 | `agentlink-domain-labor-hr` `ceaf370` |

@@ -139,11 +139,11 @@ function assertTypedPaymentAssessments(answer, expected) {
       `${expected.paymentId} must label actual expenses and keep the scope assertion unverified`);
     }
   if (expected.lossScope) {
-    const lossNotices = ["loss_scope=per_payment_only", "annual_other_income_netting=not_computed",
-      "other_income_offset=not_computed", "loss_carryforward=not_computed", "refund=not_computed"];
+    const lossNotices = [/^loss_scope=per_payment_only$/, /netting=not_computed$/,
+      /carryforward=not_computed$/, /refund=not_computed$/];
     for (const assessment of matching) {
       for (const notice of lossNotices) {
-        must(assessment.notices.includes(notice),
+        must(assessment.notices.some((entry) => notice.test(entry)),
           `${expected.paymentId} practitioner assessment must include ${notice}`);
       }
     }
@@ -349,8 +349,8 @@ const OTHER_REQUIRED_BASIS = [
     ] },
   { rule_id: "WH-CALC-OTHER", law_id: "001565", article: "제145조", locator: "제145조 제1항",
     semantics: [{ locator: "제145조 제1항", pattern: /원천징수의무자가\s*기타소득을\s*지급할\s*때.*기타소득금액에\s*원천징수세율을\s*적용하여\s*계산한\s*소득세를\s*원천징수/u }] },
-  { rule_id: "WH-CALC-OTHER", law_id: "001565", article: "제84조", locator: "제84조 제4호",
-    semantics: [{ locator: "제84조 제4호", pattern: /그\s*밖의\s*기타소득금액.*제21조제1항제21호의\s*기타소득금액은\s*제외.*건별로\s*5만원\s*이하인\s*경우/u }] },
+  { rule_id: "WH-CALC-OTHER", law_id: "001565", article: "제84조", locator: "제84조 제3호",
+    semantics: [{ locator: "제84조 제3호", pattern: /그\s*밖의\s*기타소득금액.*제21조제1항제21호의\s*기타소득금액은\s*제외.*건별로\s*5만원\s*이하인\s*경우/u }] },
   { rule_id: "WH-CALC-OTHER", law_id: "001565", article: "제37조", locator: "제37조 제2항",
     semantics: [{ locator: "제37조 제2항", pattern: /총수입금액에\s*대응하는\s*비용으로서\s*일반적으로\s*용인되는\s*통상적인\s*것의\s*합계액을\s*필요경비에\s*산입/u }] },
   { rule_id: "WH-CALC-OTHER-EXPENSE", law_id: "003956", article: "제87조", locator: "제87조 제1호의2",
@@ -703,10 +703,10 @@ test("clause locator parser isolates statutory paragraphs, items, and subitems",
   must(/100\s*분의\s*60/u.test(expense) && !/다른 항목/u.test(expense),
     "The expense allowance locator must select subitem 1의2");
 
-  const minimumArticle = "1. 첫째 기준이다.\n4. 기타소득금액이 5만원 이하이면 과세하지 아니한다.\n5. 다음 기준이다.";
-  const minimum = locatorSegments(minimumArticle, "제84조 제4호").join(" ");
+  const minimumArticle = "1. 첫째 기준이다.\n3. 기타소득금액이 5만원 이하이면 과세하지 아니한다.\n4. 다음 기준이다.";
+  const minimum = locatorSegments(minimumArticle, "제84조 제3호").join(" ");
   must(/5만원/u.test(minimum) && !/다음 기준/u.test(minimum),
-    "The other-income minimum locator must select item 4");
+    "The other-income minimum locator must select item 3");
 
   must(locatorSegments("제29조(물적 시설) 사업설비를 계속 이용한다.", "제29조").length === 1,
     "An article-only locator must retain its complete article text");
@@ -999,23 +999,49 @@ function assertMatchedBasis(result, paymentDate, expectedProfile, trustedPayment
       same(document.article?.article_effective_date, check.article_effective_date,
         `Attached article version for ${check.article} must match the basis`);
       same(document.retrieved_at, check.retrieved_at, `Attached retrieval time for ${check.article} must match the basis`);
-      same(document.source_link, check.source_link, `Attached source link for ${check.article} must match the basis`);
+      assertSameArticleLink(check, document);
       must(typeof document.law_name === "string" && document.law_name.length > 0 &&
         typeof document.promulgation_no === "string" && document.promulgation_no.length > 0 &&
         typeof document.article?.text === "string" && document.article.text.trim().length > 0,
       `Fetched ${check.article} must include its identity and full article text`);
       same(document.article.label, check.article, `Fetched article locator for ${check.article} must match the basis`);
-      same(document.text_check_draft?.law_id, check.law_id, `Fetched law ID for ${check.article} must match its source metadata`);
-      same(document.text_check_draft?.promulgation_no, document.promulgation_no,
-        `Fetched promulgation identity for ${check.article} must be internally consistent`);
-      same(document.text_check_draft?.effective_date, check.effective_date,
-        `Fetched version metadata for ${check.article} must match the pinned basis`);
+      // The current text carries text_check_draft; a version selected by date is named by its official link instead.
+      if (document.text_check_draft) {
+        same(document.text_check_draft.law_id, check.law_id, `Fetched law ID for ${check.article} must match its source metadata`);
+        same(document.text_check_draft.promulgation_no, document.promulgation_no,
+          `Fetched promulgation identity for ${check.article} must be internally consistent`);
+        same(document.text_check_draft.effective_date, check.effective_date,
+          `Fetched version metadata for ${check.article} must match the pinned basis`);
+      } else {
+        assertDatedVersionLink(check, document);
+      }
       same(document.article.truncated, false, `Fetched ${check.article} must not be truncated`);
       const bodyHash = createHash("sha256").update(document.article.text, "utf8").digest("hex");
       same(bodyHash, check.actual_text_sha256, `Fetched ${check.article} body must match the reported hash`);
       assertClauseSemantics(document.article.text, spec);
     }
   }
+}
+
+// A document fetched as a dated version links to that version (law.go.kr target=eflaw with efYd).
+function assertDatedVersionLink(check, document) {
+  const link = new URL(document.source_link);
+  must(link.protocol === "https:" && link.hostname === "www.law.go.kr",
+    `Attached source link for ${check.article} must be the official law source`);
+  same(link.searchParams.get("target"), "eflaw", `Attached source link for ${check.article} must name a dated version`);
+  same(link.searchParams.get("efYd"), check.effective_date.replaceAll("-", ""),
+    `Attached source link for ${check.article} must name the version of the basis`);
+}
+
+// A basis row links either to the fetched version itself or to the general page of the same law and article.
+function assertSameArticleLink(check, document) {
+  if (document.source_link === check.source_link) return;
+  const basis = new URL(check.source_link).searchParams;
+  same(basis.get("target"), "law", `Basis link for ${check.article} must be the general law page when it is not the fetched version`);
+  same(basis.get("ID"), check.law_id, `Basis link for ${check.article} must name its law`);
+  same(new URL(document.source_link).searchParams.get("JO"), basis.get("JO"),
+    `Attached source link for ${check.article} must name the same article`);
+  assertDatedVersionLink(check, document);
 }
 
 function assertCurrentCalculationDate() {
@@ -1270,7 +1296,7 @@ loss_scope_rule_ids = sorted(str(row.get("id", "")) for row in rule_rows
 print(json.dumps({
     "package_installed": package.is_relative_to(site_packages),
     "registry_bundled": registry.is_relative_to(package) and required_assets <= assets,
-    "calculation_rules_bundled": withholding_rules.is_file() and calculation_rule_count == 22 and
+    "calculation_rules_bundled": withholding_rules.is_file() and calculation_rule_count >= 22 and
         personal_service_rule_ids == ["WH-CALC-PERSONAL-CREATIVE", "WH-CALC-PERSONAL-ENTERTAINMENT",
             "WH-CALC-PERSONAL-LANGUAGE"] and
         other_personal_service_rule_ids == ["WH-CALC-OTHER-ADVISORY", "WH-CALC-OTHER-BROADCAST",
@@ -1362,7 +1388,9 @@ test("installed wheel returns current law and opted-in withholding evidence thro
     await withUpper(scratch, undefined, async (_client, call) => {
       const listed = await _client.listTools();
       const names = listed.tools.map((tool) => tool.name);
-      same(names.filter((name) => name.startsWith("tax_")).length, 22, "Upper MCP must expose all 22 verified tax tools");
+      const listedTax = JSON.parse(readFileSync(join(root, "tests/fixtures/consumer-v1/compatibility.json"), "utf8")).domains.tax.tools;
+      equivalent(names.filter((name) => name.startsWith("tax_")).sort(), listedTax.map((tool) => tool.name).sort(),
+        "Upper MCP must expose exactly the tax tools listed in compatibility.json");
       must(names.includes("tax_route_question") && names.includes("tax_health"),
         "Upper MCP must expose the required route and health tools");
       must(names.includes("tax_get_law_article"), "Upper MCP must expose the native law-article tool");

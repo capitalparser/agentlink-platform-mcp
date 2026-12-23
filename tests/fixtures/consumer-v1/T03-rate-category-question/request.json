@@ -1,0 +1,46 @@
+{
+  "about": {
+    "id": "T03-rate-category-question",
+    "shape": "synthetic",
+    "reduced": false,
+    "note": "시험용 호출 목록입니다. id는 전송 필드가 아닙니다. name과 arguments만 tools/call에 넣습니다."
+  },
+  "calls": [
+    {
+      "id": "T03",
+      "name": "tax_plan_work",
+      "arguments": {
+        "matter": {
+          "matter_id": "lecture-1",
+          "workflow_id": "withholding-payment",
+          "as_of": "2027-01-05",
+          "taxpayer": {
+            "type": "corporation"
+          },
+          "facts": {
+            "payments": [
+              {
+                "payment_id": "lecture-1",
+                "income_type": "business",
+                "payee_type": "resident",
+                "payee_entity": "individual",
+                "payment_date": "2027-01-05",
+                "gross_amount": 3000000,
+                "withholding_profile": "business_lecture",
+                "domestic_payment": true,
+                "lecture_to_many": true,
+                "employment_relationship": false,
+                "independent_service": true,
+                "has_business_facilities": false,
+                "uses_hired_labor": false,
+                "special_tax_treatment": false,
+                "single_payment_complete": true,
+                "activity_continuity": "continuing"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
