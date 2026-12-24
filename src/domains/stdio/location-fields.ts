@@ -43,7 +43,7 @@ const PFV = words(`
   not_applicable
 `);
 
-/** The funds tools publish no inner field names yet; only their top-level arguments pass. */
+/** No name passes for every funds tool; each tool's own names are in FIELDS_BY_TOOL. */
 const FUNDS = words(``);
 
 const RND = words(`
@@ -93,6 +93,25 @@ const LABOR_HR = words(`
   previous_employer_withholding_receipt withholding_deduction_form withholding_rate_request
 `);
 
+/**
+ * Names that are public for one tool only (domain -> tool name on the domain server). They pass in that tool's locations and
+ * stay "#key" everywhere else. The funds domain sends no locations yet, and the labor domain names the fields in its own
+ * result; their names are here so that a location shows them once the domain sends one.
+ */
+const DEAL = words(`vehicle_type roles tranche_class`);
+export const FIELDS_BY_TOOL: { readonly [domain in LocationDomain]?: Readonly<Record<string, readonly string[]>> } = {
+  pfv: { check_pf_deal_completeness: DEAL, compute_pf_deal_metrics: DEAL, review_pf_structure: DEAL },
+  funds: {
+    review_fund_consolidation_inputs: words(`schema_version fund_id facts reporting_entity_role`),
+    reconcile_fund_valuation: words(`schema_version fund_id assets asset_id`),
+    list_impairment_indicators: words(`schema_version exposures exposure_id kind`),
+  },
+  labor_hr: {
+    prepare_labor_audit_workpaper: words(`plan_type employees ledger basis_daily_wage_krw`),
+    review_pay_components: words(`month overtime_hours night_hours holiday_hours_within_8 holiday_hours_over_8 minimum_wage_included_pay_krw`),
+  },
+};
+
 export type LocationDomain = "pfv" | "funds" | "rnd" | "subsidy" | "labor_hr";
 
 export const LOCATION_FIELD_LISTS: Readonly<Record<LocationDomain, readonly string[]>> = {
@@ -110,3 +129,9 @@ export const LOCATION_FIELDS: Readonly<Record<LocationDomain, ReadonlySet<string
   subsidy: new Set(SUBSIDY),
   labor_hr: new Set(LABOR_HR),
 };
+
+/** Field names a location may name for one tool of a domain. */
+export function locationFieldsOf(domain: LocationDomain, tool: string): ReadonlySet<string> {
+  const own = FIELDS_BY_TOOL[domain]?.[tool];
+  return own ? new Set([...LOCATION_FIELDS[domain], ...own]) : LOCATION_FIELDS[domain];
+}

@@ -6,6 +6,9 @@ import { exampleObject, nullable, registerStdioDomainTools, text, type Registere
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
 // Longer rules live in docs/FUNDS_PFV_DOMAIN_BRIDGE.md.
+/** The other fields are optional; the result lists the ones still open. */
+const MISSING_INPUTS = " 더 넣을 칸은 결과의 missing_inputs에 나옵니다.";
+
 export const FUNDS_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "status", description:
     "펀드 회계와 감사 도구가 연결됐는지, 어떤 판인지 볼 때 씁니다. 예: '펀드 도구가 지금 켜져 있나요?' 입력은 없습니다. 판 번호와 도구 목록만 나오고 펀드 내용은 점검하지 않습니다. 업무 순서는 funds_get_workflow_guide에서 봅니다.", shape: {} },
@@ -14,16 +17,16 @@ export const FUNDS_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     workflow_id: nullable(text(80)).describe("업무 종류: fund.setup(설정), fund.operation_accounting(운용 중 회계), fund.daily_operation(매일과 매월), fund.audit_reporting(결산과 감사). 비우면 모두. 결과에 나온 도구 이름은 앞에 funds_를 붙여 부릅니다."),
   } },
   { name: "review_fund_consolidation_inputs", description:
-    "투자한 펀드를 연결 대상으로 볼지 검토할 때, 회계기준이 묻는 질문과 아직 모르는 사실을 정리합니다. 예: '우리가 지분 40%를 가진 펀드를 지배하는지 무엇으로 따지나요?' 꼭 필요한 입력: request에 펀드 번호와 의사결정 권한, 수익 노출 등 확인한 사실. 연결해야 하는지는 결론 내지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("funds_review_fund_consolidation_inputs", "request", "연결 검토 내용(fund-consolidation-input.v1). 기업회계기준서 제1110호의 힘, 변동이익, 대리인 여부를 묻습니다."),
+    "투자한 펀드를 연결 대상으로 볼지 검토할 때, 회계기준이 묻는 질문과 아직 모르는 사실을 정리합니다. 예: '우리가 지분 40%를 가진 펀드를 지배하는지 무엇으로 따지나요?' 꼭 필요한 입력: request에 펀드 번호와 우리 회사의 역할. 의사결정 권한, 수익 노출 등은 확인한 사실만 넣습니다. 연결해야 하는지는 결론 내지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("funds_review_fund_consolidation_inputs", "request", "연결 검토 내용(fund-consolidation-input.v1). 꼭 필요한 칸: schema_version, fund_id, facts {reporting_entity_role}. reporting_entity_role(우리 회사의 역할)은 investor(투자자), asset_manager(운용사), investor_and_asset_manager(둘 다) 중 하나." + MISSING_INPUTS + " 기업회계기준서 제1110호 기준입니다."),
   } },
   { name: "reconcile_fund_valuation", description:
-    "펀드 자산의 기초 평가액에서 기말 평가액까지 움직임을 맞춰 보고, 장부의 평가손익과 다른 곳을 찾을 때 씁니다. 예: '기말 평가액과 평가손익이 자산별로 맞나요?' 꼭 필요한 입력: request에 펀드 번호와 자산별 기초·기말 평가액, 취득·처분, 평가손익. 평가액이 적정한지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("funds_reconcile_fund_valuation", "request", "평가 대조 내용(fund-valuation-input.v1). 공정가치 수준 1, 2, 3별로도 대조합니다."),
+    "펀드 자산의 기초 평가액에서 기말 평가액까지 움직임을 맞춰 보고, 장부의 평가손익과 다른 곳을 찾을 때 씁니다. 예: '기말 평가액과 평가손익이 자산별로 맞나요?' 꼭 필요한 입력: request에 펀드 번호와 자산 번호. 맞춰 보려면 자산별 기초·기말 평가액, 취득·처분, 평가손익도 넣습니다. 평가액이 적정한지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("funds_reconcile_fund_valuation", "request", "평가 대조 내용(fund-valuation-input.v1). 꼭 필요한 칸: schema_version, fund_id, assets {asset_id}." + MISSING_INPUTS + " 공정가치 금액은 그 수준(1, 2, 3)과 함께 넣어야 받고, 수준별로도 대조합니다. 수준을 적는 칸은 결과의 assets에 나옵니다. 금액은 원 단위 숫자입니다."),
   } },
   { name: "list_impairment_indicators", description:
-    "펀드가 가진 PF 대출, 관계기업 투자, 지분, 보증에 가치가 떨어진 신호가 있는지 모아 볼 때 씁니다. 예: '만기를 두 번 늘린 대출은 무엇을 확인해야 하나요?' 꼭 필요한 입력: request에 자산별 연체 일수, 만기 연장, 공사 지연, 신용등급 하락 여부. 손상 여부나 손실 금액은 정하지 않습니다. 신호 0건은 손상이 없다는 뜻이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("funds_list_impairment_indicators", "request", "손상 신호 점검 내용(fund-impairment-input.v1). 사람과 회사는 이름 대신 내부 번호로 적습니다."),
+    "펀드가 가진 PF 대출, 관계기업 투자, 지분, 보증에 가치가 떨어진 신호가 있는지 모아 볼 때 씁니다. 예: '만기를 두 번 늘린 대출은 무엇을 확인해야 하나요?' 꼭 필요한 입력: request에 자산별 번호와 종류. 신호를 보려면 연체 일수, 만기 연장, 공사 지연, 신용등급 하락 여부도 넣습니다. 손상 여부나 손실 금액은 정하지 않습니다. 신호 0건은 손상이 없다는 뜻이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("funds_list_impairment_indicators", "request", "손상 신호 점검 내용(fund-impairment-input.v1). 꼭 필요한 칸: schema_version, exposures {exposure_id, kind}. kind는 pf_loan(PF 대출), equity_method_investment(관계기업 투자), fvpl_units(공정가치로 재는 지분), guarantee_commitment(보증) 중 하나." + MISSING_INPUTS + " 사람과 회사는 이름 대신 내부 번호로 적습니다."),
   } },
   { name: "list_audit_points", description:
     "펀드 결산과 회계감사를 앞두고 확인할 항목 목록을 볼 때 씁니다. 예: '펀드 감사 전에 우발부채는 무엇을 봐야 하나요?' 꼭 필요한 입력은 없습니다. topics를 넣으면 그 주제만, 빼면 전부 나옵니다. 우리 펀드 자료를 점검하지는 않고 확인할 항목만 알려 줍니다.", shape: {

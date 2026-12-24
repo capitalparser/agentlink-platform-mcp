@@ -103,6 +103,11 @@ export const DESCRIBED = {
     },
     not_applicable: [],
   } },
+  funds_review_fund_consolidation_inputs: { input: 'request', value: example('funds_review_fund_consolidation_inputs') },
+  funds_reconcile_fund_valuation: { input: 'request', value: example('funds_reconcile_fund_valuation') },
+  funds_list_impairment_indicators: { input: 'request', value: example('funds_list_impairment_indicators') },
+  labor_review_pay_components: { input: 'workers', args: { workplace_size: 'unknown' }, value: example('labor_review_pay_components', 'workers') },
+  labor_prepare_labor_audit_workpaper: { input: 'request', value: example('labor_prepare_labor_audit_workpaper') },
   labor_prepare_severance_leave_workpaper: { input: 'request', value: example('labor_prepare_severance_leave_workpaper') },
   labor_draft_employment_contract: { input: 'request', value: {
     ...example('labor_draft_employment_contract'), drafting_date: '2026-02-20', other_terms: '수습 기간 없음',
@@ -116,7 +121,17 @@ export const DESCRIBED = {
 /** What a pf-deal description may name, by place. The domain's own synthetic deal is the full request (it has more fields). */
 export const DEAL_TOOLS = ['pfv_check_pf_deal_completeness', 'pfv_compute_pf_deal_metrics', 'pfv_review_pf_structure'];
 export const DEAL_FIELDS = {
-  schema_version: 'pf-deal-input.v1', deal_id: 'PF-001', parties: [{ party_id: 'DEV-01' }], cost_budget: {}, tranches: [{ lender_party_ids: ['BANK-01'] }],
+  schema_version: 'pf-deal-input.v1', deal_id: 'PF-001', vehicle_type: 'pfv',
+  parties: [{ party_id: 'DEV-01', roles: ['developer'] }, { party_id: 'BANK-01', roles: ['lender'] }], cost_budget: {},
+  tranches: [{ tranche_id: 'T-1', repayment_rank: 1, tranche_class: 'senior', commitment_krw: 1000, lender_party_ids: ['BANK-01'] }],
+};
+/** Fields the deal description calls required, and those an item of a list cannot go without. */
+export const DEAL_REQUIRED = ['schema_version', 'deal_id', 'vehicle_type'];
+export const DEAL_LIST_REQUIRED = ['parties.0.party_id', 'parties.0.roles', 'tranches.0.tranche_id', 'tranches.0.repayment_rank', 'tranches.0.tranche_class', 'tranches.0.commitment_krw'];
+export const DEAL_CODES = {
+  vehicle_type: ['pfv', 'developer_corporation', 'land_trust_project', 'other_spc', 'unknown'],
+  'parties.0.roles.0': ['developer', 'contractor', 'lender', 'lender_agent', 'trustee', 'asset_manager', 'fund_administrator', 'guarantor', 'equity_investor', 'arranger', 'other'],
+  'tranches.0.tranche_class': ['senior', 'mezzanine', 'subordinated'],
 };
 
 /**
@@ -139,6 +154,16 @@ export const REQUIRED_WORDING = {
   pfv_build_repayment_waterfall: { '쓸 수 있는 돈': 'available_cash_krw', '대출별 순위': 'tranches.0.repayment_rank', 이자: 'tranches.0.interest_due_krw', 원금: 'tranches.0.principal_due_krw' },
   pfv_precheck_loan_drawdown: { 기준일: 'as_of_date', '건 정보': 'case', 용도: 'case.category_id', 금액: 'case.amount_krw', 희망일: 'case.occurred_on' },
   pfv_build_project_monitoring_pack: { 기준일: 'as_of_date', '사업 번호': 'project_ref', '보고 월': 'report_month', '월별 실적': 'periods' },
+  ...Object.fromEntries(['pfv_check_pf_deal_completeness', 'pfv_compute_pf_deal_metrics', 'pfv_review_pf_structure'].map((name) => [name, { '사업 번호': 'deal_id', '사업 주체': 'vehicle_type' }])),
+  funds_review_fund_consolidation_inputs: { '펀드 번호': 'fund_id', '우리 회사의 역할': 'facts.reporting_entity_role' },
+  funds_reconcile_fund_valuation: { '펀드 번호': 'fund_id', '자산 번호': 'assets.0.asset_id' },
+  funds_list_impairment_indicators: { '자산별 번호': 'exposures.0.exposure_id', 종류: 'exposures.0.kind' },
+  labor_review_pay_components: {
+    '사업장 규모': 'workplace_size', '직원별 가명 번호': '0.payee_ref', 월: '0.month', '연장·야간·휴일 시간': ['0.overtime_hours', '0.night_hours', '0.holiday_hours_within_8', '0.holiday_hours_over_8'],
+  },
+  labor_prepare_labor_audit_workpaper: {
+    기준일: 'as_of_date', '퇴직급여 제도': 'plan_type', '직원별 가명 번호': 'employees.0.payee_ref', 입사일: 'employees.0.start_date', '장부 잔액(모르면 비움)': 'ledger',
+  },
   labor_prepare_severance_leave_workpaper: {
     '직원 가명 번호': 'payee_ref', 입사일: 'start_date', '마지막 근무일': 'last_working_day', '마지막 석 달 임금': 'last_3_months_wages', 상여: 'annual_bonus_krw', 연차수당: 'annual_leave_allowance_krw',
     '주 15시간 여부': 'weekly_hours_15_or_more', '출근율 80% 여부': 'attendance_80_percent_each_year',
@@ -175,6 +200,9 @@ export const CHOICES = {
     'covenants.0.metric': ['presale_rate_bp', 'collection_rate_bp', 'progress_bp', 'progress_gap_bp'], 'covenants.1.metric': ['cash_balance_krw'],
     'presale.regime': ['building_sale_act', 'housing_supply_rules', 'other', 'not_applicable', 'unknown'],
   },
+  funds_review_fund_consolidation_inputs: { 'facts.reporting_entity_role': ['investor', 'asset_manager', 'investor_and_asset_manager'] },
+  funds_list_impairment_indicators: { 'exposures.0.kind': ['pf_loan', 'equity_method_investment', 'fvpl_units', 'guarantee_commitment'] },
+  labor_prepare_labor_audit_workpaper: { plan_type: ['severance_pay', 'defined_benefit', 'defined_contribution', 'mixed', 'unknown'] },
   labor_prepare_severance_leave_workpaper: { weekly_hours_15_or_more: ['yes', 'unknown'], attendance_80_percent_each_year: ['yes', 'unknown'] },
   labor_draft_employment_contract: {
     employment_type: ['regular'], workplace_size: ['five_or_more', 'under_five', 'unknown'],
@@ -251,4 +279,19 @@ export function withValue(value, path, next) {
   const last = keys.pop();
   keys.reduce((item, key) => item[key], copy)[last] = next;
   return copy;
+}
+
+/** Fields the input description lists after "꼭 필요한 칸:", as paths into the example ("employees.0.start_date"). */
+export function requiredPaths(description, example) {
+  const list = /꼭 필요한 칸: (.+?)\.(?: |$)/.exec(description)?.[1];
+  return !list ? [] : describedPaths(`칸: ${list}.`).map((path) => {
+    const steps = [];
+    let value = example;
+    for (const key of path.split('.')) {
+      if (Array.isArray(value)) { steps.push('0'); [value] = value; }
+      steps.push(key);
+      value = value?.[key];
+    }
+    return steps.join('.');
+  });
 }

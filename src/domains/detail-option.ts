@@ -5,7 +5,7 @@ import type { ListedTool, ToolContract } from "./discovery.js";
 
 /** Size of the result. `full` is what every domain server already does without it. */
 export const DETAIL_INPUT: z.ZodRawShape = {
-  detail: z.enum(["full", "summary"]).optional().describe("full(전체, 기본값), summary(짧게)"),
+  detail: z.enum(["full", "summary"]).optional().describe("summary는 짧게"),
 };
 
 /** One schema per optional input: the base contract extended with only that property (see ToolContract). */

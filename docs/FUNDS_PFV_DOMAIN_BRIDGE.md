@@ -63,6 +63,19 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 
 도구 설명은 언제 쓰는지, 예시 질문, 꼭 필요한 입력, 하지 않는 것만 짧게 적습니다(도구마다 300자 이하). 칸 이름과 고를 수 있는 값은 입력 설명에, 그 밖의 자세한 규칙은 이 문서에 있습니다. `/`로 나눈 것은 고를 수 있는 값이고, 이름이 `_bp`로 끝나는 칸은 10000이 100%입니다.
 
+딜 도구 3개와 펀드 도구 3개의 꼭 필요한 칸입니다. 고를 수 있는 값은 [소비자 연동 안내](CONSUMER_CONTRACT.md#정해진-값을-고르는-칸)에 있습니다. 묶음 안의 칸은 그 묶음을 넣을 때만 꼭 필요합니다. 표에 있는 번호는 같은 목록 안에서 서로 겹치면 안 됩니다.
+
+- 표에 없는 묶음(출자, 신탁, 책임준공, 신용보강)도 넣으면 안쪽에 꼭 필요한 칸이 있습니다. 빠뜨리면 `missing` 오류가 나고, 아직 공개하지 않은 칸 이름은 `#key`로 나옵니다.
+- 못 한 점검에 더 필요한 칸은 결과의 `result_state` 안 `missing_inputs`에 나옵니다. `pfv_review_pf_structure`는 다릅니다. 대출, 책임준공, 신탁, 신용보강을 하나도 넣지 않으면 `missing_inputs`가 비어 있고, 더 넣을 내역은 결론(`answer`) 문장에 나옵니다.
+- `funds_reconcile_fund_valuation`에 0이 아닌 기초나 기말 공정가치를 넣을 때는 그 수준(1, 2, 3)도 함께 넣어야 합니다. 빠뜨리면 거부되는데, `missing_inputs`는 이것을 미리 알려 주지 않습니다. 수준을 적는 칸은 결과의 `assets`에 나옵니다.
+
+| 도구 | 꼭 필요한 칸 | 묶음을 넣으면 꼭 필요한 칸 |
+|---|---|---|
+| `pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_review_pf_structure` | `deal`에 `schema_version`(`pf-deal-input.v1`), `deal_id`, `vehicle_type` | `parties`마다 `party_id`, `roles`(하나 이상). `tranches`마다 `tranche_id`, `repayment_rank`(1~20), `tranche_class`, `commitment_krw` |
+| `funds_review_fund_consolidation_inputs` | `request`에 `schema_version`(`fund-consolidation-input.v1`), `fund_id`, `facts`(그 안에 `reporting_entity_role`) | |
+| `funds_reconcile_fund_valuation` | `request`에 `schema_version`(`fund-valuation-input.v1`), `fund_id`, `assets`(1~500개, 각각 겹치지 않는 `asset_id`) | |
+| `funds_list_impairment_indicators` | `request`에 `schema_version`(`fund-impairment-input.v1`), `exposures`(1~200개, 각각 겹치지 않는 `exposure_id`와 `kind`) | |
+
 인출 전 점검(`pfv_precheck_loan_drawdown`)의 칸입니다. `conditions`와 `evidence`의 값은 참·거짓이거나 `{"status": "verified" / "unverified" / "conflict", "value": ...}`입니다.
 
 | 묶음 | 칸 |
@@ -99,7 +112,7 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 | 같은 당사자 ID 두 번 / 인출액이 약정액보다 큼 | `pf_deal_invalid` | `/deal` `value_error` / `/deal/tranches/0` `value_error` |
 | `cash_flows`의 기간 단위와 빈 금액 목록 | `pf_deal_metrics_invalid` | `/cash_flows/period_unit` `literal_error`, `/cash_flows/amounts_krw` `too_short` |
 
-사유는 Core 위치 코드(`NAME_SHAPED_ID`, `FORBIDDEN_FIELD` 등)나 pydantic 오류 종류(`missing`, `extra_forbidden`, `int_type`, `literal_error`, `too_short`, `value_error` 등 정해 둔 목록)입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 위치가 아닌 글이 섞여도 위치를 모두 버립니다. 펀드 도구는 안쪽 입력 칸 이름이 아직 공개되지 않아 최상위 인자(`request` 등) 말고는 모두 `#key`가 됩니다. 예전 도메인처럼 코드만 오는 경우(`pf_deal_invalid`)도 그대로 받습니다.
+사유는 Core 위치 코드(`NAME_SHAPED_ID`, `FORBIDDEN_FIELD` 등)나 pydantic 오류 종류(`missing`, `extra_forbidden`, `int_type`, `literal_error`, `too_short`, `value_error` 등 정해 둔 목록)입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 위치가 아닌 글이 섞여도 위치를 모두 버립니다. 도구 하나에만 공개한 이름(딜 도구 3개의 `vehicle_type`, `roles`, `tranche_class`와 위 표의 펀드 도구 칸)은 그 도구의 위치에만 나오고 다른 도구에서는 `#key`입니다. 지금 버전의 펀드 도구 3개는 입력이 틀려도 위치 없이 코드(`fund_valuation_invalid` 등)만 보내므로, 어느 칸인지는 위 표와 대조해 찾습니다. 예전 도메인처럼 코드만 오는 경우(`pf_deal_invalid`)도 그대로 받습니다.
 
 `pfv_build_repayment_waterfall`의 트랜치 금액(`interest_due_krw`, `principal_due_krw`)을 빼면 0원이 아니라 빈 입력입니다. 한 트랜치만 비워도 결과는 `needs_information`입니다. 이번 기에 낼 돈이 없으면 0을 적습니다. 이자만 내는 달의 예:
 

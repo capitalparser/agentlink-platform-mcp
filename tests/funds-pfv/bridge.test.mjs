@@ -236,6 +236,31 @@ test('PR #49 review: location segments come from the closed field list; names, n
   }
 });
 
+test('names listed for one tool show in its locations, stay hidden in the other tools, and values never pass', async t => {
+  const client = await open(t, { pfvDomainClient: fakeClient('pfv'), fundsDomainClient: fakeClient('funds') });
+  const paths = async (tool, arg, text) => {
+    const result = await client.callTool({ name: tool, arguments: { [arg]: { x: `FAKE_TEXT=${text}` } } });
+    assert.equal(result.isError, true, tool);
+    assert.ok(!JSON.stringify(result).includes('hong_gildong'), tool);
+    return result.structuredContent.domain_error_locations?.map((place) => place.path);
+  };
+  const deal = 'pf_deal_invalid: /deal/vehicle_type missing, /deal/parties/0/roles/1 enum, /deal/tranches/0/tranche_class enum, /deal/hong_gildong extra_forbidden';
+  for (const tool of ['check_pf_deal_completeness', 'compute_pf_deal_metrics', 'review_pf_structure']) {
+    assert.deepEqual(await paths(`pfv_${tool}`, 'deal', deal), ['/deal/vehicle_type', '/deal/parties/0/roles/1', '/deal/tranches/0/tranche_class', '/deal/#key'], tool);
+  }
+  assert.deepEqual(await paths('pfv_build_repayment_waterfall', 'request', 'OPAQUE_INPUT_BOUNDARY_VIOLATION: /vehicle_type INVALID_OPAQUE_ID, /tranches/0/tranche_class INVALID_OPAQUE_ID'),
+    ['/#key', '/tranches/0/#key']);
+  // The funds domain sends a code only today; these are the locations it could send.
+  const places = '/request/fund_id missing, /request/assets/0/asset_id missing, /request/exposures/0/exposure_id missing, /request/facts/reporting_entity_role missing, /request/hong_gildong extra_forbidden';
+  const code = 'OPAQUE_INPUT_BOUNDARY_VIOLATION';
+  assert.deepEqual(await paths('funds_reconcile_fund_valuation', 'request', `${code}: ${places}`),
+    ['/request/fund_id', '/request/assets/0/asset_id', '/request/#key/0/#key', '/request/#key/#key', '/request/#key']);
+  assert.deepEqual(await paths('funds_list_impairment_indicators', 'request', `${code}: ${places}`),
+    ['/request/#key', '/request/#key/0/#key', '/request/exposures/0/exposure_id', '/request/#key/#key', '/request/#key']);
+  assert.deepEqual(await paths('funds_review_fund_consolidation_inputs', 'request', `${code}: ${places}`),
+    ['/request/fund_id', '/request/#key/0/#key', '/request/facts/reporting_entity_role', '/request/#key']);
+});
+
 test('payload guard rejects own __proto__ keys, malformed Unicode and out-of-range arguments before forwarding', async t => {
   const calls = [];
   const pfv = annotatedMemoryClient(async (name, args) => { calls.push([name, args]); return { ok: true }; });

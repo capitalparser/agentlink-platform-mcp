@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LOCATION_FIELDS } from '../../dist/domains/stdio/location-fields.js';
+import { LOCATION_FIELDS, FIELDS_BY_TOOL, locationFieldsOf } from '../../dist/domains/stdio/location-fields.js';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const SOURCES = {
@@ -21,6 +21,7 @@ const SOURCES = {
 // into the domain's field list or here.
 const NOT_INPUT = {
   pfv: `
+    asset_manager developer_corporation equity_investor fund_administrator land_trust_project lender_agent other_spc
     build_project_monitoring_pack build_repayment_waterfall building_sale_act by_rank cash_balance_krw
     check_pf_deal_completeness check_pfv_requirement_inputs collection_rate_bp compute_pf_deal_metrics
     excerpt_id get_source_evidence get_workflow_guide hong_gildong hong_gildong_memo housing_supply_rules
@@ -31,6 +32,7 @@ const NOT_INPUT = {
     review_pf_structure search_sources source_id
   `,
   funds: `
+    asset_manager equity_method_investment fvpl_units guarantee_commitment investor_and_asset_manager missing_inputs pf_loan
     excerpt_id funds_get_source_evidence funds_get_workflow_guide funds_list_impairment_indicators
     funds_reconcile_fund_valuation funds_review_fund_consolidation_inputs funds_search_sources
     get_source_evidence get_workflow_guide item_id list_audit_points list_impairment_indicators
@@ -58,6 +60,7 @@ const NOT_INPUT = {
     subsidy_search_sources unrecognized_keys
   `,
   labor_hr: `
+    defined_benefit defined_contribution severance_pay
     annual_remuneration basis_date build_onboarding_offboarding_checklist check_payroll_facts
     draft_employment_contract draft_pay_statements five_or_more get_workflow_contract
     labor_build_onboarding_offboarding_checklist labor_check_payroll_facts labor_draft_employment_contract
@@ -81,11 +84,13 @@ function payloadKeys(source) {
   return names;
 }
 const words = (text) => new Set(text.split(/\s+/).filter(Boolean));
+const toolFields = (domain) => Object.values(FIELDS_BY_TOOL[domain] ?? {}).flat();
+const listed = (domain) => new Set([...LOCATION_FIELDS[domain], ...toolFields(domain)]);
 
 test('every listed error-location field is already public for its domain', () => {
   for (const [domain, src] of Object.entries(SOURCES)) {
     const corpus = [src.tools, src.e2e, ...src.docs, 'README.md'].filter(Boolean).map(read).join('\n');
-    const missing = [...LOCATION_FIELDS[domain]].filter((name) => !new RegExp(`(?<![A-Za-z0-9_])${name}(?![A-Za-z0-9_])`).test(corpus));
+    const missing = [...listed(domain)].filter((name) => !new RegExp(`(?<![A-Za-z0-9_])${name}(?![A-Za-z0-9_])`).test(corpus));
     assert.deepEqual(missing, [], `${domain}: names with no public source`);
   }
 });
@@ -95,9 +100,26 @@ test('every input field the tool descriptions and e2e requests name is on the er
     const named = descriptionNames(read(src.tools));
     if (src.e2e) for (const name of payloadKeys(read(src.e2e))) named.add(name);
     const notInput = words(NOT_INPUT[domain]);
-    const unlisted = [...named].filter((name) => !LOCATION_FIELDS[domain].has(name) && !notInput.has(name)).sort();
+    const unlisted = [...named].filter((name) => !listed(domain).has(name) && !notInput.has(name)).sort();
     assert.deepEqual(unlisted, [], `${domain}: add each name to location-fields.ts (input field) or NOT_INPUT (anything else)`);
-    const stale = [...notInput].filter((name) => !named.has(name) || LOCATION_FIELDS[domain].has(name));
+    const stale = [...notInput].filter((name) => !named.has(name) || listed(domain).has(name));
     assert.deepEqual(stale, [], `${domain}: NOT_INPUT names no longer named, or also listed as fields`);
+  }
+});
+
+test('a name listed for one tool passes only in that tool', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(FIELDS_BY_TOOL).map(([domain, tools]) => [domain, Object.keys(tools).sort()])), {
+    pfv: ['check_pf_deal_completeness', 'compute_pf_deal_metrics', 'review_pf_structure'],
+    funds: ['list_impairment_indicators', 'reconcile_fund_valuation', 'review_fund_consolidation_inputs'],
+    labor_hr: ['prepare_labor_audit_workpaper', 'review_pay_components'],
+  });
+  for (const [domain, tools] of Object.entries(FIELDS_BY_TOOL)) {
+    for (const [tool, own] of Object.entries(tools)) {
+      for (const name of own) {
+        assert.ok(locationFieldsOf(domain, tool).has(name), `${tool}: ${name}`);
+        assert.ok(!LOCATION_FIELDS[domain].has(name), `${domain}: ${name} is already listed for every tool`);
+      }
+    }
+    assert.equal(locationFieldsOf(domain, 'other'), LOCATION_FIELDS[domain]);
   }
 });

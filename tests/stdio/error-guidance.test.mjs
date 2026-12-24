@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GUIDED_REASONS, ID_FIELD_KINDS, locationGuidance } from '../../dist/domains/stdio/error-guidance.js';
-import { LOCATION_FIELD_LISTS } from '../../dist/domains/stdio/location-fields.js';
+import { LOCATION_FIELD_LISTS, FIELDS_BY_TOOL } from '../../dist/domains/stdio/location-fields.js';
 import { domainErrorDetail, errorContent } from '../../dist/domains/stdio/domain-error.js';
 
 const FIELDS = new Set(['case', 'counterparty_ref', 'as_of_date', 'payroll_month', 'amount_krw', 'parties', 'party_id', 'amounts_krw', 'stage']);
@@ -138,7 +138,7 @@ const kindOf = new Map(Object.entries(ID_FIELD_KINDS).flatMap(([kind, names]) =>
 
 test('every ID-named input field is classed: number, choice, copied or yes/no', () => {
   assert.equal(kindOf.size, Object.values(ID_FIELD_KINDS).flat().length, 'a field is classed twice');
-  const names = new Set(Object.values(LOCATION_FIELD_LISTS).flat().filter((name) => ID_NAME.test(name)));
+  const names = new Set([...Object.values(LOCATION_FIELD_LISTS).flat(), ...Object.values(FIELDS_BY_TOOL).flatMap(Object.values).flat()].filter((name) => ID_NAME.test(name)));
   // Top-level tool arguments may appear in paths too: keys of the tool input shapes.
   for (const domain of ['pfv', 'funds', 'rnd', 'subsidy', 'labor-hr']) {
     const source = readFileSync(new URL(`../../src/domains/${domain}/tools.ts`, import.meta.url), 'utf8');
