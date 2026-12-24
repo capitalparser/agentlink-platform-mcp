@@ -79,6 +79,13 @@ Expected 0–200 Unicode code points. at filters.#key (3곳, 이름은 가림)
 
 세무 도구와 `agentlink_bridge_status`는 예전에 인자 옆의 없는 칸을 버리고 답했습니다. `as_of`를 `as_off`로 잘못 적으면 날짜 없이 조회한 답이 정상처럼 나왔습니다. 이제는 거부하므로, 도구에 없는 칸을 함께 보내던 프로그램은 그 칸을 빼야 합니다. 도구에 있는 칸만 보내던 호출은 그대로입니다.
 
+`tax_verify_citations`의 `citations`는 항목 안쪽도 검사합니다. 한 항목은 `law_name`과 `article`을 함께 넣거나 `number`만 넣습니다. 다른 칸이 있거나, 두 가지를 섞거나, 하나가 빠지면 몇 번째 항목인지와 함께 거부합니다. 예전에는 연결한 세무 도메인에 따라 모르는 칸을 버리거나, 위치 없이 `invalid_input`으로 답했습니다. 빈 글과 `null`은 넣지 않은 것으로 봅니다.
+
+```text
+Unrecognized key: "#key" (이름은 가림. 쓸 수 있는 칸: law_name, article, number) at citations[0]
+항목마다 law_name과 article을 함께 넣거나 number만 넣으세요. at citations[1]
+```
+
 없는 도구 이름을 부르면 MCP 라이브러리가 `Tool <부른 이름> not found`로 답해 부른 이름이 그대로 나옵니다. 도구 이름 자리에 사람 이름이나 번호를 넣지 마세요.
 
 0건은 "찾지 못함"입니다. 그런 규칙이 없다는 확인이 아닙니다. 규칙과 근거를 이을 때는 `candidate_evidence_ids`와 `evidence_id`, 두 쪽의 `article_key`가 모두 같아야 합니다. 하나라도 다르면 "연결 미확인"으로 두세요.
@@ -251,16 +258,16 @@ node dist/index.js
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `0a0cba2` 다음 판부터 | `0a0cba2` |
+| 상위 서버 | `1fc28b7` 다음 판부터 | `1fc28b7` |
 | Core | 0.11.6 `eba66fb` | 같음 |
-| 세무 | `61edf54` | 같음 |
+| 세무 | `aefe8db` | `61edf54` |
 | 보조금 | `a7d5627` | 같음 |
 | 국가연구개발 | `1f83dc0` | 같음 |
-| 인사노무 | `6420525` | `99a5904` |
-| PFV·펀드 | `1766df0` | `fbfc8b2` |
+| 인사노무 | `6420525` | 같음 |
+| PFV·펀드 | `1766df0` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `0a0cba2`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `1fc28b7`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 

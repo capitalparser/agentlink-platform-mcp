@@ -38,6 +38,10 @@ for (let index = 0; index < registered.contracts.length; index++) {
     inputSchema = z.object(Object.fromEntries(Object.entries(inputSchema.shape)
       .filter(([key]) => !Object.hasOwn(optionalInputSchemas, key))));
   }
+  // A real child lists the citation items without their fields; the public schema is stricter.
+  if (domainName === 'verify_citations') {
+    inputSchema = inputSchema.extend({ citations: z.array(z.object({}).passthrough()).max(20).nullable().optional() });
+  }
   // Optional practitioner tools carry exact annotations; advertise them so they can verify.
   const annotations = OPTIONAL_PRACTITIONER_TOOLS.has(domainName) ? { annotations: registered.handles[index].annotations } : {};
   server.registerTool(domainName, { inputSchema, ...annotations }, async (args) => {

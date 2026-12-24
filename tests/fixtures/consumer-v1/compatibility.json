@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "0a0cba2f87c1986f01194b0728aafcf4c7616516",
+  "base_commit": "1fc28b7f5b5b4ed1f1c59f1dbbd4a3f21d9fdc33",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -61,9 +61,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-24",
-   "commit": "61edf544572e95a39b424d238dffc4d4f5ba5350",
+   "commit": "aefe8dbfdb333ed442d1a8029b31c7720cda7cd8",
    "package_version": "0.1.0",
-   "wheel_sha256": "d4473be0324a873c14dc58c3e5e5624e0fd2b4a192506d582625f1766d2547f9",
+   "wheel_sha256": "02eaeb3ed315db76b55f6e6bc0c2cda9726cd655024baf40327d693b3ce28f5a",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 25,
@@ -1151,8 +1151,27 @@
           "type": "array",
           "items": {
            "type": "object",
-           "properties": {},
-           "additionalProperties": {}
+           "properties": {
+            "law_name": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "article": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "number": {
+             "type": [
+              "string",
+              "null"
+             ]
+            }
+           },
+           "additionalProperties": false
           }
          },
          {
