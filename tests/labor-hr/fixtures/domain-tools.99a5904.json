@@ -1,12 +1,21 @@
 {
- "source": "agentlink-domain-labor-hr main @ ceaf370 (python -m agentlink_labor_hr.server --no-ledger-input, tools/list, Core 0.11.6; same schemas and annotations as 98b842e)",
+ "source": "agentlink-domain-labor-hr @ 99a5904 (python -m agentlink_labor_hr.server --no-ledger-input, tools/list, Core 0.11.6; ceaf370 plus the optional detail input)",
  "tools": [
   {
    "name": "health",
    "inputSchema": {
-    "type": "object",
-    "properties": {},
-    "title": "healthArguments"
+    "properties": {
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
+     }
+    },
+    "title": "healthArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -18,9 +27,18 @@
   {
    "name": "list_labor_hr_workflows",
    "inputSchema": {
-    "type": "object",
-    "properties": {},
-    "title": "list_labor_hr_workflowsArguments"
+    "properties": {
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
+     }
+    },
+    "title": "list_labor_hr_workflowsArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -32,19 +50,27 @@
   {
    "name": "get_workflow_contract",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "workflow_id": {
       "maxLength": 80,
       "minLength": 1,
       "title": "Workflow Id",
       "type": "string"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "workflow_id"
     ],
-    "title": "get_workflow_contractArguments"
+    "title": "get_workflow_contractArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -56,16 +82,24 @@
   {
    "name": "check_payroll_facts",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "document": {
       "title": "Document"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "document"
     ],
-    "title": "check_payroll_factsArguments"
+    "title": "check_payroll_factsArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -77,7 +111,6 @@
   {
    "name": "build_payroll_facts",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "job_id": {
       "title": "Job Id"
@@ -87,6 +120,14 @@
      },
      "issues": {
       "title": "Issues"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
@@ -94,7 +135,8 @@
      "facts",
      "issues"
     ],
-    "title": "build_payroll_factsArguments"
+    "title": "build_payroll_factsArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -106,7 +148,6 @@
   {
    "name": "prepare_social_insurance_report",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "report_kind": {
       "enum": [
@@ -145,13 +186,22 @@
       ],
       "default": null,
       "title": "Report Year"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "report_kind",
      "payment_facts"
     ],
-    "title": "prepare_social_insurance_reportArguments"
+    "title": "prepare_social_insurance_reportArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -163,9 +213,18 @@
   {
    "name": "list_external_labor_sources",
    "inputSchema": {
-    "type": "object",
-    "properties": {},
-    "title": "list_external_labor_sourcesArguments"
+    "properties": {
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
+     }
+    },
+    "title": "list_external_labor_sourcesArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -177,7 +236,6 @@
   {
    "name": "review_pay_components",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "workplace_size": {
       "enum": [
@@ -203,13 +261,22 @@
       "pattern": "^(0|[1-9][0-9]{0,4})$",
       "title": "Difference Tolerance Krw",
       "type": "string"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "workplace_size",
      "workers"
     ],
-    "title": "review_pay_componentsArguments"
+    "title": "review_pay_componentsArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -221,18 +288,26 @@
   {
    "name": "prepare_severance_leave_workpaper",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "request": {
       "additionalProperties": true,
       "title": "Request",
       "type": "object"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "prepare_severance_leave_workpaperArguments"
+    "title": "prepare_severance_leave_workpaperArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -244,18 +319,26 @@
   {
    "name": "prepare_labor_audit_workpaper",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "request": {
       "additionalProperties": true,
       "title": "Request",
       "type": "object"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "prepare_labor_audit_workpaperArguments"
+    "title": "prepare_labor_audit_workpaperArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -267,18 +350,26 @@
   {
    "name": "draft_employment_contract",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "request": {
       "additionalProperties": true,
       "title": "Request",
       "type": "object"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "draft_employment_contractArguments"
+    "title": "draft_employment_contractArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -290,18 +381,26 @@
   {
    "name": "build_onboarding_offboarding_checklist",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "request": {
       "additionalProperties": true,
       "title": "Request",
       "type": "object"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "build_onboarding_offboarding_checklistArguments"
+    "title": "build_onboarding_offboarding_checklistArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -313,7 +412,6 @@
   {
    "name": "draft_pay_statements",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "payment_facts": {
       "additionalProperties": true,
@@ -329,12 +427,21 @@
       "maxItems": 5000,
       "title": "Statements",
       "type": "array"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "payment_facts"
     ],
-    "title": "draft_pay_statementsArguments"
+    "title": "draft_pay_statementsArguments",
+    "type": "object"
    },
    "annotations": {
     "readOnlyHint": true,

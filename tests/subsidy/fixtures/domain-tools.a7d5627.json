@@ -1,10 +1,19 @@
 {
- "source": "agentlink-domain-subsidy 0.2.0 @ 56284a3 (tools/list, Core 0.11.6; same schemas and annotations as 43cf0a8)",
+ "source": "agentlink-domain-subsidy 0.2.0 @ a7d5627 (tools/list, Core 0.11.6; 56284a3 plus the optional detail input, other schema titles)",
  "tools": [
   {
    "name": "status",
    "inputSchema": {
-    "properties": {},
+    "properties": {
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
+     }
+    },
     "title": "statusArguments",
     "type": "object"
    },
@@ -38,9 +47,17 @@
       "default": 20,
       "title": "Limit",
       "type": "integer"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
-    "title": "search_sources_rowsArguments",
+    "title": "search_sourcesArguments",
     "type": "object"
    },
    "annotations": null
@@ -52,12 +69,20 @@
      "source_id": {
       "title": "Source Id",
       "type": "string"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "source_id"
     ],
-    "title": "get_source_toolArguments",
+    "title": "get_sourceArguments",
     "type": "object"
    },
    "annotations": null
@@ -70,9 +95,17 @@
       "default": 100,
       "title": "Limit",
       "type": "integer"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
-    "title": "list_programs_rowsArguments",
+    "title": "list_programsArguments",
     "type": "object"
    },
    "annotations": null
@@ -90,9 +123,17 @@
       "default": 0,
       "title": "Offset",
       "type": "integer"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
-    "title": "list_review_queue_rowsArguments",
+    "title": "list_review_queueArguments",
     "type": "object"
    },
    "annotations": null
@@ -104,12 +145,20 @@
      "card_id": {
       "title": "Card Id",
       "type": "string"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "card_id"
     ],
-    "title": "get_rule_toolArguments",
+    "title": "get_ruleArguments",
     "type": "object"
    },
    "annotations": null
@@ -127,9 +176,17 @@
       "default": 20,
       "title": "Limit",
       "type": "integer"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
-    "title": "search_rules_rowsArguments",
+    "title": "search_rulesArguments",
     "type": "object"
    },
    "annotations": null
@@ -146,12 +203,20 @@
       "default": 50,
       "title": "Limit",
       "type": "integer"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "source_id"
     ],
-    "title": "get_source_evidence_rowsArguments",
+    "title": "get_source_evidenceArguments",
     "type": "object"
    },
    "annotations": null
@@ -193,9 +258,17 @@
       "default": 0,
       "title": "Offset",
       "type": "integer"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
-    "title": "list_review_tasks_rowsArguments",
+    "title": "list_review_tasksArguments",
     "type": "object"
    },
    "annotations": null
@@ -273,6 +346,14 @@
       ],
       "default": null,
       "title": "Snapshot Id"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "title": "query_edition_historyArguments",
@@ -293,12 +374,20 @@
       "minLength": 1,
       "title": "Workflow Id",
       "type": "string"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "workflow_id"
     ],
-    "title": "_tool_get_workflow_guideArguments",
+    "title": "get_workflow_guideArguments",
     "type": "object"
    },
    "annotations": {
@@ -344,13 +433,21 @@
       "maxItems": 30,
       "title": "Evidence",
       "type": "array"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "workflow_id",
      "evidence"
     ],
-    "title": "_tool_check_workflow_readinessArguments",
+    "title": "check_workflow_readinessArguments",
     "type": "object"
    },
    "annotations": {
@@ -419,6 +516,14 @@
       "maxItems": 30,
       "title": "Evidence",
       "type": "array"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
@@ -428,7 +533,7 @@
      "as_of",
      "evidence"
     ],
-    "title": "_tool_build_verification_reportArguments",
+    "title": "build_verification_reportArguments",
     "type": "object"
    },
    "annotations": {
@@ -446,12 +551,20 @@
       "additionalProperties": true,
       "title": "Request",
       "type": "object"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "_tool_reconcile_workflow_financesArguments",
+    "title": "reconcile_workflow_financesArguments",
     "type": "object"
    },
    "annotations": {
@@ -469,12 +582,20 @@
       "additionalProperties": true,
       "title": "Request",
       "type": "object"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "_tool_review_settlement_financesArguments",
+    "title": "review_settlement_financesArguments",
     "type": "object"
    },
    "annotations": {
@@ -492,12 +613,20 @@
       "additionalProperties": true,
       "title": "Request",
       "type": "object"
+     },
+     "detail": {
+      "default": "full",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "_tool_precheck_subsidy_expenseArguments",
+    "title": "precheck_subsidy_expenseArguments",
     "type": "object"
    },
    "annotations": {

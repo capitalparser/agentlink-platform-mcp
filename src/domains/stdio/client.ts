@@ -8,6 +8,7 @@ import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from "@modelcontextp
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
+import { forwardableArgs, supportedInputs } from "../detail-option.js";
 import type { DomainState } from "../tax/bridge.js";
 import { domainErrorDetail, errorContent, locationFieldsFor, type DomainErrorDetail, type DomainErrorLocation } from "./domain-error.js";
 import { LOCATION_FIELDS, type LocationDomain } from "./location-fields.js";
@@ -20,6 +21,7 @@ export type BridgeErrorSuffix =
   | "TOOL_MISSING"
   | "SCHEMA_MISMATCH"
   | "TOOL_UNKNOWN"
+  | "OPTION_UNSUPPORTED"
   | "CONFIG_INVALID";
 
 export type BridgeErrorCode<P extends string> = `${P}_DOMAIN_${BridgeErrorSuffix}`;
@@ -101,6 +103,7 @@ function safeMessage(label: string, suffix: BridgeErrorSuffix): string {
     case "TOOL_MISSING": return `${label} domain server is missing a required tool.`;
     case "SCHEMA_MISMATCH": return `${label} domain tool input does not match the supported contract.`;
     case "TOOL_UNKNOWN": return `${label} domain tool is not supported by this bridge.`;
+    case "OPTION_UNSUPPORTED": return `The connected ${label} domain server does not support a requested option; omit it or upgrade the ${label} domain server.`;
     case "CONFIG_INVALID": return `${label} domain configuration is invalid.`;
   }
 }
@@ -159,6 +162,7 @@ interface Generation {
   client: Client;
   transport: StdioClientTransport;
   verified: Set<string>;
+  supportedOptionalInputs: Map<string, Set<string>>;
 }
 
 function mappedSuffix(error: unknown, connecting: boolean): BridgeErrorSuffix {
@@ -318,7 +322,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
       if (discoveryTimeout <= 0) throw new DiscoveryFailure("DOMAIN_TIMEOUT");
       const tools = await discoverAndVerifyTools(client, this.contracts, discoveryTimeout);
       if (this.terminal || this.pending?.id !== id) throw new Error("closed");
-      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()) };
+      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()), supportedOptionalInputs: supportedInputs(tools) };
       this.generation = generation;
       this.publish({
         configured: true, state: "ready",
@@ -345,7 +349,8 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
 
   async callToolResult(name: string, args: Record<string, unknown>): Promise<CallToolResult> {
     if (this.terminal) return this.errorResult("UNAVAILABLE");
-    if (!this.contracts.some((candidate) => candidate.domainName === name)) return this.errorResult("TOOL_UNKNOWN");
+    const contract = this.contracts.find((candidate) => candidate.domainName === name);
+    if (!contract) return this.errorResult("TOOL_UNKNOWN");
     let generation: Generation;
     try { generation = await this.ensureGeneration(); }
     catch (error) {
@@ -354,10 +359,12 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
       return this.errorResult(suffix);
     }
     if (!generation.verified.has(name)) return this.errorResult("TOOL_MISSING");
+    const forwarded = forwardableArgs(contract, generation.supportedOptionalInputs.get(name), args);
+    if (forwarded === null) return this.errorResult("OPTION_UNSUPPORTED");
     try {
-      const result: unknown = await generation.client.callTool({ name, arguments: args }, undefined, { timeout: this.timeoutMs });
+      const result: unknown = await generation.client.callTool({ name, arguments: forwarded }, undefined, { timeout: this.timeoutMs });
       if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorDetail(this.spec.domainErrorCodes, name, result,
-        locationFieldsFor(LOCATION_FIELDS[this.spec.locationDomain], this.contracts.find((contract) => contract.domainName === name)?.inputSchema)));
+        locationFieldsFor(LOCATION_FIELDS[this.spec.locationDomain], contract.inputSchema)));
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return this.errorResult("ERROR");
       return result as unknown as CallToolResult;

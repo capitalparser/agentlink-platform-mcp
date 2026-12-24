@@ -116,7 +116,12 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 - `JSON.stringify` 결과 UTF-8 262,144바이트 이하
 - 객체가 enumerable own `__proto__` 키를 갖지 않을 것
 
-계약은 [`tests/funds-pfv/fixtures/domain-tools.9c707db.json`](../tests/funds-pfv/fixtures/domain-tools.9c707db.json)에 기록한 funds-pfv main `9c707db`(Core 0.11.6)의 실제 `tools/list`와 호환되는지 테스트합니다. 이 기록의 입력 스키마와 annotation은 `1eff285`(Core 0.11.5), `1791b28`(Core 0.11.4), `8ca414a`(Core 0.11.3)와 같습니다(바뀐 것은 설명, 결과, 딜 도구 오류 문구). `9c707db`에서는 딜 도구 오류에 위치가 붙고(위 '딜 도구 오류의 위치'), 서버 안내 문장에 ID 예와 오류 모양이 더해졌습니다. `1eff285`에서 결과가 바뀐 곳은 `ok`일 때의 `result_state.next_action_ko` 문장("결과를 원문·증빙과 대조하세요. 이 결과는 판정이 아닙니다.")뿐이고, 브리지는 이 문장을 고정하거나 해석하지 않습니다. PFV 11개, 펀드 8개, 모두 19개입니다. 이전 기록(0.1.0 @ `813e52d`)과 비교하면 기존 17개 도구의 입력 스키마와 annotation은 같고, PFV에 `precheck_loan_drawdown`·`build_project_monitoring_pack`이 더해졌습니다. 이 두 도구는 필수 도구이므로 이 두 도구가 없는 옛 도메인은 `PFV_DOMAIN_TOOL_MISSING`으로 연결되지 않습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
+계약은 [`tests/funds-pfv/fixtures/domain-tools.fbfc8b2.json`](../tests/funds-pfv/fixtures/domain-tools.fbfc8b2.json)에 기록한 funds-pfv `fbfc8b2`(Core 0.11.6)의 실제 `tools/list`와 호환되는지 테스트합니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
+
+- 펀드 평가 대사에서 기말 공정가치를 비워 두면 0원으로 보지 않습니다. 순자산을 계산하지 않고(`null`) 빠진 입력으로 묻습니다. 기말 잔액이 정말 없으면 0을 적으세요.
+- PF 구조 점검에서 책임준공의 불가항력 연장 여부를 비워 두면 "없음"으로 보지 않고 빠진 입력으로 묻습니다.
+
+`9c707db`의 입력 스키마와 annotation은 `1eff285`(Core 0.11.5), `1791b28`(Core 0.11.4), `8ca414a`(Core 0.11.3)와 같습니다(바뀐 것은 설명, 결과, 딜 도구 오류 문구). `9c707db`에서는 딜 도구 오류에 위치가 붙고(위 '딜 도구 오류의 위치'), 서버 안내 문장에 ID 예와 오류 모양이 더해졌습니다. `1eff285`에서 결과가 바뀐 곳은 `ok`일 때의 `result_state.next_action_ko` 문장("결과를 원문·증빙과 대조하세요. 이 결과는 판정이 아닙니다.")뿐이고, 브리지는 이 문장을 고정하거나 해석하지 않습니다. PFV 11개, 펀드 8개, 모두 19개입니다. 이전 기록(0.1.0 @ `813e52d`)과 비교하면 기존 17개 도구의 입력 스키마와 annotation은 같고, PFV에 `precheck_loan_drawdown`·`build_project_monitoring_pack`이 더해졌습니다. 이 두 도구는 필수 도구이므로 이 두 도구가 없는 옛 도메인은 `PFV_DOMAIN_TOOL_MISSING`으로 연결되지 않습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
 
 ## 설치와 설정
 

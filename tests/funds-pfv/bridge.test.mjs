@@ -15,7 +15,7 @@ import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.9c707db.json', import.meta.url), 'utf8')).domains;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.fbfc8b2.json', import.meta.url), 'utf8')).domains;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const PFV = ['status', 'get_workflow_guide', 'check_pf_deal_completeness', 'compute_pf_deal_metrics', 'build_repayment_waterfall',
   'review_pf_structure', 'check_pfv_requirement_inputs', 'precheck_loan_drawdown', 'build_project_monitoring_pack',
@@ -66,7 +66,7 @@ async function open(t, options) {
 }
 const bridgeStatus = async (client, args = {}) => (await client.callTool({ name: 'agentlink_bridge_status', arguments: args })).structuredContent;
 
-test('contracts match the recorded agentlink-domain-funds-pfv 9c707db tools/list schemas and annotations', () => {
+test('contracts match the recorded agentlink-domain-funds-pfv fbfc8b2 tools/list schemas and annotations', () => {
   for (const [key, spec] of Object.entries(DOMAINS)) {
     const { contracts } = spec.register(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
     assert.deepEqual(contracts.map((c) => c.domainName), spec.names);
@@ -285,7 +285,7 @@ test('pf.construction_period tools: drawdown precheck and monitoring pack forwar
   for (const rule of ['pf.construction_period', 'not_supplied', 'NAME_SHAPED_ID', 'decision_use_allowed=false', 'principal_due_krw: 0',
     'pfv_precheck_loan_drawdown', 'pfv_build_project_monitoring_pack', 'doc_officer_certificate', 'lender_report_clause_ref']) assert.ok(doc.includes(rule), rule);
   assert.deepEqual(drawdown.inputSchema.required, ['request']);
-  assert.deepEqual(Object.keys(monitoring.inputSchema.properties).sort(), ['deal', 'evidence', 'request']);
+  assert.deepEqual(Object.keys(monitoring.inputSchema.properties).sort(), ['deal', 'detail', 'evidence', 'request']);
   assert.match(guide.inputSchema.properties.workflow_id.description, /pf\.construction_period/);
 
   const request = { schema_version: 'pfv-loan-drawdown-precheck-input.v1', case: { case_ref: 'SYN-DD-07' } };

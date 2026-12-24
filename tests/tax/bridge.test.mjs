@@ -87,7 +87,7 @@ test("tool list has 22 read-only tax tools; signed calculation content passes th
   const routeSchema = tools.find((tool) => tool.name === "tax_route_question")?.inputSchema;
   assert.deepEqual(routeSchema?.required, ["question"]);
   assert.equal(routeSchema?.properties?.question?.maxLength, 500);
-  assert.deepEqual(tools.find((tool) => tool.name === "tax_health")?.inputSchema?.properties, {});
+  assert.deepEqual(Object.keys(tools.find((tool) => tool.name === "tax_health")?.inputSchema?.properties), ["detail"]);
   const matter = {
     matter_id: "m", extra: 1, amount: 0, explicit_null: null, amount_text: "0",
     new_evidence_fields: { records: [{ amount: 0, note: null, source_amount: "0" }] },

@@ -11,6 +11,7 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { TaxDomainClientLike } from "./bridge.js";
 import { bridgeError, isBridgeError } from "./bridge.js";
+import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import type { ToolContract } from "../discovery.js";
 import { inputMeta } from "../input-examples.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -149,8 +150,10 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     description: string,
     shape: z.ZodRawShape,
     openWorld = false,
-    optionalShape: z.ZodRawShape = {},
+    extraShape: z.ZodRawShape = {},
   ) => {
+    // The practitioner packet has one size: the domain has no `detail` input for it.
+    const optionalShape = domainTool === "answer_practitioner_question" ? extraShape : { ...extraShape, ...DETAIL_INPUT };
     const publicShape = { ...shape, ...optionalShape };
     const handle = server.tool(name, description, publicShape, annotations(openWorld), async (args) => {
       const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
@@ -162,15 +165,11 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     });
     handle.disable();
     handles.push(handle);
-    const optionalKeys = Object.keys(optionalShape);
     contracts.push({
       publicName: name,
       domainName: domainTool,
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
-      ...(optionalKeys.length ? {
-        optionalInputSchemas: Object.fromEntries(optionalKeys.map((key) => [key,
-          toJsonSchemaCompat(z.object({ ...shape, [key]: optionalShape[key] }), { pipeStrategy: "input" })])),
-      } : {}),
+      ...optionalInputSchemas(shape, optionalShape),
     });
   };
 
@@ -331,7 +330,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   const optionalContracts: ToolContract[] = [];
   const optionalHandles: RegisteredTool[] = [];
   const optionalTool = (name: string, domainTool: string, description: string, shape: z.ZodRawShape) => {
-    const handle = server.tool(name, description, shape, optionalAnnotations, async (args) => {
+    const handle = server.tool(name, description, { ...shape, ...DETAIL_INPUT }, optionalAnnotations, async (args) => {
       const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
       return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
     });
@@ -341,6 +340,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       publicName: name,
       domainName: domainTool,
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      ...optionalInputSchemas(shape, DETAIL_INPUT),
       optional: true,
       expectedAnnotations: optionalAnnotations,
     });

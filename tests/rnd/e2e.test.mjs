@@ -10,7 +10,7 @@ import { RndDomainClient } from '../../dist/domains/rnd/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { checkGuidance } from '../fixtures/location-cases.mjs';
 
-// Python environment with agentlink-domain-rnd (main 6106e77 or later) and Core agentlink-processing 0.11.6 installed.
+// Python environment with agentlink-domain-rnd (1f83dc0 or later) and Core agentlink-processing 0.11.6 installed.
 const PY = process.env.AGENTLINK_RND_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_RND_E2E_PYTHON to a Python with agentlink-domain-rnd[mcp] installed.' : false;
 

@@ -1,7 +1,8 @@
 // Stdio stand-in for any of the six domains. tools/list comes from the public registrations in dist/;
 // tools/call replays results given in a JSON config, so a test sees what the upper server does with them.
 // argv: <tax|rnd|subsidy|labor_hr|pfv|funds> [config.json]
-// config: omit [tool], no_options (leave out optional arguments), break_schema tool, results {tool: CallToolResult}, any_result (for every other tool), crash tool, hang tool,
+// config: omit [tool], no_options (leave out optional arguments), options_only [tool] (only these tools keep them),
+//         options_file path (leave them out unless that file exists at start), break_schema tool, results {tool: CallToolResult}, any_result (for every other tool), crash tool, hang tool,
 //         down_until path (exit at start until that file exists)
 import { existsSync, readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -17,10 +18,11 @@ if (config.down_until && !existsSync(config.down_until)) {
   process.exit(3);
 }
 
+const options = (name) => !config.no_options && (config.options_only?.includes(name) ?? true) && (!config.options_file || existsSync(config.options_file));
 const { contracts, handles } = domainContracts(domain, McpServer);
 const tools = contracts.map((contract, index) => {
   const inputSchema = structuredClone(contract.inputSchema);
-  for (const [name, schema] of Object.entries(config.no_options ? {} : contract.optionalInputSchemas ?? {})) {
+  for (const [name, schema] of Object.entries(options(contract.domainName) ? contract.optionalInputSchemas ?? {} : {})) {
     inputSchema.properties[name] = schema.properties[name];
   }
   if (config.break_schema === contract.domainName) {

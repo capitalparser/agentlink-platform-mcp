@@ -16,7 +16,7 @@
 
 선택적 child 계약과 네 개의 annotation 값까지 검증되면 `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff`도 표시됩니다. owned invoice 준비 도구는 구조화된 사실과 출처를 로컬 프로필 기반으로 준비하고 저장하며, 외부 세금계산서 제공처에 연결하거나 발급하지 않습니다. 홈택스 전달 결과는 준비된 필드 매핑만 제공하고 브라우저를 제어하거나 제출하지 않습니다.
 
-child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax_verify_citations`(인용 검증 게이트: 답변 초안 속 조문·문서번호가 국가법령정보센터에 실제로 있는지 확인)도 표시됩니다. `tax_get_law_article`의 `as_of`·`include_addenda`와 `tax_plan_work`의 `include_calc_crosscheck`는 child schema가 그 속성을 지원할 때만 전달됩니다. 이전 child에서는 기존 도구가 그대로 동작하고, 값이 `null`/`false`이면 빼고 전달하며, 그 밖의 값은 `TAX_DOMAIN_OPTION_UNSUPPORTED`로 거부합니다(조용히 무시하지 않음).
+child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax_verify_citations`(인용 검증 게이트: 답변 초안 속 조문·문서번호가 국가법령정보센터에 실제로 있는지 확인)도 표시됩니다. `tax_get_law_article`의 `as_of`·`include_addenda`와 `tax_plan_work`의 `include_calc_crosscheck`, 여러 도구의 `detail`은 child schema가 그 속성을 지원할 때만 전달됩니다. 이전 child에서는 기존 도구가 그대로 동작하고, `as_of`가 `null`이거나 `include_addenda`·`include_calc_crosscheck`가 `false`이거나 `detail`이 `full`이면 빼고 전달하며, 그 밖의 허용된 값은 `TAX_DOMAIN_OPTION_UNSUPPORTED`로 거부합니다(조용히 무시하지 않음). `detail: null`은 새 child와 이전 child 모두에서 입력 오류입니다. 고르지 않으려면 `detail`을 빼세요.
 
 같은 방식으로 child가 `build_tax_calendar`, `prepare_vat_return_worksheet`를 같은 schema와 읽기 전용·open-world annotation으로 노출하면 `tax_build_tax_calendar`(회사 조건으로 1년치 세무 기한 후보 목록)와 `tax_prepare_vat_return_worksheet`(대사한 매출·매입 행을 부가세 신고서 칸에 매핑하는 작업표, 불공제 후보·카드매입 분리, 세액 계산·제출 없음)도 표시됩니다. 두 도구 모두 입력은 불투명 ID만 받고, 기한·칸 번호 규칙 파일이 다루지 않는 연도는 `status=stopped`로 멈추며, `decision_use_allowed`는 항상 false입니다. 이전 child에서는 두 도구가 표시되지 않고 호출하면 `TAX_DOMAIN_TOOL_MISSING`입니다.
 
@@ -96,7 +96,7 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 main `8388670`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 도구 이름과 입력 스키마는 이전 기준 `2b6faab`와 같고, 이 서버에서는 `tax_plan_work` 설명만 바꿨습니다. `8388670`에서 달라진 점은 다음과 같습니다.
+도구 정의는 세무 도메인 `61edf54`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). `8388670`과 비교하면 `answer_practitioner_question`과 세금계산서 준비 도구를 뺀 모든 도구에 선택 입력 `detail`이 더해졌고, 계산과 날짜 한도는 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. 이전 기준 `8388670`에서 달라진 점은 다음과 같습니다.
 
 - 2027-01-01 이후 지급하는 사업소득은 지급 사실에 세율 구분 `business_rate_category`가 필요합니다. 사용자가 `general`(일반)로 확인한 때만 국세 2%로 계산하고, 없거나 `unknown`이면 금액 없이 질문하며, 나머지 구분은 계산하지 않고 멈춥니다. 세율은 용역 제공일이 아니라 지급일로 정합니다. 2026-12-31까지 지급분은 이 값 없이 3%입니다.
 - 기타소득 과세최저한(건별 5만원 이하)의 근거 위치가 소득세법 제84조 제4호에서 제3호로 바뀌었습니다. 지금 시행 중인 본문의 호 번호에 맞춘 것이고 금액 기준은 같습니다.

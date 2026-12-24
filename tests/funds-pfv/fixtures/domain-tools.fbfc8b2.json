@@ -1,11 +1,20 @@
 {
- "source": "agentlink-domain-funds-pfv 0.1.0 @ 9c707db (tools/list, Core 0.11.6; same schemas and annotations as 1eff285)",
+ "source": "agentlink-domain-funds-pfv @ fbfc8b2 (tools/list, Core 0.11.6; 9c707db plus the optional detail input)",
  "domains": {
   "pfv": [
    {
     "name": "status",
     "inputSchema": {
-     "properties": {},
+     "properties": {
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
+      }
+     },
      "title": "statusArguments",
      "type": "object"
     },
@@ -31,6 +40,14 @@
        ],
        "default": null,
        "title": "Workflow Id"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "title": "get_workflow_guideArguments",
@@ -51,6 +68,14 @@
        "additionalProperties": true,
        "title": "Deal",
        "type": "object"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -102,6 +127,14 @@
        ],
        "default": null,
        "title": "Cash Flows"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -125,6 +158,14 @@
        "additionalProperties": true,
        "title": "Request",
        "type": "object"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -148,6 +189,14 @@
        "additionalProperties": true,
        "title": "Deal",
        "type": "object"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -171,6 +220,14 @@
        "additionalProperties": true,
        "title": "Request",
        "type": "object"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -194,6 +251,14 @@
        "additionalProperties": true,
        "title": "Request",
        "type": "object"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -243,6 +308,14 @@
        ],
        "default": null,
        "title": "Evidence"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -270,6 +343,14 @@
        "default": 10,
        "title": "Limit",
        "type": "integer"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -292,6 +373,14 @@
       "item_id": {
        "title": "Item Id",
        "type": "string"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -312,7 +401,16 @@
    {
     "name": "status",
     "inputSchema": {
-     "properties": {},
+     "properties": {
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
+      }
+     },
      "title": "statusArguments",
      "type": "object"
     },
@@ -338,6 +436,14 @@
        ],
        "default": null,
        "title": "Workflow Id"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "title": "get_workflow_guideArguments",
@@ -358,6 +464,14 @@
        "additionalProperties": true,
        "title": "Request",
        "type": "object"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -381,6 +495,14 @@
        "additionalProperties": true,
        "title": "Request",
        "type": "object"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -404,6 +526,14 @@
        "additionalProperties": true,
        "title": "Request",
        "type": "object"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -437,6 +567,14 @@
        ],
        "default": null,
        "title": "Topics"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "title": "list_audit_pointsArguments",
@@ -461,6 +599,14 @@
        "default": 10,
        "title": "Limit",
        "type": "integer"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
       }
      },
      "required": [
@@ -482,6 +628,14 @@
      "properties": {
       "item_id": {
        "title": "Item Id",
+       "type": "string"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
        "type": "string"
       }
      },
