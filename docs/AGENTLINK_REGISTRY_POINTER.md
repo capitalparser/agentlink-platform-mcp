@@ -23,6 +23,6 @@
 - 보조금 판단 규칙, 원문 DB, API 제공자 키 저장, 결제 원장
 
 ## 경계 주의
-- 기존 9개 도구는 StubDataProvider 기반이며 실연동이 아니다. 이는 2026-10-15 이전 main 시점 관찰이며, 이후 다른 세션의 병합으로 달라졌을 수 있다(Core 등록부 finding F-012).
-- funding 도구는 PR #2 미병합 상태이다.
+- 고정 데모 데이터(`StubDataProvider`)를 쓰는 도구 9개는 실연동이 아니다. `AGENTLINK_DEMO_TOOLS=1`을 설정했을 때만 보인다([도구 목록](TOOLS.md), Core 등록부 finding F-012).
+- funding 도구와 Core HTTP adapter는 이 저장소의 코드에 없다. 이를 넣으려던 PR #2는 2026-12-14에 병합하지 않고 닫았다.
 - `package.json`의 `repository.url`은 정식 owner·이름과 다르며 Core 등록부 finding `F-001`로만 기록하고 이 변경에서 수정하지 않는다.
