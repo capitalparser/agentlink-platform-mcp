@@ -26,6 +26,12 @@ const matterFor = (tool: string, description: string) =>
   z.object({}).passthrough().meta(inputMeta(tool, "matter", description));
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** One citation: a statute article or a document number, never both. Empty text and null count as left out. */
+const citationPart = z.string().nullable().optional();
+const CITATION = closedObject({ law_name: citationPart, article: citationPart, number: citationPart })
+  .refine(({ law_name, article, number }) => (number ? !law_name && !article : law_name && article),
+    { error: "항목마다 law_name과 article을 함께 넣거나 number만 넣으세요." });
+
 const annotations = (openWorld: boolean) => ({
   readOnlyHint: true,
   destructiveHint: false,
@@ -332,7 +338,8 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   const optionalAnnotations = annotations(true);
   const optionalContracts: ToolContract[] = [];
   const optionalHandles: RegisteredTool[] = [];
-  const optionalTool = (name: string, domainTool: string, description: string, shape: z.ZodRawShape) => {
+  // `contractShape` is what the child must accept, when this server's own check is stricter than any child's schema.
+  const optionalTool = (name: string, domainTool: string, description: string, shape: z.ZodRawShape, contractShape = shape) => {
     const handle = server.registerTool(name, {
       description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: optionalAnnotations,
     }, async (args) => {
@@ -344,22 +351,24 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     optionalContracts.push({
       publicName: name,
       domainName: domainTool,
-      inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
-      ...optionalInputSchemas(shape, DETAIL_INPUT),
+      inputSchema: toJsonSchemaCompat(z.object(contractShape), { pipeStrategy: "input" }),
+      ...optionalInputSchemas(contractShape, DETAIL_INPUT),
       optional: true,
       expectedAnnotations: optionalAnnotations,
     });
   };
 
+  // Some children drop an unknown field of an item, and others answer it without a place: checked here, with the place.
+  const citationsShape = (item: z.ZodType) => ({
+    text: z.string().max(20000).nullable().optional().describe("확인할 글. 20000자까지"),
+    citations: z.array(item).max(20).nullable().optional()
+      .describe("확인할 조문이나 번호 목록. [{law_name, article}] 또는 [{number}], 20개까지"),
+    as_of: z.string().regex(DATE).nullable().optional().describe("그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)"),
+    default_law_name: z.string().max(100).nullable().optional().describe("글에 법령 이름 없이 조 번호만 있을 때 쓸 법령 이름"),
+  });
   optionalTool("tax_verify_citations", "verify_citations",
     "답변이나 보고서를 내보내기 전에, 적어 둔 세법 조문과 해석, 심판, 판결 번호가 실제로 있는지 확인할 때 씁니다. 예: '제가 쓴 답변에 나오는 조문이 실제로 있나요?' 꼭 필요한 입력: text에 글 또는 citations에 번호 목록. gate가 pass가 아니면 통과가 아닙니다. 번호만 보고 내용이 맞는지는 보지 않습니다. 법령 조회 인증키가 필요합니다. 이름이나 주민등록번호는 넣지 마세요.",
-    {
-      text: z.string().max(20000).nullable().optional().describe("확인할 글. 20000자까지"),
-      citations: z.array(z.object({}).passthrough()).max(20).nullable().optional()
-        .describe("확인할 조문이나 번호 목록. [{law_name, article}] 또는 [{number}], 20개까지"),
-      as_of: z.string().regex(DATE).nullable().optional().describe("그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)"),
-      default_law_name: z.string().max(100).nullable().optional().describe("글에 법령 이름 없이 조 번호만 있을 때 쓸 법령 이름"),
-    });
+    citationsShape(CITATION), citationsShape(z.object({}).passthrough()));
 
   optionalTool("tax_build_tax_calendar", "build_tax_calendar",
     "우리 회사 조건에 맞춰 한 해의 원천세, 부가세, 법인세, 소득세, 지방세 기한 후보를 만들 때 씁니다. 예: '반기 납부 사업자의 내년 신고 일정을 만들어 주세요.' 꼭 필요한 입력: year, profile에 법인·개인 구분, 부가세 유형, 원천세 납부 주기. 휴업이나 폐업을 모르면 비워 두세요. 면제되는지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",

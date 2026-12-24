@@ -123,7 +123,7 @@ claude mcp add agentlink-korea \
 
 | 도메인 | 검증한 도메인 커밋 |
 |---|---|
-| 세무 | `agentlink-domain-tax` `61edf54` |
+| 세무 | `agentlink-domain-tax` `aefe8db` |
 | 보조금 | `agentlink-domain-subsidy` `a7d5627` |
 | 국가연구개발 | `agentlink-domain-rnd` `1f83dc0` |
 | 인사노무 | `agentlink-domain-labor-hr` `6420525` |
@@ -239,6 +239,7 @@ Core 0.11.5 때 만들어 보관한 급여 사실 문서를 다시 넣으면 아
 - `report_status`가 `checks_incomplete_see_result_state`(인사노무)나 `no_expenses_in_supplied_data`(국가 R&D 정산 검토)이면 검토할 점을 요약할 단계가 아니라는 뜻입니다. 먼저 `result_state`를 보세요.
 - 세무 검색 결과의 `not_found`는 찾은 결과가 0건이라는 뜻이고, 그런 자료가 없다고 확인한 것은 아닙니다(`absence_confirmed=false`). 검색어를 바꿔 다시 찾아보세요.
 - `partial`: 일부만 확인했다는 뜻입니다. 세무 인용 검증(`tax_verify_citations`)은 `gate`가 `pass`일 때만 `ok`이고, 확인을 끝내지 못한 인용이 있으면 `partial`, 막힌 인용이 있으면 `needs_information`, 글에서 인용을 하나도 찾지 못하면 `not_found`입니다. 세무 조문 조회(`tax_get_law_article`)에 `include_addenda: true`를 주면, 이 조문을 언급한 부칙을 찾지 못했을 때 `partial`(적용할 부칙이 없다는 확인이 아님), 부칙 조회가 실패했을 때 `stopped`입니다. 어느 쪽도 "문제 없음"이 아닙니다.
+- 세무 조문 조회(`tax_get_law_article`)는 날짜(`as_of`)를 빼면 공포일 기준으로 고르므로 아직 시행 전인 조문이 나올 수 있습니다. 조문이 아직 시행 전이거나 지금은 바뀐 예전 판이면 결론이 시행일과 함께 알려 줍니다(세무 도메인 `aefe8db`부터). 오늘 시행 중인 조문이 필요하면 `as_of`에 오늘 날짜를 넣으세요.
 - 세무 작업 계획(`tax_plan_work`)에 `include_calc_crosscheck: true`를 주면 붙는 `calculation_crosscheck.status`는 외부 계산기와 비교한 행이 모두 일치할 때만 `ok`입니다. 다른 행이 있으면 `needs_information`, 확인하지 못한 행이 있으면 `partial`, 비교한 행이 없으면 `not_found`, 계산기를 설정하지 않았으면 `disabled`입니다. 일치해도 법적으로 맞다는 뜻은 아닙니다.
 - 보조금 근거·규칙 목록 도구(`subsidy_search_sources` 등)가 빈 목록을 돌려주면 묶음 자료에서 찾지 못했다는 뜻이지, 그런 근거나 규칙이 없다는 확인이 아닙니다.
 

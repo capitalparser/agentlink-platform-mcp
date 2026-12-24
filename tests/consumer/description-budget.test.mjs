@@ -8,7 +8,7 @@ import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
 const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
 const MAX_DESCRIPTION_CHARS = 17_500; // all tools together
-const MAX_LIST_BYTES = 123_500; // the whole tools/list result as JSON
+const MAX_LIST_BYTES = 123_700; // the whole tools/list result as JSON
 const PRIVACY = '이름이나 주민등록번호는 넣지 마세요';
 const EXAMPLE_NOTE = '예시는 지어낸 값이니 그대로 쓰지 마세요.';
 // Tools that take facts about a person, a payment or a case.
