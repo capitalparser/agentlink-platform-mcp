@@ -125,3 +125,12 @@ test('a name listed for one tool passes only in that tool', () => {
     assert.equal(locationFieldsOf(domain, 'other'), LOCATION_FIELDS[domain]);
   }
 });
+
+test('the funds names are exactly the ones agreed to be public, each for its own tool', () => {
+  assert.deepEqual([...LOCATION_FIELDS.funds], []);
+  assert.deepEqual(Object.fromEntries(Object.entries(FIELDS_BY_TOOL.funds).map(([tool, own]) => [tool, own.toSorted()])), {
+    review_fund_consolidation_inputs: ['facts', 'fund_id', 'reporting_entity_role', 'schema_version'],
+    reconcile_fund_valuation: ['asset_id', 'assets', 'closing_fair_value_krw', 'closing_level', 'fund_id', 'opening_fair_value_krw', 'opening_level', 'schema_version'],
+    list_impairment_indicators: ['exposure_id', 'exposures', 'kind', 'schema_version'],
+  });
+});

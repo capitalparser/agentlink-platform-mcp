@@ -22,7 +22,7 @@ export const FUNDS_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   } },
   { name: "reconcile_fund_valuation", description:
     "펀드 자산의 기초 평가액에서 기말 평가액까지 움직임을 맞춰 보고, 장부의 평가손익과 다른 곳을 찾을 때 씁니다. 예: '기말 평가액과 평가손익이 자산별로 맞나요?' 꼭 필요한 입력: request에 펀드 번호와 자산 번호. 맞춰 보려면 자산별 기초·기말 평가액, 취득·처분, 평가손익도 넣습니다. 평가액이 적정한지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("funds_reconcile_fund_valuation", "request", "평가 대조 내용(fund-valuation-input.v1). 꼭 필요한 칸: schema_version, fund_id, assets {asset_id}." + MISSING_INPUTS + " 공정가치 금액은 그 수준(1, 2, 3)과 함께 넣어야 받고, 수준별로도 대조합니다. 수준을 적는 칸은 결과의 assets에 나옵니다. 금액은 원 단위 숫자입니다."),
+    request: exampleObject("funds_reconcile_fund_valuation", "request", "평가 대조 내용(fund-valuation-input.v1). 꼭 필요한 칸: schema_version, fund_id, assets {asset_id}." + MISSING_INPUTS + " 0이 아닌 공정가치는 그 수준(1, 2, 3)과 함께 넣습니다: 기초 opening_fair_value_krw와 opening_level, 기말 closing_fair_value_krw와 closing_level. 수준별로도 대조합니다. 금액은 원 단위 숫자입니다."),
   } },
   { name: "list_impairment_indicators", description:
     "펀드가 가진 PF 대출, 관계기업 투자, 지분, 보증에 가치가 떨어진 신호가 있는지 모아 볼 때 씁니다. 예: '만기를 두 번 늘린 대출은 무엇을 확인해야 하나요?' 꼭 필요한 입력: request에 자산별 번호와 종류. 신호를 보려면 연체 일수, 만기 연장, 공사 지연, 신용등급 하락 여부도 넣습니다. 손상 여부나 손실 금액은 정하지 않습니다. 신호 0건은 손상이 없다는 뜻이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {

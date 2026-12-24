@@ -103,7 +103,8 @@ export const FIELDS_BY_TOOL: { readonly [domain in LocationDomain]?: Readonly<Re
   pfv: { check_pf_deal_completeness: DEAL, compute_pf_deal_metrics: DEAL, review_pf_structure: DEAL },
   funds: {
     review_fund_consolidation_inputs: words(`schema_version fund_id facts reporting_entity_role`),
-    reconcile_fund_valuation: words(`schema_version fund_id assets asset_id`),
+    reconcile_fund_valuation: words(`schema_version fund_id assets asset_id
+      opening_fair_value_krw opening_level closing_fair_value_krw closing_level`),
     list_impairment_indicators: words(`schema_version exposures exposure_id kind`),
   },
   labor_hr: {

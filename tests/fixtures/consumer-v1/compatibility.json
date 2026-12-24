@@ -4348,7 +4348,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "평가 대조 내용(fund-valuation-input.v1). 꼭 필요한 칸: schema_version, fund_id, assets {asset_id}. 더 넣을 칸은 결과의 missing_inputs에 나옵니다. 공정가치 금액은 그 수준(1, 2, 3)과 함께 넣어야 받고, 수준별로도 대조합니다. 수준을 적는 칸은 결과의 assets에 나옵니다. 금액은 원 단위 숫자입니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "평가 대조 내용(fund-valuation-input.v1). 꼭 필요한 칸: schema_version, fund_id, assets {asset_id}. 더 넣을 칸은 결과의 missing_inputs에 나옵니다. 0이 아닌 공정가치는 그 수준(1, 2, 3)과 함께 넣습니다: 기초 opening_fair_value_krw와 opening_level, 기말 closing_fair_value_krw와 closing_level. 수준별로도 대조합니다. 금액은 원 단위 숫자입니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "fund-valuation-input.v1",
