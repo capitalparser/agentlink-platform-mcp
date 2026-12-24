@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "62ebf856a468eb33bfbf8dded600d72657e45520",
+  "base_commit": "0a0cba2f87c1986f01194b0728aafcf4c7616516",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -2922,9 +2922,9 @@
     "agentlink_labor_hr.server",
     "--no-ledger-input"
    ],
-   "commit": "99a59046702afcf7053340cd3fa20ffce47e43f4",
+   "commit": "642052555af97a8df247e48f29c352d3b6907e55",
    "package_version": "0.1.0",
-   "wheel_sha256": "6efe5042742fb53c991c064357f8b8fdb23b2c00db4fbff063e8b00c5372556a",
+   "wheel_sha256": "c35f6cff5fae69a18a184dd12cd16bb469b2a515fee3066f175cd4b3cfd1a464",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 12,
@@ -3600,9 +3600,9 @@
     "-m",
     "agentlink_domain_funds_pfv.pfv.server"
    ],
-   "commit": "fbfc8b29de5f240244bc7eec32275b13dce1a1f0",
+   "commit": "1766df054780cb80f86b84bc920a0353b326d0e2",
    "package_version": "0.1.0",
-   "wheel_sha256": "d375ee8a497da55b6e249412a81ddaf538a243f9ce9a0f27248141166f483f60",
+   "wheel_sha256": "c33c69718f8d44c48c6d53dfed918fd433d407c1d327b200f379cbd82bc4ebf4",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 11,
@@ -4163,9 +4163,9 @@
     "-m",
     "agentlink_domain_funds_pfv.funds.server"
    ],
-   "commit": "fbfc8b29de5f240244bc7eec32275b13dce1a1f0",
+   "commit": "1766df054780cb80f86b84bc920a0353b326d0e2",
    "package_version": "0.1.0",
-   "wheel_sha256": "d375ee8a497da55b6e249412a81ddaf538a243f9ce9a0f27248141166f483f60",
+   "wheel_sha256": "c33c69718f8d44c48c6d53dfed918fd433d407c1d327b200f379cbd82bc4ebf4",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 8,

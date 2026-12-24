@@ -15,7 +15,7 @@ import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.fbfc8b2.json', import.meta.url), 'utf8')).domains;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.1766df0.json', import.meta.url), 'utf8')).domains;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const PFV = ['status', 'get_workflow_guide', 'check_pf_deal_completeness', 'compute_pf_deal_metrics', 'build_repayment_waterfall',
   'review_pf_structure', 'check_pfv_requirement_inputs', 'precheck_loan_drawdown', 'build_project_monitoring_pack',
@@ -66,7 +66,7 @@ async function open(t, options) {
 }
 const bridgeStatus = async (client, args = {}) => (await client.callTool({ name: 'agentlink_bridge_status', arguments: args })).structuredContent;
 
-test('contracts match the recorded agentlink-domain-funds-pfv fbfc8b2 tools/list schemas and annotations', () => {
+test('contracts match the recorded agentlink-domain-funds-pfv 1766df0 tools/list schemas and annotations', () => {
   for (const [key, spec] of Object.entries(DOMAINS)) {
     const { contracts } = spec.register(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
     assert.deepEqual(contracts.map((c) => c.domainName), spec.names);
@@ -206,6 +206,22 @@ test('funds-pfv 9c707db deal errors: allowlisted code plus value-free locations,
   }
 });
 
+test('both generations of drawdown and monitoring locations are read: with and without the argument name', async t => {
+  const client = await open(t, { pfvDomainClient: fakeClient('pfv') });
+  const rows = [
+    ['pfv_precheck_loan_drawdown', 'OPAQUE_INPUT_BOUNDARY_VIOLATION', '/case/counterparty_ref NAME_SHAPED_ID', ['/case/counterparty_ref']],
+    ['pfv_precheck_loan_drawdown', 'OPAQUE_INPUT_BOUNDARY_VIOLATION', '/request/case/counterparty_ref NAME_SHAPED_ID', ['/request/case/counterparty_ref']],
+    ['pfv_precheck_loan_drawdown', 'precheck_loan_drawdown_invalid', '/request/case/occurred_on value_error, /request/facility/notice_business_days value_error', ['/request/case/occurred_on', '/request/facility/notice_business_days']],
+    ['pfv_build_project_monitoring_pack', 'build_project_monitoring_pack_invalid', '/evidence/doc_progress_report bool_type, /request/hong_gildong extra_forbidden', ['/evidence/doc_progress_report', '/request/#key']],
+  ];
+  for (const [tool, code, text, paths] of rows) {
+    const result = await client.callTool({ name: tool, arguments: { request: { x: `FAKE_TEXT=${code}: ${text}` } } });
+    assert.equal(result.structuredContent.domain_error_code, code, text);
+    assert.deepEqual(result.structuredContent.domain_error_locations?.map((place) => place.path), paths, text);
+    checkGuidance(assert, result, text);
+  }
+});
+
 test('PR #49 review: location segments come from the closed field list; names, numbers and instructions never pass', async t => {
   const client = await open(t, { pfvDomainClient: fakeClient('pfv'), fundsDomainClient: fakeClient('funds') });
   for (const [key, spec] of Object.entries(DOMAINS)) {
@@ -250,7 +266,7 @@ test('names listed for one tool show in its locations, stay hidden in the other 
   }
   assert.deepEqual(await paths('pfv_build_repayment_waterfall', 'request', 'OPAQUE_INPUT_BOUNDARY_VIOLATION: /vehicle_type INVALID_OPAQUE_ID, /tranches/0/tranche_class INVALID_OPAQUE_ID'),
     ['/#key', '/tranches/0/#key']);
-  // The funds domain sends a code only today; these are the locations it could send.
+  // One text with the names of all three funds tools: each tool shows only its own.
   const places = '/request/fund_id missing, /request/assets/0/asset_id missing, /request/exposures/0/exposure_id missing, /request/facts/reporting_entity_role missing, /request/hong_gildong extra_forbidden';
   const code = 'OPAQUE_INPUT_BOUNDARY_VIOLATION';
   assert.deepEqual(await paths('funds_reconcile_fund_valuation', 'request', `${code}: ${places}`),

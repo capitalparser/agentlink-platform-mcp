@@ -58,7 +58,7 @@ const GUIDANCE: ReadonlyMap<string, string> = new Map([
   ["NAME_SHAPED_ID", `이름처럼 보이거나 내부 번호 모양이 아닌 값입니다. 사람 이름이나 회사 이름은 줄여서도 넣지 말고, ${NUMBER_EXAMPLE}`],
   // Value-pattern codes: they name the kind of value found, never the value itself.
   ...[...PATTERNS].map(([code, kind]): [string, string] => [code, pattern(kind)]),
-  // pydantic error types (funds-pfv 9c707db deal tools, Core violation_locations). They name the kind of
+  // pydantic error types (funds-pfv tools, Core violation_locations). They name the kind of
   // problem only; the domain builds them with include_input=False, so no value travels with them.
   ["missing", `${MISSING} 값을 확인해 넣으세요.`],
   ["extra_forbidden", "이 도구가 받지 않는 칸입니다. 칸 이름과 넣은 위치를 확인하고, 필요 없는 칸이면 빼세요."],

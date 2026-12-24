@@ -17,7 +17,8 @@ const SOURCES = {
 
 // Names in those files that are not fields a caller sends inside a request: result keys, codes, enum values,
 // tool and step names, top-level tool arguments (they pass through the tool's own schema) and test inputs that
-// must stay hidden (hong_gildong, kim_cheolsu, a rejected vendor_name). A new name in a description or an e2e payload must go either
+// must stay hidden (hong_gildong, kim_cheolsu, a rejected vendor_name). The pfv and funds tools share one e2e file, so pfv
+// also lists the fields of the funds requests there. A new name in a description or an e2e payload must go either
 // into the domain's field list or here.
 const NOT_INPUT = {
   pfv: `
@@ -30,6 +31,7 @@ const NOT_INPUT = {
     pfv_get_source_evidence pfv_get_workflow_guide pfv_precheck_loan_drawdown pfv_review_pf_structure
     pfv_search_sources precheck_loan_drawdown presale_rate_bp progress_bp progress_gap_bp
     review_pf_structure search_sources source_id
+    asset_id exposure_id fund_id reporting_entity_role
   `,
   funds: `
     asset_manager equity_method_investment fvpl_units guarantee_commitment investor_and_asset_manager missing_inputs pf_loan
@@ -68,7 +70,7 @@ const NOT_INPUT = {
     labor_prepare_labor_audit_workpaper labor_prepare_severance_leave_workpaper
     labor_prepare_social_insurance_report labor_review_pay_components list_external_labor_sources
     list_labor_hr_workflows prepare_labor_audit_workpaper prepare_severance_leave_workpaper
-    prepare_social_insurance_report report_kind review_pay_components under_five workflow_id
+    prepare_social_insurance_report report_kind review_pay_components under_five workflow_id hong_gildong_memo
   `,
 };
 

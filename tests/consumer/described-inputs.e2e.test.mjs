@@ -131,12 +131,11 @@ for (const domain of ['pfv', 'funds', 'labor']) {
         const sent = await send(request);
         if (sent.refused) wrong.push(`${name}: refused: ${sent.text}`);
       }
-      // Where the caller reads which field is wrong. The funds domain answers with a code only.
+      // Where the caller reads which field is wrong.
       const names = (result, path) => {
         const at = `/${path.replaceAll('.', '/')}`;
-        if (domain === 'pfv') return result.body.domain_error_locations?.some((place) => place.path === `/${input}${at}`);
-        if (domain === 'labor') return Object.values(result.body).filter(Array.isArray).flat().some((place) => place === at.slice(1) || place === `${input}${at}`);
-        return typeof result.body.domain_error_code === 'string';
+        if (domain !== 'labor') return result.body.domain_error_locations?.some((place) => place.path === `/${input}${at}`);
+        return Object.values(result.body).filter(Array.isArray).flat().some((place) => place === at.slice(1) || place === `${input}${at}`);
       };
       const must = [...required, ...(input === 'deal' ? DEAL_LIST_REQUIRED : [])];
       for (const path of must) {
@@ -184,7 +183,9 @@ test('funds and pfv: a request filled in with what the result still needs is acc
   for (const amount of new Set([...named, ...shown])) {
     if (await taken({ [amount]: 100 })) continue;
     for (const second of shown.filter((key) => key !== amount && first.body.assets[0][key] === null)) {
-      if (await taken({ [amount]: 100, [second]: 2 })) count += 1;
+      if (!(await taken({ [amount]: 100, [second]: 2 }))) continue;
+      count += 1;
+      assert.ok(named.includes(second), 'the result asks for the second field together with the amount');
     }
   }
   assert.equal(count, 1, 'one amount the result asks for needs a second field');

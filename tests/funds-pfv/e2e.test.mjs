@@ -97,7 +97,7 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
     } } });
     assert.equal(rejected.isError, true);
     assert.equal(rejected.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
-    assert.deepEqual(rejected.structuredContent.domain_error_locations, [{ path: '/case/counterparty_ref', reason: 'NAME_SHAPED_ID' }]);
+    assert.deepEqual(rejected.structuredContent.domain_error_locations, [{ path: '/request/case/counterparty_ref', reason: 'NAME_SHAPED_ID' }]);
     assert.ok(!JSON.stringify(rejected).includes(named));
   }
   const piiDrawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: {
@@ -108,18 +108,19 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   assert.equal(piiDrawdown.structuredContent.domain_error_code, 'OPAQUE_INPUT_BOUNDARY_VIOLATION');
   // The location names the field only; the resident-number-shaped value never comes back.
   assert.ok(!JSON.stringify(piiDrawdown).includes('900101'));
-  assert.deepEqual(piiDrawdown.structuredContent.domain_error_locations.map((location) => location.path), ['/case/counterparty_ref']);
-  // A caller-chosen lowercase key at the root comes back from the domain as /hong_gildong; the bridge replaces it (PR #49 review).
+  assert.deepEqual(piiDrawdown.structuredContent.domain_error_locations.map((location) => location.path), ['/request/case/counterparty_ref']);
+  // A caller-chosen lowercase key at the root is hidden: /request/#key.
   const keyedDrawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: {
     schema_version: 'pfv-loan-drawdown-precheck-input.v1', as_of_date: '2026-12-15', hong_gildong: '010-1234-5678',
     case: { case_ref: 'SYN-DD-01', category_id: 'construction', amount_krw: 1, occurred_on: '2026-12-20', counterparty_ref: 'BANK-01' },
   } } });
   assert.equal(keyedDrawdown.isError, true);
-  assert.ok(keyedDrawdown.structuredContent.domain_error_locations?.every((location) => !location.path.includes('hong')), JSON.stringify(keyedDrawdown.structuredContent));
+  assert.ok(keyedDrawdown.structuredContent.domain_error_locations?.some((location) => location.path === '/request/#key'), JSON.stringify(keyedDrawdown.structuredContent));
   assert.ok(!JSON.stringify(keyedDrawdown).includes('hong_gildong') && !JSON.stringify(keyedDrawdown).includes('1234-5678'));
   const badDrawdown = await client.callTool({ name: 'pfv_precheck_loan_drawdown', arguments: { request: { schema_version: 'x' } } });
   assert.equal(badDrawdown.isError, true);
   assert.equal(badDrawdown.structuredContent.domain_error_code, 'precheck_loan_drawdown_invalid');
+  assert.ok(badDrawdown.structuredContent.domain_error_locations.some(({ path, reason }) => path === '/request/case' && reason === 'missing'));
 
   const monthly = example('pfv-project-monitoring.synthetic.json');
   const pack = await client.callTool({ name: 'pfv_build_project_monitoring_pack', arguments: { request: monthly.request, evidence: monthly.evidence } });
@@ -133,6 +134,7 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   const badPack = await client.callTool({ name: 'pfv_build_project_monitoring_pack', arguments: { request: {} } });
   assert.equal(badPack.isError, true);
   assert.equal(badPack.structuredContent.domain_error_code, 'build_project_monitoring_pack_invalid');
+  assert.ok(badPack.structuredContent.domain_error_locations.some(({ path, reason }) => path === '/request/project_ref' && reason === 'missing'));
 
   // Deal tools hold deal and party IDs to the strict shape. Since funds-pfv 9c707db the error carries the field and the
   // reason after the fixed code (PR #20 section 1 table); the value and caller-chosen keys never come back.
@@ -162,6 +164,25 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
     assert.deepEqual(result.structuredContent.domain_error_locations, locations.map(([path, reason]) => ({ path, reason })), label);
     checkGuidance(assert, result, label);
     assert.ok(!JSON.stringify(result).includes(leak), `${label}: ${leak} must not come back`);
+  }
+
+  // Since funds-pfv 1766df0 the drawdown, monitoring and fund tools name the field too, from the argument name down.
+  const request = example('pfv-loan-drawdown.synthetic.json');
+  const rows = [
+    ['pfv_precheck_loan_drawdown', { request: { ...request, case: { ...request.case, amount_krw: '삼백억 원' } } }, 'precheck_loan_drawdown_invalid', [['/request/case/amount_krw', 'int_type']], '삼백억'],
+    ['pfv_precheck_loan_drawdown', { request: { ...request, facility: { ...request.facility, availability_start_on: '2026-12-31', availability_end_on: '2026-01-01' } } }, 'precheck_loan_drawdown_invalid',
+      [['/request/facility/availability_start_on', 'value_error'], ['/request/facility/availability_end_on', 'value_error']], '2026-01-01'],
+    ['pfv_build_project_monitoring_pack', { request: monthly.request, evidence: { doc_progress_report: '있음' } }, 'build_project_monitoring_pack_invalid', [['/evidence/doc_progress_report', 'bool_type']], '있음'],
+    ['funds_review_fund_consolidation_inputs', { request: { schema_version: 'fund-consolidation-input.v1', fund_id: 'F-1', facts: { reporting_entity_role: 'investor' }, hong_gildong: 1 } }, 'fund_consolidation_invalid', [['/request/#key', 'extra_forbidden']], 'hong_gildong'],
+    ['funds_list_impairment_indicators', { request: { schema_version: 'fund-impairment-input.v1', exposures: [{ exposure_id: 'E-1', kind: '대여금' }] } }, 'fund_impairment_invalid', [['/request/exposures/0/kind', 'literal_error']], '대여금'],
+    ['funds_reconcile_fund_valuation', { request: { schema_version: 'fund-valuation-input.v1', fund_id: 'F-1', assets: [{ asset_id: 'A-77' }, { asset_id: 'A-77' }] } }, 'fund_valuation_invalid', [['/request', 'value_error']], 'A-77'],
+  ];
+  for (const [tool, args, code, locations, leak] of rows) {
+    const result = await client.callTool({ name: tool, arguments: args });
+    assert.equal(result.structuredContent.domain_error_code, code, `${tool}: ${JSON.stringify(result.structuredContent)}`);
+    assert.deepEqual(result.structuredContent.domain_error_locations, locations.map(([path, reason]) => ({ path, reason })), tool);
+    checkGuidance(assert, result, tool);
+    assert.ok(!JSON.stringify(result).includes(leak), `${tool}: ${leak} must not come back`);
   }
 
   // A tranche amount left out is a blank input, not zero: the waterfall is not ok until every due is written (0 when not due).

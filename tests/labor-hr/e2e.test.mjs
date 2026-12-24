@@ -18,7 +18,7 @@ const NO_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON;
 const MISMATCH_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON;
 const srcInvalid = SRC !== undefined && !SRC.split(delimiter).some((entry) => existsSync(join(entry, 'agentlink_labor_hr')));
 const skip = !PY || !existsSync(PY) || srcInvalid
-  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr (99a5904 or later) and agentlink-processing 0.11.6 (Core eba66fb) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
+  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr (6420525 or later) and agentlink-processing 0.11.6 (Core eba66fb) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
 const skipFor = (python, name) => !python || !existsSync(python) || srcInvalid ? `Set ${name} to run this check.` : false;
 
 // Synthetic pseudonymous input only.
@@ -211,6 +211,13 @@ test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger inp
   assert.equal(badPay.structuredContent.status, 'invalid');
   assert.ok(!JSON.stringify(badPay).includes('PAY_SENTINEL_9876543'), 'domain errors carry paths, not pay values');
   assert.ok(!JSON.stringify(invalid).includes('VALUE_MUST_NOT_ECHO'), 'errors carry paths, not values');
+
+  // labor-hr 6420525: a field name made up by the caller is hidden in the places the result names; the known names stay.
+  const madeUp = await client.callTool({ name: 'labor_build_onboarding_offboarding_checklist', arguments: { request: { ...CHECKLIST_REQUEST, event_date: 'x', hong_gildong_memo: 'x' } } });
+  assert.equal(madeUp.structuredContent.status, 'invalid');
+  assert.ok(!JSON.stringify(madeUp).includes('hong_gildong'));
+  assert.match(JSON.stringify(madeUp.structuredContent), /#key/);
+  assert.match(JSON.stringify(madeUp.structuredContent), /event_date/);
 
   // labor-hr 98b842e: a person reference whose hex body holds resident-number or phone-number digits is invalid,
   // even though it matches the py-/ee- + 16 hex format. Synthetic values: 111111-1111111 (a valid-looking date),

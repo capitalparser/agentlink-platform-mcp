@@ -1,7 +1,7 @@
 /**
  * Value-free detail for a domain tool error. Builds on domainErrorToken: an allowlisted fixed token
  * is passed as is. When the token is followed by locations, as in a Core opaque-input rejection
- * ("OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID") or a funds-pfv deal
+ * ("OPAQUE_INPUT_BOUNDARY_VIOLATION: /case/counterparty_ref INVALID_OPAQUE_ID") or a funds-pfv
  * tool error ("pf_deal_invalid: /deal/parties/0/party_id NAME_SHAPED_ID"), each location is rebuilt
  * from a closed vocabulary before it leaves this server:
  * - a path segment passes only when it is on the input field list for that domain (location-fields.ts,
