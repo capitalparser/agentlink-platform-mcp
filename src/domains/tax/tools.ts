@@ -12,6 +12,7 @@ import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { TaxDomainClientLike } from "./bridge.js";
 import { bridgeError, isBridgeError } from "./bridge.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
+import { closedObject } from "../input-errors.js";
 import type { ToolContract } from "../discovery.js";
 import { inputMeta } from "../input-examples.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -155,7 +156,9 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     // The practitioner packet has one size: the domain has no `detail` input for it.
     const optionalShape = domainTool === "answer_practitioner_question" ? extraShape : { ...extraShape, ...DETAIL_INPUT };
     const publicShape = { ...shape, ...optionalShape };
-    const handle = server.tool(name, description, publicShape, annotations(openWorld), async (args) => {
+    const handle = server.registerTool(name, {
+      description, inputSchema: closedObject(publicShape), annotations: annotations(openWorld),
+    }, async (args) => {
       const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
       if (domainTool === "answer_practitioner_question") {
         const projected = projectPractitionerResult(result, contracts);
@@ -330,7 +333,9 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   const optionalContracts: ToolContract[] = [];
   const optionalHandles: RegisteredTool[] = [];
   const optionalTool = (name: string, domainTool: string, description: string, shape: z.ZodRawShape) => {
-    const handle = server.tool(name, description, { ...shape, ...DETAIL_INPUT }, optionalAnnotations, async (args) => {
+    const handle = server.registerTool(name, {
+      description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: optionalAnnotations,
+    }, async (args) => {
       const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
       return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
     });

@@ -3,7 +3,7 @@
 // argv: <tax|rnd|subsidy|labor_hr|pfv|funds> [config.json]
 // config: omit [tool], no_options (leave out optional arguments), options_only [tool] (only these tools keep them),
 //         options_file path (leave them out unless that file exists at start), break_schema tool, results {tool: CallToolResult}, any_result (for every other tool), crash tool, hang tool,
-//         down_until path (exit at start until that file exists)
+//         closed true (list and refuse unknown arguments, the way a strict domain does), down_until path (exit at start until that file exists)
 import { existsSync, readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -28,6 +28,7 @@ const tools = contracts.map((contract, index) => {
   if (config.break_schema === contract.domainName) {
     for (const name of Object.keys(inputSchema.properties)) inputSchema.properties[name] = { type: 'boolean' };
   }
+  if (config.closed) inputSchema.additionalProperties = false;
   return { name: contract.domainName, inputSchema, annotations: handles[index].annotations };
 }).filter((tool) => !config.omit?.includes(tool.name));
 
@@ -36,6 +37,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
 server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   if (config.crash === params.name) process.exit(3);
   if (config.hang === params.name) return new Promise(() => {});
+  if (config.closed) {
+    const known = tools.find((tool) => tool.name === params.name).inputSchema.properties ?? {};
+    if (Object.keys(params.arguments ?? {}).some((name) => !Object.hasOwn(known, name))) return { content: [{ type: 'text', text: 'child: unknown argument' }], isError: true };
+  }
   const structuredContent = { tool: params.name, arguments: params.arguments ?? {} };
   return config.results?.[params.name] ?? config.any_result ?? { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError: false };
 });
