@@ -25,7 +25,7 @@ function documentWithinLimit(value: unknown): boolean {
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
 // Longer rules (reference shapes, free-text lines, result states) live in docs/LABOR_HR_DOMAIN_BRIDGE.md.
-const REF = " 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다.";
+const REF = " 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다.";
 const PAY_DOCUMENT = "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다." + REF;
 
 const records = (min: number, max: number, description: string) =>
@@ -55,9 +55,10 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "list_external_labor_sources", description:
     "노동법 조문, 고용노동부 해석, 노동위원회 판정을 찾아볼 수 있는 바깥 서비스를 알고 싶을 때 씁니다. 예: '해고 관련 판정례는 어디서 찾나요?' 입력은 없습니다. 연결 방법만 알려 주고 직접 찾아 주지는 않습니다. 그 서비스에 급여 자료나 직원 정보를 보내지 마세요.", shape: {} },
   { name: "review_pay_components", description:
-    "직원별 한 달 급여가 최저임금에 못 미치는지, 연장·야간·휴일 수당이 덜 나갔는지 점검할 때 씁니다. 예: '3월 급여 2,156,879원이면 최저임금을 지킨 건가요?' 꼭 필요한 입력: 사업장 규모, 직원별 가명 번호, 월, 최저임금에 넣는 임금, 기준 시간. 수당까지 보려면 통상시급, 연장·야간·휴일 시간, 지급한 수당. 이름이나 주민등록번호는 넣지 마세요. 위반 여부는 판정하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다.", shape: {
+    "직원별 한 달 급여가 최저임금에 못 미치는지, 연장·야간·휴일 수당이 덜 나갔는지 점검할 때 씁니다. 예: '3월 급여 2,156,879원이면 최저임금을 지킨 건가요?' 꼭 필요한 입력: 사업장 규모, 직원별 가명 번호, 월, 연장·야간·휴일 시간. 최저임금을 보려면 최저임금에 넣는 임금과 기준 시간, 수당을 보려면 통상시급과 지급한 수당도 넣습니다. 이름이나 주민등록번호는 넣지 마세요. 위반 여부는 판정하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다.", shape: {
     workplace_size: z.enum(["five_or_more", "under_five", "unknown"]).describe("five_or_more(5인 이상), under_five(5인 미만), unknown(모름)"),
-    workers: records(1, 5000, "직원 한 명의 한 달이 한 줄입니다." + REF),
+    workers: z.array(z.record(z.string(), z.unknown())).min(1).max(5000).meta(inputMeta("labor_review_pay_components", "workers",
+      "직원 한 명의 한 달이 한 줄입니다. 꼭 필요한 칸: payee_ref, month, overtime_hours, night_hours, holiday_hours_within_8, holiday_hours_over_8(휴일 8시간 초과). 최저임금을 보려면 minimum_wage_included_pay_krw(최저임금에 넣는 임금)와 minimum_wage_hours_basis(월 기준시간)도 넣습니다. 숫자는 문자로 적고, 0은 정말 없을 때만 적습니다." + REF)),
     difference_tolerance_krw: z.string().regex(/^(0|[1-9][0-9]{0,4})$/).default("0").describe("이 금액(원)까지의 차이는 넘어갑니다."),
   } },
   { name: "prepare_severance_leave_workpaper", description:
@@ -65,8 +66,8 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     request: exampleObject("labor_prepare_severance_leave_workpaper", "request", "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 그렇다고 확인했으면 yes, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다." + REF),
   } },
   { name: "prepare_labor_audit_workpaper", description:
-    "결산이나 감사 때 재직 직원 전체의 퇴직금 추계액, 못 준 임금, 남은 연차 금액을 장부 잔액과 비교할 때 씁니다. 예: '기말에 미지급 급여가 장부와 맞나요?' 꼭 필요한 입력: request에 기준일, 직원별 입사일과 임금, 장부 잔액. 퇴사자 한 명은 labor_prepare_severance_leave_workpaper를 씁니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
-    request: exampleObject("labor_prepare_labor_audit_workpaper", "request", "결산 점검 내용. 모두 지금 퇴직한다고 보고 어림하며 보험수리 평가가 아닙니다." + REF),
+    "결산이나 감사 때 재직 직원 전체의 퇴직금 추계액, 못 준 임금, 남은 연차 금액을 장부 잔액과 비교할 때 씁니다. 예: '기말에 미지급 급여가 장부와 맞나요?' 꼭 필요한 입력: request에 기준일, 퇴직급여 제도, 직원별 가명 번호와 입사일, 장부 잔액(모르면 비움). 비교하려면 하루 임금, 못 준 임금, 남은 연차도 넣습니다. 퇴사자 한 명은 labor_prepare_severance_leave_workpaper를 씁니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    request: exampleObject("labor_prepare_labor_audit_workpaper", "request", "결산 점검 내용. 꼭 필요한 칸: as_of_date, plan_type, employees {payee_ref, start_date}, ledger. plan_type(퇴직급여 제도)은 severance_pay(퇴직금), defined_benefit(확정급여형), defined_contribution(확정기여형), mixed(섞임), unknown(모름) 중 하나. 직원의 basis_daily_wage_krw(하루 기준임금)는 문자로 적습니다. 모르면 빼세요. 그 직원은 추계에서 빠집니다. ledger(장부 잔액)는 모르면 {}로 둡니다. 모두 지금 퇴직한다고 보고 어림하며 보험수리 평가가 아닙니다." + REF),
   } },
   // Optional relays (labor-hr main bf4dab5 and later): shown only when the child lists them with the same schema and annotations.
   { name: "draft_employment_contract", optional: true, description:

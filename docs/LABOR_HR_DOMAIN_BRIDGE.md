@@ -25,7 +25,7 @@
 | `labor_check_payroll_facts` | `check_payroll_facts` | `document` (payroll-payment-facts v1/v2, JSON UTF-8 262,144바이트 이하) |
 | `labor_prepare_social_insurance_report` | `prepare_social_insurance_report` | `report_kind` (`acquisition`·`loss`·`annual_remuneration`), `payment_facts` 객체, 선택 `events` 객체 배열(최대 5000, 기본 `[]`), 선택 nullable `report_year` 2000–2100 |
 | `labor_list_external_labor_sources` | `list_external_labor_sources` | 없음 |
-| `labor_review_pay_components` | `review_pay_components` | `workplace_size` (`five_or_more`·`under_five`·`unknown`), `workers` 객체 배열 1–5000, 선택 `difference_tolerance_krw` (`0`–`99999`, 기본 `"0"`) |
+| `labor_review_pay_components` | `review_pay_components` | `workplace_size` (`five_or_more`·`under_five`·`unknown`), `workers` 객체 배열 1–5000(아래 '꼭 필요한 칸'), 선택 `difference_tolerance_krw` (`0`–`99999`, 기본 `"0"`) |
 | `labor_prepare_severance_leave_workpaper` | `prepare_severance_leave_workpaper` | `request` 객체 |
 | `labor_prepare_labor_audit_workpaper` | `prepare_labor_audit_workpaper` | `request` 객체 |
 | `labor_draft_employment_contract` (선택) | `draft_employment_contract` | `request` 객체. 꼭 필요한 칸은 `employee_ref`, `employment_type`(고용 형태), `workplace_size`(사업장 규모: `five_or_more`, `under_five`, 모르면 `unknown`)입니다. `regular`는 기간을 정하지 않은 고용이며, 다른 형태이거나 모르면 `regular`로 적지 말고 사용자에게 알립니다 |
@@ -95,6 +95,15 @@ labor-hr `cc95aea`(Core 0.11.5)부터 결과가 `ok`일 때 `next_action_ko`는 
 `ok`도 판정이 아니라 받은 자료 기준으로 점검을 마쳤다는 뜻입니다. 브리지는 `result_state`를 해석하거나 바꾸지 않고 그대로 전달합니다.
 
 점검 결과의 `report_status`는 검토할 점이 있는지를 요약합니다. labor-hr `24d3911`(Core 0.11.3)부터 `report_status`는 `status`보다 좋게 읽히지 않습니다. `status`가 `ok`가 아니면 검토할 점이 있어도 `report_status=checks_incomplete_see_result_state`이고(전에는 `exceptions_present`), 이때는 `result_state`의 `missing_inputs`·`stops`를 먼저 확인합니다. 요약 건수 줄은 "점검 시도 N건(끝까지 한 점검 M건)" 형식입니다. 법정 숫자 표(`legal_figures_table_md`)의 '근거' 칸은 원문 링크이고, URL이 없는 행은 "(링크 없음)"으로 적습니다. 사람이 확인하기 전의 법정 숫자는 "원문 대조 대기(사람 확인 전)"로 표시됩니다.
+
+### 급여 항목 점검과 결산 점검의 꼭 필요한 칸
+
+| 도구 | 꼭 필요한 칸 | 함께 넣으면 좋은 칸 |
+|---|---|---|
+| `labor_review_pay_components` | `workers`마다 `payee_ref`, `month`(YYYY-MM), `overtime_hours`, `night_hours`, `holiday_hours_within_8`(휴일 8시간까지), `holiday_hours_over_8`(휴일 8시간 초과) | `minimum_wage_included_pay_krw`(최저임금에 넣는 임금)와 `minimum_wage_hours_basis`(월 기준시간). 없으면 최저임금을 점검하지 않습니다 |
+| `labor_prepare_labor_audit_workpaper` | `request`에 `as_of_date`, `plan_type`, `employees`(하나 이상, 각각 `payee_ref`와 `start_date`), `ledger`(모르면 `{}`) | 직원마다 `basis_daily_wage_krw`(하루 기준임금). 없으면 그 직원은 퇴직금 추계에서 빠집니다 |
+
+금액과 시간은 `"100000"`, `"10"`처럼 문자로 적습니다. 시간을 모르면 0으로 채우지 말고 먼저 확인하세요. `plan_type`에 쓸 수 있는 값은 [소비자 연동 안내](CONSUMER_CONTRACT.md#정해진-값을-고르는-칸)에 있습니다. 칸이 빠지거나 틀리면 `status: invalid`이고, 결과에 `workers/0/night_hours`처럼 칸 위치만 나옵니다. 넣은 값은 나오지 않습니다.
 
 ### 사람 참조(`payee_ref`, `employee_ref`)
 

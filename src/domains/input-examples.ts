@@ -5,7 +5,7 @@
  */
 
 /** Added to the input description whenever an example is attached. */
-export const EXAMPLE_NOTE = " 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.";
+export const EXAMPLE_NOTE = " 예시는 지어낸 값이니 그대로 쓰지 마세요.";
 
 const payrollFacts = {
   schema_version: "payroll-payment-facts.v2",
@@ -40,8 +40,12 @@ const settlement = (schemaVersion: string, workflowId: string, category: string)
   current: financeSnapshot("2026-12-31"),
 });
 
-/** Public tool name -> input name -> example value. */
-export const INPUT_EXAMPLES: Readonly<Record<string, Readonly<Record<string, Record<string, unknown>>>>> = {
+/** Only the fields a deal must have; the result then asks for the rest. */
+const deal = { deal: { schema_version: "pf-deal-input.v1", deal_id: "PF-001", vehicle_type: "unknown" } };
+
+type Fields = Record<string, unknown>;
+/** Public tool name -> input name -> example value (a list input shows a list). */
+export const INPUT_EXAMPLES: Readonly<Record<string, Readonly<Record<string, Fields | readonly Fields[]>>>> = {
   tax_plan_work: { matter: {
     matter_id: "m-1", workflow_id: "withholding-payment", as_of: "2026-10-22",
     facts: { payments: [{ payment_id: "p-1", income_type: "business", payee_type: "resident", payment_date: "2026-10-22", gross_amount: 1000000 }] },
@@ -81,6 +85,9 @@ export const INPUT_EXAMPLES: Readonly<Record<string, Readonly<Record<string, Rec
     }],
   } },
   rnd_review_settlement_finances: { request: settlement("rnd-settlement-review-input.v1", "rnd.recipient.settlement", "RESEARCH_MATERIAL") },
+  pfv_check_pf_deal_completeness: deal,
+  pfv_compute_pf_deal_metrics: deal,
+  pfv_review_pf_structure: deal,
   pfv_build_repayment_waterfall: { request: {
     schema_version: "pf-repayment-waterfall-input.v1", available_cash_krw: 1000,
     tranches: [{ tranche_id: "T-1", repayment_rank: 1, interest_due_krw: 100, principal_due_krw: 0 }],
@@ -93,9 +100,22 @@ export const INPUT_EXAMPLES: Readonly<Record<string, Readonly<Record<string, Rec
     schema_version: "pfv-project-monitoring-input.v1", as_of_date: "2026-12-15", project_ref: "PF-001", report_month: "2026-11",
     periods: [{ month: "2026-11", planned_progress_bp: 4500, actual_progress_bp: 4200 }],
   } },
+  funds_review_fund_consolidation_inputs: { request: {
+    schema_version: "fund-consolidation-input.v1", fund_id: "FUND-01", facts: { reporting_entity_role: "investor" },
+  } },
+  funds_reconcile_fund_valuation: { request: { schema_version: "fund-valuation-input.v1", fund_id: "FUND-01", assets: [{ asset_id: "A-1" }] } },
+  funds_list_impairment_indicators: { request: { schema_version: "fund-impairment-input.v1", exposures: [{ exposure_id: "X-1", kind: "pf_loan" }] } },
   labor_check_payroll_facts: { document: payrollFacts },
   labor_prepare_social_insurance_report: { payment_facts: payrollFacts },
   labor_draft_pay_statements: { payment_facts: payrollFacts },
+  labor_review_pay_components: { workers: [{
+    payee_ref: "py-00000000000000aa", month: "2026-03", overtime_hours: "10", night_hours: "0", holiday_hours_within_8: "0", holiday_hours_over_8: "0",
+    minimum_wage_included_pay_krw: "2200000", minimum_wage_hours_basis: "209",
+  }] },
+  labor_prepare_labor_audit_workpaper: { request: {
+    as_of_date: "2025-12-31", plan_type: "unknown", ledger: {},
+    employees: [{ payee_ref: "py-00000000000000aa", start_date: "2023-01-01", basis_daily_wage_krw: "100000" }],
+  } },
   labor_prepare_severance_leave_workpaper: { request: {
     payee_ref: "py-00000000000000aa", start_date: "2023-01-01", last_working_day: "2025-12-31", weekly_hours_15_or_more: "unknown",
     last_3_months_wages: [

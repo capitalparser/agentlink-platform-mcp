@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { replayEnv, startUpper } from './fixtures/upper.mjs';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
-import { CHOICES, VAT_EVIDENCE_STATES, DEAL_FIELDS, DEAL_TOOLS, DESCRIBED, REQUIRED_WORDING, at, describedPaths, names, requiredSentence, words } from './fixtures/described-inputs.mjs';
+import { CHOICES, VAT_EVIDENCE_STATES, DEAL_CODES, DEAL_FIELDS, DEAL_TOOLS, DESCRIBED, REQUIRED_WORDING, at, describedPaths, names, requiredSentence, words } from './fixtures/described-inputs.mjs';
 
 const COMPATIBILITY = JSON.parse(readFileSync(new URL('../fixtures/consumer-v1/compatibility.json', import.meta.url), 'utf8'));
 const omitted = (domain) => ({ omit: domainContracts(domain, McpServer).contracts
@@ -194,7 +194,7 @@ test('"꼭 필요한 입력" names what the input schema requires', async (t) =>
       assert.ok(rest.includes(phrase), `${tool.name} must name "${phrase}"`);
       rest = rest.replace(phrase, '');
     }
-    assert.match(rest, /^(?:year, )?(?:request|matter|profile)[에의][\s,()과와]*$/, `${tool.name}: "${rest}" is not tied to a field`);
+    assert.match(rest, /^(?:year, )?(?:(?:request|matter|profile|deal)[에의])?[\s,()과와]*$/, `${tool.name}: "${rest}" is not tied to a field`);
   }
 });
 
@@ -205,7 +205,7 @@ test('every field an input description names exists at that place in a request t
     for (const path of describedPaths(description)) assert.ok(at(value, path).length, `${name}.${input}: ${path} is not a field at that place`);
     const known = words(value);
     const states = name === 'tax_prepare_vat_return_worksheet' ? VAT_EVIDENCE_STATES : [];
-    for (const choice of [...Object.values(CHOICES[name] ?? {}).flat(), ...states]) {
+    for (const choice of [...Object.values(CHOICES[name] ?? (input === 'deal' ? DEAL_CODES : {})).flat(), ...states]) {
       known.add(choice);
       assert.ok(description.includes(choice), `${name}.${input} must name ${choice}`);
     }
@@ -213,6 +213,6 @@ test('every field an input description names exists at that place in a request t
   };
   // Named inside settlement_inputs, which the synthetic request leaves empty; the place is in docs/SUBSIDY_DOMAIN_BRIDGE.md.
   const EXTRA = { subsidy_review_settlement_finances: ['allocation_method'] };
-  for (const [name, { input, value }] of Object.entries(DESCRIBED)) check(name, input, value, EXTRA[name] ?? (name.startsWith('tax_') ? ['payee_id', 'recipient_id'] : []));
+  for (const [name, { input, value }] of Object.entries(DESCRIBED)) check(name, input, value, EXTRA[name] ?? (name.startsWith('tax_') ? ['payee_id', 'recipient_id'] : name.startsWith('funds_') ? ['missing_inputs'] : []));
   for (const name of DEAL_TOOLS) check(name, 'deal', DEAL_FIELDS);
 });

@@ -86,7 +86,7 @@
         "description": "세무 질문 한 문장. 500자까지"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -117,7 +117,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -145,7 +145,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -177,7 +177,7 @@
         "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -213,7 +213,7 @@
         "maxLength": 80
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -249,7 +249,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "세무 업무 내용. matter_id, workflow_id, as_of(기준일), taxpayer, facts를 넣습니다. facts.payments에는 지급 건마다 income_type, payee_type, payment_date, gross_amount를 넣고, 금액을 계산하려면 withholding_profile도 넣습니다: business_lecture(계속하는 강의), other_lecture(일시적 강의), business_personal_service(계속하는 번역 등 인적용역), other_personal_service(일시적 원고료, 자문료, 방송 해설). 짐작하지 말고 사용자가 확인한 것만 넣고, 모르는 값은 비워 두면 되묻습니다. 2027년부터 주는 사업소득은 business_rate_category도 필요합니다. 실제 쓴 경비는 actual_expense_amount와 actual_expense_scope_confirmed를 함께 넣습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "세무 업무 내용. matter_id, workflow_id, as_of(기준일), taxpayer, facts를 넣습니다. facts.payments에는 지급 건마다 income_type, payee_type, payment_date, gross_amount를 넣고, 금액을 계산하려면 withholding_profile도 넣습니다: business_lecture(계속하는 강의), other_lecture(일시적 강의), business_personal_service(계속하는 번역 등 인적용역), other_personal_service(일시적 원고료, 자문료, 방송 해설). 짐작하지 말고 사용자가 확인한 것만 넣고, 모르는 값은 비워 두면 되묻습니다. 2027년부터 주는 사업소득은 business_rate_category도 필요합니다. 실제 쓴 경비는 actual_expense_amount와 actual_expense_scope_confirmed를 함께 넣습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "matter_id": "m-1",
@@ -282,7 +282,7 @@
         "type": "boolean"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -317,7 +317,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "세무 업무 내용. matter_id, workflow_id, as_of, facts, evidence를 넣습니다. 업무 종류는 draft의 kind와 맞아야 합니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "세무 업무 내용. matter_id, workflow_id, as_of, facts, evidence를 넣습니다. 업무 종류는 draft의 kind와 맞아야 합니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "matter_id": "m-1",
@@ -332,7 +332,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "정리할 내역(tax-draft-input.v1). rows에 줄을 직접 적습니다. 원천징수는 rows를 비우고 matter의 지급 내역을 씁니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "정리할 내역(tax-draft-input.v1). rows에 줄을 직접 적습니다. 원천징수는 rows를 비우고 matter의 지급 내역을 씁니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "tax-draft-input.v1",
@@ -347,7 +347,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -382,7 +382,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "세무 업무 내용. matter_id, workflow_id, as_of(기준일), facts를 넣습니다. facts는 비워도 되며 부족한 사실을 되묻습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "세무 업무 내용. matter_id, workflow_id, as_of(기준일), facts를 넣습니다. facts는 비워도 되며 부족한 사실을 되묻습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "matter_id": "m-1",
@@ -463,7 +463,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -495,7 +495,7 @@
         "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -549,7 +549,7 @@
         "maximum": 20
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -635,7 +635,7 @@
         "type": "boolean"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -678,7 +678,7 @@
         "description": "사업자등록번호 목록"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -718,7 +718,7 @@
         "maxLength": 100
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -755,7 +755,7 @@
         "description": "연도"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -810,7 +810,7 @@
         "maximum": 300
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -847,7 +847,7 @@
         "description": "세무서 이름이나 구·동 이름 하나. 예: 역삼동"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -907,7 +907,7 @@
         "maximum": 20
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -943,7 +943,7 @@
         "description": "검색 결과의 결정 번호(숫자)"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -991,7 +991,7 @@
         "maximum": 20
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1027,7 +1027,7 @@
         "maxLength": 60
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1078,7 +1078,7 @@
         "maximum": 50
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1162,7 +1162,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1193,7 +1193,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "회사 조건. entity_type (corporation | individual), vat_type (general | simplified | exempt), withholding_cycle (none | monthly | semiannual). 더 넣을 수 있는 칸: has_employees, has_daily_workers, pays_business_income, fiscal_year_end_month, vat_preliminary_notice, sincerity_confirmation, company_ref(내부 번호). has_closure_or_change_in_year는 그해 휴업, 폐업, 사업 변경이 있으면 true, 없다고 확인했으면 false이고, 모르면 뺍니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "회사 조건. entity_type (corporation | individual), vat_type (general | simplified | exempt), withholding_cycle (none | monthly | semiannual). 더 넣을 수 있는 칸: has_employees, has_daily_workers, pays_business_income, fiscal_year_end_month, vat_preliminary_notice, sincerity_confirmation, company_ref(내부 번호). has_closure_or_change_in_year는 그해 휴업, 폐업, 사업 변경이 있으면 true, 없다고 확인했으면 false이고, 모르면 뺍니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "entity_type": "corporation",
@@ -1209,7 +1209,7 @@
         "description": "연도. 규칙이 없는 해는 멈춥니다."
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1244,7 +1244,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": {},
-        "description": "신고서 정리 내용(tax-vat-return-worksheet-input.v1). rows의 줄과 거래처는 row_ref, counterparty_ref에 이름 대신 내부 번호로 적습니다. evidence는 항목마다 true, false 또는 상태(provided, verified, missing, unverified, conflict, unknown, not_applicable)를 적고, 숫자는 받지 않습니다. true, provided, verified만 가진 자료로 봅니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "신고서 정리 내용(tax-vat-return-worksheet-input.v1). rows의 줄과 거래처는 row_ref, counterparty_ref에 이름 대신 내부 번호로 적습니다. evidence는 항목마다 true, false 또는 상태(provided, verified, missing, unverified, conflict, unknown, not_applicable)를 적고, 숫자는 받지 않습니다. true, provided, verified만 가진 자료로 봅니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "tax-vat-return-worksheet-input.v1",
@@ -1263,7 +1263,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1314,7 +1314,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1372,7 +1372,7 @@
         "maximum": 100
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1408,7 +1408,7 @@
         "description": "rnd_search_sources 결과의 자료 번호(id)"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1448,7 +1448,7 @@
         "maximum": 500
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1490,7 +1490,7 @@
         "maximum": 9007199254740991
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1523,7 +1523,7 @@
         "description": "rnd_search_rules 결과의 규칙 번호"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1576,7 +1576,7 @@
         "maximum": 100
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1624,7 +1624,7 @@
         "maximum": 200
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1683,7 +1683,7 @@
         "maximum": 9007199254740991
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1717,7 +1717,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "정산 내용(rnd-settlement-review-input.v1). workflow_id는 rnd.recipient.execution(집행 점검), rnd.recipient.settlement(정산), rnd.agency.settlement_review(전문기관 검토) 중 하나. category_code는 PERSONNEL(인건비), STUDENT_PERSONNEL(학생인건비), EQUIPMENT(연구시설·장비비), RESEARCH_MATERIAL(연구재료비), COMMISSIONED_RND(위탁연구개발비), INTERNATIONAL_JOINT_RND(국제공동연구개발비), RND_BURDEN(연구개발부담비), RESEARCH_ACTIVITY(연구활동비), RESEARCH_ALLOWANCE(연구수당), SECURITY_ALLOWANCE(보안수당), RESEARCH_INNOVATION(연구혁신비), INDIRECT(간접비) 중 하나. 여러 해 과제는 한 해씩 나눠 넣고, 금액은 원 단위 정수입니다. 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs, include_report_draft. 문서 번호는 영문으로 시작하고 이어진 숫자를 8자리까지만 씁니다(예: EXP-2026-0001). 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "정산 내용(rnd-settlement-review-input.v1). workflow_id는 rnd.recipient.execution(집행 점검), rnd.recipient.settlement(정산), rnd.agency.settlement_review(전문기관 검토) 중 하나. category_code는 PERSONNEL(인건비), STUDENT_PERSONNEL(학생인건비), EQUIPMENT(연구시설·장비비), RESEARCH_MATERIAL(연구재료비), COMMISSIONED_RND(위탁연구개발비), INTERNATIONAL_JOINT_RND(국제공동연구개발비), RND_BURDEN(연구개발부담비), RESEARCH_ACTIVITY(연구활동비), RESEARCH_ALLOWANCE(연구수당), SECURITY_ALLOWANCE(보안수당), RESEARCH_INNOVATION(연구혁신비), INDIRECT(간접비) 중 하나. 여러 해 과제는 한 해씩 나눠 넣고, 금액은 원 단위 정수입니다. 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs, include_report_draft. 문서 번호는 영문으로 시작하고 이어진 숫자를 8자리까지만 씁니다(예: EXP-2026-0001). 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "rnd-settlement-review-input.v1",
@@ -1772,7 +1772,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1809,7 +1809,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "장비 점검 내용(rnd-equipment-precheck-input.v1). prior_approval_facts는 사전 승인 사실, completion_facts는 검수 완료 사실입니다. 아직 일어나지 않은 납품 예정일이나 계약일은 완료 사실로 넣지 않습니다. 비워 두면 물어볼 항목이 나옵니다. 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "장비 점검 내용(rnd-equipment-precheck-input.v1). prior_approval_facts는 사전 승인 사실, completion_facts는 검수 완료 사실입니다. 아직 일어나지 않은 납품 예정일이나 계약일은 완료 사실로 넣지 않습니다. 비워 두면 물어볼 항목이 나옵니다. 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "rnd-equipment-precheck-input.v1",
@@ -1825,7 +1825,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1862,7 +1862,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "지출 점검 내용(rnd-expense-precheck-input.v1). category_id는 research_material(연구재료비), research_activity(연구활동비), commissioned_rnd(위탁), international_joint_rnd(국제공동), rnd_burden(부담비), research_allowance(연구수당), security_allowance(보안수당), research_innovation(연구혁신비), indirect(간접비) 중 하나. 더 넣을 수 있는 칸: agreement_facts {period_start, period_end, category_budget_krw, category_spent_krw, institution_act_art2_item3_letter, simplified_inspection_rule_adopted, simplified_inspection_used_this_project_year_krw}; payment_facts {payment_method (research_card | corporate_card_before_research_card | bank_transfer | cash), cash_reason_code, post_period_cost_kind, activity_kind (meeting | travel | service | other), material_purchase}; evidence_facts {purchase_request_or_quote, tax_invoice_or_card_slip, transaction_statement, inspection_record, meeting_minutes_with_attendee_refs, travel_order_and_report, contract_or_agreement, post_period_basis_document}. 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "지출 점검 내용(rnd-expense-precheck-input.v1). category_id는 research_material(연구재료비), research_activity(연구활동비), commissioned_rnd(위탁), international_joint_rnd(국제공동), rnd_burden(부담비), research_allowance(연구수당), security_allowance(보안수당), research_innovation(연구혁신비), indirect(간접비) 중 하나. 더 넣을 수 있는 칸: agreement_facts {period_start, period_end, category_budget_krw, category_spent_krw, institution_act_art2_item3_letter, simplified_inspection_rule_adopted, simplified_inspection_used_this_project_year_krw}; payment_facts {payment_method (research_card | corporate_card_before_research_card | bank_transfer | cash), cash_reason_code, post_period_cost_kind, activity_kind (meeting | travel | service | other), material_purchase}; evidence_facts {purchase_request_or_quote, tax_invoice_or_card_slip, transaction_statement, inspection_record, meeting_minutes_with_attendee_refs, travel_order_and_report, contract_or_agreement, post_period_basis_document}. 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "rnd-expense-precheck-input.v1",
@@ -1878,7 +1878,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1915,7 +1915,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "인건비 점검 내용(rnd-researcher-payroll-input.v1). researchers의 role은 pi(책임자), participant(참여연구원), student(학생), support(지원인력). 연구원마다 과제별 role_in_project (pi | participant), starts_on, ends_on과 계획 금액 planned_cash_krw, planned_in_kind_krw를 넣어야 계획과 지급액을 끝까지 비교합니다. 더 넣을 수 있는 칸: institution_kind (for_profit | university | government_funded_institute | other); personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw}; researchers의 employment (existing | new_hire), paid_in_kind_krw; researchers.assignments의 national_rnd; evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document, other_project_participation_list, plan_change_approval}. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "인건비 점검 내용(rnd-researcher-payroll-input.v1). researchers의 role은 pi(책임자), participant(참여연구원), student(학생), support(지원인력). 연구원마다 과제별 role_in_project (pi | participant), starts_on, ends_on과 계획 금액 planned_cash_krw, planned_in_kind_krw를 넣어야 계획과 지급액을 끝까지 비교합니다. 더 넣을 수 있는 칸: institution_kind (for_profit | university | government_funded_institute | other); personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw}; researchers의 employment (existing | new_hire), paid_in_kind_krw; researchers.assignments의 national_rnd; evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document, other_project_participation_list, plan_change_approval}. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "rnd-researcher-payroll-input.v1",
@@ -1940,7 +1940,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1996,7 +1996,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2040,7 +2040,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2098,7 +2098,7 @@
         "maximum": 100
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2134,7 +2134,7 @@
         "description": "subsidy_search_sources 결과의 자료 번호(id)"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2174,7 +2174,7 @@
         "maximum": 500
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2216,7 +2216,7 @@
         "maximum": 9007199254740991
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2249,7 +2249,7 @@
         "description": "subsidy_search_rules 결과의 규칙 번호"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2296,7 +2296,7 @@
         "maximum": 100
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2340,7 +2340,7 @@
         "maximum": 200
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2399,7 +2399,7 @@
         "maximum": 9007199254740991
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2483,7 +2483,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2517,7 +2517,7 @@
         "description": "업무 종류: recipient.application(신청 준비), recipient.execution(집행 중), recipient.settlement(정산), grantor.application_review(교부기관 신청 검토), grantor.settlement_review(교부기관 정산 검토), rnd.application_preparation(국가연구개발 신청 준비)"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2582,7 +2582,7 @@
         "description": "항목 번호(item_id)와 상태(state): provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음). 적지 않은 항목은 모름으로 봅니다."
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2671,7 +2671,7 @@
         "description": "항목 번호(item_id)와 상태(state): provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음). 확인한 날(observed_on)과 내부 마감일(due_on)도 적을 수 있습니다."
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2712,7 +2712,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "지출 점검 내용(subsidy-expense-precheck-input.v1). category_id는 personnel(인건비), travel(여비), meeting(회의), event(행사), outsourcing(용역), materials(재료), asset_acquisition(자산 취득), other(기타) 중 하나. 더 넣을 수 있는 칸: award_terms(교부 조건), award_category_code, execution_facts, evidence_held, held_evidence_kinds. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "지출 점검 내용(subsidy-expense-precheck-input.v1). category_id는 personnel(인건비), travel(여비), meeting(회의), event(행사), outsourcing(용역), materials(재료), asset_acquisition(자산 취득), other(기타) 중 하나. 더 넣을 수 있는 칸: award_terms(교부 조건), award_category_code, execution_facts, evidence_held, held_evidence_kinds. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "subsidy-expense-precheck-input.v1",
@@ -2728,7 +2728,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2768,7 +2768,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "대조할 내용. workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다. population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다. 지난번과 비교하려면 previous에 같은 모양으로 넣습니다. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "대조할 내용. workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다. population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다. 지난번과 비교하려면 previous에 같은 모양으로 넣습니다. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "workflow_id": "recipient.execution",
@@ -2803,7 +2803,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2840,7 +2840,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "정산 내용(subsidy-settlement-review-input.v1). award_terms는 교부 조건, budget_categories는 예산과 비목을 잇는 표입니다. workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다. population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다. 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs(allocation_method 등), include_report_draft. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "정산 내용(subsidy-settlement-review-input.v1). award_terms는 교부 조건, budget_categories는 예산과 비목을 잇는 표입니다. workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다. population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다. 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs(allocation_method 등), include_report_draft. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "subsidy-settlement-review-input.v1",
@@ -2895,7 +2895,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2943,7 +2943,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2972,7 +2972,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3007,7 +3007,7 @@
         "description": "labor_list_labor_hr_workflows 결과의 업무 번호"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3039,7 +3039,7 @@
       "type": "object",
       "properties": {
        "document": {
-        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. v1 형식도 받으며 262,144바이트까지입니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. v1 형식도 받으며 262,144바이트까지입니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "payroll-payment-facts.v2",
@@ -3069,7 +3069,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3115,7 +3115,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "payroll-payment-facts.v2",
@@ -3173,7 +3173,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3206,7 +3206,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3254,7 +3254,21 @@
          },
          "additionalProperties": {}
         },
-        "description": "직원 한 명의 한 달이 한 줄입니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다."
+        "description": "직원 한 명의 한 달이 한 줄입니다. 꼭 필요한 칸: payee_ref, month, overtime_hours, night_hours, holiday_hours_within_8, holiday_hours_over_8(휴일 8시간 초과). 최저임금을 보려면 minimum_wage_included_pay_krw(최저임금에 넣는 임금)와 minimum_wage_hours_basis(월 기준시간)도 넣습니다. 숫자는 문자로 적고, 0은 정말 없을 때만 적습니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         [
+          {
+           "payee_ref": "py-00000000000000aa",
+           "month": "2026-03",
+           "overtime_hours": "10",
+           "night_hours": "0",
+           "holiday_hours_within_8": "0",
+           "holiday_hours_over_8": "0",
+           "minimum_wage_included_pay_krw": "2200000",
+           "minimum_wage_hours_basis": "209"
+          }
+         ]
+        ]
        },
        "difference_tolerance_krw": {
         "default": "0",
@@ -3263,7 +3277,7 @@
         "pattern": "^(0|[1-9][0-9]{0,4})$"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3301,7 +3315,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 그렇다고 확인했으면 yes, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 그렇다고 확인했으면 yes, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "payee_ref": "py-00000000000000aa",
@@ -3329,7 +3343,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3366,10 +3380,24 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "결산 점검 내용. 모두 지금 퇴직한다고 보고 어림하며 보험수리 평가가 아닙니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다."
+        "description": "결산 점검 내용. 꼭 필요한 칸: as_of_date, plan_type, employees {payee_ref, start_date}, ledger. plan_type(퇴직급여 제도)은 severance_pay(퇴직금), defined_benefit(확정급여형), defined_contribution(확정기여형), mixed(섞임), unknown(모름) 중 하나. 직원의 basis_daily_wage_krw(하루 기준임금)는 문자로 적습니다. 모르면 빼세요. 그 직원은 추계에서 빠집니다. ledger(장부 잔액)는 모르면 {}로 둡니다. 모두 지금 퇴직한다고 보고 어림하며 보험수리 평가가 아닙니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "as_of_date": "2025-12-31",
+          "plan_type": "unknown",
+          "ledger": {},
+          "employees": [
+           {
+            "payee_ref": "py-00000000000000aa",
+            "start_date": "2023-01-01",
+            "basis_daily_wage_krw": "100000"
+           }
+          ]
+         }
+        ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3406,7 +3434,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "employee_ref": "ee-1a1a1a1a1a1a1a1a",
@@ -3417,7 +3445,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3454,7 +3482,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "kind": "onboarding",
@@ -3465,7 +3493,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3502,7 +3530,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py- 또는 ee- 뒤에 영문 소문자(a-f)와 숫자 16자를 붙인 가명 번호로 적습니다. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "payroll-payment-facts.v2",
@@ -3546,7 +3574,7 @@
         "description": "직원별 한 달 명세. payee_ref와 임금 항목(components), 공제(deductions)를 넣습니다. 계산 방법(calculation_method)의 금액은 1,200,000처럼 적습니다."
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3593,7 +3621,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3629,7 +3657,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3663,10 +3691,17 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다."
+        "description": "PF 사업 내용(pf-deal-input.v1). 꼭 필요한 칸: schema_version, deal_id, vehicle_type. vehicle_type(사업 주체)은 pfv, developer_corporation(시행법인), land_trust_project(토지신탁), other_spc, unknown 중 하나. 더 넣을 수 있는 칸: parties {party_id, roles}, cost_budget, tranches {tranche_id, repayment_rank, tranche_class, commitment_krw, lender_party_ids}. roles 목록에 쓸 값은 developer, contractor, lender, lender_agent, trustee, asset_manager, fund_administrator, guarantor, equity_investor, arranger, other이고, tranche_class는 senior, mezzanine, subordinated 중 하나. 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 번호는 PF-001, DEV-01 같은 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "pf-deal-input.v1",
+          "deal_id": "PF-001",
+          "vehicle_type": "unknown"
+         }
+        ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3703,7 +3738,14 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다."
+        "description": "PF 사업 내용(pf-deal-input.v1). 꼭 필요한 칸: schema_version, deal_id, vehicle_type. vehicle_type(사업 주체)은 pfv, developer_corporation(시행법인), land_trust_project(토지신탁), other_spc, unknown 중 하나. 더 넣을 수 있는 칸: parties {party_id, roles}, cost_budget, tranches {tranche_id, repayment_rank, tranche_class, commitment_krw, lender_party_ids}. roles 목록에 쓸 값은 developer, contractor, lender, lender_agent, trustee, asset_manager, fund_administrator, guarantor, equity_investor, arranger, other이고, tranche_class는 senior, mezzanine, subordinated 중 하나. 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 번호는 PF-001, DEV-01 같은 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "pf-deal-input.v1",
+          "deal_id": "PF-001",
+          "vehicle_type": "unknown"
+         }
+        ]
        },
        "presale_rate_scenarios_bp": {
         "anyOf": [
@@ -3738,7 +3780,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3775,7 +3817,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "상환 내용(pf-repayment-waterfall-input.v1). 대출마다 interest_due_krw와 principal_due_krw를 모두 적습니다. 원금을 갚지 않는 달은 principal_due_krw에 0을 적습니다. 나누는 방식은 by_rank(순위대로) 또는 interest_first(이자 먼저). 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "상환 내용(pf-repayment-waterfall-input.v1). 대출마다 interest_due_krw와 principal_due_krw를 모두 적습니다. 원금을 갚지 않는 달은 principal_due_krw에 0을 적습니다. 나누는 방식은 by_rank(순위대로) 또는 interest_first(이자 먼저). 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "pf-repayment-waterfall-input.v1",
@@ -3792,7 +3834,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3829,10 +3871,17 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다."
+        "description": "PF 사업 내용(pf-deal-input.v1). 꼭 필요한 칸: schema_version, deal_id, vehicle_type. vehicle_type(사업 주체)은 pfv, developer_corporation(시행법인), land_trust_project(토지신탁), other_spc, unknown 중 하나. 더 넣을 수 있는 칸: parties {party_id, roles}, cost_budget, tranches {tranche_id, repayment_rank, tranche_class, commitment_krw, lender_party_ids}. roles 목록에 쓸 값은 developer, contractor, lender, lender_agent, trustee, asset_manager, fund_administrator, guarantor, equity_investor, arranger, other이고, tranche_class는 senior, mezzanine, subordinated 중 하나. 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 번호는 PF-001, DEV-01 같은 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "pf-deal-input.v1",
+          "deal_id": "PF-001",
+          "vehicle_type": "unknown"
+         }
+        ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3872,7 +3921,7 @@
         "description": "요건 점검 내용(pfv-requirement-input.v1). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다."
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3909,7 +3958,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "인출 점검 내용(pfv-loan-drawdown-precheck-input.v1). case.category_id는 construction, land, interest, fees, mixed, other 중 하나. 비율은 10000이 100%입니다. 더 넣을 수 있는 칸: facility {commitment_krw, drawn_to_date_krw, availability_start_on, availability_end_on, drawdown_seq, min_drawdown_krw, draw_progress_tolerance_bp, construction_commitment_krw, construction_drawn_to_date_krw, notice_business_days}; progress {certified_progress_bp, planned_progress_bp, this_period_certified_krw, equity_required_krw, equity_paid_krw}; uses {use_construction_krw, use_land_krw, use_interest_krw, use_fees_krw, use_other_krw}; conditions {no_default_confirmed, representations_repeated, insurance_in_force, drawdown_notice_delivered, equity_injection_evidenced, trust_registration_done, building_permit_obtained, security_documents_executed, construction_commenced, completion_undertaking_in_force, progress_confirmed_by_supervisor, proceeds_to_controlled_account, construction_paid_to_contractor_directly}; evidence {doc_drawdown_request, doc_progress_certificate, doc_contractor_invoice, doc_payment_schedule, doc_previous_usage_report, doc_controlled_account_statement, doc_insurance_certificate, doc_equity_evidence, doc_officer_certificate}. conditions와 evidence의 값은 true, false 또는 {status: verified | unverified | conflict, value}. 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "인출 점검 내용(pfv-loan-drawdown-precheck-input.v1). case.category_id는 construction, land, interest, fees, mixed, other 중 하나. 비율은 10000이 100%입니다. 더 넣을 수 있는 칸: facility {commitment_krw, drawn_to_date_krw, availability_start_on, availability_end_on, drawdown_seq, min_drawdown_krw, draw_progress_tolerance_bp, construction_commitment_krw, construction_drawn_to_date_krw, notice_business_days}; progress {certified_progress_bp, planned_progress_bp, this_period_certified_krw, equity_required_krw, equity_paid_krw}; uses {use_construction_krw, use_land_krw, use_interest_krw, use_fees_krw, use_other_krw}; conditions {no_default_confirmed, representations_repeated, insurance_in_force, drawdown_notice_delivered, equity_injection_evidenced, trust_registration_done, building_permit_obtained, security_documents_executed, construction_commenced, completion_undertaking_in_force, progress_confirmed_by_supervisor, proceeds_to_controlled_account, construction_paid_to_contractor_directly}; evidence {doc_drawdown_request, doc_progress_certificate, doc_contractor_invoice, doc_payment_schedule, doc_previous_usage_report, doc_controlled_account_statement, doc_insurance_certificate, doc_equity_evidence, doc_officer_certificate}. conditions와 evidence의 값은 true, false 또는 {status: verified | unverified | conflict, value}. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "pfv-loan-drawdown-precheck-input.v1",
@@ -3925,7 +3974,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3962,7 +4011,7 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "월간 보고 내용(pfv-project-monitoring-input.v1). 비율은 10000이 100%이고, 공정과 분양은 누적, 현금은 그달 금액입니다. 더 넣을 수 있는 칸: total_sales_krw, total_units, opening_cash_balance_krw; periods의 planned_presale_contracted_krw, presale_contracted_krw, presale_collected_krw, presale_units, inflow_equity_krw, inflow_loan_krw, inflow_presale_krw, inflow_other_krw, outflow_land_krw, outflow_construction_krw, outflow_interest_krw, outflow_fees_krw, outflow_other_krw, planned_inflow_krw, planned_outflow_krw; covenants [{covenant_ref, metric (presale_rate_bp | collection_rate_bp | progress_bp | progress_gap_bp | cash_balance_krw), bound (min | max), threshold_bp 또는 threshold_krw, test_month, clause_ref}]; deadlines {completion_due_on, completion_grace_days, completion_clause_ref, maturity_on, maturity_clause_ref, lender_report_day, lender_report_months_after, lender_report_clause_ref, last_report_submitted_month}; presale {regime (building_sale_act | housing_supply_rules | other | not_applicable | unknown), presale_started_on, protection, frame_progress_bp_at_start, construction_reported_before_start}; not_applicable에는 해당 없는 묶음(covenants | completion_due_on | maturity_on | lender_report_day). 예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.",
+        "description": "월간 보고 내용(pfv-project-monitoring-input.v1). 비율은 10000이 100%이고, 공정과 분양은 누적, 현금은 그달 금액입니다. 더 넣을 수 있는 칸: total_sales_krw, total_units, opening_cash_balance_krw; periods의 planned_presale_contracted_krw, presale_contracted_krw, presale_collected_krw, presale_units, inflow_equity_krw, inflow_loan_krw, inflow_presale_krw, inflow_other_krw, outflow_land_krw, outflow_construction_krw, outflow_interest_krw, outflow_fees_krw, outflow_other_krw, planned_inflow_krw, planned_outflow_krw; covenants [{covenant_ref, metric (presale_rate_bp | collection_rate_bp | progress_bp | progress_gap_bp | cash_balance_krw), bound (min | max), threshold_bp 또는 threshold_krw, test_month, clause_ref}]; deadlines {completion_due_on, completion_grace_days, completion_clause_ref, maturity_on, maturity_clause_ref, lender_report_day, lender_report_months_after, lender_report_clause_ref, last_report_submitted_month}; presale {regime (building_sale_act | housing_supply_rules | other | not_applicable | unknown), presale_started_on, protection, frame_progress_bp_at_start, construction_reported_before_start}; not_applicable에는 해당 없는 묶음(covenants | completion_due_on | maturity_on | lender_report_day). 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
           "schema_version": "pfv-project-monitoring-input.v1",
@@ -4010,7 +4059,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4052,7 +4101,7 @@
         "maximum": 50
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4088,7 +4137,7 @@
         "description": "pfv_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4135,7 +4184,7 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4171,7 +4220,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4205,10 +4254,19 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "연결 검토 내용(fund-consolidation-input.v1). 기업회계기준서 제1110호의 힘, 변동이익, 대리인 여부를 묻습니다."
+        "description": "연결 검토 내용(fund-consolidation-input.v1). 꼭 필요한 칸: schema_version, fund_id, facts {reporting_entity_role}. reporting_entity_role(우리 회사의 역할)은 investor(투자자), asset_manager(운용사), investor_and_asset_manager(둘 다) 중 하나. 더 넣을 칸은 결과의 missing_inputs에 나옵니다. 기업회계기준서 제1110호 기준입니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "fund-consolidation-input.v1",
+          "fund_id": "FUND-01",
+          "facts": {
+           "reporting_entity_role": "investor"
+          }
+         }
+        ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4245,10 +4303,21 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "평가 대조 내용(fund-valuation-input.v1). 공정가치 수준 1, 2, 3별로도 대조합니다."
+        "description": "평가 대조 내용(fund-valuation-input.v1). 꼭 필요한 칸: schema_version, fund_id, assets {asset_id}. 더 넣을 칸은 결과의 missing_inputs에 나옵니다. 공정가치 금액은 그 수준(1, 2, 3)과 함께 넣어야 받고, 수준별로도 대조합니다. 수준을 적는 칸은 결과의 assets에 나옵니다. 금액은 원 단위 숫자입니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "fund-valuation-input.v1",
+          "fund_id": "FUND-01",
+          "assets": [
+           {
+            "asset_id": "A-1"
+           }
+          ]
+         }
+        ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4285,10 +4354,21 @@
          "type": "string"
         },
         "additionalProperties": {},
-        "description": "손상 신호 점검 내용(fund-impairment-input.v1). 사람과 회사는 이름 대신 내부 번호로 적습니다."
+        "description": "손상 신호 점검 내용(fund-impairment-input.v1). 꼭 필요한 칸: schema_version, exposures {exposure_id, kind}. kind는 pf_loan(PF 대출), equity_method_investment(관계기업 투자), fvpl_units(공정가치로 재는 지분), guarantee_commitment(보증) 중 하나. 더 넣을 칸은 결과의 missing_inputs에 나옵니다. 사람과 회사는 이름 대신 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
+        "examples": [
+         {
+          "schema_version": "fund-impairment-input.v1",
+          "exposures": [
+           {
+            "exposure_id": "X-1",
+            "kind": "pf_loan"
+           }
+          ]
+         }
+        ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4336,7 +4416,7 @@
         ]
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4375,7 +4455,7 @@
         "maximum": 50
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4411,7 +4491,7 @@
         "description": "funds_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"
        },
        "detail": {
-        "description": "full(전체, 기본값), summary(짧게)",
+        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",

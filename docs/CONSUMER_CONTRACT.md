@@ -73,7 +73,7 @@
 
 ### 정해진 값을 고르는 칸
 
-이름이 `_id`로 끝나도 아래 칸은 내부 번호가 아니라 정해진 영문 값 가운데 하나를 넣습니다.
+아래 칸은 이름이 `_id`로 끝나더라도 내부 번호가 아니라 정해진 영문 값 가운데 하나를 넣습니다.
 
 | 칸 | 도구 | 쓸 수 있는 값 |
 |---|---|---|
@@ -87,6 +87,12 @@
 | `workflow_id`(업무 종류) | `pfv_get_workflow_guide` | `pf.structure_review`, `pfv.establishment`, `pf.construction_period`, `pfv.operation` |
 | `workflow_id`(업무 종류) | `funds_get_workflow_guide` | `fund.setup`, `fund.operation_accounting`, `fund.daily_operation`, `fund.audit_reporting` |
 | `workflow_id`(업무 종류) | `labor_get_workflow_contract` | `labor_list_labor_hr_workflows` 결과에 나온 값 |
+| `vehicle_type`(사업 주체) | `pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_review_pf_structure` | `pfv`, `developer_corporation`(시행법인), `land_trust_project`(토지신탁), `other_spc`, `unknown`(모름) |
+| `parties`의 `roles`(역할 목록) | 위와 같은 세 도구 | `developer`, `contractor`, `lender`, `lender_agent`, `trustee`, `asset_manager`, `fund_administrator`, `guarantor`, `equity_investor`, `arranger`, `other` |
+| `tranches`의 `tranche_class`(대출 순위 구분) | 위와 같은 세 도구 | `senior`, `mezzanine`, `subordinated` |
+| `facts`의 `reporting_entity_role`(우리 회사의 역할) | `funds_review_fund_consolidation_inputs` | `investor`, `asset_manager`, `investor_and_asset_manager` |
+| `exposures`의 `kind`(자산 종류) | `funds_list_impairment_indicators` | `pf_loan`, `equity_method_investment`, `fvpl_units`, `guarantee_commitment` |
+| `plan_type`(퇴직급여 제도) | `labor_prepare_labor_audit_workpaper` | `severance_pay`, `defined_benefit`, `defined_contribution`, `mixed`, `unknown` |
 | `period_unit`(기간 단위) | `pfv_compute_pf_deal_metrics`의 `cash_flows` | `month`, `quarter`, `year` |
 | `schema_version`(입력 형식 버전) | `request`나 `deal`을 받는 도구 | 각 도구의 입력 설명에 적힌 `.v1`로 끝나는 이름(예: `pf-deal-input.v1`) |
 

@@ -8,9 +8,9 @@ import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
 const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
 const MAX_DESCRIPTION_CHARS = 17_500; // all tools together
-const MAX_LIST_BYTES = 122_000; // the whole tools/list result as JSON
+const MAX_LIST_BYTES = 123_000; // the whole tools/list result as JSON
 const PRIVACY = '이름이나 주민등록번호는 넣지 마세요';
-const EXAMPLE_NOTE = '예시의 번호, 날짜, 금액, 구분은 지어낸 값이니 그대로 쓰지 마세요.';
+const EXAMPLE_NOTE = '예시는 지어낸 값이니 그대로 쓰지 마세요.';
 // Tools that take facts about a person, a payment or a case.
 const PERSON_INPUT = [
   'tax_route_question', 'tax_plan_work', 'tax_create_draft_bundle', 'tax_answer_practitioner_question',
@@ -66,5 +66,5 @@ test('object inputs with an example say it is made up, and case inputs say to le
     }
     if (PERSON_INPUT.includes(tool.name)) assert.ok(tool.description.includes(PRIVACY), `${tool.name} must say to leave names out`);
   }
-  assert.equal(examples, 22);
+  assert.equal(examples, 30);
 });

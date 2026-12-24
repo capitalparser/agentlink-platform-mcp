@@ -116,7 +116,7 @@ const LABELS: ReadonlyMap<string, string> = new Map([
   ["counterparty_ref", "거래처 번호"], ["researcher_ref", "연구원 번호"], ["party_id", "당사자 번호"],
   ["trustee_party_id", "수탁자 번호"], ["lender_party_ids", "대주 번호"], ["case_ref", "건 번호"], ["deal_id", "딜 번호"],
   ["project_id", "사업(과제) 번호"], ["project_ref", "사업(과제) 번호"], ["expense_id", "지출 번호"], ["evidence_id", "증빙 번호"],
-  ["tranche_id", "트랜치 번호"], ["amount_krw", "금액"], ["grant_amount_krw", "보조금(지원금) 금액"],
+  ["tranche_id", "트랜치 번호"], ["vehicle_type", "사업 주체"], ["roles", "역할 목록"], ["tranche_class", "대출 순위 구분"], ["amount_krw", "금액"], ["grant_amount_krw", "보조금(지원금) 금액"],
   ["self_funding_amount_krw", "자기부담금"], ["land_krw", "토지비"], ["commitment_krw", "약정액"],
   ["interest_due_krw", "이번에 낼 이자"], ["principal_due_krw", "이번에 낼 원금"],
   ["parties", "당사자 목록"], ["tranches", "트랜치 목록"], ["cost_budget", "사업비 예산"], ["researchers", "연구원 목록"],
@@ -139,7 +139,7 @@ export const ID_FIELD_KINDS: Readonly<Record<"number" | "choice" | "copied" | "y
   // The institution's own number: V-0007 is accepted.
   number: ["case_ref", "counterparty_ref", "project_ref", "project_id", "researcher_ref", "deal_id", "party_id", "trustee_party_id",
     "provider_party_id", "lender_party_ids", "tranche_id", "covenant_ref", "clause_ref", "completion_clause_ref", "maturity_clause_ref",
-    "lender_report_clause_ref", "expense_id", "evidence_id", "evidence_ids", "terms_id", "budget_id", "basis_id", "dataset_id"],
+    "lender_report_clause_ref", "expense_id", "evidence_id", "evidence_ids", "terms_id", "budget_id", "basis_id", "dataset_id", "fund_id", "asset_id", "exposure_id"],
   // One of a fixed set of English values, listed in the tool descriptions and docs/CONSUMER_CONTRACT.md.
   choice: ["category_id", "workflow_id"],
   // A value another tool or list handed out; a made-up one is refused or finds nothing.
@@ -151,7 +151,7 @@ export const ID_FIELD_KINDS: Readonly<Record<"number" | "choice" | "copied" | "y
 
 const KINDS: ReadonlyMap<string, FillKind> = new Map([
   ...Object.entries(ID_FIELD_KINDS).flatMap(([kind, names]) => names.map((name): [string, FillKind] => [name, kind as FillKind])),
-  ["period_unit", "choice"], ["schema_version", "choice"],
+  ["period_unit", "choice"], ["schema_version", "choice"], ["vehicle_type", "choice"], ["roles", "choice"], ["tranche_class", "choice"],
 ]);
 
 const FILL: Readonly<Record<FillKind, string>> = {

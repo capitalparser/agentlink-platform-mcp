@@ -11,7 +11,7 @@ import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../
 import { forwardableArgs, supportedInputs } from "../detail-option.js";
 import type { DomainState } from "../tax/bridge.js";
 import { domainErrorDetail, errorContent, locationFieldsFor, type DomainErrorDetail, type DomainErrorLocation } from "./domain-error.js";
-import { LOCATION_FIELDS, type LocationDomain } from "./location-fields.js";
+import { locationFieldsOf, type LocationDomain } from "./location-fields.js";
 
 export type BridgeErrorSuffix =
   | "UNAVAILABLE"
@@ -364,7 +364,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: forwarded }, undefined, { timeout: this.timeoutMs });
       if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorDetail(this.spec.domainErrorCodes, name, result,
-        locationFieldsFor(LOCATION_FIELDS[this.spec.locationDomain], contract.inputSchema)));
+        locationFieldsFor(locationFieldsOf(this.spec.locationDomain, name), contract.inputSchema)));
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return this.errorResult("ERROR");
       return result as unknown as CallToolResult;

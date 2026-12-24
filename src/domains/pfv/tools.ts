@@ -7,10 +7,13 @@ import { exampleObject, jsonObject, nullable, registerStdioDomainTools, text, ty
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
 // Longer rules (ID shapes, error locations, result states) live in docs/FUNDS_PFV_DOMAIN_BRIDGE.md.
 const DEAL =
-  "PF 사업 내용(pf-deal-input.v1). 맨 위에 넣는 칸: schema_version, deal_id, parties, cost_budget, tranches(대주 번호 lender_party_ids는 이 안에)." +
-  " 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요." +
-  " 사업 번호(deal_id)와 당사자 번호(party_id)는 PF-001, DEV-01처럼 영문과 숫자로 된 내부 번호만 씁니다." +
-  " 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 형식이 틀리면 오류가 칸 위치를 알려 줍니다.";
+  "PF 사업 내용(pf-deal-input.v1). 꼭 필요한 칸: schema_version, deal_id, vehicle_type." +
+  " vehicle_type(사업 주체)은 pfv, developer_corporation(시행법인), land_trust_project(토지신탁), other_spc, unknown 중 하나." +
+  " 더 넣을 수 있는 칸: parties {party_id, roles}, cost_budget, tranches {tranche_id, repayment_rank, tranche_class, commitment_krw, lender_party_ids}." +
+  " roles 목록에 쓸 값은 developer, contractor, lender, lender_agent, trustee, asset_manager, fund_administrator, guarantor, equity_investor, arranger, other이고," +
+  " tranche_class는 senior, mezzanine, subordinated 중 하나." +
+  " 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요." +
+  " 번호는 PF-001, DEV-01 같은 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다.";
 const DRAWDOWN =
   "인출 점검 내용(pfv-loan-drawdown-precheck-input.v1). case.category_id는 construction, land, interest, fees, mixed, other 중 하나." +
   " 비율은 10000이 100%입니다. 더 넣을 수 있는 칸:" +
@@ -53,11 +56,11 @@ export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     workflow_id: nullable(text(80)).describe("업무 종류: pf.structure_review(구조 검토), pfv.establishment(설립), pf.construction_period(공사 기간 매월), pfv.operation(운영). 비우면 모두. 결과에 나온 도구 이름은 앞에 pfv_를 붙여 부릅니다."),
   } },
   { name: "check_pf_deal_completeness", description:
-    "부동산 PF 사업 자료를 받은 뒤 빠진 항목과 서로 맞지 않는 번호를 찾을 때 씁니다. 예: '이 PF 사업 자료로 검토를 시작해도 될 만큼 다 있나요?' 꼭 필요한 입력: deal에 사업 번호, 당사자, 사업비 등 사업 내용. 계산은 pfv_compute_pf_deal_metrics를 씁니다. 빠진 항목이 있으면 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    "부동산 PF 사업 자료를 받은 뒤 빠진 항목과 서로 맞지 않는 번호를 찾을 때 씁니다. 예: '이 PF 사업 자료로 검토를 시작해도 될 만큼 다 있나요?' 꼭 필요한 입력: deal에 사업 번호와 사업 주체. 당사자, 사업비, 대출 등 가진 자료도 함께 넣습니다. 계산은 pfv_compute_pf_deal_metrics를 씁니다. 빠진 항목이 있으면 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     deal: exampleObject("pfv_check_pf_deal_completeness", "deal", DEAL),
   } },
   { name: "compute_pf_deal_metrics", description:
-    "부동산 PF 사업의 총사업비, 자기자본 비율, 사업비 대비 대출 비율, 손익분기 분양률을 계산할 때 씁니다. 예: '이 사업에서 자기자본은 몇 퍼센트인가요?' 꼭 필요한 입력: deal에 사업비, 대출, 분양 수입 등 사업 내용. 기간별 현금 흐름을 넣으면 수익률도 냅니다. 못 구한 값은 정상이 아니며, 사업성은 판단하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    "부동산 PF 사업의 총사업비, 자기자본 비율, 사업비 대비 대출 비율, 손익분기 분양률을 계산할 때 씁니다. 예: '이 사업에서 자기자본은 몇 퍼센트인가요?' 꼭 필요한 입력: deal에 사업 번호와 사업 주체. 계산하려면 사업비, 출자, 대출, 분양 수입도 넣습니다. 기간별 현금 흐름을 넣으면 수익률도 냅니다. 못 구한 값은 정상이 아니며, 사업성은 판단하지 않습니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     deal: exampleObject("pfv_compute_pf_deal_metrics", "deal", DEAL),
     presale_rate_scenarios_bp: nullable(z.array(z.number().int()).max(50).describe("따져 볼 분양률 목록. 10000이 100%입니다.")),
     cash_flows: nullable(jsonObject("기간별 현금 흐름 {period_unit: month | quarter | year, amounts_krw: [금액]}")),
@@ -68,7 +71,7 @@ export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
       "상환 내용(pf-repayment-waterfall-input.v1). 대출마다 interest_due_krw와 principal_due_krw를 모두 적습니다. 원금을 갚지 않는 달은 principal_due_krw에 0을 적습니다. 나누는 방식은 by_rank(순위대로) 또는 interest_first(이자 먼저)."),
   } },
   { name: "review_pf_structure", description:
-    "부동산 PF 사업에 누가 참여하고 어떤 신용보강, 책임준공 약속, 신탁이 있는지 표로 정리할 때 씁니다. 예: '이 PF에서 시공사와 신탁사가 무엇을 약속했나요?' 꼭 필요한 입력: deal에 당사자와 신용보강 등 사업 내용. 위험 등급은 매기지 않습니다. 표가 0건이면 문제가 없다는 뜻이 아니라 자료가 부족한 것입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    "부동산 PF 사업에 누가 참여하고 어떤 신용보강, 책임준공 약속, 신탁이 있는지 표로 정리할 때 씁니다. 예: '이 PF에서 시공사와 신탁사가 무엇을 약속했나요?' 꼭 필요한 입력: deal에 사업 번호와 사업 주체. 표로 보려면 당사자, 대출, 신용보강, 책임준공, 신탁 내역도 넣습니다. 위험 등급은 매기지 않습니다. 표가 0건이면 문제가 없다는 뜻이 아니라 자료가 부족한 것입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     deal: exampleObject("pfv_review_pf_structure", "deal", DEAL),
   } },
   { name: "check_pfv_requirement_inputs", description:
