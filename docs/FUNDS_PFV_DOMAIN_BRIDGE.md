@@ -67,7 +67,10 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 
 - 표에 없는 묶음(출자, 신탁, 책임준공, 신용보강)도 넣으면 안쪽에 꼭 필요한 칸이 있습니다. 빠뜨리면 `missing` 오류가 나고, 아직 공개하지 않은 칸 이름은 `#key`로 나옵니다.
 - 못 한 점검에 더 필요한 칸은 결과의 `result_state` 안 `missing_inputs`에 나옵니다. `pfv_review_pf_structure`는 다릅니다. 대출, 책임준공, 신탁, 신용보강을 하나도 넣지 않으면 `missing_inputs`가 비어 있고, 더 넣을 내역은 결론(`answer`) 문장에 나옵니다.
-- `funds_reconcile_fund_valuation`에 0이 아닌 기초나 기말 공정가치를 넣을 때는 그 수준(1, 2, 3)도 함께 넣어야 합니다. 빠뜨리면 거부되고, 위치에는 칸 이름이 `#key`로 가려져 `missing`으로 나옵니다. 기말 공정가치와 그 수준을 모두 비우면 결과의 `missing_inputs`가 두 칸을 함께 묻습니다(funds-pfv `1766df0`부터). 기초 쪽은 비워 두어도 묻지 않습니다. 수준을 적는 칸은 결과의 `assets`에도 나옵니다.
+- `funds_reconcile_fund_valuation`의 `assets`에 0이 아닌 공정가치를 넣을 때는 그 수준(1, 2, 3)도 함께 넣어야 합니다. 기초는 `opening_fair_value_krw`와 `opening_level`, 기말은 `closing_fair_value_krw`와 `closing_level`입니다.
+  - 금액만 넣으면 거부되고, 빠진 수준 칸이 위치에 나옵니다(예: `/request/assets/0/closing_level` `missing`).
+  - 수준만 넣으면 거부되지 않고, 결과의 `missing_inputs`가 빠진 금액 칸을 묻습니다(예: `assets[A-1].closing_fair_value_krw`).
+  - 기말의 두 칸을 모두 비우면 `missing_inputs`가 두 칸을 함께 묻습니다(funds-pfv `1766df0`부터). 기초의 두 칸은 모두 비워 두어도 묻지 않습니다.
 
 | 도구 | 꼭 필요한 칸 | 묶음을 넣으면 꼭 필요한 칸 |
 |---|---|---|
@@ -119,8 +122,9 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 | 연결 검토에 정의되지 않은 칸 | `fund_consolidation_invalid` | `/request/#key` `extra_forbidden` |
 | 손상 점검의 `kind`가 정해진 값이 아님 | `fund_impairment_invalid` | `/request/exposures/0/kind` `literal_error` |
 | 평가 대조에 같은 자산 번호 두 번 | `fund_valuation_invalid` | `/request` `value_error` |
+| 평가 대조에 기말 공정가치만 넣고 수준을 빠뜨림 | `fund_valuation_invalid` | `/request/assets/0/closing_level` `missing` |
 
-사유는 Core 위치 코드(`NAME_SHAPED_ID`, `FORBIDDEN_FIELD` 등)나 pydantic 오류 종류(`missing`, `extra_forbidden`, `int_type`, `literal_error`, `too_short`, `value_error` 등 정해 둔 목록)입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/request/case/hong_gildong` → `/request/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 위치가 아닌 글이 섞여도 위치를 모두 버립니다. 도구 하나에만 공개한 이름(딜 도구 3개의 `vehicle_type`, `roles`, `tranche_class`와 위 표의 펀드 도구 칸)은 그 도구의 위치에만 나오고 다른 도구에서는 `#key`입니다. `pfv_build_repayment_waterfall`과 `pfv_check_pfv_requirement_inputs`는 `request` 안쪽이 틀리면 위치 없이 코드만 보냅니다. 예전 도메인처럼 코드만 오는 경우(`pf_deal_invalid`)도 그대로 받습니다.
+사유는 Core 위치 코드(`NAME_SHAPED_ID`, `FORBIDDEN_FIELD` 등)나 pydantic 오류 종류(`missing`, `extra_forbidden`, `int_type`, `literal_error`, `too_short`, `value_error` 등 정해 둔 목록)입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/request/case/hong_gildong` → `/request/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 위치가 아닌 글이 섞여도 위치를 모두 버립니다. 도구 하나에만 공개한 이름(딜 도구 3개의 `vehicle_type`, `roles`, `tranche_class`와 위 표의 펀드 도구 칸, 평가 대조의 공정가치 금액과 수준 칸)은 그 도구의 위치에만 나오고 다른 도구에서는 `#key`입니다. `pfv_build_repayment_waterfall`과 `pfv_check_pfv_requirement_inputs`는 `request` 안쪽이 틀리면 위치 없이 코드만 보냅니다. 예전 도메인처럼 코드만 오는 경우(`pf_deal_invalid`)도 그대로 받습니다.
 
 `pfv_build_repayment_waterfall`의 트랜치 금액(`interest_due_krw`, `principal_due_krw`)을 빼면 0원이 아니라 빈 입력입니다. 한 트랜치만 비워도 결과는 `needs_information`입니다. 이번 기에 낼 돈이 없으면 0을 적습니다. 이자만 내는 달의 예:
 

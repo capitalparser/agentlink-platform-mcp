@@ -275,6 +275,14 @@ test('names listed for one tool show in its locations, stay hidden in the other 
     ['/request/#key', '/request/#key/0/#key', '/request/exposures/0/exposure_id', '/request/#key/#key', '/request/#key']);
   assert.deepEqual(await paths('funds_review_fund_consolidation_inputs', 'request', `${code}: ${places}`),
     ['/request/fund_id', '/request/#key/0/#key', '/request/facts/reporting_entity_role', '/request/#key']);
+  // The fair value and level fields show in the valuation tool only.
+  const FAIR_VALUE = ['opening_fair_value_krw', 'opening_level', 'closing_fair_value_krw', 'closing_level'];
+  const fair = `${code}: ${FAIR_VALUE.map((name) => `/request/${name} missing`).join(', ')}, /request/hong_gildong extra_forbidden`;
+  assert.deepEqual(await paths('funds_reconcile_fund_valuation', 'request', fair), [...FAIR_VALUE.map((name) => `/request/${name}`), '/request/#key']);
+  for (const tool of ['funds_list_impairment_indicators', 'funds_review_fund_consolidation_inputs', 'pfv_build_repayment_waterfall', 'pfv_precheck_loan_drawdown']) {
+    const shown = await paths(tool, 'request', fair);
+    assert.ok(shown.length > 0 && shown.every((path) => path === '/request/#key'), `${tool}: ${shown}`);
+  }
 });
 
 test('payload guard rejects own __proto__ keys, malformed Unicode and out-of-range arguments before forwarding', async t => {

@@ -189,6 +189,24 @@ test('funds and pfv: a request filled in with what the result still needs is acc
     }
   }
   assert.equal(count, 1, 'one amount the result asks for needs a second field');
+  // An amount without its level is refused and the level is named; a level without its amount is asked for in the result.
+  const id = value.assets[0].asset_id;
+  const SIDES = ['opening', 'closing'];
+  for (const side of SIDES) {
+    const [amount, level] = [`${side}_fair_value_krw`, `${side}_level`];
+    assert.ok([amount, level].every((name) => description(funds, valuation, 'request').includes(name)), side);
+    const without = await asset({ [amount]: 4417 });
+    assert.deepEqual(without.body.domain_error_locations, [{ path: `/request/assets/0/${level}`, reason: 'missing' }], side);
+    assert.ok(!JSON.stringify(without.body).includes('4417'), 'the amount does not come back');
+    const alone = await asset({ [level]: 2 });
+    assert.equal(alone.refused, false, side);
+    assert.ok(missing(alone).includes(`assets[${id}].${amount}`), `${side}: ${missing(alone)}`);
+    assert.ok(!missing(alone).includes(`assets[${id}].${level}`), side);
+    assert.equal(await taken({ [amount]: 4417, [level]: 2 }), true, side);
+    assert.equal(await taken({ [amount]: 0 }), true, `${side}: 0 needs no level`);
+  }
+  const both = await asset(Object.fromEntries(SIDES.map((side) => [`${side}_fair_value_krw`, 4417])));
+  assert.deepEqual(both.body.domain_error_locations, SIDES.map((side) => ({ path: `/request/assets/0/${side}_level`, reason: 'missing' })));
   assert.equal((await funds.call(valuation, { request: { ...value, assets: [value.assets[0], value.assets[0]] } })).refused, true, 'the same number twice');
 
   // The other funds tools take each field they ask for on its own.

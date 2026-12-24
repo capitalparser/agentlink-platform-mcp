@@ -212,7 +212,11 @@ test('every field an input description names exists at that place in a request t
     assert.deepEqual(names(description).filter((word) => !known.has(word) && !extra.includes(word)), [], `${name}.${input}`);
   };
   // Named inside settlement_inputs, which the synthetic request leaves empty; the place is in docs/SUBSIDY_DOMAIN_BRIDGE.md.
-  const EXTRA = { subsidy_review_settlement_finances: ['allocation_method'] };
+  // The fair value fields are optional and not in the example; described-inputs.e2e.test.mjs sends them to the real domain.
+  const EXTRA = {
+    subsidy_review_settlement_finances: ['allocation_method'],
+    funds_reconcile_fund_valuation: ['missing_inputs', 'opening_fair_value_krw', 'opening_level', 'closing_fair_value_krw', 'closing_level'],
+  };
   for (const [name, { input, value }] of Object.entries(DESCRIBED)) check(name, input, value, EXTRA[name] ?? (name.startsWith('tax_') ? ['payee_id', 'recipient_id'] : name.startsWith('funds_') ? ['missing_inputs'] : []));
   for (const name of DEAL_TOOLS) check(name, 'deal', DEAL_FIELDS);
 });
