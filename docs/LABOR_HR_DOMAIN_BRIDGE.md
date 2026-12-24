@@ -36,7 +36,7 @@
 
 `document`·`request`·`payment_facts`·`statements` 항목의 내부 스키마는 도메인이 검증하고, 실패하면 값 없이 코드와 경로만 담은 `status: invalid` 결과를 돌려줍니다. 브리지는 최상위 필드와 공용 인수 검사(짝 없는 surrogate, 깊이 20, 262,144바이트, own `__proto__`)만 합니다.
 
-계약은 [`tests/labor-hr/fixtures/domain-tools.99a5904.json`](../tests/labor-hr/fixtures/domain-tools.99a5904.json)에 기록한 labor-hr `99a5904`(Core 0.11.6)의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. `ceaf370`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `99a5904`에서 점검이 달라진 점은 다음과 같습니다.
+계약은 [`tests/labor-hr/fixtures/domain-tools.6420525.json`](../tests/labor-hr/fixtures/domain-tools.6420525.json)에 기록한 labor-hr `6420525`(Core 0.11.6)의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. `tools/list`는 `99a5904`와 같습니다. `ceaf370`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. `6420525`부터는 `request` 같은 인자 안쪽에 사용자가 지어낸 칸 이름을 결과의 오류 위치에서 `#key`로 가립니다. 그 전 버전은 넣은 칸 이름을 그대로 돌려줍니다. 인자 옆(도구 인자 맨 위)에 지어 넣은 칸은 이 서버의 입력 검사 오류에 이름이 그대로 나옵니다. 넣은 값은 나오지 않습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `99a5904`에서 점검이 달라진 점은 다음과 같습니다.
 
 - 월 기준시간을 0시간으로 적으면 계산하지 않고 `status: invalid`로 칸 위치만 돌려줍니다. 모르면 0 대신 비워 두세요.
 - 급여 지급 건의 퇴사일이 달력에 없는 날짜이면 4대보험 신고 준비가 `status: invalid`로 멈춥니다.
@@ -54,7 +54,7 @@
 ```sh
 python3.12 -m venv /path/to/labor-venv
 git -C /path/to/agentlink-platform-core archive eba66fb packages/agentlink-processing | tar -xf - -C /path/to/core-src
-git -C /path/to/agentlink-domain-labor-hr archive 99a5904 services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
+git -C /path/to/agentlink-domain-labor-hr archive 6420525 services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
 /path/to/labor-venv/bin/python -m pip install /path/to/core-src/packages/agentlink-processing
 /path/to/labor-venv/bin/python -m pip install /path/to/labor-src/services/labor-hr-mcp
 ```
@@ -103,7 +103,7 @@ labor-hr `cc95aea`(Core 0.11.5)부터 결과가 `ok`일 때 `next_action_ko`는 
 | `labor_review_pay_components` | `workers`마다 `payee_ref`, `month`(YYYY-MM), `overtime_hours`, `night_hours`, `holiday_hours_within_8`(휴일 8시간까지), `holiday_hours_over_8`(휴일 8시간 초과) | `minimum_wage_included_pay_krw`(최저임금에 넣는 임금)와 `minimum_wage_hours_basis`(월 기준시간). 없으면 최저임금을 점검하지 않습니다 |
 | `labor_prepare_labor_audit_workpaper` | `request`에 `as_of_date`, `plan_type`, `employees`(하나 이상, 각각 `payee_ref`와 `start_date`), `ledger`(모르면 `{}`) | 직원마다 `basis_daily_wage_krw`(하루 기준임금). 없으면 그 직원은 퇴직금 추계에서 빠집니다 |
 
-금액과 시간은 `"100000"`, `"10"`처럼 문자로 적습니다. 시간을 모르면 0으로 채우지 말고 먼저 확인하세요. `plan_type`에 쓸 수 있는 값은 [소비자 연동 안내](CONSUMER_CONTRACT.md#정해진-값을-고르는-칸)에 있습니다. 칸이 빠지거나 틀리면 `status: invalid`이고, 결과에 `workers/0/night_hours`처럼 칸 위치만 나옵니다. 넣은 값은 나오지 않습니다.
+금액과 시간은 `"100000"`, `"10"`처럼 문자로 적습니다. 시간을 모르면 0으로 채우지 말고 먼저 확인하세요. `plan_type`에 쓸 수 있는 값은 [소비자 연동 안내](CONSUMER_CONTRACT.md#정해진-값을-고르는-칸)에 있습니다. 칸이 빠지거나 틀리면 `status: invalid`이고, 결과에 `workers/0/night_hours`처럼 칸 위치만 나옵니다. 도구가 받지 않는 칸은 이름 대신 `#key`로 나옵니다. 넣은 값은 나오지 않습니다.
 
 ### 사람 참조(`payee_ref`, `employee_ref`)
 

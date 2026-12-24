@@ -15,7 +15,7 @@ import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 import { checkLocationCases } from '../fixtures/location-cases.mjs';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.99a5904.json', import.meta.url), 'utf8')).tools;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.6420525.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const NAMES = ['health', 'list_labor_hr_workflows', 'get_workflow_contract', 'check_payroll_facts', 'prepare_social_insurance_report',
   'list_external_labor_sources', 'review_pay_components', 'prepare_severance_leave_workpaper', 'prepare_labor_audit_workpaper'];

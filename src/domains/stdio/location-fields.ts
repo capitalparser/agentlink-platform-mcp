@@ -95,8 +95,8 @@ const LABOR_HR = words(`
 
 /**
  * Names that are public for one tool only (domain -> tool name on the domain server). They pass in that tool's locations and
- * stay "#key" everywhere else. The funds domain sends no locations yet, and the labor domain names the fields in its own
- * result; their names are here so that a location shows them once the domain sends one.
+ * stay "#key" everywhere else. The labor domain names the fields in its own result; its names are here so that a location
+ * shows them once the domain sends one.
  */
 const DEAL = words(`vehicle_type roles tranche_class`);
 export const FIELDS_BY_TOOL: { readonly [domain in LocationDomain]?: Readonly<Record<string, readonly string[]>> } = {

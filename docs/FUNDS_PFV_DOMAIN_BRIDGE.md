@@ -54,8 +54,8 @@ PFV 딜·당사자 ID와 인출 점검의 거래처 ID는 엄격 ID 칸입니다
 
 | 칸 | 예전에 받던 값 중 이제 거부되는 것 | 오류 |
 |---|---|---|
-| 인출 점검 `case.counterparty_ref`, 월간 모니터링 `project_ref`(함께 넣은 `deal`의 ID 포함) | `P-BANK1`, `HONG-GILDONG`, `LENDER-A` | `OPAQUE_INPUT_BOUNDARY_VIOLATION`과 위치. 예: `domain_error_locations: [{"path": "/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}]` |
-| 딜 도구(완결성·지표·구조)의 `deal_id`, `parties[].party_id`, `trustee_party_id`, `provider_party_id`, `lender_party_ids` | 숫자만(`2026-001`, `20261201`), 접두어가 여러 마디(`KB-PF-2026-001`, `SH-PF-01`), 숫자 없는 글자(`HANGANG-CNT`, `LENDER-A`, `BANK-A`, `A`, `AB`) | `pf_deal_invalid`(지표 도구의 `cash_flows`는 `pf_deal_metrics_invalid`)와, funds-pfv `9c707db`부터는 위치. 예: `domain_error_locations: [{"path": "/deal/parties/0/party_id", "reason": "NAME_SHAPED_ID"}]`. 아래 '딜 도구 오류의 위치'를 보세요 |
+| 인출 점검 `case.counterparty_ref`, 월간 모니터링 `project_ref`(함께 넣은 `deal`의 ID 포함) | `P-BANK1`, `HONG-GILDONG`, `LENDER-A` | `OPAQUE_INPUT_BOUNDARY_VIOLATION`과 위치. 예: `domain_error_locations: [{"path": "/request/case/counterparty_ref", "reason": "NAME_SHAPED_ID"}]` |
+| 딜 도구(완결성·지표·구조)의 `deal_id`, `parties[].party_id`, `trustee_party_id`, `provider_party_id`, `lender_party_ids` | 숫자만(`2026-001`, `20261201`), 접두어가 여러 마디(`KB-PF-2026-001`, `SH-PF-01`), 숫자 없는 글자(`HANGANG-CNT`, `LENDER-A`, `BANK-A`, `A`, `AB`) | `pf_deal_invalid`(지표 도구의 `cash_flows`는 `pf_deal_metrics_invalid`)와, funds-pfv `9c707db`부터는 위치. 예: `domain_error_locations: [{"path": "/deal/parties/0/party_id", "reason": "NAME_SHAPED_ID"}]`. 아래 '오류의 위치'를 보세요 |
 
 funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDONG7`, `hongkd01`, `hangang1`)도 이름으로 보고 거부합니다(오류 코드는 위 표와 같음). 그 밖의 형식 계약은 그대로라서 위 표의 거부 예(`P-BANK1`, `KB-PF-2026-001`)도 그대로 거부됩니다. funds-pfv `9c707db`부터 딜 당사자 ID는 AgentLink가 발급하는 가명 참조 모양(`py-` 또는 `ee-` + 숫자가 든 소문자 16진 16자, 예: `py-3f9a1b2c4d5e6f70`)도 받습니다. 성씨 같은 다른 접두어에 16진을 붙인 값(`KIM-bead1234`)은 그대로 거부합니다. 트랜치·약정·신탁 ID(`T-A`, `CE-1`)는 계약서 안 위치라 기본 규칙만 봅니다. 모양만 보는 검사라서 성에 번호만 붙인 값(`KIM01`, `kim1`)은 여전히 통과하므로 이름을 넣지 않는 규칙은 그대로입니다. 어느 오류에도 넣은 값은 들어가지 않습니다.
 
@@ -67,7 +67,7 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 
 - 표에 없는 묶음(출자, 신탁, 책임준공, 신용보강)도 넣으면 안쪽에 꼭 필요한 칸이 있습니다. 빠뜨리면 `missing` 오류가 나고, 아직 공개하지 않은 칸 이름은 `#key`로 나옵니다.
 - 못 한 점검에 더 필요한 칸은 결과의 `result_state` 안 `missing_inputs`에 나옵니다. `pfv_review_pf_structure`는 다릅니다. 대출, 책임준공, 신탁, 신용보강을 하나도 넣지 않으면 `missing_inputs`가 비어 있고, 더 넣을 내역은 결론(`answer`) 문장에 나옵니다.
-- `funds_reconcile_fund_valuation`에 0이 아닌 기초나 기말 공정가치를 넣을 때는 그 수준(1, 2, 3)도 함께 넣어야 합니다. 빠뜨리면 거부되는데, `missing_inputs`는 이것을 미리 알려 주지 않습니다. 수준을 적는 칸은 결과의 `assets`에 나옵니다.
+- `funds_reconcile_fund_valuation`에 0이 아닌 기초나 기말 공정가치를 넣을 때는 그 수준(1, 2, 3)도 함께 넣어야 합니다. 빠뜨리면 거부되고, 위치에는 칸 이름이 `#key`로 가려져 `missing`으로 나옵니다. 기말 공정가치와 그 수준을 모두 비우면 결과의 `missing_inputs`가 두 칸을 함께 묻습니다(funds-pfv `1766df0`부터). 기초 쪽은 비워 두어도 묻지 않습니다. 수준을 적는 칸은 결과의 `assets`에도 나옵니다.
 
 | 도구 | 꼭 필요한 칸 | 묶음을 넣으면 꼭 필요한 칸 |
 |---|---|---|
@@ -97,11 +97,13 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 | `presale` | `{regime (building_sale_act / housing_supply_rules / other / not_applicable / unknown), presale_started_on, protection, frame_progress_bp_at_start, construction_reported_before_start}` |
 | `evidence` | `{doc_progress_report, doc_sales_status, doc_controlled_account_statement, doc_payment_ledger, doc_loan_agreement_covenants}` |
 
+빈칸이 있으면 결과의 `result_state` 안 `missing_inputs`가 입력 칸 이름 그대로 묻습니다(funds-pfv `1766df0`부터). 예를 들어 보고 월의 실제 공정률이 비면 `periods[report_month].actual_progress_bp`입니다. 최근 월 평균 공정을 내려고 앞 달을 더 넣을 때는 `opening_cash_balance_krw`도 새 첫 달 직전 잔액으로 바꿔야 합니다. 그래서 이 칸은 값을 넣었어도 `missing_inputs`에 나올 수 있습니다. 앞 달을 넣지 않으면 바꾸지 마세요.
+
 상환 배분(`pfv_build_repayment_waterfall`)은 대출마다 `interest_due_krw`와 `principal_due_krw`를 모두 적습니다. 빼면 0이 아니라 빈 입력으로 보아 `needs_information`입니다. 이자만 내는 달은 `principal_due_krw: 0`을 적습니다. 나누는 방식은 `by_rank`나 `interest_first`이고, 실제 약정과는 대조하지 않습니다.
 
-### 딜 도구 오류의 위치 (funds-pfv `9c707db`, Core 0.11.6부터)
+### 오류의 위치 (딜 도구는 funds-pfv `9c707db`부터, 인출 점검·월간 모니터링·펀드 도구는 `1766df0`부터)
 
-딜 완결성·지표·구조 도구(`pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_review_pf_structure`)는 입력이 틀리면 고정 코드 뒤에 어느 칸이 왜 틀렸는지 붙입니다. 이 서버는 코드를 `domain_error_code`로, 위치를 `domain_error_locations`로 옮깁니다. 위치마다 고치는 법을 적은 고정 한국어 안내가 `domain_error_guidance`로 함께 갑니다([소비자 연동 안내](CONSUMER_CONTRACT.md#결과-읽기)). 이 결과는 오류(`isError: true`)이고 점검 결과가 아닙니다. 넣은 값은 돌아오지 않고, 입력 필드 이름 목록에 없는 키는 `#key`로 가려집니다.
+딜 완결성·지표·구조 도구(`pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_review_pf_structure`)는 입력이 틀리면 고정 코드 뒤에 어느 칸이 왜 틀렸는지 붙입니다. `1766df0`부터 인출 전 점검, 월간 모니터링, 펀드 도구 3개도 같습니다. 위치는 `/request`, `/deal`, `/evidence`처럼 도구의 인자 이름부터 적습니다. `1766df0` 전의 인출 전 점검과 월간 모니터링은 이름·번호 모양 ID가 틀렸을 때만 위치를 보냈고, 인출 전 점검의 위치에는 `/case/counterparty_ref`처럼 인자 이름이 없었습니다. 옛 버전을 연결해도 그 위치를 그대로 읽습니다. 이 서버는 코드를 `domain_error_code`로, 위치를 `domain_error_locations`로 옮깁니다. 위치마다 고치는 법을 적은 고정 한국어 안내가 `domain_error_guidance`로 함께 갑니다([소비자 연동 안내](CONSUMER_CONTRACT.md#결과-읽기)). 이 결과는 오류(`isError: true`)이고 점검 결과가 아닙니다. 넣은 값은 돌아오지 않고, 입력 필드 이름 목록에 없는 키는 `#key`로 가려집니다.
 
 | 입력(합성) | `domain_error_code` | `domain_error_locations` |
 |---|---|---|
@@ -111,8 +113,14 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 | 금액을 글자로(`"삼백억 원"`) | `pf_deal_invalid` | `/deal/cost_budget/land_krw` `int_type` |
 | 같은 당사자 ID 두 번 / 인출액이 약정액보다 큼 | `pf_deal_invalid` | `/deal` `value_error` / `/deal/tranches/0` `value_error` |
 | `cash_flows`의 기간 단위와 빈 금액 목록 | `pf_deal_metrics_invalid` | `/cash_flows/period_unit` `literal_error`, `/cash_flows/amounts_krw` `too_short` |
+| 인출 점검의 금액을 글자로 | `precheck_loan_drawdown_invalid` | `/request/case/amount_krw` `int_type` |
+| 인출 가능 기간의 끝이 시작보다 빠름 | `precheck_loan_drawdown_invalid` | `/request/facility/availability_start_on` `value_error`, `/request/facility/availability_end_on` `value_error` |
+| 모니터링의 `evidence` 값이 예/아니요가 아님 | `build_project_monitoring_pack_invalid` | `/evidence/doc_progress_report` `bool_type` |
+| 연결 검토에 정의되지 않은 칸 | `fund_consolidation_invalid` | `/request/#key` `extra_forbidden` |
+| 손상 점검의 `kind`가 정해진 값이 아님 | `fund_impairment_invalid` | `/request/exposures/0/kind` `literal_error` |
+| 평가 대조에 같은 자산 번호 두 번 | `fund_valuation_invalid` | `/request` `value_error` |
 
-사유는 Core 위치 코드(`NAME_SHAPED_ID`, `FORBIDDEN_FIELD` 등)나 pydantic 오류 종류(`missing`, `extra_forbidden`, `int_type`, `literal_error`, `too_short`, `value_error` 등 정해 둔 목록)입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 위치가 아닌 글이 섞여도 위치를 모두 버립니다. 도구 하나에만 공개한 이름(딜 도구 3개의 `vehicle_type`, `roles`, `tranche_class`와 위 표의 펀드 도구 칸)은 그 도구의 위치에만 나오고 다른 도구에서는 `#key`입니다. 지금 버전의 펀드 도구 3개는 입력이 틀려도 위치 없이 코드(`fund_valuation_invalid` 등)만 보내므로, 어느 칸인지는 위 표와 대조해 찾습니다. 예전 도메인처럼 코드만 오는 경우(`pf_deal_invalid`)도 그대로 받습니다.
+사유는 Core 위치 코드(`NAME_SHAPED_ID`, `FORBIDDEN_FIELD` 등)나 pydantic 오류 종류(`missing`, `extra_forbidden`, `int_type`, `literal_error`, `too_short`, `value_error` 등 정해 둔 목록)입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 위치가 아닌 글이 섞여도 위치를 모두 버립니다. 도구 하나에만 공개한 이름(딜 도구 3개의 `vehicle_type`, `roles`, `tranche_class`와 위 표의 펀드 도구 칸)은 그 도구의 위치에만 나오고 다른 도구에서는 `#key`입니다. `pfv_build_repayment_waterfall`과 `pfv_check_pfv_requirement_inputs`는 `request` 안쪽이 틀리면 위치 없이 코드만 보냅니다. 예전 도메인처럼 코드만 오는 경우(`pf_deal_invalid`)도 그대로 받습니다.
 
 `pfv_build_repayment_waterfall`의 트랜치 금액(`interest_due_krw`, `principal_due_krw`)을 빼면 0원이 아니라 빈 입력입니다. 한 트랜치만 비워도 결과는 `needs_information`입니다. 이번 기에 낼 돈이 없으면 0을 적습니다. 이자만 내는 달의 예:
 
@@ -129,12 +137,12 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 - `JSON.stringify` 결과 UTF-8 262,144바이트 이하
 - 객체가 enumerable own `__proto__` 키를 갖지 않을 것
 
-계약은 [`tests/funds-pfv/fixtures/domain-tools.fbfc8b2.json`](../tests/funds-pfv/fixtures/domain-tools.fbfc8b2.json)에 기록한 funds-pfv `fbfc8b2`(Core 0.11.6)의 실제 `tools/list`와 호환되는지 테스트합니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
+계약은 [`tests/funds-pfv/fixtures/domain-tools.1766df0.json`](../tests/funds-pfv/fixtures/domain-tools.1766df0.json)에 기록한 funds-pfv `1766df0`(Core 0.11.6)의 실제 `tools/list`와 호환되는지 테스트합니다. `tools/list`는 `fbfc8b2`와 같습니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `1766df0`에서 달라진 점은 위 '오류의 위치'와 '도구 설명에서 옮긴 입력 규칙'에 적었습니다. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
 
 - 펀드 평가 대사에서 기말 공정가치를 비워 두면 0원으로 보지 않습니다. 순자산을 계산하지 않고(`null`) 빠진 입력으로 묻습니다. 기말 잔액이 정말 없으면 0을 적으세요.
 - PF 구조 점검에서 책임준공의 불가항력 연장 여부를 비워 두면 "없음"으로 보지 않고 빠진 입력으로 묻습니다.
 
-`9c707db`의 입력 스키마와 annotation은 `1eff285`(Core 0.11.5), `1791b28`(Core 0.11.4), `8ca414a`(Core 0.11.3)와 같습니다(바뀐 것은 설명, 결과, 딜 도구 오류 문구). `9c707db`에서는 딜 도구 오류에 위치가 붙고(위 '딜 도구 오류의 위치'), 서버 안내 문장에 ID 예와 오류 모양이 더해졌습니다. `1eff285`에서 결과가 바뀐 곳은 `ok`일 때의 `result_state.next_action_ko` 문장("결과를 원문·증빙과 대조하세요. 이 결과는 판정이 아닙니다.")뿐이고, 브리지는 이 문장을 고정하거나 해석하지 않습니다. PFV 11개, 펀드 8개, 모두 19개입니다. 이전 기록(0.1.0 @ `813e52d`)과 비교하면 기존 17개 도구의 입력 스키마와 annotation은 같고, PFV에 `precheck_loan_drawdown`·`build_project_monitoring_pack`이 더해졌습니다. 이 두 도구는 필수 도구이므로 이 두 도구가 없는 옛 도메인은 `PFV_DOMAIN_TOOL_MISSING`으로 연결되지 않습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
+`9c707db`의 입력 스키마와 annotation은 `1eff285`(Core 0.11.5), `1791b28`(Core 0.11.4), `8ca414a`(Core 0.11.3)와 같습니다(바뀐 것은 설명, 결과, 딜 도구 오류 문구). `9c707db`에서는 딜 도구 오류에 위치가 붙고(위 '오류의 위치'), 서버 안내 문장에 ID 예와 오류 모양이 더해졌습니다. `1eff285`에서 결과가 바뀐 곳은 `ok`일 때의 `result_state.next_action_ko` 문장("결과를 원문·증빙과 대조하세요. 이 결과는 판정이 아닙니다.")뿐이고, 브리지는 이 문장을 고정하거나 해석하지 않습니다. PFV 11개, 펀드 8개, 모두 19개입니다. 이전 기록(0.1.0 @ `813e52d`)과 비교하면 기존 17개 도구의 입력 스키마와 annotation은 같고, PFV에 `precheck_loan_drawdown`·`build_project_monitoring_pack`이 더해졌습니다. 이 두 도구는 필수 도구이므로 이 두 도구가 없는 옛 도메인은 `PFV_DOMAIN_TOOL_MISSING`으로 연결되지 않습니다. 도메인 도구 목록이 바뀌면 이 기록, 도구 정의, 테스트를 함께 갱신하세요.
 
 ## 설치와 설정
 
@@ -174,7 +182,7 @@ node dist/index.js
 - `TOOL_UNKNOWN`
 - `CONFIG_INVALID`
 
-메시지는 고정된 안전 문구이고, 경로·stderr·예외 원문은 노출하지 않습니다. 도메인 도구가 오류를 내면 `TOOL_ERROR`가 됩니다. 이때 도메인 오류 원문이 `Error executing tool <name>: <token>` 형식이고 `<token>`이 허용 목록에 있으면 그 token을 `domain_error_code`로 함께 돌려줍니다. Core 불투명 ID 경계의 거부(`OPAQUE_INPUT_BOUNDARY_VIOLATION: <경로> <코드>`)와 딜 도구 오류(`pf_deal_invalid: <경로> <사유>, …`)는 그 코드를 `domain_error_code`로 돌려주고, 사유가 Core 위치 코드(`NAME_SHAPED_ID`, `INVALID_OPAQUE_ID`, `RESIDENT_REGISTRATION_NUMBER_PATTERN` 등)나 정해 둔 pydantic 오류 종류일 때만 `domain_error_locations`(`path`, `reason`)를 붙입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 그래도 목록에 있는 필드 이름과 4자리 이하 번호는 나갈 수 있으니 이름이나 번호를 키로 쓰지 마세요. 허용 목록의 예는 `pf_deal_invalid`, `precheck_loan_drawdown_invalid`, `build_project_monitoring_pack_invalid`, `fund_valuation_invalid`, `source_not_found`이고, 그 밖의 문자열은 버립니다.
+메시지는 고정된 안전 문구이고, 경로·stderr·예외 원문은 노출하지 않습니다. 도메인 도구가 오류를 내면 `TOOL_ERROR`가 됩니다. 이때 도메인 오류 원문이 `Error executing tool <name>: <token>` 형식이고 `<token>`이 허용 목록에 있으면 그 token을 `domain_error_code`로 함께 돌려줍니다. Core 불투명 ID 경계의 거부(`OPAQUE_INPUT_BOUNDARY_VIOLATION: <경로> <코드>`)와 딜·인출 점검·모니터링·펀드 도구 오류(`pf_deal_invalid: <경로> <사유>, …`)는 그 코드를 `domain_error_code`로 돌려주고, 사유가 Core 위치 코드(`NAME_SHAPED_ID`, `INVALID_OPAQUE_ID`, `RESIDENT_REGISTRATION_NUMBER_PATTERN` 등)나 정해 둔 pydantic 오류 종류일 때만 `domain_error_locations`(`path`, `reason`)를 붙입니다. 위치의 경로 마디는 이 서버에 둔 그 도메인의 입력 필드 이름 목록(이 저장소의 도구 설명·문서·E2E 요청에 이미 나온 입력 칸 이름만 고른 닫힌 목록이며 결과 키와 내부 키는 넣지 않음)에 있거나 도구의 최상위 인자 이름일 때만 그대로 나가고, 목록에 없는 이름은 모양과 관계없이 `#key`로 바뀝니다(예: `/case/hong_gildong` → `/case/#key`, `/HONG-GILDONG/counterparty_ref` → `/#key/counterparty_ref`). 배열 번호는 3자리까지 그대로 나가고, 1000 이상이면 자리만 `#n`으로 가립니다(예: `/researchers/#n/researcher_ref`). 한 경로의 숫자는 모두 합쳐 4자리까지이고 번호 두 개가 연달아 올 수 없습니다. 위치가 10개를 넘거나 전체 600자를 넘으면 앞의 것만 주고 `domain_error_locations_truncated: true`를 붙입니다. 돌려주는 위치 가운데 형식이나 사유가 맞지 않거나, 번호 규칙을 어기거나(`/010/1234/5678`, 앞자리 0), 마디가 8개를 넘는 것이 있으면 위치를 모두 버리고 코드만 남깁니다. 그래도 목록에 있는 필드 이름과 4자리 이하 번호는 나갈 수 있으니 이름이나 번호를 키로 쓰지 마세요. 허용 목록의 예는 `pf_deal_invalid`, `precheck_loan_drawdown_invalid`, `build_project_monitoring_pack_invalid`, `fund_valuation_invalid`, `source_not_found`이고, 그 밖의 문자열은 버립니다.
 
 호출 제한시간은 30초입니다. 크래시가 나면 해당 도메인 도구를 비활성화합니다. 다음 호출이 저절로 다시 연결하지는 않으니 `agentlink_bridge_status {"refresh": true}`로 다시 연결합니다([소비자 연동 안내](CONSUMER_CONTRACT.md#상태와-다시-연결)). 서버를 종료하면 두 자식도 닫습니다.
 
@@ -184,4 +192,5 @@ node dist/index.js
 
 - `tests/funds-pfv/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인, 가짜 stdio 자식으로 발견·전달·안전한 오류, 딜 도구 오류 위치(funds-pfv PR #20 1절 표의 모든 행, 예전 코드만 오는 형식, 허용 목록 밖 경로·사유·글을 버리는 경우, `tests/fixtures/location-cases.mjs`의 이름·번호·지시문 모양 경로를 `#key`로 바꾸거나 버리는지, 위치 11개 이상과 1000 이상 번호. 같은 표를 국가연구개발·보조금·인사노무 시험도 씀), 인수 거부(빈 `topics` 포함), 자식 환경 변수 제한, 인출 점검·상환 배분 설명
 - `tests/stdio/location-fields.test.mjs`: 오류 위치 필드 목록(`src/domains/stdio/location-fields.ts`)의 모든 이름이 그 도메인의 공개 파일(도구 설명, 문서, E2E 요청)에 이미 있는지, 도구 설명과 E2E 요청에 나온 입력 칸이 목록에서 빠지지 않았는지(입력 칸이 아닌 이름은 시험 안의 목록에 따로 적음). 다섯 stdio 도메인 공통.
-- `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.6을 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`·정보 요청·`needs_information`을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지, `P-BANK1`·`HONG-GILDONG`·`GILDONG7`·`hongkd01` 거래처 ID가 값 없이 거부되는지, 딜 도구 오류가 위 표의 코드와 위치를 값 없이 돌려주는지, 금액을 비운 트랜치가 `needs_information`이고 0을 채우면 `ok`인지, 검색 0건이 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.6을 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`·정보 요청·`needs_information`을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지, `P-BANK1`·`HONG-GILDONG`·`GILDONG7`·`hongkd01` 거래처 ID가 값 없이 거부되는지, 딜 도구와 인출 점검·모니터링·펀드 도구의 오류가 위 표의 코드와 위치를 값 없이 돌려주는지, 금액을 비운 트랜치가 `needs_information`이고 0을 채우면 `ok`인지, 검색 0건이 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/consumer/wrong-inputs.e2e.test.mjs`: 같은 환경 변수로 인사노무, PFV, 펀드 도구에 틀린 입력을 하나씩 넣어, 직접 부른 결과와 이 서버를 거친 결과가 오류 위치의 `#key` 말고는 같은지, 넣은 값과 `request` 같은 인자 안에 지어 넣은 칸 이름이 돌아오지 않는지 확인합니다. 인자 옆(도구 인자 맨 위)에 지어 넣은 칸은 이 서버의 입력 검사가 이름을 그대로 돌려주며, 이 시험은 그 경우를 보지 않습니다. 위치가 많거나 길 때도 봅니다.

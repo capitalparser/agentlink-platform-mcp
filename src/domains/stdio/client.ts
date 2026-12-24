@@ -32,7 +32,7 @@ export interface StdioBridgeError<P extends string> {
   message: string;
   /** Fixed domain error token (for example "pf_deal_invalid"), only when it is on the bridge allowlist. */
   domain_error_code?: string;
-  /** Value-free locations after the code (Core opaque-input rejections, funds-pfv deal tools), e.g. /case/counterparty_ref NAME_SHAPED_ID. */
+  /** Value-free locations after the code (Core opaque-input rejections, funds-pfv tools), e.g. /case/counterparty_ref NAME_SHAPED_ID. */
   domain_error_locations?: DomainErrorLocation[];
   /** Fixed marker: the domain sent more locations than are returned (only the first 10 are). */
   domain_error_locations_truncated?: true;
@@ -186,7 +186,7 @@ export const OPAQUE_INPUT_BOUNDARY_VIOLATION = "OPAQUE_INPUT_BOUNDARY_VIOLATION"
 /**
  * Extract a fixed domain error token from a FastMCP error result. Only the form
  * "Error executing tool <name>: <token>" with an allowlisted token is accepted, either alone or
- * followed by ": <locations>" (Core opaque-input rejections, and funds-pfv 9c707db deal tools such
+ * followed by ": <locations>" (Core opaque-input rejections, and funds-pfv tool errors such
  * as "pf_deal_invalid: /deal/parties/0/party_id NAME_SHAPED_ID"). Anything else (tracebacks,
  * paths, user input) is dropped. Only the code is returned here; domainErrorDetail decides which
  * locations, if any, are safe to pass on.

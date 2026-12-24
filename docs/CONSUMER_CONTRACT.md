@@ -66,6 +66,7 @@
 
 - 안내는 사람에게 그대로 보여 줘도 됩니다. 프로그램은 안내 문장이 아니라 `reason`으로 판단하세요. 문장은 바뀔 수 있습니다.
 - 안내는 이유 코드가 말하는 것까지만 적습니다. 거절된 값은 안내에도 들어가지 않습니다.
+- 위치가 시작하는 곳은 도메인마다 다릅니다. PFV와 펀드는 `/request/case/counterparty_ref`처럼 도구의 인자 이름부터 적고, 국가연구개발과 보조금은 위 예처럼 인자 이름 없이 그 안쪽부터 적습니다.
 - 위치의 번호는 0부터, 안내의 "1번째 항목"은 1부터 셉니다. `#key`는 이름을 가린 칸, `#n`은 순서를 가린 항목입니다.
 - `V-0007`은 모양을 보여 주는 예시입니다. 그대로 넣지 말고 기관 안에서 쓰는 번호를 넣으세요. 모르는 번호는 지어내지 말고 확인하세요.
 
@@ -165,7 +166,7 @@ python3.12 -m venv /path/to/agentlink/subsidy-venv
 # 인사노무
 mkdir -p /path/to/agentlink/labor-src
 git clone https://github.com/capitalparser/agentlink-domain-labor-hr.git /path/to/agentlink/labor
-git -C /path/to/agentlink/labor archive 99a5904 | tar -xf - -C /path/to/agentlink/labor-src
+git -C /path/to/agentlink/labor archive 6420525 | tar -xf - -C /path/to/agentlink/labor-src
 python3.12 -m venv /path/to/agentlink/labor-venv
 /path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
 /path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/labor-src/services/labor-hr-mcp
@@ -175,7 +176,7 @@ python3.12 -m venv /path/to/agentlink/labor-venv
 # PFV와 펀드 (패키지 하나를 같이 씀)
 mkdir -p /path/to/agentlink/funds-src
 git clone https://github.com/capitalparser/agentlink-domain-funds-pfv.git /path/to/agentlink/funds
-git -C /path/to/agentlink/funds archive fbfc8b2 | tar -xf - -C /path/to/agentlink/funds-src
+git -C /path/to/agentlink/funds archive 1766df0 | tar -xf - -C /path/to/agentlink/funds-src
 python3.12 -m venv /path/to/agentlink/funds-venv
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/funds-src
@@ -239,16 +240,16 @@ node dist/index.js
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `62ebf85` 다음 판부터 | `62ebf85` |
+| 상위 서버 | `0a0cba2` 다음 판부터 | `0a0cba2` |
 | Core | 0.11.6 `eba66fb` | 같음 |
-| 세무 | `61edf54` | `8388670` |
-| 보조금 | `a7d5627` | `56284a3` |
-| 국가연구개발 | `1f83dc0` | `6106e77` |
-| 인사노무 | `99a5904` | `ceaf370` |
-| PFV·펀드 | `fbfc8b2` | `9c707db` |
+| 세무 | `61edf54` | 같음 |
+| 보조금 | `a7d5627` | 같음 |
+| 국가연구개발 | `1f83dc0` | 같음 |
+| 인사노무 | `6420525` | `99a5904` |
+| PFV·펀드 | `1766df0` | `fbfc8b2` |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `62ebf85`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `0a0cba2`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 
