@@ -6,6 +6,7 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { isBridgeError, type RndDomainClientLike } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
+import { callerKeyedRecord, closedObject } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
@@ -45,17 +46,6 @@ const unknownPayload = z.unknown().superRefine((value, ctx) => {
   if (!validPayload({ value }, 1)) ctx.addIssue({ code: "custom", message: "Invalid nested payload." });
 });
 const recordKey = z.string().refine(wellFormed);
-const rejectOwnProtoKey = <T extends z.ZodType>(schema: T) => {
-  const metadata = toJsonSchemaCompat(schema, { pipeStrategy: "input" });
-  delete metadata.$schema;
-  return z.preprocess((value, ctx) => {
-    if (value !== null && typeof value === "object" && Object.prototype.propertyIsEnumerable.call(value, "__proto__")) {
-      ctx.addIssue({ code: "custom", message: "Invalid nested payload." });
-      return z.NEVER;
-    }
-    return value;
-  }, schema).meta(metadata);
-};
 // Python len(str) counts Unicode code points, unlike JavaScript string.length.
 const text = (max: number, min = 0) => z.string().refine(
   (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
@@ -66,7 +56,7 @@ const limit = (max: number) => z.number().int().min(1).max(max).optional();
 const offset = z.number().int().min(0).optional();
 // The metadata sits on the inner record: zod drops `examples` from a preprocess wrapper's own metadata.
 const requestFor = (tool: string, description: string) =>
-  rejectOwnProtoKey(z.record(recordKey, unknownPayload).meta(inputMeta(tool, "request", description)));
+  callerKeyedRecord(z.record(recordKey, unknownPayload).meta(inputMeta(tool, "request", description)));
 
 export interface RegisteredRndTools {
   contracts: ToolContract[];
@@ -96,7 +86,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
   const reg = (name: (typeof RND_DOMAIN_TOOLS)[number], description: string, shape: z.ZodRawShape) => {
     const publicName = `rnd_${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: z.object({ ...shape, ...DETAIL_INPUT }).strict(), annotations: ANNOTATIONS,
+      description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
@@ -118,7 +108,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
   reg("search_sources",
     "묶어 둔 국가 연구개발 공고와 정산 매뉴얼을 제목으로 찾을 때 씁니다. 예: '연구비 정산 매뉴얼이 있나요?' 꼭 필요한 입력은 없고, 찾을 낱말(query)을 넣으면 좁혀집니다. 법령에서 온 규칙은 rnd_search_rules로 찾습니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 없다는 뜻이 아닙니다.", {
     query: text(500).optional().describe("찾을 낱말"),
-    filters: nullable(rejectOwnProtoKey(z.record(recordKey, text(200)))).describe("선택. 분류로 좁히는 조건"), limit: limit(100),
+    filters: nullable(callerKeyedRecord(z.record(recordKey, text(200)))).describe("선택. 분류로 좁히는 조건"), limit: limit(100),
   });
   reg("get_source",
     "국가 연구개발 공고나 매뉴얼 하나의 제목, 발행 기관, 출처 주소를 볼 때 씁니다. 예: '방금 찾은 매뉴얼은 어느 기관이 낸 것인가요?' 꼭 필요한 입력: source_id(rnd_search_sources 결과에 나온 번호). 문서의 본문은 나오지 않으니 출처 주소에서 읽으세요.", {

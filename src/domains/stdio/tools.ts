@@ -4,6 +4,7 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { z } from "zod";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
+import { closedObject } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
 import { isStdioBridgeError, type StdioDomainClientLike, type StdioDomainSpec } from "./client.js";
 
@@ -88,7 +89,7 @@ export function registerStdioDomainTools<P extends string>(
   for (const { name, description, shape, optional } of definitions) {
     const publicName = `${publicPrefix}${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: z.object({ ...shape, ...DETAIL_INPUT }).strict(), annotations: READ_ONLY_ANNOTATIONS,
+      description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: READ_ONLY_ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
