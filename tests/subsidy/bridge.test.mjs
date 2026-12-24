@@ -244,7 +244,7 @@ test('T2b2: an unknown key is refused without echoing the key name', async t => 
     try { const result = await call(client, name, args); assert.equal(result.isError, true, name); diagnostic = JSON.stringify(result); }
     catch (error) { diagnostic = String(error?.message ?? error); }
     for (const leak of ['홍길동', '900101']) assert.ok(!diagnostic.includes(leak), `${name}: ${diagnostic}`);
-    assert.match(diagnostic, /Unrecognized key: \\*"#key/, name);
+    assert.match(diagnostic, /도구에 없는 칸이 있습니다: \\*"#key/, name);
   }
   assert.equal(rec.calls.length, 0);
   const { tools } = await client.listTools();
