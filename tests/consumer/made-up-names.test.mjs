@@ -10,8 +10,9 @@ import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
 const COMPATIBILITY = JSON.parse(readFileSync(new URL('../fixtures/consumer-v1/compatibility.json', import.meta.url), 'utf8'));
 const REFUSED = 'Input validation error: Invalid arguments for tool ';
-const HINT = '#key는 가린 칸 이름입니다.';
-const unknownField = (names) => `Unrecognized key: "#key". 쓸 수 있는 칸: ${names.join(', ')}. ${HINT}`;
+const HIDDEN = '이름은 가림';
+const places = (count) => (count > 1 ? `${count}곳, ` : '');
+const unknownField = (names, count) => `Unrecognized key${count > 1 ? 's' : ''}: "#key" (${places(count)}${HIDDEN}. 쓸 수 있는 칸: ${names.join(', ')})`;
 const LONE_SURROGATE = '\ud800';
 
 /** Small seeded generator: a failure can be repeated with SEED=<number>. */
@@ -61,14 +62,14 @@ test('a made-up name next to the arguments is hidden, and the arguments the tool
       const result = await upper.call(tool, Object.fromEntries(names.map(({ own, name }) => [name, own])));
       const at = `SEED=${SEED} ${tool}: ${JSON.stringify(result).slice(0, 400)}`;
       for (const { own } of names) assert.ok(!carries(result, own), at);
-      if (inputSchema.additionalProperties !== false) { assert.ok(!textOf(result).includes('Unrecognized'), at); continue; }
+      assert.equal(inputSchema.additionalProperties, false, at);
       refused += 1;
       assert.equal(result.isError, true, at);
-      assert.ok(textOf(result).split('\n').some((line) => line.endsWith(unknownField(Object.keys(inputSchema.properties)))), at);
+      assert.ok(textOf(result).split('\n').some((line) => line.endsWith(unknownField(Object.keys(inputSchema.properties), names.length))), at);
       for (const input of inputSchema.required ?? []) assert.match(textOf(result), new RegExp(` at ${input}(\n|$)`), at);
     }
   }
-  assert.ok(refused > 300, `${refused} calls refused`);
+  assert.ok(refused === tools.length * 6, `${refused} calls refused`);
 });
 
 test('a wrong value in any argument is refused by the name of the argument, without the value or a name made up inside it', async (t) => {
@@ -89,7 +90,7 @@ test('a wrong value in any argument is refused by the name of the argument, with
         if (!lines.length) continue;
         refused += 1;
         for (const line of lines) {
-          if (line.includes('#key')) { hidden += 1; assert.ok(line.includes(HINT), at); }
+          if (line.includes('#key')) { hidden += 1; assert.ok(new RegExp(`(at ${input}\\.#key|"#key") \\((\\d+곳, )?${HIDDEN}[.)]`).test(line), at); }
           if (schema.enum) assert.ok(schema.enum.every((allowed) => line.includes(`"${allowed}"`)), at);
         }
       }
@@ -106,10 +107,27 @@ test('a made-up name inside a list of facts is hidden, and the place and the nam
     ['subsidy_check_workflow_readiness', { workflow_id: 'recipient.execution' }, ['item_id', 'state']],
     ['subsidy_build_verification_report', { workflow_id: 'recipient.settlement', period_start: '2026-01-01', period_end: '2026-12-31', as_of: '2026-12-31' }, ['item_id', 'state', 'observed_on', 'due_on']],
   ]) {
-    const { own, name } = madeUp();
-    const row = { item_id: 'a', state: 'provided' };
-    const result = await upper.call(tool, { ...args, evidence: [row, { ...row, [name]: own }] });
-    assert.ok(!carries(result, own), textOf(result));
-    assert.ok(textOf(result).endsWith(`${unknownField(takes)} at evidence[1]`), textOf(result));
+    for (const count of [1, 3]) {
+      const names = Array.from({ length: count }, madeUp);
+      const row = { item_id: 'a', state: 'provided' };
+      const result = await upper.call(tool, { ...args, evidence: [row, { ...row, ...Object.fromEntries(names.map(({ own, name }) => [name, own])) }] });
+      for (const { own } of names) assert.ok(!carries(result, own), textOf(result));
+      assert.ok(textOf(result).endsWith(`${unknownField(takes, count)} at evidence[1]`), textOf(result));
+    }
+  }
+});
+
+test('several wrong places under names the caller chose are counted, each kind of problem on one line', async (t) => {
+  const { upper } = await startAll(t);
+  for (const tool of ['rnd_search_sources', 'subsidy_search_sources']) {
+    const names = Array.from({ length: 5 }, madeUp);
+    const filters = Object.fromEntries(names.map(({ name }, index) => [name, index < 3 ? 5 : index < 4 ? 'x'.repeat(201) : 'fine']));
+    const result = await upper.call(tool, { filters });
+    for (const { own } of names) assert.ok(!carries(result, own), textOf(result));
+    const lines = textOf(result).slice(textOf(result).indexOf(tool) + tool.length + 2).split('\n');
+    assert.deepEqual(lines, [
+      `Invalid input: expected string, received number at filters.#key (3곳, ${HIDDEN})`,
+      `Expected 0–200 Unicode code points. at filters.#key (${HIDDEN})`,
+    ]);
   }
 });

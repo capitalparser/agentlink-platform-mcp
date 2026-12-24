@@ -22,7 +22,8 @@
       "type": "boolean"
      }
     },
-    "$schema": "http://json-schema.org/draft-07/schema#"
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
    },
    "examples": [
     "B01/response.json",
@@ -97,7 +98,8 @@
       "required": [
        "question"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -125,7 +127,8 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -153,7 +156,8 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -188,7 +192,8 @@
       "required": [
        "workflow_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -221,7 +226,8 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -293,7 +299,8 @@
       "required": [
        "matter"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "include_calc_crosscheck",
@@ -359,7 +366,8 @@
        "matter",
        "draft"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -425,7 +433,8 @@
       "required": [
        "matter"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      }
     },
     {
@@ -471,7 +480,8 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -506,7 +516,8 @@
       "required": [
        "workflow_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -560,7 +571,8 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -647,7 +659,8 @@
        "law_name",
        "article"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "as_of",
@@ -689,7 +702,8 @@
       "required": [
        "b_nos"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -729,7 +743,8 @@
       "required": [
        "workflow_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -766,7 +781,8 @@
       "required": [
        "year"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -821,7 +837,8 @@
       "required": [
        "year"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -858,7 +875,8 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -918,7 +936,8 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -954,7 +973,8 @@
       "required": [
        "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -1002,7 +1022,8 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -1035,7 +1056,8 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -1089,7 +1111,8 @@
       "required": [
        "form_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -1170,7 +1193,8 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -1221,7 +1245,8 @@
        "profile",
        "year"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
@@ -1274,7 +1299,8 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#"
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
      },
      "optional_arguments": [
       "detail"

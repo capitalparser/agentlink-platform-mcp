@@ -8,6 +8,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { TaxDomainClientLike } from "./bridge.js";
 import { isBridgeError } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
+import { closedObject } from "../input-errors.js";
 
 type ExpectedAnnotations = NonNullable<ToolContract["expectedAnnotations"]>;
 
@@ -47,7 +48,7 @@ function registerOptionalTool(
   shape: z.ZodRawShape,
   expectedAnnotations: ExpectedAnnotations,
 ): { contract: ToolContract; handle: RegisteredTool } {
-  const handle = server.tool(name, description, shape, expectedAnnotations, async (args) => {
+  const handle = server.registerTool(name, { description, inputSchema: closedObject(shape), annotations: expectedAnnotations }, async (args) => {
     const result: CallToolResult = await client.callToolResult(domainName, args as Record<string, unknown>);
     return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
   });

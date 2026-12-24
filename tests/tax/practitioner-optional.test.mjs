@@ -118,7 +118,7 @@ test("relay handles are enabled only when the child verified each one", () => {
   assert.equal(worksheet.enabled, false);
 });
 
-test("public handlers strip top-level extra keys and keep nested request content", async () => {
+test("public handlers refuse top-level extra keys and keep nested request content", async () => {
   const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
   const { InMemoryTransport } = await import("@modelcontextprotocol/sdk/inMemory.js");
   const calls = [];
@@ -146,7 +146,11 @@ test("public handlers strip top-level extra keys and keep nested request content
     ];
     for (const [name, args] of cases) {
       calls.length = 0;
-      const response = await client.callTool({ name, arguments: { ...args, top_extra: "dropped", decision_use_allowed: true } });
+      const refused = await client.callTool({ name, arguments: { ...args, top_extra: "typed-by-mistake", decision_use_allowed: true } });
+      assert.equal(refused.isError, true, name);
+      assert.ok(!JSON.stringify(refused).includes("top_extra"), name);
+      assert.equal(calls.length, 0, `${name}: the domain is not called`);
+      const response = await client.callTool({ name, arguments: args });
       assert.notEqual(response.isError, true, name);
       assert.equal(calls.length, 1, name);
       assert.deepEqual(Object.keys(calls[0].args).sort(), Object.keys(args).sort(), name);
