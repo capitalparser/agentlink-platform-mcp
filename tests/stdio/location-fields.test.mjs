@@ -59,7 +59,7 @@ const NOT_INPUT = {
     subsidy_get_source_evidence subsidy_get_workflow_guide subsidy_list_review_queue
     subsidy_list_review_tasks subsidy_precheck_subsidy_expense subsidy_query_edition_history
     subsidy_reconcile_workflow_finances subsidy_review_settlement_finances subsidy_search_rules
-    subsidy_search_sources unrecognized_keys
+    subsidy_search_sources
   `,
   labor_hr: `
     defined_benefit defined_contribution severance_pay

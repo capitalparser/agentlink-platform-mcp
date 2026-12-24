@@ -6,6 +6,7 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { isBridgeError, type SubsidyDomainClientLike } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
+import { callerKeyedRecord, closedObject } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
@@ -46,17 +47,6 @@ const unknownPayload = z.unknown().superRefine((value, ctx) => {
   if (!validPayload({ value }, 1)) ctx.addIssue({ code: "custom", message: "Invalid nested payload." });
 });
 const recordKey = z.string().refine(wellFormed);
-const rejectOwnProtoKey = <T extends z.ZodType>(schema: T) => {
-  const metadata = toJsonSchemaCompat(schema, { pipeStrategy: "input" });
-  delete metadata.$schema;
-  return z.preprocess((value, ctx) => {
-    if (value !== null && typeof value === "object" && Object.prototype.propertyIsEnumerable.call(value, "__proto__")) {
-      ctx.addIssue({ code: "custom", message: "Invalid nested payload." });
-      return z.NEVER;
-    }
-    return value;
-  }, schema).meta(metadata);
-};
 // Python len(str) counts Unicode code points, unlike JavaScript string.length.
 const text = (max: number, min = 0) => z.string().refine(
   (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
@@ -67,7 +57,7 @@ const limit = (max: number) => z.number().int().min(1).max(max).optional();
 const offset = z.number().int().min(0).optional();
 // The metadata sits on the inner record: zod drops `examples` from a preprocess wrapper's own metadata.
 const requestFor = (tool: string, description: string) =>
-  rejectOwnProtoKey(z.record(recordKey, unknownPayload).meta(inputMeta(tool, "request", description)));
+  callerKeyedRecord(z.record(recordKey, unknownPayload).meta(inputMeta(tool, "request", description)));
 // Exactly the domain's pattern (discovery requires equal patterns). JavaScript $ without the m flag does not match
 // before a trailing newline, so "2026-01-01\n" is refused here although Python's re.match would accept it.
 const isoDate = z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
@@ -76,11 +66,8 @@ const evidenceState = z.enum(["provided", "missing", "unknown", "not_applicable"
 const nonEmpty = (max: number) => z.string().min(1).refine((v) => wellFormed(v) && Array.from(v).length <= max,
   { message: `Expected 1–${max} Unicode code points.` });
 const workflowId = nonEmpty(80);
-// Unknown keys are refused without naming them: a caller may put a name or registration number in a key, and the
-// default zod message ("Unrecognized key: ...") would echo it back. The JSON schema still says additionalProperties: false.
-const closed = <T extends z.ZodRawShape>(shape: T) => z.strictObject(shape, { error: (issue) => (issue.code === "unrecognized_keys" ? "Unknown field." : undefined) });
-const readinessEvidence = z.array(closed({ item_id: nonEmpty(200), state: evidenceState })).max(30);
-const reportEvidence = z.array(closed({
+const readinessEvidence = z.array(closedObject({ item_id: nonEmpty(200), state: evidenceState })).max(30);
+const reportEvidence = z.array(closedObject({
   item_id: nonEmpty(200), state: evidenceState, observed_on: isoDate.optional(), due_on: isoDate.optional(),
 })).max(30);
 
@@ -118,7 +105,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
   const reg = (name: (typeof SUBSIDY_DOMAIN_TOOLS)[number], description: string, shape: z.ZodRawShape) => {
     const publicName = `subsidy_${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: closed({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
+      description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
@@ -140,7 +127,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
   reg("search_sources",
     "묶어 둔 보조금 지침, 공고, 정산 매뉴얼을 제목으로 찾을 때 씁니다. 예: '보조금 집행 지침 문서를 찾아 주세요.' 꼭 필요한 입력은 없고, 찾을 낱말(query)을 넣으면 좁혀집니다. 규칙은 subsidy_search_rules, 조문 문장은 subsidy_get_source_evidence, 개정 이력은 subsidy_query_edition_history로 봅니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 없다는 뜻이 아닙니다.", {
     query: text(500).optional().describe("찾을 낱말"),
-    filters: nullable(rejectOwnProtoKey(z.record(recordKey, text(200)))).describe("선택. 분류로 좁히는 조건"), limit: limit(100),
+    filters: nullable(callerKeyedRecord(z.record(recordKey, text(200)))).describe("선택. 분류로 좁히는 조건"), limit: limit(100),
   });
   reg("get_source",
     "보조금 지침이나 공고 하나의 제목, 발행 기관, 출처 주소를 볼 때 씁니다. 예: '방금 찾은 지침은 어디서 나온 문서인가요?' 꼭 필요한 입력: source_id(subsidy_search_sources 결과에 나온 번호). 조문 문장은 나오지 않으므로 subsidy_get_source_evidence로 읽습니다.", {

@@ -1,9 +1,8 @@
 // Wrong requests to every labor, pfv and funds tool, through this server and to the domain directly. Both must refuse the
 // same requests for the same reasons; the only difference allowed is a field name hidden as "#key". The value put in
-// never comes back, nor does a field name made up inside an argument (request, deal, ...). A made-up name next to the
-// arguments is not tried here: this server's own check of the arguments still names it. Requests come from the tool list,
-// tests/consumer/fixtures and the domain's own examples (read at run time). It needs the variables of the other
-// end-to-end tests.
+// never comes back, nor does a made-up field name, inside an argument (request, deal, ...) or next to the arguments.
+// Requests come from the tool list, tests/consumer/fixtures and the domain's own examples (read at run time). It needs the
+// variables of the other end-to-end tests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -91,6 +90,7 @@ function placesIn(value, base = '') {
 }
 const WRONG = [SECRET, 4417.5, -4417, true, null, [SECRET], { [MADE_UP]: SECRET }, '2026-13-45', 10 ** 15];
 function* wrongOnes(args) {
+  yield [MADE_UP, { ...args, [MADE_UP]: SECRET }];
   for (const path of placesIn(args)) {
     for (const value of WRONG) yield [path, withValue(args, path, value)];
     if (path.includes('.')) yield [path, without(args, path)];
@@ -132,6 +132,7 @@ for (const domain of Object.keys(SERVERS)) {
       if (text.includes(SECRET)) wrong('the value came back');
       if (text.includes(MADE_UP)) wrong('the made-up name came back');
       if (relayed.isError !== true) { if (text.includes('#key')) hidden += 1; return; }
+      if (path === MADE_UP && !text.includes('Unrecognized key: \\"#key')) wrong('a field next to the arguments was not refused');
       if (text.includes('Input validation error')) return; // this server's own check of the arguments, before the domain
       if (own.isError !== true && own.structuredContent?.status !== 'invalid') { wrong('refused here only'); return; }
       if (!body.domain_error_code) { wrong('refused without a reason'); return; }
