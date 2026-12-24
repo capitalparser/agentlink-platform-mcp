@@ -68,6 +68,11 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 - 전체 사안의 적용 여부는 `not_determined`이고 최종 신고 판단이나 제출을 대행하지 않습니다.
 - 입력한 실제 `withheld_amount`는 계산 결과와 별도 값으로 유지됩니다.
 
+**2027년 이후 지급하는 사업소득**
+
+- 2027-01-01 이후 지급하는 `business_lecture`와 `business_personal_service`는 지급 사실에 세율 구분 `business_rate_category`도 있어야 계산합니다. 값의 뜻은 아래 [기준이 된 세무 도메인 버전](#기준이-된-세무-도메인-버전)을 보세요.
+- `general`(일반)은 사용자가 확인한 때만 넣고 짐작해서 채우지 않습니다.
+
 **일시적 기타 인적용역(`other_personal_service`) 세 유형**
 
 - `other_personal_service`는 사용자가 유형과 아래의 세부 조건을 모두 확인한 경우에만 검토합니다.
@@ -140,15 +145,27 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 `9580737`은 이전 기준(`4bfb369`, Core 0.11.0)과 비교해 25개 도구의 입력 스키마와 annotation이 같고, `prepare_vat_return_worksheet`의 설명 문구(위 증빙 `value` 규칙)만 바뀌었습니다. `4bfb369`도 그 앞 main(`8c189a6`, Core 0.10.0)과 비교해 `build_tax_calendar`·`prepare_vat_return_worksheet`의 설명 문구만 바뀌었습니다. 그래서 도구 계약과 테스트용 가짜 자식 서버는 그대로 두었습니다.
 
-프로토콜에 맞는 `tools/list`에서 선택 도구의 schema·annotation 계약이 다르면 그 도구만 숨기고, 응답 자체가 MCP 프로토콜 검증에 실패하면 tax 도메인 전체를 fail-closed 처리합니다.
+프로토콜에 맞는 `tools/list`에서 선택 도구(`tax_verify_citations`, `tax_build_tax_calendar`, `tax_prepare_vat_return_worksheet`, 세금계산서 준비 도구 3개)의 schema·annotation 계약이 다르면 그 도구만 숨깁니다. 나머지 기본 도구 22개는 하나라도 없거나 입력 schema가 맞지 않으면 세무 도구 전체를 표시하지 않고, 연결 상태에 `TAX_DOMAIN_TOOL_MISSING`이나 `TAX_DOMAIN_SCHEMA_MISMATCH`를 보여 줍니다. 응답 자체가 MCP 프로토콜 검증에 실패하면 tax 도메인 전체를 fail-closed 처리합니다.
 
 세무 도메인 wheel에는 해당 릴리스의 canonical 레지스트리가 포함됩니다. 지원되는 설치 조합에서는 `AGENTLINK_TAX_REGISTRY`와 source-tree `PYTHONPATH`를 설정하지 않습니다. 휠 설치, MCP 클라이언트 설정, 상태 확인과 실통합 시험은 [세무 전용 설정 안내](TAX_ONLY_SETUP.md)를 참고하세요. 기본 시작은 세무 도메인 도구를 검증하지만 세무 도메인이 없거나 계약이 다르면 상태 도구만 표시합니다.
 
 상위 패키지 설치 때 `PATH`에 추가된 `agentlink-tax-doctor` 실행 파일로 연결, 브리지, 필수 도구, 도메인 상태와 workflow catalog를 확인할 수 있습니다. 이 검사는 자격증명 존재 여부만 확인하며 제공처 호출은 하지 않습니다. `live_provider_status`는 `not_checked`, 신고 상태는 `not_supported`로 반환됩니다.
 
-`tax_create_draft_bundle`은 부가세 매입 내역, 법인세 장부·신고 금액 대사, 원천세 작성 안내를 검토용 JSON·CSV로 제공합니다. 누락 값과 0원을 구분하고 입력 행·증빙 참조를 유지합니다. 서버에 파일을 저장하지 않으며 세액 확정이나 신고 제출을 수행하지 않습니다. 자세한 입력·설치 검증은 [세무 전용 설정 안내](TAX_ONLY_SETUP.md)를 참고하세요.
+`tax_create_draft_bundle`은 부가세 매입 내역, 법인세 장부·신고 금액 대사, 소득 자료·장부 대사, 원천세 작성 안내를 검토용 JSON·CSV로 제공합니다. 누락 값과 0원을 구분하고 입력 행·증빙 참조를 유지합니다. 서버에 파일을 저장하지 않으며 세액 확정이나 신고 제출을 수행하지 않습니다. 자세한 입력·설치 검증은 [세무 전용 설정 안내](TAX_ONLY_SETUP.md)를 참고하세요.
 
-기존 세무 도구 (읽기 전용): `tax_route_question`, `tax_health`, `tax_create_draft_bundle`, `tax_list_workflows`, `tax_get_workflow_contract`, `tax_plan_work`, `tax_get_automation_offer`, `tax_list_rule_cards`, `tax_search_law`, `tax_get_law_article`, `tax_check_business_status`, `tax_list_practice_cards`, `tax_list_holidays`, `tax_get_schedule`, `tax_find_office`, `tax_search_interpretations`, `tax_get_tribunal_decision`, `tax_search_forms`, `tax_list_form_guides`, `tax_get_form_field_tips`, `tax_answer_practitioner_question`, `tax_export_rule_cards`. `tax_plan_work`는 선택 인자 `include_evidence`(현행 법령 본문, 해석 후보와 서식 원본 조회)와 `include_filling_guide`(작성 안내 초안 첨부)를 받습니다. `tax_get_law_article`은 법령의 현재 조문 본문과 조회 정보를 반환합니다. `tax_answer_practitioner_question`은 기본적으로 현행 법령 본문·해석 후보·서식 원본을 조회하지 않으며, `include_evidence=true`일 때만 `source_evidence`와 `evidence_lookup` 섹션에 근거 조회 결과를 추가합니다. 현행 본문은 과거 시점 법령이나 사건에 대한 적용 판단이 아니며, 원문 대조 전 상태로 표시됩니다. 성공 결과는 도메인 서버의 `structuredContent`를 그대로 반환하며(오류 결과의 원문은 전달하지 않고 고정된 안전한 메시지의 `TAX_DOMAIN_TOOL_ERROR`로 대체), 검토 대기 초안입니다. 지급별 원천징수 계산의 범위와 읽는 법은 [도구 설명에서 옮긴 공통 규칙](#도구-설명에서-옮긴-공통-규칙)에 있습니다. 호출 제한시간은 30초이며, 실패 시 `tax-bridge-error.v1` (`TAX_DOMAIN_UNAVAILABLE` / `TAX_DOMAIN_TIMEOUT` / `TAX_DOMAIN_TOOL_ERROR` / `TAX_DOMAIN_ERROR`)을 반환합니다.
+기존 세무 도구 (읽기 전용): `tax_route_question`, `tax_health`, `tax_create_draft_bundle`, `tax_list_workflows`, `tax_get_workflow_contract`, `tax_plan_work`, `tax_get_automation_offer`, `tax_list_rule_cards`, `tax_search_law`, `tax_get_law_article`, `tax_check_business_status`, `tax_list_practice_cards`, `tax_list_holidays`, `tax_get_schedule`, `tax_find_office`, `tax_search_interpretations`, `tax_get_tribunal_decision`, `tax_search_forms`, `tax_list_form_guides`, `tax_get_form_field_tips`, `tax_answer_practitioner_question`, `tax_export_rule_cards`. `tax_plan_work`는 선택 인자 `include_evidence`(현행 법령 본문, 해석 후보와 서식 원본 조회)와 `include_filling_guide`(작성 안내 초안 첨부)를 받습니다. `tax_get_law_article`은 법령의 현재 조문 본문과 조회 정보를 반환합니다. `tax_answer_practitioner_question`은 기본적으로 현행 법령 본문·해석 후보·서식 원본을 조회하지 않으며, `include_evidence=true`일 때만 `source_evidence`와 `evidence_lookup` 섹션에 근거 조회 결과를 추가합니다. 현행 본문은 과거 시점 법령이나 사건에 대한 적용 판단이 아니며, 원문 대조 전 상태로 표시됩니다. 성공 결과는 도메인 서버의 `structuredContent`를 그대로 반환하며 검토 대기 초안입니다. 다만 `tax_answer_practitioner_question`은 `next_actions[].tool.name`을 이 서버의 도구 이름으로 바꿉니다(예: `get_law_article` → `tax_get_law_article`). 오류 결과의 원문은 전달하지 않고 고정된 안전한 메시지의 `TAX_DOMAIN_TOOL_ERROR`로 대체합니다. 지급별 원천징수 계산의 범위와 읽는 법은 [도구 설명에서 옮긴 공통 규칙](#도구-설명에서-옮긴-공통-규칙)에 있습니다. 호출 제한시간은 30초이며, 실패하면 `tax-bridge-error.v1` 형식으로 아래 코드 가운데 하나를 반환합니다.
+
+| 코드 | 뜻 |
+|---|---|
+| `TAX_DOMAIN_UNAVAILABLE` | 세무 도메인을 시작하지 못했거나 연결이 끊김 |
+| `TAX_DOMAIN_TIMEOUT` | 제한시간 안에 답이 없음 |
+| `TAX_DOMAIN_TOOL_ERROR` | 도메인 도구가 오류를 냄(원문은 전달하지 않음) |
+| `TAX_DOMAIN_ERROR` | 도메인이 보낸 결과의 형식이 맞지 않음 |
+| `TAX_DOMAIN_TOOL_MISSING` | 설치된 도메인에 필요한 도구가 없음 |
+| `TAX_DOMAIN_SCHEMA_MISMATCH` | 도메인 도구의 입력 형식이 이 서버의 계약과 다름 |
+| `TAX_DOMAIN_TOOL_UNKNOWN` | 이 브리지가 다루지 않는 도구 |
+| `TAX_DOMAIN_OPTION_UNSUPPORTED` | 설치된 도메인이 지원하지 않는 선택 입력을 넣음 |
+| `TAX_DOMAIN_CONFIG_INVALID` | 실행 명령이나 인자 설정이 잘못됨 |
 
 ## 오프라인 검사와 필수 라이브 검사
 
@@ -180,7 +197,7 @@ AGENTLINK_TEST_TAX_PYTHON="$TASK_SCRATCH/installed/bin/python" TMPDIR="$TASK_SCR
 AGENTLINK_TEST_TAX_PYTHON="$TASK_SCRATCH/installed/bin/python" TMPDIR="$TASK_SCRATCH/tmp" npm run test:integration:live
 ```
 
-`test:integration:live`는 건너뛰기나 모의 응답 대체가 없는 필수 검사로, 실제 법령정보센터 자격증명과 네트워크를 사용해 전체 조회가 성공해야 합니다. 기본 자격증명 저장소를 쓰려면 `HOME`을 유지하고, 이미 있는 외부 자격증명 파일을 선택할 때는 파일 경로만 `AGENTLINK_CREDENTIALS_PATH`로 전달하세요. 키 값은 브리지 환경, 설정 파일, 로그에 복사하지 않습니다. 라이브 검사는 `PYTHONPATH`, `PYTHONHOME`, `AGENTLINK_TEST_TAX_REGISTRY`, `AGENTLINK_TAX_REGISTRY`, `AGENTLINK_TAX_MCP_PYTHONPATH`가 설정되어 있으면 실패하며, 자격증명·제공처 오류와 부분 조회도 실패로 처리합니다. 세무 도메인 응답의 `evidence_lookup`은 조회 상태·수·안전한 오류 코드를, `legal_evidence`는 현행 본문과 출처·해시·날짜·범위를 담습니다. 본문은 `fetched_text_not_compared`와 `current_law_not_historical` 범위로 남아 적용 판단이나 과거 시점 법령을 확정하지 않습니다.
+`test:integration:live`는 건너뛰기나 모의 응답 대체가 없는 필수 검사로, 실제 법령정보센터 자격증명과 네트워크를 사용해 전체 조회가 성공해야 합니다. 기본 자격증명 저장소를 쓰려면 `HOME`을 유지하고, 이미 있는 외부 자격증명 파일을 선택할 때는 파일 경로만 `AGENTLINK_CREDENTIALS_PATH`로 전달하세요. 키 값은 브리지 환경, 설정 파일, 로그에 복사하지 않습니다. 라이브 검사는 `PYTHONPATH`, `PYTHONHOME`, `AGENTLINK_TEST_TAX_REGISTRY`, `AGENTLINK_TAX_REGISTRY`, `AGENTLINK_TAX_MCP_PYTHONPATH`가 설정되어 있으면 실패하며, 자격증명·제공처 오류와 부분 조회도 실패로 처리합니다. 이 검사는 한국 날짜로 2026-10-20부터 2026-12-31까지만 통과할 수 있습니다. 그 뒤에는 검사에 적힌 기간과 기대 세액을 현행 법령에 맞게 고치기 전까지 날짜 때문에 실패하며, 설치나 연결이 잘못됐다는 뜻이 아닙니다. 세무 도메인 응답의 `evidence_lookup`은 조회 상태·수·안전한 오류 코드를, `legal_evidence`는 현행 본문과 출처·해시·날짜·범위를 담습니다. 본문은 `fetched_text_not_compared`와 `current_law_not_historical` 범위로 남아 적용 판단이나 과거 시점 법령을 확정하지 않습니다.
 
 `automation_offer`는 법률 내용이 아닌 별도 섹션이며, 연락 채널은 `not_configured`일 수 있습니다.
 
