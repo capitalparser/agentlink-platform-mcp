@@ -12,13 +12,24 @@ const doctorEntry = join(here, "../../dist/tax-doctor.js");
 const childFixture = join(here, "fixtures/fake-child.mjs");
 const toolNames = ["tax_route_question", "tax_health", "tax_list_workflows"];
 
+// A killed process stays in the Linux process table as a zombie until its new parent reaps it,
+// and kill(pid, 0) still succeeds for it. In a container that can take longer than the test waits.
+function processStopped(pid) {
+  try { process.kill(pid, 0); } catch (error) { return error?.code === "ESRCH"; }
+  if (process.platform !== "linux") return false;
+  try {
+    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+    return /^[ZX]$/.test(stat.slice(stat.lastIndexOf(")") + 2).split(" ", 1)[0]);
+  } catch (error) { return error?.code === "ENOENT" || error?.code === "ESRCH"; }
+}
+
 async function processExited(pid, timeoutMs = 5_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    try { process.kill(pid, 0); } catch (error) { return error?.code === "ESRCH"; }
+    if (processStopped(pid)) return true;
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
-  try { process.kill(pid, 0); return false; } catch (error) { return error?.code === "ESRCH"; }
+  return processStopped(pid);
 }
 
 function terminateTestChild(pid) {
