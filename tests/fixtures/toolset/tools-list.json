@@ -1,5 +1,5 @@
 {
-  "note": "tools/list with all six domains connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). 'all' was recorded without the AGENTLINK_TOOLSET code, on main after the tax_prepare_vat_return_worksheet description changed (#69); 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
-  "all": { "tools": 87, "bytes": 123653, "sha256": "50b4b03b15781f8df14215074921577e98f663b988bdb0a1a5485f9540beb4d8" },
-  "guide": { "tools": 56, "bytes": 57651, "sha256": "6decc3f98470a5ebffd9e0a58b6b225ee1f52238861b92bc85a70d81ec4a59fb" }
+  "note": "tools/list with all six domains connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). 'all' was recorded without the AGENTLINK_TOOLSET code, on main after the tax_prepare_vat_return_worksheet description changed (#69), and re-recorded when the tax_get_law_article descriptions changed; 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
+  "all": { "tools": 87, "bytes": 123641, "sha256": "07b557cf3aa4ebc032828fc428a96cbd3b64da5a5be96ec9a53c83f536b4f60e" },
+  "guide": { "tools": 56, "bytes": 57639, "sha256": "d9923d489bcf968ec6812cc014976320273d4ff0932781d0353e393cd6c213b0" }
 }

@@ -29,7 +29,7 @@ const SAYS = {
   tax_build_tax_calendar: [HALT, TAX_DRAFT, '휴업이나 폐업을 모르면 비워 두세요.'],
   tax_prepare_vat_return_worksheet: [HALT, TAX_DRAFT, '낼 세액은 초안일 뿐이며 제출하지 않습니다.'],
   tax_list_workflows: ['세액 계산은 원천징수 업무만 되고 나머지는 준비 안내입니다.'],
-  tax_get_law_article: ['as_of를 빼면 아직 시행 전인 문장이 나올 수 있으니, 오늘 기준이면 as_of에 오늘을 넣고 결과의 시행일을 확인하세요.'],
+  tax_get_law_article: ['as_of를 빼면 오늘 시행 중인 문장이고, 다른 날 기준이면 as_of에 그날을 넣으세요. 결과의 시행일을 확인하세요.'],
   tax_verify_citations: ['gate가 pass가 아니면 통과가 아닙니다.'],
   tax_search_law: ['0건은 그런 법령이 없다는 뜻이 아닙니다.'],
   tax_search_interpretations: ['0건은 사례가 없다는 뜻이 아닙니다.'],
