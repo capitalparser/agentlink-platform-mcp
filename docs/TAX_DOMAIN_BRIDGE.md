@@ -101,7 +101,15 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `6e90318`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `14c9f73`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+도구 정의는 세무 도메인 `861e8f8`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `6e90318`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+
+- `tax_answer_practitioner_question`이 답할 수 있는 질문이 늘었습니다. 부가세는 직원 회식비, 간이과세자에게 받은 영수증, 늦게 받은 세금계산서, 신용카드 결제, 폐업 때 남은 재고, 수출 영세율, 받지 못한 외상값입니다. 종합소득세는 추계신고와 여러 소득의 합산 신고입니다. 법인세는 처음으로 규칙이 생겨 법인세비용, 접대비 한도, 감가상각비 한도, 이월결손금을 안내합니다.
+- 규칙 문장은 조문을 그대로 옮긴 것이고, 조건과 예외는 풀어 쓴 설명으로 사람이 확인하기 전입니다. 확인하지 않은 시행령과 부칙은 답에 적혀 나옵니다. 한도나 세액은 계산하지 않습니다.
+- 세율, 소득공제, 의제매입세액처럼 규칙이 아직 없는 주제는 전처럼 "아직 없다"고 알립니다.
+
+`6e90318`을 연결해도 25개 도구가 그대로 동작하지만, 위 질문에는 규칙이 없다고 답합니다.
+
+`6e90318`은 그 앞 기준 `14c9f73`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
 
 - `tax_route_question`이 "프리랜서에게 돈 줄 때"처럼 일상 말로 물어도 맞는 업무를 더 잘 찾습니다.
 - `tax_answer_practitioner_question`에 질문을 넣으면 그 업무의 규칙 가운데 질문에 맞는 것을 조건, 예외, 근거 조문, 시행일과 함께 보여 줍니다. 낱말로 고른 것이며, 이 사안에 적용되는지는 정하지 않습니다.
