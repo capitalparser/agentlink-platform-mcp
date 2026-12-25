@@ -1005,13 +1005,17 @@ function assertMatchedBasis(result, paymentDate, expectedProfile, trustedPayment
         typeof document.article?.text === "string" && document.article.text.trim().length > 0,
       `Fetched ${check.article} must include its identity and full article text`);
       same(document.article.label, check.article, `Fetched article locator for ${check.article} must match the basis`);
-      // The current text carries text_check_draft; a version selected by date is named by its official link instead.
+      // Older tax domains attach text_check_draft to the current text. Newer ones attach the text in force, named by target=eflaw.
+      // A version selected by date is named by its official link.
       if (document.text_check_draft) {
         same(document.text_check_draft.law_id, check.law_id, `Fetched law ID for ${check.article} must match its source metadata`);
         same(document.text_check_draft.promulgation_no, document.promulgation_no,
           `Fetched promulgation identity for ${check.article} must be internally consistent`);
         same(document.text_check_draft.effective_date, check.effective_date,
           `Fetched version metadata for ${check.article} must match the pinned basis`);
+      } else if (!new URL(document.source_link).searchParams.has("efYd")) {
+        same(new URL(document.source_link).searchParams.get("target"), "eflaw",
+          `Attached source link for ${check.article} must name the text in force`);
       } else {
         assertDatedVersionLink(check, document);
       }
@@ -1037,7 +1041,8 @@ function assertDatedVersionLink(check, document) {
 function assertSameArticleLink(check, document) {
   if (document.source_link === check.source_link) return;
   const basis = new URL(check.source_link).searchParams;
-  same(basis.get("target"), "law", `Basis link for ${check.article} must be the general law page when it is not the fetched version`);
+  must(["law", "eflaw"].includes(basis.get("target")) && !basis.has("efYd"),
+    `Basis link for ${check.article} must be the general law page when it is not the fetched version`);
   same(basis.get("ID"), check.law_id, `Basis link for ${check.article} must name its law`);
   same(new URL(document.source_link).searchParams.get("JO"), basis.get("JO"),
     `Attached source link for ${check.article} must name the same article`);
