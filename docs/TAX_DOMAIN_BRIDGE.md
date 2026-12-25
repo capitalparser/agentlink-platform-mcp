@@ -256,4 +256,4 @@ AGENTLINK_TEST_TAX_PYTHON="$TASK_SCRATCH/installed/bin/python" TMPDIR="$TASK_SCR
 
 `automation_offer`는 법률 내용이 아닌 별도 섹션이며, 연락 채널은 `not_configured`일 수 있습니다.
 
-상태: 로컬 stdio 브리지 (원격/호스팅 미지원).
+상태: 로컬 stdio 브리지. 네트워크로 제공하는 서버는 준비 단계이고 배포하지 않았습니다([네트워크 서버](HTTP_SERVER.md)).

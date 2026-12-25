@@ -6,6 +6,7 @@
  * part comes first and the whole stays under INSTRUCTIONS_MAX_CHARS with twelve domains.
  */
 
+import { HOSTED_NO_DRAFTS } from "./hosted.js";
 import { TOOLSET_ENV, type Toolset } from "./toolset.js";
 
 export const INSTRUCTIONS_MAX_CHARS = 2_000;
@@ -27,7 +28,7 @@ const HOW = [
 ];
 
 /** `guidance` holds the lines of the domains this server was set up with, in registry order. */
-export function serverInstructions(guidance: readonly string[], toolset: Toolset): string {
+export function serverInstructions(guidance: readonly string[], toolset: Toolset, hosted = false): string {
   return [
     WHEN,
     "",
@@ -36,6 +37,6 @@ export function serverInstructions(guidance: readonly string[], toolset: Toolset
     "",
     "분야별 시작 도구(목록에 없는 도구는 연결되지 않은 것이며, agentlink_bridge_status로 확인합니다)",
     ...guidance.map((line) => `- ${line}`),
-    ...(toolset === "all" ? [] : ["", `작업표와 계산 초안 도구는 꺼져 있습니다. 사용자가 원하면 ${TOOLSET_ENV}=all로 켤 수 있다고 알려 주세요.`]),
+    ...(toolset === "all" ? [] : hosted ? ["", HOSTED_NO_DRAFTS] : ["", `작업표와 계산 초안 도구는 꺼져 있습니다. 사용자가 원하면 ${TOOLSET_ENV}=all로 켤 수 있다고 알려 주세요.`]),
   ].join("\n");
 }

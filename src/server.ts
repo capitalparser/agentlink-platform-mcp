@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { DOMAIN_REGISTRY, type AnyDomainClient, type DomainClientOptions, type DomainEntry } from "./domains/registry.js";
 import type { ToolContract } from "./domains/discovery.js";
 import { closedObject } from "./domains/input-errors.js";
+import { HOSTED_NO_DRAFTS, HOSTED_WITHHELD, hostedDescription } from "./domains/hosted.js";
 import { serverInstructions } from "./domains/instructions.js";
 import { hideTool, toolsetFromEnv, toolsetShows, toolsetStatus, type ToolsetSelection } from "./domains/toolset.js";
 import { StubDataProvider } from "./types/index.js";
@@ -18,10 +19,12 @@ import { z } from "zod";
 export interface CreateServerOptions extends DomainClientOptions {
   /** Explicit provider exposes the legacy data tools. */
   provider?: DataProvider;
-  /** Explicit demonstration opt-in for StubDataProvider tools. */
+  /** Explicit demonstration opt-in for StubDataProvider tools; false keeps them out whatever the environment says. */
   demo?: boolean;
   /** Which tools are listed; otherwise read from AGENTLINK_TOOLSET (guide tools only unless it is "all"). */
   toolset?: ToolsetSelection;
+  /** True for the network server (src/http): whole-list and locally stored tools are left out; see domains/hosted.ts. */
+  hosted?: boolean;
   /** Receives cleanup ownership before configured domain discovery begins. */
   onServerCreated?: (server: McpServer) => void;
 }
@@ -31,7 +34,7 @@ interface ActiveDomain {
   client: AnyDomainClient;
   /** Every contract, hidden tools included: discovery verifies the same list whatever the toolset. */
   contracts: readonly ToolContract[];
-  /** Contracts of the tools the toolset keeps out of the list. */
+  /** Contracts of the tools the toolset, or being hosted, keeps out of the list. */
   hidden: readonly ToolContract[];
 }
 
@@ -44,8 +47,8 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
   const toolset = options.toolset ?? toolsetFromEnv();
   const used = DOMAIN_REGISTRY.filter((entry) => options[entry.optionKey] || entry.alwaysOn || entry.configured());
   const server = new McpServer({ name: "agentlink-korea", version: "0.1.0" },
-    { instructions: serverInstructions(used.map((entry) => entry.guidance), toolset.selected) });
-  const demo = options.demo === true || process.env.AGENTLINK_DEMO_TOOLS === "1";
+    { instructions: serverInstructions(used.map((entry) => entry.guidance), toolset.selected, options.hosted) });
+  const demo = options.demo ?? process.env.AGENTLINK_DEMO_TOOLS === "1";
   if (demo || options.provider) {
     const provider = options.provider ?? new StubDataProvider();
     registerTaxTools(server, provider);
@@ -63,9 +66,11 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
     const { contracts, handles } = entry.registerTools(server, client);
     // A tool outside the toolset leaves the server's tool table: not listed, and a call by name finds no such tool.
     const hidden = contracts.filter((contract, index) => {
-      if (!toolsetShows(toolset.selected, contract.kind)) { hideTool(handles[index]); return true; }
+      if (!toolsetShows(toolset.selected, contract.kind) || (options.hosted && HOSTED_WITHHELD.has(contract.publicName))) { hideTool(handles[index]); return true; }
       // A guide tool that recommends a draft tool says how to turn it on while draft tools are hidden.
-      if (toolset.selected !== "all" && contract.guideDescription !== undefined) handles[index].update({ description: contract.guideDescription });
+      if (toolset.selected !== "all" && contract.guideDescription !== undefined) {
+        handles[index].update({ description: options.hosted ? hostedDescription(contract.guideDescription) : contract.guideDescription });
+      }
       return false;
     });
     active.set(entry, { entry, client, contracts, hidden });
@@ -92,7 +97,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
         status[entry.statusKey] = { ...row, verified_tool_names: shown, verified_tool_count: shown.length };
       }
       // Not added with "all", whose answer stays what it was before the toolset existed.
-      if (toolset.selected !== "all") status.toolset = toolsetStatus(toolset, hiddenNow);
+      if (toolset.selected !== "all") status.toolset = options.hosted ? { selected: toolset.selected, state: "ok", message: HOSTED_NO_DRAFTS } : toolsetStatus(toolset, hiddenNow);
       return { content: [{ type: "text" as const, text: JSON.stringify(status) }], structuredContent: status };
     });
 

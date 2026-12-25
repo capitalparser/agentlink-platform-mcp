@@ -100,7 +100,7 @@
 
 ## 구조
 
-아래 그림은 README에 있던 것을 그대로 옮겼습니다. 현재 실행 진입점(`src/index.ts`)은 stdio 연결만 씁니다.
+아래 그림은 README에 있던 것을 그대로 옮겼습니다. 기본 실행 진입점(`src/index.ts`)은 stdio 연결만 씁니다. HTTP로 여는 진입점(`src/http/main.ts`)은 따로 있고 아직 배포하지 않았습니다([네트워크 서버](HTTP_SERVER.md)).
 
 ```
 agentlink-mcp-server
