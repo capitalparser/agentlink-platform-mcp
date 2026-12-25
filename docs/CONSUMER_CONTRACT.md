@@ -200,7 +200,7 @@ git -C /path/to/agentlink/core archive eba66fb packages/agentlink-processing | t
 # 국가연구개발
 mkdir -p /path/to/agentlink/rnd-src
 git clone https://github.com/capitalparser/agentlink-domain-rnd.git /path/to/agentlink/rnd
-git -C /path/to/agentlink/rnd archive 1f83dc0 | tar -xf - -C /path/to/agentlink/rnd-src
+git -C /path/to/agentlink/rnd archive ce24ca1 | tar -xf - -C /path/to/agentlink/rnd-src
 python3.12 -m venv /path/to/agentlink/rnd-venv
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/rnd-src[mcp]"
@@ -296,16 +296,16 @@ node dist/index.js
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `9672af7` 다음 판부터 | `9672af7` |
+| 상위 서버 | `41a6f49` 다음 판부터 | `41a6f49` |
 | Core | 0.11.6 `eba66fb` | 같음 |
-| 세무 | `14c9f73` | `aefe8db` |
+| 세무 | `6e90318` | `14c9f73` |
 | 보조금 | `a7d5627` | 같음 |
-| 국가연구개발 | `1f83dc0` | 같음 |
+| 국가연구개발 | `ce24ca1` | `1f83dc0` |
 | 인사노무 | `6420525` | 같음 |
 | PFV·펀드 | `1766df0` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `9672af7`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `41a6f49`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 

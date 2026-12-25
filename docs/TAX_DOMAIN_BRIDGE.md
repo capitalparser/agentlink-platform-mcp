@@ -101,7 +101,16 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `14c9f73`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `aefe8db`와 도구 이름과 도구 인자는 같고, 달라진 점은 다음과 같습니다.
+도구 정의는 세무 도메인 `6e90318`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `14c9f73`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+
+- `tax_route_question`이 "프리랜서에게 돈 줄 때"처럼 일상 말로 물어도 맞는 업무를 더 잘 찾습니다.
+- `tax_answer_practitioner_question`에 질문을 넣으면 그 업무의 규칙 가운데 질문에 맞는 것을 조건, 예외, 근거 조문, 시행일과 함께 보여 줍니다. 낱말로 고른 것이며, 이 사안에 적용되는지는 정하지 않습니다.
+- 규칙 답에 근거 조문으로 바로 가는 국가법령정보센터 링크가 붙습니다.
+- 규칙이 인용한 조문이 이미 공포된 개정으로 곧 바뀌면 시행일과 달라지는 점을 함께 알립니다. 지금은 소득세법 5건이며 사람이 원문과 대조하기 전입니다. 안내가 없다고 해서 개정이 없다는 뜻은 아닙니다. 계산과 기한에는 반영하지 않습니다.
+
+`14c9f73`을 연결해도 25개 도구가 그대로 동작하지만, 위의 안내는 나오지 않습니다.
+
+`14c9f73`은 그 앞 기준 `aefe8db`와 도구 이름과 도구 인자는 같고, 달라진 점은 다음과 같습니다.
 
 - `tax_prepare_vat_return_worksheet` 결과에 낼(돌려받을) 부가세 초안과 전자세금계산서 가산세 후보가 더해졌습니다. 초안에 넣지 않은 항목은 0원으로 보지 않고 따로 알려 줍니다. 가산세 후보는 초안에 저절로 더하지 않습니다.
 - `tax_create_draft_bundle`의 법인세 초안은 당기순이익과 세무조정을 함께 넣으면 소득금액과 과세표준 초안도 냅니다. 한도, 세율, 세액은 계산하지 않습니다. 넣지 않으면 결과가 전과 같습니다.
