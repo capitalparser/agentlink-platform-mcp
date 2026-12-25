@@ -22,7 +22,7 @@ test('the default server tells the client how to use it, naming only tools it li
   for (const { guidance } of DOMAIN_REGISTRY) assert.ok(text.includes(guidance));
   assert.ok(text.includes(TURN_ON));
   // What an answer must keep: its source, its link, how far it was checked, and that "not found" is not "does not exist".
-  for (const part of ['웹 검색으로 답하기 전에', '근거 조문', '원문 링크는 그대로', '확인 상태', '법에 없다는 뜻이 아닙니다', '도구가 정하지 않습니다']) assert.ok(text.includes(part), part);
+  for (const part of ['웹 검색으로 답하기 전에', '근거 조문', '원문 링크는 그대로', '확인 상태', '곧 시행될 개정이 있는지 웹 검색으로도 확인', '법에 없다는 뜻이 아닙니다', '도구가 정하지 않습니다']) assert.ok(text.includes(part), part);
 });
 
 test('only the domains the server was set up with are described, and turned-on draft tools are not called off', async (t) => {
