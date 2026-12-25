@@ -3,6 +3,7 @@
  * Mirrors the subsidy bridge; enabled only when an AGENTLINK_RND_MCP_* variable is set.
  */
 
+import { failureMessage, type BridgeErrorSuffix } from "../failure-messages.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -76,22 +77,10 @@ export interface RndDomainConfig {
 const ENV_ALLOWLIST = ["PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH"];
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-const SAFE_MESSAGES: Record<RndBridgeErrorCode, string> = {
-  RND_DOMAIN_UNAVAILABLE: "R&D domain server is unavailable.",
-  RND_DOMAIN_TIMEOUT: "R&D domain server did not respond in time.",
-  RND_DOMAIN_TOOL_ERROR: "R&D domain tool reported an error.",
-  RND_DOMAIN_ERROR: "R&D domain server returned an invalid result.",
-  RND_DOMAIN_TOOL_MISSING: "R&D domain server is missing a required tool.",
-  RND_DOMAIN_SCHEMA_MISMATCH: "R&D domain tool input does not match the supported contract.",
-  RND_DOMAIN_TOOL_UNKNOWN: "R&D domain tool is not supported by this bridge.",
-  RND_DOMAIN_OPTION_UNSUPPORTED: "The connected R&D domain server does not support a requested option; omit it or upgrade the R&D domain server.",
-  RND_DOMAIN_CONFIG_INVALID: "R&D domain configuration is invalid.",
-};
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-export function bridgeError(code: RndBridgeErrorCode, message = SAFE_MESSAGES[code]): RndBridgeError {
+export function bridgeError(code: RndBridgeErrorCode, message = failureMessage("국가연구개발", code.slice("RND_DOMAIN_".length) as BridgeErrorSuffix)): RndBridgeError {
   return { schema_version: RND_BRIDGE_ERROR_SCHEMA, error_code: code, message };
 }
 

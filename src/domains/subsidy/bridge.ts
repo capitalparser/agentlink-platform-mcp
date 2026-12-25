@@ -3,6 +3,7 @@
  * Enabled only when an AGENTLINK_SUBSIDY_MCP_* variable is set.
  */
 
+import { failureMessage, type BridgeErrorSuffix } from "../failure-messages.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -70,18 +71,6 @@ export interface SubsidyDomainConfig {
 const ENV_ALLOWLIST = ["PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH"];
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-const SAFE_MESSAGES: Record<SubsidyBridgeErrorCode, string> = {
-  SUBSIDY_DOMAIN_UNAVAILABLE: "Subsidy domain server is unavailable.",
-  SUBSIDY_DOMAIN_TIMEOUT: "Subsidy domain server did not respond in time.",
-  SUBSIDY_DOMAIN_TOOL_ERROR: "Subsidy domain tool reported an error.",
-  SUBSIDY_DOMAIN_ERROR: "Subsidy domain server returned an invalid result.",
-  SUBSIDY_DOMAIN_TOOL_MISSING: "Subsidy domain server is missing a required tool.",
-  SUBSIDY_DOMAIN_SCHEMA_MISMATCH: "Subsidy domain tool input does not match the supported contract.",
-  SUBSIDY_DOMAIN_TOOL_UNKNOWN: "Subsidy domain tool is not supported by this bridge.",
-  SUBSIDY_DOMAIN_OPTION_UNSUPPORTED: "The connected subsidy domain server does not support a requested option; omit it or upgrade the subsidy domain server.",
-  SUBSIDY_DOMAIN_CONFIG_INVALID: "Subsidy domain configuration is invalid.",
-};
-
 /**
  * Fixed domain error tokens (agentlink-domain-subsidy b7624a3) that carry no caller value. Texts that may echo input,
  * such as "source_catalog_unknown_source:<id>" or free-text argument errors, are not listed and stay masked.
@@ -94,7 +83,7 @@ export const SUBSIDY_DOMAIN_ERROR_CODES: ReadonlySet<string> = new Set([
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-export function bridgeError(code: SubsidyBridgeErrorCode, message = SAFE_MESSAGES[code]): SubsidyBridgeError {
+export function bridgeError(code: SubsidyBridgeErrorCode, message = failureMessage("보조금", code.slice("SUBSIDY_DOMAIN_".length) as BridgeErrorSuffix)): SubsidyBridgeError {
   return { schema_version: SUBSIDY_BRIDGE_ERROR_SCHEMA, error_code: code, message };
 }
 
