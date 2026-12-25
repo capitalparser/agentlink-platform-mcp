@@ -1,8 +1,14 @@
 /** Bounded MCP tools/list discovery and structural input-schema checks. */
 
+import type { ToolKind } from "./toolset.js";
+
 export interface ToolContract {
   publicName: string;
   domainName: string;
+  /** Guide or draft (toolset.ts). Not part of discovery: it only decides whether AGENTLINK_TOOLSET lists the tool. */
+  kind: ToolKind;
+  /** Description listed instead while draft tools are hidden (toolset.ts). Not part of discovery either. */
+  guideDescription?: string;
   inputSchema: Record<string, unknown>;
   optional?: boolean;
   expectedAnnotations?: {

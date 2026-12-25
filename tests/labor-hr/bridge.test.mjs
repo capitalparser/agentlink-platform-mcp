@@ -14,6 +14,9 @@ import { MAX_PAYROLL_DOCUMENT_BYTES, registerLaborHrDomainTools } from '../../di
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 import { checkLocationCases } from '../fixtures/location-cases.mjs';
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = 'all';
+
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
 const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.6420525.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };

@@ -10,12 +10,16 @@ import { DOMAINS } from './contracts.mjs';
 const ENTRY = fileURLToPath(new URL('../../../dist/index.js', import.meta.url));
 export const REPLAY_CHILD = fileURLToPath(new URL('./replay-child.mjs', import.meta.url));
 
-/** env: domain environment variables only. Nothing else of the caller's environment reaches the server. */
+/**
+ * env: domain environment variables only. Nothing else of the caller's environment reaches the server.
+ * The server lists every tool (AGENTLINK_TOOLSET=all) unless env says otherwise: the consumer tests cover the draft
+ * tools too. Pass AGENTLINK_TOOLSET: undefined to start it the way a consumer who sets nothing does.
+ */
 export async function startUpper(t, env) {
   const home = mkdtempSync(join(tmpdir(), 'consumer-v1-'));
   const transport = new StdioClientTransport({
     command: process.execPath, args: [ENTRY], cwd: home, stderr: 'pipe',
-    env: { PATH: process.env.PATH ?? '', HOME: home, TMPDIR: home, AGENTLINK_CREDENTIALS_PATH: join(home, 'none.json'), ...env },
+    env: { PATH: process.env.PATH ?? '', HOME: home, TMPDIR: home, AGENTLINK_CREDENTIALS_PATH: join(home, 'none.json'), AGENTLINK_TOOLSET: 'all', ...env },
   });
   let stderr = '';
   transport.stderr?.on('data', (chunk) => { stderr += String(chunk); });

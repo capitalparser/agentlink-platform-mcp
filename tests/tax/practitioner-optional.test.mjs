@@ -10,6 +10,9 @@ import { registerTaxDomainTools } from "../../dist/domains/tax/tools.js";
 import { TaxDomainClient } from "../../dist/domains/tax/bridge.js";
 import { discoverAndVerifyTools } from "../../dist/domains/discovery.js";
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = "all";
+
 const FAKE = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "fake-child.mjs");
 const NEW_TOOLS = [
   ["tax_build_tax_calendar", "build_tax_calendar"],
