@@ -6,6 +6,7 @@ import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { closedObject } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
+import type { ToolKind } from "../toolset.js";
 import { isStdioBridgeError, type StdioDomainClientLike, type StdioDomainSpec } from "./client.js";
 
 export const READ_ONLY_ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -58,6 +59,8 @@ export const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().op
 
 export interface StdioToolDefinition {
   name: string;
+  /** Guide or draft; see toolset.ts. */
+  kind: ToolKind;
   description: string;
   shape: z.ZodRawShape;
   /**
@@ -86,7 +89,7 @@ export function registerStdioDomainTools<P extends string>(
 ): RegisteredStdioTools {
   const contracts: ToolContract[] = [];
   const handles: RegisteredTool[] = [];
-  for (const { name, description, shape, optional } of definitions) {
+  for (const { name, kind, description, shape, optional } of definitions) {
     const publicName = `${publicPrefix}${name}`;
     const handle = server.registerTool(publicName, {
       description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: READ_ONLY_ANNOTATIONS,
@@ -100,7 +103,7 @@ export function registerStdioDomainTools<P extends string>(
     handle.disable();
     handles.push(handle);
     contracts.push({
-      publicName, domainName: name, expectedAnnotations: READ_ONLY_ANNOTATIONS,
+      publicName, domainName: name, kind, expectedAnnotations: READ_ONLY_ANNOTATIONS,
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
       ...optionalInputSchemas(shape, DETAIL_INPUT),
       ...(optional ? { optional: true } : {}),

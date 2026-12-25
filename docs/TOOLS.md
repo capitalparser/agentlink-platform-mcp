@@ -52,6 +52,43 @@
 
 세금계산서 준비 도구 3개(`tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff`)는 검증한 세무 버전에 없어 위 개수에 넣지 않았습니다.
 
+## 안내와 초안 묶음
+
+모든 도메인 도구에는 성격이 하나 붙어 있습니다. 성격은 도구를 정의한 곳 바로 옆(`src/domains/*/tools.ts`의 `kind`)에 적고, 빠지면 `tests/consumer/toolset.test.mjs`가 실패합니다.
+
+| 성격 | 뜻 | 예 |
+|---|---|---|
+| 안내(`guide`) | 규정을 찾거나 설명함, 업무 순서를 알려 줌, 연결 상태를 봄 | `tax_get_law_article`, `subsidy_search_rules`, `pfv_get_workflow_guide`, `labor_health` |
+| 초안(`draft`) | 사용자의 자료를 받아 작업표, 계산, 점검 결과 같은 결과물을 만듦 | `tax_plan_work`, `rnd_precheck_rnd_expense`, `labor_draft_pay_statements` |
+
+`AGENTLINK_TOOLSET=guide`로 시작하면 안내 도구만 보입니다. 값이 없거나 `all`이면 모두 보이며, 이때의 도구 목록은 이 기능이 생기기 전과 한 글자도 다르지 않습니다. `agentlink_bridge_status`는 언제나 보입니다. 데모 도구는 이 설정과 상관없이 `AGENTLINK_DEMO_TOOLS=1`일 때만 보입니다.
+
+여섯 분야를 모두 연결했을 때의 크기입니다(검증한 도메인 버전이 주는 도구 기준, `tools/list` 결과를 JSON으로 잰 값).
+
+| 설정 | 도구 수 | 바이트 |
+|---|---|---|
+| 없음 또는 `all` | 87 | 123,644 |
+| `guide` | 56 | 57,146 |
+
+초안 도구는 다음 34개이고, 나머지는 모두 안내 도구입니다. 세금계산서 도구 3개는 검증한 세무 버전에 없어서 위 표에서 가려진 것은 31개입니다.
+
+| 분야 | 안내 | 초안 | 초안 도구 |
+|---|---|---|---|
+| 세무 | 21 | 7 | `tax_plan_work`, `tax_create_draft_bundle`, `tax_build_tax_calendar`, `tax_prepare_vat_return_worksheet`, `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff` |
+| 보조금 | 11 | 5 | `subsidy_check_workflow_readiness`, `subsidy_build_verification_report`, `subsidy_precheck_subsidy_expense`, `subsidy_reconcile_workflow_finances`, `subsidy_review_settlement_finances` |
+| 국가연구개발 | 10 | 4 | `rnd_review_settlement_finances`, `rnd_precheck_equipment_purchase`, `rnd_precheck_rnd_expense`, `rnd_review_researcher_payroll` |
+| 인사노무 | 4 | 8 | `labor_check_payroll_facts`, `labor_prepare_social_insurance_report`, `labor_review_pay_components`, `labor_prepare_severance_leave_workpaper`, `labor_prepare_labor_audit_workpaper`, `labor_draft_employment_contract`, `labor_build_onboarding_offboarding_checklist`, `labor_draft_pay_statements` |
+| PFV | 4 | 7 | `pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_build_repayment_waterfall`, `pfv_review_pf_structure`, `pfv_check_pfv_requirement_inputs`, `pfv_precheck_loan_drawdown`, `pfv_build_project_monitoring_pack` |
+| 펀드 | 5 | 3 | `funds_review_fund_consolidation_inputs`, `funds_reconcile_fund_valuation`, `funds_list_impairment_indicators` |
+
+가려진 도구에 대해 알아 둘 것:
+
+- 목록(`tools/list`)에 없고, 이름으로 불러도 없는 도구를 부른 것과 똑같이 답합니다. 도메인까지 가지 않습니다.
+- 도메인을 연결할 때의 확인은 그대로입니다. 가려진 필수 도구가 도메인에 없거나 형식이 다르면 전과 같이 그 도메인 전체가 `invalid`가 됩니다.
+- `agentlink_bridge_status`의 분야별 줄에는 보이는 도구만 나오고, `toolset` 줄에 가려진 개수와 설명이 나옵니다.
+- 모르는 값(예: `Guide`, `draft`)은 설정 오류입니다. 안내 도구만 켜고, `toolset` 줄에 `state: "invalid"`, `error_code: "TOOLSET_CONFIG_INVALID"`와 고치는 방법을 적습니다. 서버의 표준 오류에도 한 줄이 나옵니다. 적은 값은 어디에도 다시 보여 주지 않습니다.
+- 안내 도구의 설명이나 답에 초안 도구 이름이 나올 수 있습니다(예: "금액 계산은 `tax_plan_work`"). 안내만 켠 상태에서는 그 도구를 부를 수 없습니다.
+
 ## 도메인 도구 표시 규칙
 
 세무 도메인 도구는 설치된 도메인 MCP가 발견 및 계약 검증을 통과한 뒤에만 표시됩니다. 보조금 도구 16개(`subsidy_` 접두사)는 `AGENTLINK_SUBSIDY_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 기존 세무 도메인 계산 도구는 검토용 초안이며 적용 여부를 판단하지 않습니다. 보조금 도구도 검토 보조 자료이며 자격·비용 인정·적용 지침을 판단하지 않습니다. 국가연구개발 도구 13개(`rnd_` 접두사)와 선택 업무 안내 `rnd_get_workflow_guide`(domain-rnd `f4e3542` 이상)는 `AGENTLINK_RND_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 설정과 한계는 [세무 전용 설정 안내](TAX_ONLY_SETUP.md), [보조금 도메인 브리지 문서](SUBSIDY_DOMAIN_BRIDGE.md), [국가연구개발 도메인 브리지 문서](RND_DOMAIN_BRIDGE.md)를 참고하세요. PFV·PF 딜 도구(`pfv_`)와 펀드 회계·감사 도구(`funds_`)도 `AGENTLINK_PFV_MCP_*`·`AGENTLINK_FUNDS_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시됩니다([PFV·펀드 도메인 브리지 문서](FUNDS_PFV_DOMAIN_BRIDGE.md)). 인사노무 workpaper 도구 9개와 선택 도구 3개(`labor_`)는 `AGENTLINK_LABOR_HR_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시되며, 자식은 `--no-ledger-input`으로 실행되어 급여대장 원본 입력 도구는 노출되지 않습니다([인사노무 도메인 브리지 문서](LABOR_HR_DOMAIN_BRIDGE.md)). 데모 스텁 도구는 기본적으로 숨겨지며 `AGENTLINK_DEMO_TOOLS=1`로 명시적으로 켤 수 있습니다.

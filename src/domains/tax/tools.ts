@@ -15,6 +15,7 @@ import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { closedObject } from "../input-errors.js";
 import type { ToolContract } from "../discovery.js";
 import { inputMeta } from "../input-examples.js";
+import type { ToolKind } from "../toolset.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { registerInvoiceTools } from "./invoice-tools.js";
 
@@ -154,6 +155,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   const reg = (
     name: string,
     domainTool: string,
+    kind: ToolKind,
     description: string,
     shape: z.ZodRawShape,
     openWorld = false,
@@ -177,30 +179,31 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     contracts.push({
       publicName: name,
       domainName: domainTool,
+      kind,
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
       ...optionalInputSchemas(shape, optionalShape),
     });
   };
 
-  reg("tax_route_question", "route_tax_question",
+  reg("tax_route_question", "route_tax_question", "guide",
     "세무 질문이 어느 업무에 해당하는지 모를 때 먼저 후보를 찾습니다. 예: '매입 세금계산서 정리는 어떤 세무 업무인가요?' 꼭 필요한 입력: question에 질문 한 문장. 낱말만 보고 찾은 후보라서 맞는지는 사용자에게 물어보세요. 질문에 답하거나 세액을 계산하지는 않습니다. 이름이나 주민등록번호는 넣지 마세요.",
     { question: z.string().max(500).describe("세무 질문 한 문장. 500자까지") });
 
-  reg("tax_health", "health",
+  reg("tax_health", "health", "guide",
     "세무 도구가 연결됐는지, 법령 조회 등에 쓰는 인증키가 있는지 볼 때 씁니다. 예: '세무 조회가 왜 안 되나요?' 입력은 없습니다. 인증키가 있다고 나와도 실제 조회가 된다는 뜻은 아닙니다. 인증키 값은 보여 주지 않습니다.", {});
 
-  reg("tax_list_workflows", "list_tax_workflows",
+  reg("tax_list_workflows", "list_tax_workflows", "guide",
     "세무 도구가 다루는 업무 목록과 각 업무가 어디까지 되는지 볼 때 씁니다. 예: '법인세 조정도 도와줄 수 있나요?' 입력은 없습니다. 다른 세무 도구에 넣을 업무 번호(workflow_id)도 여기서 찾습니다. 세액 계산은 원천징수 업무만 되고 나머지는 준비 안내입니다.", {});
 
-  reg("tax_get_workflow_contract", "get_workflow_contract",
+  reg("tax_get_workflow_contract", "get_workflow_contract", "guide",
     "세무 업무 하나를 시작하기 전에 어떤 사실을 모아야 하는지 볼 때 씁니다. 예: '종합소득세를 준비하려면 고객에게 무엇을 물어보나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 필요한 사실과 담당 역할만 알려 주고 고객 자료를 점검하지는 않습니다.",
     { workflow_id: z.string().describe(WORKFLOW_ID) });
 
-  reg("tax_get_automation_offer", "get_automation_offer",
+  reg("tax_get_automation_offer", "get_automation_offer", "guide",
     "세무 업무를 자동으로 해 주는 서비스 안내가 있는지 볼 때 씁니다. 예: '이 일을 매달 자동으로 돌릴 수 있나요?' 꼭 필요한 입력은 없고, workflow_id를 넣으면 그 업무 것만 봅니다. 안내만 보여 주며 세법 설명이나 세무 판단이 아닙니다.",
     { workflow_id: z.string().max(80).optional().describe("선택. 업무 번호. 빼면 모두") });
 
-  reg("tax_plan_work", "plan_tax_work",
+  reg("tax_plan_work", "plan_tax_work", "draft",
     "강의료·원고료·자문료를 줄 때 얼마를 떼고 언제까지 신고·납부하는지 준비할 때 씁니다. 종합소득세, 부가가치세 준비 목록도 만듭니다. 예: '10월 22일에 강사료 100만 원을 줬는데 얼마를 떼나요?' 꼭 필요한 입력: matter에 업무 종류, 지급일, 지급액, 소득 구분, 받는 사람 구분. 금액 계산에는 법령 조회 인증키가 필요합니다. 2027년부터 주는 사업소득의 세율 구분 general은 사용자가 확인한 때만 넣으세요. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
     {
       matter: matterFor("tax_plan_work",
@@ -216,7 +219,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       include_calc_crosscheck: z.boolean().optional().describe("다른 계산기와 세액을 맞춰 볼지(기본 false). 모든 줄이 같을 때만 ok이고, needs_information, partial, not_found, disabled는 맞춰 보지 못했거나 차이가 있다는 뜻입니다. 지원하지 않는 서버는 오류를 냅니다."),
     });
 
-  reg("tax_create_draft_bundle", "create_tax_draft_bundle",
+  reg("tax_create_draft_bundle", "create_tax_draft_bundle", "draft",
     "이미 가진 부가세 매입 내역, 법인 장부와 신고 금액, 소득 자료와 장부, 원천징수 지급 내역을 검토용 표 파일로 묶을 때 씁니다. 예: '매입 내역을 검토용 표로 정리해 주세요.' 꼭 필요한 입력: matter에 업무 종류와 기준일, draft에 정리할 내역. 세액 계산, 저장, 신고는 하지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
     {
       matter: matterFor("tax_create_draft_bundle",
@@ -225,7 +228,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
         "정리할 내역(tax-draft-input.v1). rows에 줄을 직접 적습니다. 원천징수는 rows를 비우고 matter의 지급 내역을 씁니다.")),
     });
 
-  reg("tax_answer_practitioner_question", "answer_practitioner_question",
+  reg("tax_answer_practitioner_question", "answer_practitioner_question", "guide",
     "세무 업무 질문에 필요한 사실, 준비 자료, 다음 할 일을 정리해 답할 때 씁니다. 예: '부가세 신고 전에 무엇을 확인해야 하나요?' 꼭 필요한 입력: matter에 업무 종류와 기준일. 금액 계산이 목적이면 tax_plan_work를 쓰세요. 2027년부터 주는 사업소득의 세율 구분 general은 사용자가 확인한 때만 넣으세요. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
     {
       matter: matterFor("tax_answer_practitioner_question",
@@ -235,18 +238,18 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       include_evidence: z.boolean().optional().describe("현행 법령 문장과 해석 후보를 함께 가져올지(기본 false). 세액을 계산하려면 true여야 합니다."),
     }, true);
 
-  reg("tax_export_rule_cards", "export_rule_cards",
+  reg("tax_export_rule_cards", "export_rule_cards", "guide",
     "세무 규칙 전체나 실무 요령 전체를 한꺼번에 받을 때 씁니다. 예: '가지고 있는 세무 규칙을 모두 내려 주세요.' 꼭 필요한 입력은 없습니다. layer로 규칙과 실무 요령 중 하나를 고릅니다. 한 업무의 규칙만 볼 때는 tax_list_rule_cards를 씁니다. 실무 요령은 검증되지 않은 참고 자료입니다.",
     {
       layer: z.enum(["rules", "practice"]).default("rules").describe("rules(규칙), practice(검증되지 않은 실무 요령)"),
       workflow_id: z.string().max(80).nullable().optional().describe("선택. 업무 번호. 빼면 모두"),
     });
 
-  reg("tax_list_rule_cards", "list_rule_cards",
+  reg("tax_list_rule_cards", "list_rule_cards", "guide",
     "세무 업무 하나에 적용할 규칙과, 그 규칙을 법령 원문과 맞춰 봤는지 볼 때 씁니다. 예: '부가세 업무에는 어떤 규칙이 들어 있나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 원문과 맞춰 보지 않은 규칙은 그대로 판단에 쓰지 마세요. 실무 요령은 tax_list_practice_cards로 봅니다.",
     { workflow_id: z.string().describe(WORKFLOW_ID) });
 
-  reg("tax_search_law", "search_tax_law",
+  reg("tax_search_law", "search_tax_law", "guide",
     "세법 이름을 모를 때 법령, 행정규칙, 법령 해석을 낱말로 찾습니다. 예: '접대비 규정이 들어 있는 법령을 찾아 주세요.' 꼭 필요한 입력: 찾을 낱말(query). 조문 문장은 tax_get_law_article로 읽습니다. 찾은 것은 후보이며, 0건은 그런 법령이 없다는 뜻이 아닙니다. 법령 조회 인증키가 필요합니다.",
     {
       query: z.string().min(1).max(200).describe("찾을 낱말"),
@@ -254,7 +257,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
     }, true);
 
-  reg("tax_get_law_article", "get_law_article",
+  reg("tax_get_law_article", "get_law_article", "guide",
     "법령 이름과 조 번호를 알 때 그 조문의 공식 문장을 읽습니다. 예: '소득세법 제127조 내용을 보여 주세요.' 꼭 필요한 입력: 법령 이름(law_name), 조 번호(article). as_of를 빼면 아직 시행 전인 문장이 나올 수 있으니, 오늘 기준이면 as_of에 오늘을 넣고 결과의 시행일을 확인하세요. 우리 경우에 적용되는지는 판단하지 않습니다. 법령 조회 인증키가 필요합니다.",
     {
       law_name: z.string().min(1).max(100).describe("법령 이름. 예: 소득세법"),
@@ -269,22 +272,22 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
         .describe("이 조문을 말하는 부칙도 붙일지(기본 false). 부칙 0건은 partial, 조회 실패는 stopped이며 부칙이 없다는 뜻이 아닙니다."),
     });
 
-  reg("tax_check_business_status", "check_business_status",
+  reg("tax_check_business_status", "check_business_status", "guide",
     "사업자등록번호로 거래처가 영업 중인지, 휴업이나 폐업했는지 확인할 때 씁니다. 예: '거래처가 문을 닫지 않았는지 봐 주세요.' 꼭 필요한 입력: 사업자등록번호 목록(b_nos), 한 번에 100개까지. 상호나 대표자 이름으로는 찾지 못합니다. 이름이나 주민등록번호는 넣지 마세요. 조회 인증키가 필요합니다.",
     { b_nos: z.array(z.string()).min(1).max(100).describe("사업자등록번호 목록") }, true);
 
-  reg("tax_list_practice_cards", "list_practice_cards",
+  reg("tax_list_practice_cards", "list_practice_cards", "guide",
     "세무 업무 하나에서 실무자가 자주 챙기는 요령과 주의점을 볼 때 씁니다. 예: '원천세 신고할 때 흔히 하는 실수가 있나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 검증되지 않은 참고 자료이며 법적 근거가 아닙니다. 법령에서 온 규칙은 tax_list_rule_cards로 봅니다.",
     {
       workflow_id: z.string().describe(WORKFLOW_ID),
       topic_query: z.string().max(100).optional().describe("선택. 주제에 들어 있는 낱말"),
     });
 
-  reg("tax_list_holidays", "list_holidays",
+  reg("tax_list_holidays", "list_holidays", "guide",
     "한 해의 공휴일과 대체공휴일을 볼 때 씁니다. 예: '2027년 5월에 쉬는 날이 언제인가요?' 꼭 필요한 입력: 연도(year). 신고 기한을 계산하지는 않으므로 회사 일정은 tax_build_tax_calendar를 씁니다. 조회하지 못한 것은 쉬는 날이 없다는 뜻이 아닙니다. 조회 인증키가 필요합니다.",
     { year: z.number().int().min(1900).max(2100).describe("연도") }, true);
 
-  reg("tax_get_schedule", "get_tax_schedule",
+  reg("tax_get_schedule", "get_tax_schedule", "guide",
     "국세청이 공개한 한 해 세무 일정표를 볼 때 씁니다. 예: '국세청 일정표에서 3월 일정을 보여 주세요.' 꼭 필요한 입력: 연도(year). 달(month)이나 낱말(query)로 좁힐 수 있습니다. 모든 사업자에게 공통인 표라 우리 회사에 해당하는지는 모릅니다. 회사에 맞춘 기한은 tax_build_tax_calendar를 씁니다. 조회 인증키가 필요합니다.",
     {
       year: z.number().int().min(2000).max(2100).describe("연도"),
@@ -293,11 +296,11 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       limit: z.number().int().min(1).max(300).default(100).describe("받을 건수"),
     }, true);
 
-  reg("tax_find_office", "find_tax_office",
+  reg("tax_find_office", "find_tax_office", "guide",
     "어느 세무서가 맡는 지역인지 찾을 때 씁니다. 예: '강남구 역삼동은 어느 세무서인가요?' 꼭 필요한 입력: 세무서 이름이나 지역(query). 찾은 것은 후보이므로 정확한 관할은 국세청에서 확인하세요. 0건은 맡는 세무서가 없다는 뜻이 아닙니다. 조회 인증키가 필요합니다.",
     { query: z.string().min(1).max(100).describe("세무서 이름이나 구·동 이름 하나. 예: 역삼동") }, true);
 
-  reg("tax_search_interpretations", "search_tax_interpretations",
+  reg("tax_search_interpretations", "search_tax_interpretations", "guide",
     "세법을 실제로 어떻게 풀이했는지, 국세청과 재정경제부(옛 기획재정부) 해석, 조세심판 결정, 법원 판례를 낱말로 찾을 때 씁니다. 예: '비슷한 경우에 국세청이 답한 사례가 있나요?' 꼭 필요한 입력: 찾을 낱말(query). source를 빼면 국세청 해석만 찾습니다. 찾은 것은 후보이고 0건은 사례가 없다는 뜻이 아닙니다. 법령 조회 인증키가 필요합니다.",
     {
       query: z.string().min(1).max(200).describe("찾을 낱말"),
@@ -308,11 +311,11 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
     }, true);
 
-  reg("tax_get_tribunal_decision", "get_tribunal_decision",
+  reg("tax_get_tribunal_decision", "get_tribunal_decision", "guide",
     "조세심판 결정 한 건의 자세한 내용을 읽을 때 씁니다. 예: '방금 찾은 심판 결정의 이유를 보여 주세요.' 꼭 필요한 입력: 결정 번호(id). tax_search_interpretations에서 source를 tribunal_decision으로 찾으면 나옵니다. 법원 판례와 국세청 해석은 읽지 못합니다. 법령 조회 인증키가 필요합니다.",
     { id: z.string().regex(/^\d{1,12}$/).describe("검색 결과의 결정 번호(숫자)") }, true);
 
-  reg("tax_search_forms", "search_tax_forms",
+  reg("tax_search_forms", "search_tax_forms", "guide",
     "세무 신고 서식의 원본 파일을 내려받을 주소를 찾을 때 씁니다. 예: '지급명세서 서식 파일은 어디서 받나요?' 꼭 필요한 입력: 서식 이름(query). 적는 방법은 tax_list_form_guides나 tax_get_form_field_tips로 봅니다. 0건은 그런 서식이 없다는 뜻이 아닙니다. 법령 조회 인증키가 필요합니다.",
     {
       query: z.string().min(1).max(100).describe("서식 이름에 들어 있는 낱말"),
@@ -320,11 +323,11 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
     }, true);
 
-  reg("tax_list_form_guides", "list_form_guides",
+  reg("tax_list_form_guides", "list_form_guides", "guide",
     "원천세 서식을 쓰는 방법과 작성 예시가 실린 자료의 주소를 볼 때 씁니다. 예: '원천징수 신고서 작성 예시가 있나요?' 꼭 필요한 입력은 없고, form_id를 빼면 전체와 서식 번호가 나옵니다. 칸마다 무엇을 적는지는 tax_get_form_field_tips로 봅니다. 내용을 확인하지 않은 주소이며 법적 근거가 아닙니다.",
     { form_id: z.string().max(60).optional().describe("선택. 서식 번호. 빼면 모두") });
 
-  reg("tax_get_form_field_tips", "get_form_field_tips",
+  reg("tax_get_form_field_tips", "get_form_field_tips", "guide",
     "서식의 어느 칸에 무엇을 적는지 볼 때 씁니다. 원천징수 신고서, 반기별 납부 승인 신청서, 간이지급명세서만 됩니다. 예: '간이지급명세서의 귀속연도 칸에는 무엇을 적나요?' 꼭 필요한 입력: 서식 번호(form_id). 원천징수 신고서는 wh-payment-report이고, 나머지는 tax_list_form_guides에 나옵니다. 공식 작성 방법, 실무 요령, 안내 자료가 따로 나오니 섞지 마세요. 신고 전에 서식 원본을 확인하세요.",
     {
       form_id: z.string().min(1).max(60).describe("tax_list_form_guides 결과에 나온 서식 번호. 예: wh-payment-report"),
@@ -339,7 +342,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   const optionalContracts: ToolContract[] = [];
   const optionalHandles: RegisteredTool[] = [];
   // `contractShape` is what the child must accept, when this server's own check is stricter than any child's schema.
-  const optionalTool = (name: string, domainTool: string, description: string, shape: z.ZodRawShape, contractShape = shape) => {
+  const optionalTool = (name: string, domainTool: string, kind: ToolKind, description: string, shape: z.ZodRawShape, contractShape = shape) => {
     const handle = server.registerTool(name, {
       description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: optionalAnnotations,
     }, async (args) => {
@@ -351,6 +354,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     optionalContracts.push({
       publicName: name,
       domainName: domainTool,
+      kind,
       inputSchema: toJsonSchemaCompat(z.object(contractShape), { pipeStrategy: "input" }),
       ...optionalInputSchemas(contractShape, DETAIL_INPUT),
       optional: true,
@@ -366,11 +370,11 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     as_of: z.string().regex(DATE).nullable().optional().describe("그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)"),
     default_law_name: z.string().max(100).nullable().optional().describe("글에 법령 이름 없이 조 번호만 있을 때 쓸 법령 이름"),
   });
-  optionalTool("tax_verify_citations", "verify_citations",
+  optionalTool("tax_verify_citations", "verify_citations", "guide",
     "답변이나 보고서를 내보내기 전에, 적어 둔 세법 조문과 해석, 심판, 판결 번호가 실제로 있는지 확인할 때 씁니다. 예: '제가 쓴 답변에 나오는 조문이 실제로 있나요?' 꼭 필요한 입력: text에 글 또는 citations에 번호 목록. gate가 pass가 아니면 통과가 아닙니다. 번호만 보고 내용이 맞는지는 보지 않습니다. 법령 조회 인증키가 필요합니다. 이름이나 주민등록번호는 넣지 마세요.",
     citationsShape(CITATION), citationsShape(z.object({}).passthrough()));
 
-  optionalTool("tax_build_tax_calendar", "build_tax_calendar",
+  optionalTool("tax_build_tax_calendar", "build_tax_calendar", "draft",
     "우리 회사 조건에 맞춰 한 해의 원천세, 부가세, 법인세, 소득세, 지방세 기한 후보를 만들 때 씁니다. 예: '반기 납부 사업자의 내년 신고 일정을 만들어 주세요.' 꼭 필요한 입력: year, profile에 법인·개인 구분, 부가세 유형, 원천세 납부 주기. 휴업이나 폐업을 모르면 비워 두세요. 면제되는지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
     {
       profile: z.object({}).passthrough().meta(inputMeta("tax_build_tax_calendar", "profile",
@@ -380,7 +384,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       year: z.number().int().min(2000).max(2100).describe("연도. 규칙이 없는 해는 멈춥니다."),
     });
 
-  optionalTool("tax_prepare_vat_return_worksheet", "prepare_vat_return_worksheet",
+  optionalTool("tax_prepare_vat_return_worksheet", "prepare_vat_return_worksheet", "draft",
     "부가세 예정신고나 확정신고 전에 매출과 매입을 신고서 칸별로 나눠 정리할 때 씁니다. 예: '카드로 산 비용은 신고서 어느 칸에 넣나요?' 꼭 필요한 입력: request에 기준일, 신고 기간, 사업자 구분, 매출·매입 내역. 공제받지 못할 수 있는 매입과 빠진 자료도 알려 줍니다. 낼 세액 계산과 제출은 하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
     {
       request: z.object({}).passthrough().meta(inputMeta("tax_prepare_vat_return_worksheet", "request",

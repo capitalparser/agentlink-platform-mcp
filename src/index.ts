@@ -13,6 +13,7 @@
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createServer } from "./server.js";
+import { TOOLSET_ENV, toolsetFromEnv } from "./domains/toolset.js";
 
 async function main(): Promise<void> {
   type OwnedServer = Awaited<ReturnType<typeof createServer>>;
@@ -60,6 +61,9 @@ async function main(): Promise<void> {
   process.stdin.on("close", () => void shutdown(0));
   process.on("SIGINT", () => void shutdown(0));
   process.on("SIGTERM", () => void shutdown(0));
+
+  // Fixed text only: the value itself is not printed.
+  if (toolsetFromEnv().configInvalid) console.error(`${TOOLSET_ENV} is not "all" or "guide"; only guide tools are listed.`);
 
   try {
     server = await createServer({

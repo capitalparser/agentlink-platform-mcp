@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { DOMAIN_REGISTRY, type AnyDomainClient, type DomainClientOptions, type DomainEntry } from "./domains/registry.js";
 import type { ToolContract } from "./domains/discovery.js";
 import { closedObject } from "./domains/input-errors.js";
+import { hideTool, toolsetFromEnv, toolsetShows, toolsetStatus, type ToolsetSelection } from "./domains/toolset.js";
 import { StubDataProvider } from "./types/index.js";
 import type { DataProvider } from "./types/index.js";
 import { registerTaxTools } from "./tools/tax.js";
@@ -18,6 +19,8 @@ export interface CreateServerOptions extends DomainClientOptions {
   provider?: DataProvider;
   /** Explicit demonstration opt-in for StubDataProvider tools. */
   demo?: boolean;
+  /** Which tools are listed; otherwise read from AGENTLINK_TOOLSET (unset or "all" lists every tool). */
+  toolset?: ToolsetSelection;
   /** Receives cleanup ownership before configured domain discovery begins. */
   onServerCreated?: (server: McpServer) => void;
 }
@@ -25,7 +28,10 @@ export interface CreateServerOptions extends DomainClientOptions {
 interface ActiveDomain {
   entry: DomainEntry;
   client: AnyDomainClient;
+  /** Every contract, hidden tools included: discovery verifies the same list whatever the toolset. */
   contracts: readonly ToolContract[];
+  /** Contracts of the tools the toolset keeps out of the list. */
+  hidden: readonly ToolContract[];
 }
 
 function notConfigured() {
@@ -47,11 +53,20 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
 
   // One client and one tool set per registry entry, in registry order. A domain that is neither injected
   // nor turned on by its variables gets no client and no tools.
+  const toolset = options.toolset ?? toolsetFromEnv();
   const active = new Map<DomainEntry, ActiveDomain>();
   for (const entry of DOMAIN_REGISTRY) {
     const client = (options[entry.optionKey] as AnyDomainClient | undefined) ??
       (entry.alwaysOn || entry.configured() ? entry.createClient() : undefined);
-    if (client) active.set(entry, { entry, client, contracts: entry.registerTools(server, client).contracts });
+    if (!client) continue;
+    const { contracts, handles } = entry.registerTools(server, client);
+    // A tool outside the toolset leaves the server's tool table: not listed, and a call by name finds no such tool.
+    const hidden = contracts.filter((contract, index) => {
+      if (toolsetShows(toolset.selected, contract.kind)) return false;
+      hideTool(handles[index]);
+      return true;
+    });
+    active.set(entry, { entry, client, contracts, hidden });
   }
   const domains = [...active.values()];
 
@@ -63,7 +78,19 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
     async ({ refresh }) => {
       if (refresh) await Promise.all(domains.map(({ client, contracts }) => client.refresh(contracts)));
       const status: Record<string, unknown> = { schema_version: "agentlink-bridge-status.v1" };
-      for (const entry of DOMAIN_REGISTRY) status[entry.statusKey] = active.get(entry)?.client.getStatus() ?? notConfigured();
+      let hiddenNow = 0;
+      for (const entry of DOMAIN_REGISTRY) {
+        const domain = active.get(entry);
+        const row = domain?.client.getStatus();
+        if (!domain || !row || domain.hidden.length === 0) { status[entry.statusKey] = row ?? notConfigured(); continue; }
+        // A row names exactly the tools that tools/list shows for the domain, so hidden tools leave it too.
+        const hiddenNames = new Set(domain.hidden.map((contract) => contract.publicName));
+        const shown = row.verified_tool_names.filter((name) => !hiddenNames.has(name));
+        hiddenNow += row.verified_tool_names.length - shown.length;
+        status[entry.statusKey] = { ...row, verified_tool_names: shown, verified_tool_count: shown.length };
+      }
+      // Added only while a narrowed set is in effect, so the default answer stays as it was.
+      if (toolset.selected !== "all") status.toolset = toolsetStatus(toolset, hiddenNow);
       return { content: [{ type: "text" as const, text: JSON.stringify(status) }], structuredContent: status };
     });
 

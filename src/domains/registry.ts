@@ -4,7 +4,7 @@
  * and of the rows in agentlink_bridge_status, so it must not be reshuffled.
  */
 
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ToolContract } from "./discovery.js";
 import type { StdioDomainClientLike, StdioDomainSpec } from "./stdio/client.js";
 import { TAX_DOMAIN_SPEC, TaxDomainClient, type TaxDomainClientLike } from "./tax/bridge.js";
@@ -36,6 +36,12 @@ export interface DomainClientOptions {
 
 export type AnyDomainClient = StdioDomainClientLike<string>;
 
+/** What a domain's registration returns: one handle per contract, in the same order. */
+export interface RegisteredDomainTools {
+  contracts: readonly ToolContract[];
+  handles: readonly RegisteredTool[];
+}
+
 export interface DomainEntry {
   /** Row name in agentlink_bridge_status. */
   statusKey: string;
@@ -49,14 +55,14 @@ export interface DomainEntry {
   configured(): boolean;
   /** Client built from the environment. */
   createClient(): AnyDomainClient;
-  /** Registers the domain's public tools (hidden until verified) and returns their contracts. */
-  registerTools(server: McpServer, client: AnyDomainClient): { contracts: readonly ToolContract[] };
+  /** Registers the domain's public tools (hidden until verified) and returns their contracts and handles. */
+  registerTools(server: McpServer, client: AnyDomainClient): RegisteredDomainTools;
 }
 
 /** Checks one declaration against its own client type, then stores it under the common one. */
 function domain<C>(entry: Omit<DomainEntry, "createClient" | "registerTools"> & {
   createClient(): C;
-  registerTools(server: McpServer, client: C): { contracts: readonly ToolContract[] };
+  registerTools(server: McpServer, client: C): RegisteredDomainTools;
 }): DomainEntry {
   return entry as unknown as DomainEntry;
 }
