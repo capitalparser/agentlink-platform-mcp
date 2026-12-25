@@ -37,7 +37,7 @@
  "rnd": ["참여율", "장비", "회의비", "인건비", "연구재료비", "간접비", "정산", "학생인건비", "출장", "사전승인"],
  "floor": {
   "tax.routed": 30,
-  "tax.answered": 16,
+  "tax.answered": 30,
   "subsidy.found": 5,
   "subsidy.relevant": 5,
   "rnd.found": 7,

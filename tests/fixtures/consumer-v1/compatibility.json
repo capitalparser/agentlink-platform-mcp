@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "41a6f49a00d3cadd9a2e6726bf974aed4612c5f6",
+  "base_commit": "8ee0bc2d6c41d4045d9b36f33c7f513b2ce3e3a8",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -120,9 +120,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-25",
-   "commit": "6e903188c5c03f14086c043deaa398d017a4d609",
+   "commit": "861e8f8a9d28273a7f6f064c39b3d47520b684b4",
    "package_version": "0.1.0",
-   "wheel_sha256": "10efa8d1b92f503801c54554b2ba924bf33293615c9624f0e4fbcdf5f35f4a0f",
+   "wheel_sha256": "1e82cb9e222d08855dfa2264220750ee788632ae9f40ed7089560674ad12a0e8",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 25,
