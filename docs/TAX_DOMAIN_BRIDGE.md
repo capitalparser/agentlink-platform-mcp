@@ -101,7 +101,14 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `861e8f8`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `6e90318`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+도구 정의는 세무 도메인 `26eaacb`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `861e8f8`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+
+- 현금매출명세서를 물으면 대상 업종(예식장업, 부동산중개업, 병원과 의원, 미디어콘텐츠창작업, 변호사업·세무사업 등)을 함께 알려 줍니다. 미디어콘텐츠창작업은 2026년 4월 1일 이후 신고하는 경우부터입니다.
+- 부가가치세법 제55조와 제60조는 2026년 1월 1일 시행된 개정까지 담은 원문으로 다시 대조했습니다.
+
+`861e8f8`을 연결해도 25개 도구가 그대로 동작하지만, 위의 대상 업종은 나오지 않습니다.
+
+`861e8f8`은 그 앞 기준 `6e90318`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
 
 - `tax_answer_practitioner_question`이 답할 수 있는 질문이 늘었습니다. 부가세는 직원 회식비, 간이과세자에게 받은 영수증, 늦게 받은 세금계산서, 신용카드 결제, 폐업 때 남은 재고, 수출 영세율, 받지 못한 외상값입니다. 종합소득세는 추계신고와 여러 소득의 합산 신고입니다. 법인세는 처음으로 규칙이 생겨 법인세비용, 접대비 한도, 감가상각비 한도, 이월결손금을 안내합니다.
 - 규칙 문장은 조문을 그대로 옮긴 것이고, 조건과 예외는 풀어 쓴 설명으로 사람이 확인하기 전입니다. 확인하지 않은 시행령과 부칙은 답에 적혀 나옵니다. 한도나 세액은 계산하지 않습니다.
