@@ -1,6 +1,7 @@
 /**
- * Verified stdio bridge shared by the optional Python domain MCP servers that only differ by
- * environment prefix, default module and error-code prefix (PFV and funds).
+ * Verified stdio bridge shared by every Python domain MCP server. A domain is described by a
+ * StdioDomainSpec; what really differs per domain (extra inherited variables, a state root, masked
+ * domain errors) is an optional field on that spec.
  */
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -9,7 +10,6 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CallToolResultSchema, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../discovery.js";
 import { forwardableArgs, supportedInputs } from "../detail-option.js";
-import type { DomainState } from "../tax/bridge.js";
 import { domainErrorDetail, errorContent, locationFieldsFor, type DomainErrorDetail, type DomainErrorLocation } from "./domain-error.js";
 import { locationFieldsOf, type LocationDomain } from "./location-fields.js";
 
@@ -23,6 +23,8 @@ export type BridgeErrorSuffix =
   | "TOOL_UNKNOWN"
   | "OPTION_UNSUPPORTED"
   | "CONFIG_INVALID";
+
+export type DomainState = "not_configured" | "uninitialized" | "ready" | "unavailable" | "invalid" | "closed";
 
 export type BridgeErrorCode<P extends string> = `${P}_DOMAIN_${BridgeErrorSuffix}`;
 
@@ -62,6 +64,8 @@ export interface StdioDomainConfig {
   command: string;
   args: string[];
   pythonPath?: string;
+  /** Only for a domain with stateRootChildEnv: passed to the child under that name; never inherited from the parent. */
+  stateRoot?: string;
   timeoutMs?: number;
   configInvalid?: boolean;
 }
@@ -83,9 +87,22 @@ export interface StdioDomainSpec<P extends string> {
   /** Domain error tokens that may be passed through (the raw text never is). */
   domainErrorCodes: ReadonlySet<string>;
   /** Which closed field-name list (location-fields.ts) error locations are checked against. */
-  locationDomain: LocationDomain;
+  locationDomain?: LocationDomain;
   /** Fixed variables always set in the child environment; they override inherited values. */
   fixedChildEnv?: Readonly<Record<string, string>>;
+  /** Label inside a sentence ("... upgrade the subsidy domain server."); defaults to label. */
+  sentenceLabel?: string;
+  /**
+   * Child variable that receives the state root. When set, <envPrefix>_STATE_ROOT also turns the domain on
+   * and is checked like the command.
+   */
+  stateRootChildEnv?: string;
+  /** Parent variables passed to the child in addition to the common allowlist. */
+  extraInheritedEnv?: readonly string[];
+  /** Keep the SDK's default inherited variables instead of clearing those not on the allowlist. */
+  keepSdkDefaultEnv?: true;
+  /** A domain tool error is returned as the fixed bridge error only: no domain token, no locations. */
+  maskDomainErrors?: true;
 }
 
 const ENV_ALLOWLIST = ["PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH"];
@@ -94,7 +111,9 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-function safeMessage(label: string, suffix: BridgeErrorSuffix): string {
+function safeMessage(spec: StdioDomainSpec<string>, suffix: BridgeErrorSuffix): string {
+  const label = spec.label;
+  const inSentence = spec.sentenceLabel ?? label;
   switch (suffix) {
     case "UNAVAILABLE": return `${label} domain server is unavailable.`;
     case "TIMEOUT": return `${label} domain server did not respond in time.`;
@@ -103,7 +122,7 @@ function safeMessage(label: string, suffix: BridgeErrorSuffix): string {
     case "TOOL_MISSING": return `${label} domain server is missing a required tool.`;
     case "SCHEMA_MISMATCH": return `${label} domain tool input does not match the supported contract.`;
     case "TOOL_UNKNOWN": return `${label} domain tool is not supported by this bridge.`;
-    case "OPTION_UNSUPPORTED": return `The connected ${label} domain server does not support a requested option; omit it or upgrade the ${label} domain server.`;
+    case "OPTION_UNSUPPORTED": return `The connected ${inSentence} domain server does not support a requested option; omit it or upgrade the ${inSentence} domain server.`;
     case "CONFIG_INVALID": return `${label} domain configuration is invalid.`;
   }
 }
@@ -113,9 +132,15 @@ export function makeBridgeError<P extends string>(spec: StdioDomainSpec<P>, suff
   return {
     schema_version: spec.errorSchema,
     error_code: `${spec.codePrefix}_DOMAIN_${suffix}`,
-    message: safeMessage(spec.label, suffix),
+    message: safeMessage(spec, suffix),
     ...extra,
   };
+}
+
+/** Bridge error for a full code such as "TAX_DOMAIN_TIMEOUT"; message replaces the fixed text when given. */
+export function bridgeErrorForCode<P extends string>(spec: StdioDomainSpec<P>, code: BridgeErrorCode<P>, message?: string): StdioBridgeError<P> {
+  const error = makeBridgeError(spec, code.slice(`${spec.codePrefix}_DOMAIN_`.length) as BridgeErrorSuffix);
+  return message === undefined ? error : { ...error, message };
 }
 
 export function isStdioBridgeError(spec: StdioDomainSpec<string>, value: unknown): boolean {
@@ -124,7 +149,8 @@ export function isStdioBridgeError(spec: StdioDomainSpec<string>, value: unknown
 
 export function stdioDomainConfigured(spec: StdioDomainSpec<string>, env: NodeJS.ProcessEnv = process.env): boolean {
   return env[`${spec.envPrefix}_COMMAND`] !== undefined || env[`${spec.envPrefix}_ARGS`] !== undefined ||
-    env[`${spec.envPrefix}_PYTHONPATH`] !== undefined;
+    env[`${spec.envPrefix}_PYTHONPATH`] !== undefined ||
+    (spec.stateRootChildEnv !== undefined && env[`${spec.envPrefix}_STATE_ROOT`] !== undefined);
 }
 
 export function stdioConfigFromEnv(spec: StdioDomainSpec<string>, env: NodeJS.ProcessEnv = process.env): StdioDomainConfig {
@@ -143,17 +169,23 @@ export function stdioConfigFromEnv(spec: StdioDomainSpec<string>, env: NodeJS.Pr
   const command = env[`${spec.envPrefix}_COMMAND`] ?? "python3";
   if (!command.trim() || command.includes("\0")) configInvalid = true;
   const config: StdioDomainConfig = { command, args, pythonPath: env[`${spec.envPrefix}_PYTHONPATH`] || undefined };
+  if (spec.stateRootChildEnv !== undefined) {
+    const stateRoot = env[`${spec.envPrefix}_STATE_ROOT`];
+    if (stateRoot !== undefined && (!stateRoot.trim() || stateRoot.includes("\0"))) configInvalid = true;
+    config.stateRoot = stateRoot || undefined;
+  }
   return configInvalid ? { ...config, configInvalid: true } : config;
 }
 
-function childEnv(config: StdioDomainConfig, env: NodeJS.ProcessEnv): Record<string, string | undefined> {
+function childEnv(spec: StdioDomainSpec<string>, config: StdioDomainConfig, env: NodeJS.ProcessEnv): Record<string, string | undefined> {
   const out: Record<string, string | undefined> = {};
-  for (const key of DEFAULT_INHERITED_ENV_VARS) out[key] = undefined;
-  for (const key of ENV_ALLOWLIST) {
+  if (!spec.keepSdkDefaultEnv) for (const key of DEFAULT_INHERITED_ENV_VARS) out[key] = undefined;
+  for (const key of [...ENV_ALLOWLIST, ...(spec.extraInheritedEnv ?? [])]) {
     const value = env[key];
     if (value !== undefined) out[key] = value;
   }
   if (config.pythonPath) out.PYTHONPATH = config.pythonPath;
+  if (spec.stateRootChildEnv !== undefined && config.stateRoot) out[spec.stateRootChildEnv] = config.stateRoot;
   return out;
 }
 
@@ -294,7 +326,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     const transport = new StdioClientTransport({
       command: this.config.command,
       args: this.config.args,
-      env: { ...childEnv(this.config, this.env), ...this.spec.fixedChildEnv } as Record<string, string>,
+      env: { ...childEnv(this.spec, this.config, this.env), ...this.spec.fixedChildEnv } as Record<string, string>,
       stderr: "ignore",
     });
     const originalTransportClose = transport.close.bind(transport);
@@ -363,8 +395,12 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     if (forwarded === null) return this.errorResult("OPTION_UNSUPPORTED");
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: forwarded }, undefined, { timeout: this.timeoutMs });
-      if (isRecord(result) && result.isError === true) return this.errorResult("TOOL_ERROR", domainErrorDetail(this.spec.domainErrorCodes, name, result,
-        locationFieldsFor(locationFieldsOf(this.spec.locationDomain, name), contract.inputSchema)));
+      if (isRecord(result) && result.isError === true) {
+        if (this.spec.maskDomainErrors) return this.errorResult("TOOL_ERROR");
+        const domainFields = this.spec.locationDomain ? locationFieldsOf(this.spec.locationDomain, name) : new Set<string>();
+        return this.errorResult("TOOL_ERROR", domainErrorDetail(this.spec.domainErrorCodes, name, result,
+          locationFieldsFor(domainFields, contract.inputSchema)));
+      }
       if (!isRecord(result) || !Array.isArray(result.content) || !isRecord(result.structuredContent) ||
         !CallToolResultSchema.safeParse(result).success) return this.errorResult("ERROR");
       return result as unknown as CallToolResult;
