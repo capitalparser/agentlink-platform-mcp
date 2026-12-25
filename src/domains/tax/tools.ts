@@ -261,13 +261,13 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     }, true);
 
   reg("tax_get_law_article", "get_law_article", "guide",
-    "법령 이름과 조 번호를 알 때 그 조문의 공식 문장을 읽습니다. 예: '소득세법 제127조 내용을 보여 주세요.' 꼭 필요한 입력: 법령 이름(law_name), 조 번호(article). as_of를 빼면 아직 시행 전인 문장이 나올 수 있으니, 오늘 기준이면 as_of에 오늘을 넣고 결과의 시행일을 확인하세요. 우리 경우에 적용되는지는 판단하지 않습니다. 법령 조회 인증키가 필요합니다.",
+    "법령 이름과 조 번호를 알 때 그 조문의 공식 문장을 읽습니다. 예: '소득세법 제127조 내용을 보여 주세요.' 꼭 필요한 입력: 법령 이름(law_name), 조 번호(article). as_of를 빼면 오늘 시행 중인 문장이고, 다른 날 기준이면 as_of에 그날을 넣으세요. 결과의 시행일을 확인하세요. 우리 경우에 적용되는지는 판단하지 않습니다. 법령 조회 인증키가 필요합니다.",
     {
       law_name: z.string().min(1).max(100).describe("법령 이름. 예: 소득세법"),
       article: z.string().min(1).max(20).describe("조 번호. 예: 제127조"),
       law_id: z.string().max(10).nullable().optional().describe("선택. tax_search_law 결과의 법령 번호"),
       lookup_basis: z.enum(["promulgation", "effective"]).optional()
-        .describe("promulgation(공포된 문장, 기본값. 아직 시행 전일 수 있음), effective(시행 중인 문장. 숫자로 된 law_id도 필요)"),
+        .describe("빼면 시행 중인 문장. promulgation(공포된 문장. 시행 전이거나 옛 문장일 수 있음), effective(law_id도 필요)"),
     }, true, {
       as_of: z.string().regex(DATE, DATE_SHAPE).nullable().optional()
         .describe("그날 시행되던 문장을 볼 날짜(YYYY-MM-DD). 넣으면 lookup_basis보다 먼저 봅니다. 지원하지 않는 서버는 오류를 냅니다."),

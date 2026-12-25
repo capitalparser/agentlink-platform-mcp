@@ -101,7 +101,14 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `26eaacb`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `861e8f8`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+도구 정의는 세무 도메인 `f54bf29`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `26eaacb`과 도구 이름, 도구 인자 이름, 계산은 같고, 달라진 점은 다음과 같습니다.
+
+- `tax_get_law_article`에서 `as_of`와 `lookup_basis`를 모두 빼면 **오늘 시행 중인 조문**이 나옵니다. 전에는 공포일 기준 조문이었는데, 국가법령정보센터가 이 기준으로는 이미 시행된 개정이 빠진 조문을 줄 때가 있습니다. 예를 들어 부가가치세법 제60조의 가공 세금계산서 가산세가 4퍼센트가 아니라 3퍼센트로 나왔습니다.
+- `lookup_basis`를 적으면 전과 같습니다. 새 기본 결과에는 `text_check_draft`가 없습니다.
+
+`26eaacb`을 연결해도 25개 도구가 그대로 동작하지만, 날짜를 빼면 공포일 기준 조문이 나옵니다. 이때는 `as_of`에 오늘 날짜를 넣으세요.
+
+`26eaacb`은 그 앞 기준 `861e8f8`과 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
 
 - 현금매출명세서를 물으면 대상 업종(예식장업, 부동산중개업, 병원과 의원, 미디어콘텐츠창작업, 변호사업·세무사업 등)을 함께 알려 줍니다. 미디어콘텐츠창작업은 2026년 4월 1일 이후 신고하는 경우부터입니다.
 - 부가가치세법 제55조와 제60조는 2026년 1월 1일 시행된 개정까지 담은 원문으로 다시 대조했습니다.
@@ -137,7 +144,7 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 `aefe8db`는 그 앞 기준 `61edf54`와 도구 이름, 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
 
 - 도메인도 도구에 없는 칸을 스스로 거부합니다. 이 서버가 먼저 거부하므로 이 서버를 거친 호출은 달라지지 않습니다.
-- 시행일을 오늘(한국 날짜)과 비교해, 아직 시행 전인 조문이거나 지금은 바뀐 예전 판이면 결론에서 알려 줍니다. `tax_get_law_article`에서 `as_of`를 빼면 전처럼 공포일 기준으로 고르므로 시행 전 조문이 나올 수 있습니다.
+- 시행일을 오늘(한국 날짜)과 비교해, 아직 시행 전인 조문이거나 지금은 바뀐 예전 판이면 결론에서 알려 줍니다. 이 버전에서는 `tax_get_law_article`에서 `as_of`를 빼면 공포일 기준으로 고르므로 시행 전 조문이 나올 수 있습니다.
 - 넣은 조건을 결과의 일부에만 적용했으면 결론에서 알려 줍니다. 예를 들어 `tax_verify_citations`의 `as_of`는 조문에만 쓰이고 해석, 심판, 판결 번호에는 쓰이지 않습니다.
 - `tax_verify_citations`의 `as_of`가 달력에 없는 날짜이면 번호만 확인할 때도 `invalid_input`입니다.
 - 필요할 때만 붙는 결과 칸이 몇 개 늘었습니다. 이 서버는 고치지 않고 그대로 전달합니다. 모르는 칸이 있다고 실패로 처리하지 마세요.
