@@ -30,6 +30,9 @@ test('each kind of problem has its own Korean line', async (t) => {
       '꼭 필요한 칸이 빠졌습니다. "five_or_more", "under_five", "unknown" 가운데 하나를 넣으세요. at workplace_size',
       '목록이 비었거나 너무 짧습니다. 1개 이상 넣으세요. at workers',
     ]],
+    ['labor_check_payroll_facts', {}, ['꼭 필요한 칸이 빠졌습니다. 급여 자료를 262,144바이트를 넘지 않는 JSON으로 넣으세요. at document']],
+    ['rnd_review_researcher_payroll', { request: { '\ud800x': 1 } }, ['칸 이름에 깨진 글자가 있습니다. 칸 이름을 다시 넣으세요. at request.#key (이름은 가림)']],
+    ['subsidy_precheck_subsidy_expense', { request: JSON.parse('{"__proto__": 1}') }, ['안쪽 내용이 너무 크거나 깊거나, 깨진 글자나 쓸 수 없는 칸 이름이 있습니다. at request']],
     ['subsidy_get_source', { source_id: '' }, ['깨진 글자 없이 1자에서 200자까지 넣을 수 있습니다. at source_id']],
   ]) {
     const result = await upper.call(tool, args);

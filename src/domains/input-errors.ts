@@ -37,6 +37,8 @@ export function koreanInputError(issue: z.core.$ZodRawIssue): string {
       return `숫자가 너무 작습니다. ${issue.minimum}${issue.inclusive ? " 이상으로" : "보다 크게"} 넣으세요.`;
     case "invalid_format":
       return "글의 모양이 정해진 것과 다릅니다. 도구의 입력 설명을 확인하세요.";
+    case "invalid_key":
+      return "칸 이름에 깨진 글자가 있습니다. 칸 이름을 다시 넣으세요.";
     default:
       return "넣을 수 없는 값입니다. 도구의 입력 설명을 확인하세요.";
   }
@@ -47,8 +49,8 @@ z.config({ localeError: koreanInputError });
 /** Messages for checks that only this server's schemas make. */
 export const DATE_SHAPE = "날짜를 2026-01-31 같은 모양으로 넣으세요.";
 export const BROKEN_TEXT = "깨진 글자가 있습니다. 글을 다시 넣으세요.";
-export const NESTED_LIMIT = "안쪽 내용이 너무 크거나 깊거나, 깨진 글자가 있습니다.";
-export const ARGUMENTS_LIMIT = "입력 전체가 너무 크거나 깊거나, 깨진 글자가 있습니다.";
+export const NESTED_LIMIT = "안쪽 내용이 너무 크거나 깊거나, 깨진 글자나 쓸 수 없는 칸 이름이 있습니다.";
+export const ARGUMENTS_LIMIT = "입력 전체가 너무 크거나 깊거나, 깨진 글자나 쓸 수 없는 칸 이름이 있습니다.";
 export const textLength = (min: number, max: number) => `깨진 글자 없이 ${min ? `${min}자에서 ` : ""}${max}자까지 넣을 수 있습니다.`;
 
 /** How many places one line stands for, said only when there is more than one, and why no name is given. */

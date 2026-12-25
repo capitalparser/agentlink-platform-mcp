@@ -42,7 +42,7 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   } },
   { name: "check_payroll_facts", description:
     "정리해 둔 급여 지급 자료의 형식이 맞는지, 지급 건끼리 어긋나는 금액이 있는지 볼 때 씁니다. 예: '이번 달 급여 자료 합계가 맞나요?' 꼭 필요한 입력: document에 급여 지급 자료. 최저임금과 수당은 labor_review_pay_components로 봅니다. 급여대장 파일은 받지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 0건은 정상이 아닙니다.", shape: {
-    document: z.unknown().refine(documentWithinLimit, { message: "급여 자료를 262,144바이트를 넘지 않는 JSON으로 넣으세요." })
+    document: z.unknown().refine(documentWithinLimit, { error: ({ input }) => `${input === undefined ? "꼭 필요한 칸이 빠졌습니다. " : ""}급여 자료를 262,144바이트를 넘지 않는 JSON으로 넣으세요.` })
       .meta(inputMeta("labor_check_payroll_facts", "document", PAY_DOCUMENT + " v1 형식도 받으며 262,144바이트까지입니다.")),
   } },
   { name: "prepare_social_insurance_report", description:
