@@ -18,7 +18,7 @@
 
 child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax_verify_citations`(인용 검증 게이트: 답변 초안 속 조문·문서번호가 국가법령정보센터에 실제로 있는지 확인)도 표시됩니다. `tax_get_law_article`의 `as_of`·`include_addenda`와 `tax_plan_work`의 `include_calc_crosscheck`, 여러 도구의 `detail`은 child schema가 그 속성을 지원할 때만 전달됩니다. 이전 child에서는 기존 도구가 그대로 동작하고, `as_of`가 `null`이거나 `include_addenda`·`include_calc_crosscheck`가 `false`이거나 `detail`이 `full`이면 빼고 전달하며, 그 밖의 허용된 값은 `TAX_DOMAIN_OPTION_UNSUPPORTED`로 거부합니다(조용히 무시하지 않음). 도구에 없는 칸은 이 서버가 도메인을 부르기 전에 거부합니다. `as_off`처럼 잘못 적은 이름을 버리고 날짜 없이 조회하지 않기 위해서입니다([소비자 연동 안내](CONSUMER_CONTRACT.md#결과-읽기)). `tax_verify_citations`의 `citations`는 항목 안쪽의 없는 칸도 거부합니다. `detail: null`은 새 child와 이전 child 모두에서 입력 오류입니다. 고르지 않으려면 `detail`을 빼세요.
 
-같은 방식으로 child가 `build_tax_calendar`, `prepare_vat_return_worksheet`를 같은 schema와 읽기 전용·open-world annotation으로 노출하면 `tax_build_tax_calendar`(회사 조건으로 1년치 세무 기한 후보 목록)와 `tax_prepare_vat_return_worksheet`(대사한 매출·매입 행을 부가세 신고서 칸에 매핑하는 작업표, 불공제 후보·카드매입 분리, 세액 계산·제출 없음)도 표시됩니다. 두 도구 모두 입력은 불투명 ID만 받고, 기한·칸 번호 규칙 파일이 다루지 않는 연도는 `status=stopped`로 멈추며, `decision_use_allowed`는 항상 false입니다. 이전 child에서는 두 도구가 표시되지 않고 호출하면 `TAX_DOMAIN_TOOL_MISSING`입니다.
+같은 방식으로 child가 `build_tax_calendar`, `prepare_vat_return_worksheet`를 같은 schema와 읽기 전용·open-world annotation으로 노출하면 `tax_build_tax_calendar`(회사 조건으로 1년치 세무 기한 후보 목록)와 `tax_prepare_vat_return_worksheet`(대사한 매출·매입 행을 부가세 신고서 칸에 매핑하는 작업표, 불공제 후보·카드매입 분리, 세액은 확정이 아닌 초안만, 제출 없음)도 표시됩니다. 두 도구 모두 입력은 불투명 ID만 받고, 기한·칸 번호 규칙 파일이 다루지 않는 연도는 `status=stopped`로 멈추며, `decision_use_allowed`는 항상 false입니다. 이전 child에서는 두 도구가 표시되지 않고 호출하면 `TAX_DOMAIN_TOOL_MISSING`입니다.
 
 ### 회사 세무 달력의 휴업·폐업·변경 입력
 
@@ -101,7 +101,16 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `aefe8db`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `61edf54`와 도구 이름, 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+도구 정의는 세무 도메인 `14c9f73`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `aefe8db`와 도구 이름과 도구 인자는 같고, 달라진 점은 다음과 같습니다.
+
+- `tax_prepare_vat_return_worksheet` 결과에 낼(돌려받을) 부가세 초안과 전자세금계산서 가산세 후보가 더해졌습니다. 초안에 넣지 않은 항목은 0원으로 보지 않고 따로 알려 줍니다. 가산세 후보는 초안에 저절로 더하지 않습니다.
+- `tax_create_draft_bundle`의 법인세 초안은 당기순이익과 세무조정을 함께 넣으면 소득금액과 과세표준 초안도 냅니다. 한도, 세율, 세액은 계산하지 않습니다. 넣지 않으면 결과가 전과 같습니다.
+- `tax_answer_practitioner_question`은 부가세 매입세액 공제 질문과 종합소득세 장부·성실신고 질문에 관련 규칙과 확인할 점을 먼저 답합니다. 이 거래가 공제되는지는 정하지 않습니다.
+- 위 초안들은 **확정된 세액이 아닙니다.** 부가세 산식의 조문은 사람이 원문과 대조하기 전이고, 결과는 `decision_use_allowed: false`입니다. 이 서버는 이 표시를 고치지 않고 그대로 전달하니, 금액을 보여 줄 때 결론에 든 "초안" 안내를 함께 보여 주세요.
+
+`aefe8db`를 연결해도 25개 도구가 그대로 동작하지만, 위의 초안과 답변은 나오지 않습니다.
+
+`aefe8db`는 그 앞 기준 `61edf54`와 도구 이름, 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
 
 - 도메인도 도구에 없는 칸을 스스로 거부합니다. 이 서버가 먼저 거부하므로 이 서버를 거친 호출은 달라지지 않습니다.
 - 시행일을 오늘(한국 날짜)과 비교해, 아직 시행 전인 조문이거나 지금은 바뀐 예전 판이면 결론에서 알려 줍니다. `tax_get_law_article`에서 `as_of`를 빼면 전처럼 공포일 기준으로 고르므로 시행 전 조문이 나올 수 있습니다.

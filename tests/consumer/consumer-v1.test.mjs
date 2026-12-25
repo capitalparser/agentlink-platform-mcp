@@ -280,10 +280,11 @@ test('compatibility.json agrees with the documents on commits, read-only marks a
     for (const tool of entry.tools) assert.equal(tool.read_only, tool.annotations.readOnlyHint, tool.name);
   }
   assert.deepEqual(Object.entries(domains).filter(([, entry]) => !entry.wheel_rebuild_reproducible).map(([domain]) => domain).sort(), ['labor_hr', 'tax']);
-  for (const [key, label] of [['linux', 'Linux'], ['windows', 'Windows']]) {
-    assert.equal(runtime[key], 'not_run');
-    assert.match(row(guide, label), /확인하지 않음/);
-  }
+  assert.equal(runtime.windows, 'not_run');
+  assert.match(row(guide, 'Windows'), /확인하지 않음/);
+  assert.equal(runtime.linux, 'run');
+  assert.ok(runtime.linux_checked.os.endsWith('x86_64'));
+  assert.match(row(guide, 'Linux (x86_64)'), /확인함.*runtime\.linux_checked/);
 });
 
 test('fixtures carry no local path, address or key-like value', () => {
