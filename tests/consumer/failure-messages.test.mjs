@@ -24,7 +24,7 @@ test('every failure of every domain names the domain and is written in Korean', 
       const { error_code, message } = make(kind);
       assert.equal(error_code, `${prefix}_DOMAIN_${kind}`);
       assert.ok(message.includes(`${name} 도메인`), message);
-      assert.doesNotMatch(message.replace('PFV', '').replace('agentlink_bridge_status', '').replace('refresh: true', ''), /[A-Za-z]/, message);
+      assert.doesNotMatch(message.replace('PFV', '').replace('agentlink_bridge_status', '').replace('refresh: true', '').replace('detail', ''), /[A-Za-z]/, message);
       return message;
     });
     assert.equal(new Set(messages).size, KINDS.length, name);

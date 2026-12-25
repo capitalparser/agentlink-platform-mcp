@@ -11,13 +11,13 @@
       "content": [
         {
           "type": "text",
-          "text": "국가연구개발 도메인이 보낸 결과의 형식이 맞지 않아 전달하지 않았습니다. 결과가 없다는 뜻이 아닙니다."
+          "text": "국가연구개발 도메인이 답을 제대로 주지 않아 결과를 전달하지 못했습니다. 결과가 없다는 뜻이 아닙니다. 도구가 보이지 않으면 agentlink_bridge_status를 refresh: true로 부르세요."
         }
       ],
       "structuredContent": {
         "schema_version": "rnd-bridge-error.v1",
         "error_code": "RND_DOMAIN_ERROR",
-        "message": "국가연구개발 도메인이 보낸 결과의 형식이 맞지 않아 전달하지 않았습니다. 결과가 없다는 뜻이 아닙니다."
+        "message": "국가연구개발 도메인이 답을 제대로 주지 않아 결과를 전달하지 못했습니다. 결과가 없다는 뜻이 아닙니다. 도구가 보이지 않으면 agentlink_bridge_status를 refresh: true로 부르세요."
       }
     }
   }

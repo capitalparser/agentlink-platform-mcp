@@ -144,7 +144,7 @@ test('R9: a payroll error never carries the rejected personal value back into th
   for (const name of ['rnd_review_researcher_payroll', 'rnd_precheck_rnd_expense']) {
     const result = await client.callTool({ name, arguments: { request: { marker: 'FAKE_PII', researchers: [{ researcher_ref: pii }] } } });
     assert.equal(result.isError, true);
-    assert.deepEqual(result.structuredContent, { schema_version: 'rnd-bridge-error.v1', error_code: 'RND_DOMAIN_TOOL_ERROR', message: '국가연구개발 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 도구의 입력 설명과 넣은 값을 확인하세요.' });
+    assert.deepEqual(result.structuredContent, { schema_version: 'rnd-bridge-error.v1', error_code: 'RND_DOMAIN_TOOL_ERROR', message: '국가연구개발 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다.' });
     assert.ok(!JSON.stringify(result).includes(pii), name);
     assert.ok(!JSON.stringify(result).includes('900101'), name);
   }
@@ -157,7 +157,7 @@ test('R10: rejections carry an allowlisted domain_error_code so a personal-data 
   assert.equal(opaque.isError, true);
   // Field-name locations are passed on without the rejected value, so the caller knows which ID to fix.
   assert.deepEqual(opaque.structuredContent, { schema_version: 'rnd-bridge-error.v1', error_code: 'RND_DOMAIN_TOOL_ERROR',
-    message: '국가연구개발 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 도구의 입력 설명과 넣은 값을 확인하세요.', domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION',
+    message: '국가연구개발 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다.', domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION',
     domain_error_locations: [{ path: '/researchers/0/researcher_ref', reason: 'INVALID_OPAQUE_ID' }],
     domain_error_guidance: ['1번째 항목의 연구원 번호(/researchers/0/researcher_ref): 내부 번호로 쓸 수 없는 값입니다. 기관에서 쓰는 내부 번호를 V-0007처럼 영문자로 시작하는 64자 이하로 넣으세요(한글, 띄어쓰기, 길게 이어진 숫자는 안 됨). 번호를 모르면 지어내지 말고 확인하세요.'] });
   checkGuidance(assert, opaque, 'opaque');
