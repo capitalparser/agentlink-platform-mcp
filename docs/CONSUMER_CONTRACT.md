@@ -55,6 +55,8 @@
 | 업무 정보 부족 | `isError: false`이고 `result_state.state`가 `needs_information` | `E03-needs-information`, `T01` |
 | 정상 0건 | `isError: false`이고 목록이 빈 배열 | `N01-empty` |
 
+도메인 실패의 문구(`message`와 `content`의 첫 항목)는 무슨 일이 있었고 무엇을 할지 적은 고정된 한국어 문장입니다. 예전에는 영어였고, 앞으로도 바뀔 수 있습니다. 프로그램은 문장이 아니라 `error_code`로 판단하세요. 넣은 값, 경로, 도메인이 보낸 오류 원문은 들어가지 않습니다.
+
 도메인 실패에 칸 위치(`domain_error_locations`)가 있으면 고치는 법을 적은 한국어 안내 `domain_error_guidance`가 함께 옵니다. 위치마다 한 줄이고 순서가 같습니다. 같은 글이 `content`의 두 번째 항목에도 들어 있어, 글만 보여 주는 화면에서도 읽을 수 있습니다. 첫 번째 항목은 전과 같은 고정 문구입니다. 위치가 없는 오류에는 안내도 두 번째 항목도 없습니다.
 
 ```json

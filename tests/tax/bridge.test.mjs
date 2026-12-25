@@ -875,7 +875,7 @@ await server.connect(new StdioServerTransport());
     assert.equal(status.state, "ready");
     const result = await bridge.callTool("get_law_article", { law_name: "소득세법", article: "제128조" });
     assert.equal(result.error_code, "TAX_DOMAIN_TOOL_ERROR");
-    assert.equal(result.message, "Tax domain tool reported an error.");
+    assert.equal(result.message, "세무 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 도구의 입력 설명과 넣은 값을 확인하세요.");
     assert.ok(!JSON.stringify(result).includes("SYNTHETIC-LEAK-SENTINEL"));
     assert.ok(!JSON.stringify(result).includes("OC="));
   } finally {
@@ -913,7 +913,7 @@ test("practitioner bridge errors pass through without answer projection", async 
   const error = {
     schema_version: "tax-bridge-error.v1",
     error_code: "TAX_DOMAIN_TOOL_ERROR",
-    message: "Tax domain tool reported an error.",
+    message: "세무 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 도구의 입력 설명과 넣은 값을 확인하세요.",
   };
   const errorText = JSON.stringify(error);
   const meta = { correlation: "safe" };

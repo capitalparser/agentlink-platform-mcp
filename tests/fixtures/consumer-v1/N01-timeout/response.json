@@ -11,13 +11,13 @@
       "content": [
         {
           "type": "text",
-          "text": "R&D domain server did not respond in time."
+          "text": "국가연구개발 도메인이 제한시간 안에 답하지 않았습니다. 결과가 없다는 뜻이 아닙니다. 잠시 뒤 다시 부르세요."
         }
       ],
       "structuredContent": {
         "schema_version": "rnd-bridge-error.v1",
         "error_code": "RND_DOMAIN_TIMEOUT",
-        "message": "R&D domain server did not respond in time."
+        "message": "국가연구개발 도메인이 제한시간 안에 답하지 않았습니다. 결과가 없다는 뜻이 아닙니다. 잠시 뒤 다시 부르세요."
       }
     }
   }

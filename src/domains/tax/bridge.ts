@@ -1,5 +1,6 @@
 /** Verified stdio bridge to the separately installed tax MCP domain. */
 
+import { failureMessage, type BridgeErrorSuffix } from "../failure-messages.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -60,22 +61,10 @@ const ENV_ALLOWLIST = [
 ];
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-const SAFE_MESSAGES: Record<TaxBridgeErrorCode, string> = {
-  TAX_DOMAIN_UNAVAILABLE: "Tax domain server is unavailable.",
-  TAX_DOMAIN_TIMEOUT: "Tax domain server did not respond in time.",
-  TAX_DOMAIN_TOOL_ERROR: "Tax domain tool reported an error.",
-  TAX_DOMAIN_ERROR: "Tax domain server returned an invalid result.",
-  TAX_DOMAIN_TOOL_MISSING: "Tax domain server is missing a required tool.",
-  TAX_DOMAIN_SCHEMA_MISMATCH: "Tax domain tool input does not match the supported contract.",
-  TAX_DOMAIN_TOOL_UNKNOWN: "Tax domain tool is not supported by this bridge.",
-  TAX_DOMAIN_OPTION_UNSUPPORTED: "The connected tax domain server does not support a requested option; omit it or upgrade the tax domain server.",
-  TAX_DOMAIN_CONFIG_INVALID: "Tax domain configuration is invalid.",
-};
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-export function bridgeError(code: TaxBridgeErrorCode, message = SAFE_MESSAGES[code]): TaxBridgeError {
+export function bridgeError(code: TaxBridgeErrorCode, message = failureMessage("세무", code.slice("TAX_DOMAIN_".length) as BridgeErrorSuffix)): TaxBridgeError {
   return { schema_version: TAX_BRIDGE_ERROR_SCHEMA, error_code: code, message };
 }
 

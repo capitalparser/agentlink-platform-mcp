@@ -8,7 +8,7 @@ export const FUNDS_BRIDGE_ERROR_SCHEMA = "funds-bridge-error.v1";
 
 export const FUNDS_DOMAIN_SPEC: StdioDomainSpec<"FUNDS"> = {
   codePrefix: "FUNDS",
-  label: "Funds",
+  label: "펀드",
   envPrefix: "AGENTLINK_FUNDS_MCP",
   defaultArgs: ["-m", "agentlink_domain_funds_pfv.funds.server"],
   clientName: "agentlink-funds-bridge",
