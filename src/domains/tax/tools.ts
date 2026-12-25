@@ -12,7 +12,7 @@ import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { TaxDomainClientLike } from "./bridge.js";
 import { bridgeError, isBridgeError } from "./bridge.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
-import { closedObject } from "../input-errors.js";
+import { closedObject, DATE_SHAPE } from "../input-errors.js";
 import type { ToolContract } from "../discovery.js";
 import { inputMeta } from "../input-examples.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -263,7 +263,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       lookup_basis: z.enum(["promulgation", "effective"]).optional()
         .describe("promulgation(공포된 문장, 기본값. 아직 시행 전일 수 있음), effective(시행 중인 문장. 숫자로 된 law_id도 필요)"),
     }, true, {
-      as_of: z.string().regex(DATE).nullable().optional()
+      as_of: z.string().regex(DATE, DATE_SHAPE).nullable().optional()
         .describe("그날 시행되던 문장을 볼 날짜(YYYY-MM-DD). 넣으면 lookup_basis보다 먼저 봅니다. 지원하지 않는 서버는 오류를 냅니다."),
       include_addenda: z.boolean().optional()
         .describe("이 조문을 말하는 부칙도 붙일지(기본 false). 부칙 0건은 partial, 조회 실패는 stopped이며 부칙이 없다는 뜻이 아닙니다."),
@@ -310,7 +310,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
 
   reg("tax_get_tribunal_decision", "get_tribunal_decision",
     "조세심판 결정 한 건의 자세한 내용을 읽을 때 씁니다. 예: '방금 찾은 심판 결정의 이유를 보여 주세요.' 꼭 필요한 입력: 결정 번호(id). tax_search_interpretations에서 source를 tribunal_decision으로 찾으면 나옵니다. 법원 판례와 국세청 해석은 읽지 못합니다. 법령 조회 인증키가 필요합니다.",
-    { id: z.string().regex(/^\d{1,12}$/).describe("검색 결과의 결정 번호(숫자)") }, true);
+    { id: z.string().regex(/^\d{1,12}$/, "숫자만 1자리에서 12자리까지 글로 넣으세요.").describe("검색 결과의 결정 번호(숫자)") }, true);
 
   reg("tax_search_forms", "search_tax_forms",
     "세무 신고 서식의 원본 파일을 내려받을 주소를 찾을 때 씁니다. 예: '지급명세서 서식 파일은 어디서 받나요?' 꼭 필요한 입력: 서식 이름(query). 적는 방법은 tax_list_form_guides나 tax_get_form_field_tips로 봅니다. 0건은 그런 서식이 없다는 뜻이 아닙니다. 법령 조회 인증키가 필요합니다.",
@@ -363,7 +363,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     text: z.string().max(20000).nullable().optional().describe("확인할 글. 20000자까지"),
     citations: z.array(item).max(20).nullable().optional()
       .describe("확인할 조문이나 번호 목록. [{law_name, article}] 또는 [{number}], 20개까지"),
-    as_of: z.string().regex(DATE).nullable().optional().describe("그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)"),
+    as_of: z.string().regex(DATE, DATE_SHAPE).nullable().optional().describe("그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)"),
     default_law_name: z.string().max(100).nullable().optional().describe("글에 법령 이름 없이 조 번호만 있을 때 쓸 법령 이름"),
   });
   optionalTool("tax_verify_citations", "verify_citations",

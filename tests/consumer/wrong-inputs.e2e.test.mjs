@@ -132,7 +132,7 @@ for (const domain of Object.keys(SERVERS)) {
       if (text.includes(SECRET)) wrong('the value came back');
       if (text.includes(MADE_UP)) wrong('the made-up name came back');
       if (relayed.isError !== true) { if (text.includes('#key')) hidden += 1; return; }
-      if (path === MADE_UP && !text.includes('Unrecognized key: \\"#key')) wrong('a field next to the arguments was not refused');
+      if (path === MADE_UP && !text.includes('도구에 없는 칸이 있습니다: \\"#key')) wrong('a field next to the arguments was not refused');
       if (text.includes('Input validation error')) return; // this server's own check of the arguments, before the domain
       if (own.isError !== true && own.structuredContent?.status !== 'invalid') { wrong('refused here only'); return; }
       if (!body.domain_error_code) { wrong('refused without a reason'); return; }

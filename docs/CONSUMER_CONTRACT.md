@@ -73,16 +73,24 @@
 이 서버가 도메인을 부르기 전에 거부하는 입력 형식 오류(`E01-invalid-argument`)는 글만 있습니다. 도구의 인자 이름, 문제 종류, 고를 수 있는 값은 나오고, 넣은 값과 도구에 없는 칸 이름은 나오지 않습니다. 모든 도구가 없는 칸을 거부합니다. 이름은 `#key`로 가리고 쓸 수 있는 칸을 알려 주며, 여럿이면 몇 곳인지 적습니다.
 
 ```text
-Unrecognized key: "#key" (이름은 가림. 쓸 수 있는 칸: request, detail)
-Expected 0–200 Unicode code points. at filters.#key (3곳, 이름은 가림)
+꼭 필요한 칸이 빠졌습니다. 숫자를 넣으세요. at year
+글을 넣어야 하는데 숫자를 넣었습니다. at question
+"full", "summary" 가운데 하나를 넣으세요. at detail
+도구에 없는 칸이 있습니다: "#key" (이름은 가림. 쓸 수 있는 칸: request, detail)
+깨진 글자 없이 200자까지 넣을 수 있습니다. at filters.#key (3곳, 이름은 가림)
 ```
+
+- 무엇을 고칠지는 한국어로 나옵니다. 한 줄에 한 가지이고, `at` 뒤가 고칠 칸입니다. 맨 앞의 `Input validation error: Invalid arguments for tool <도구 이름>:`은 MCP 라이브러리가 붙이는 영어 문구입니다.
+- 문장은 바뀔 수 있습니다. 예전에는 `Invalid input`, `Too big`, `Unrecognized key` 같은 영어였습니다. 프로그램은 문장을 비교하지 말고 `isError: true`이고 `structuredContent`가 없는지로 판단하세요.
+- 글 한 개를 넣을 칸에 목록을 넣으면 종류가 다르다는 줄과 목록이 길다는 줄이 함께 나올 수 있습니다. 목록 칸에 긴 글을 넣거나 숫자가 아주 클 때도 두 줄이 나올 수 있습니다. 종류부터 고치고, 범위가 두 가지면 더 좁은 쪽에 맞추세요.
+- 시험용 데모 도구(`AGENTLINK_DEMO_TOOLS=1`)의 문구에는 영어가 남아 있습니다.
 
 세무 도구와 `agentlink_bridge_status`는 예전에 인자 옆의 없는 칸을 버리고 답했습니다. `as_of`를 `as_off`로 잘못 적으면 날짜 없이 조회한 답이 정상처럼 나왔습니다. 이제는 거부하므로, 도구에 없는 칸을 함께 보내던 프로그램은 그 칸을 빼야 합니다. 도구에 있는 칸만 보내던 호출은 그대로입니다.
 
 `tax_verify_citations`의 `citations`는 항목 안쪽도 검사합니다. 한 항목은 `law_name`과 `article`을 함께 넣거나 `number`만 넣습니다. 다른 칸이 있거나, 두 가지를 섞거나, 하나가 빠지면 몇 번째 항목인지와 함께 거부합니다. 예전에는 연결한 세무 도메인에 따라 모르는 칸을 버리거나, 위치 없이 `invalid_input`으로 답했습니다. 빈 글과 `null`은 넣지 않은 것으로 봅니다.
 
 ```text
-Unrecognized key: "#key" (이름은 가림. 쓸 수 있는 칸: law_name, article, number) at citations[0]
+도구에 없는 칸이 있습니다: "#key" (이름은 가림. 쓸 수 있는 칸: law_name, article, number) at citations[0]
 항목마다 law_name과 article을 함께 넣거나 number만 넣으세요. at citations[1]
 ```
 

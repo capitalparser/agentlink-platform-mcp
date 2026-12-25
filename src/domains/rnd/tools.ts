@@ -6,7 +6,7 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { isBridgeError, type RndDomainClientLike } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
-import { callerKeyedRecord, closedObject } from "../input-errors.js";
+import { ARGUMENTS_LIMIT, BROKEN_TEXT, callerKeyedRecord, closedObject, NESTED_LIMIT, textLength } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
@@ -43,13 +43,13 @@ function validPayload(args: Record<string, unknown>, rootDepth = 0): boolean {
   catch { return false; }
 }
 const unknownPayload = z.unknown().superRefine((value, ctx) => {
-  if (!validPayload({ value }, 1)) ctx.addIssue({ code: "custom", message: "Invalid nested payload." });
+  if (!validPayload({ value }, 1)) ctx.addIssue({ code: "custom", message: NESTED_LIMIT });
 });
-const recordKey = z.string().refine(wellFormed);
+const recordKey = z.string().refine(wellFormed, BROKEN_TEXT);
 // Python len(str) counts Unicode code points, unlike JavaScript string.length.
 const text = (max: number, min = 0) => z.string().refine(
   (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
-  { message: `Expected ${min}–${max} Unicode code points.` },
+  { message: textLength(min, max) },
 );
 const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional();
 const limit = (max: number) => z.number().int().min(1).max(max).optional();
@@ -89,7 +89,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
       description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
-        isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
+        isError: true, content: [{ type: "text" as const, text: ARGUMENTS_LIMIT }],
       };
       const result = await client.callToolResult(name, args);
       return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };
@@ -175,8 +175,8 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     "연구비 지출, 연구원 인건비, 장비 구매, 정산을 할 때 어떤 자료를 어떤 순서로 모으는지 볼 때 씁니다. 예: '연구비 정산은 무엇부터 하면 되나요?' 꼭 필요한 입력은 없습니다. workflow_id를 빼면 업무 네 가지가 나오고, 넣으면 순서와 다음에 쓸 도구가 나옵니다. 안내만 하고 점검은 하지 않습니다.",
     // maxLength mirrors the domain schema (discovery requires it); IDs and dates are ASCII, so UTF-16 length is code points.
     {
-      workflow_id: nullable(z.string().max(80).refine(wellFormed)).describe("업무 종류: rnd.practice.expense_precheck(지출), rnd.practice.researcher_payroll(인건비), rnd.practice.equipment_purchase(장비), rnd.practice.settlement_preparation(정산). 결과에 나온 도구 이름은 앞에 rnd_를 붙이고, 사실을 채운 뒤 부릅니다."),
-      as_of_date: nullable(z.string().max(10).refine(wellFormed)).describe("기준일(YYYY-MM-DD)"),
+      workflow_id: nullable(z.string().max(80).refine(wellFormed, BROKEN_TEXT)).describe("업무 종류: rnd.practice.expense_precheck(지출), rnd.practice.researcher_payroll(인건비), rnd.practice.equipment_purchase(장비), rnd.practice.settlement_preparation(정산). 결과에 나온 도구 이름은 앞에 rnd_를 붙이고, 사실을 채운 뒤 부릅니다."),
+      as_of_date: nullable(z.string().max(10).refine(wellFormed, BROKEN_TEXT)).describe("기준일(YYYY-MM-DD)"),
     });
 
   client.setStatusListener((status) => {
