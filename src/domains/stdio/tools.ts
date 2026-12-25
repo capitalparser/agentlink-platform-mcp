@@ -4,7 +4,7 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { z } from "zod";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
-import { closedObject } from "../input-errors.js";
+import { ARGUMENTS_LIMIT, closedObject, textLength } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
 import { isStdioBridgeError, type StdioDomainClientLike, type StdioDomainSpec } from "./client.js";
 
@@ -47,7 +47,7 @@ export function validPayload(args: Record<string, unknown>): boolean {
 /** Python len(str) counts Unicode code points, unlike JavaScript string.length. */
 export const text = (max: number, min = 0) => z.string().refine(
   (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
-  { message: `Expected ${min}–${max} Unicode code points.` },
+  { message: textLength(min, max) },
 );
 /** A JSON object forwarded as-is; the domain validates its own input schema (e.g. pf-deal-input.v1). */
 export const jsonObject = (description: string) => z.record(z.string(), z.unknown()).describe(description);
@@ -92,7 +92,7 @@ export function registerStdioDomainTools<P extends string>(
       description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: READ_ONLY_ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
-        isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
+        isError: true, content: [{ type: "text" as const, text: ARGUMENTS_LIMIT }],
       };
       const result = await client.callToolResult(name, args);
       return { ...result, ...(isStdioBridgeError(spec, result.structuredContent) ? { isError: true } : {}) };

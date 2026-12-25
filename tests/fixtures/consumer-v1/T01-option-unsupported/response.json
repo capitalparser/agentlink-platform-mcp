@@ -11,13 +11,13 @@
       "content": [
         {
           "type": "text",
-          "text": "The connected tax domain server does not support a requested option; omit it or upgrade the tax domain server."
+          "text": "연결된 세무 도메인 버전이 지원하지 않는 선택 칸을 넣었습니다. 도메인을 새 버전으로 바꾸세요. detail은 빼고 불러도 되며 전체 결과가 나옵니다. 다른 칸을 빼면 다른 조건의 결과가 나올 수 있습니다."
         }
       ],
       "structuredContent": {
         "schema_version": "tax-bridge-error.v1",
         "error_code": "TAX_DOMAIN_OPTION_UNSUPPORTED",
-        "message": "The connected tax domain server does not support a requested option; omit it or upgrade the tax domain server."
+        "message": "연결된 세무 도메인 버전이 지원하지 않는 선택 칸을 넣었습니다. 도메인을 새 버전으로 바꾸세요. detail은 빼고 불러도 되며 전체 결과가 나옵니다. 다른 칸을 빼면 다른 조건의 결과가 나올 수 있습니다."
       }
     }
   }

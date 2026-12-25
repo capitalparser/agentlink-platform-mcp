@@ -244,7 +244,7 @@ test('T2b2: an unknown key is refused without echoing the key name', async t => 
     try { const result = await call(client, name, args); assert.equal(result.isError, true, name); diagnostic = JSON.stringify(result); }
     catch (error) { diagnostic = String(error?.message ?? error); }
     for (const leak of ['홍길동', '900101']) assert.ok(!diagnostic.includes(leak), `${name}: ${diagnostic}`);
-    assert.match(diagnostic, /Unrecognized key: \\*"#key/, name);
+    assert.match(diagnostic, /도구에 없는 칸이 있습니다: \\*"#key/, name);
   }
   assert.equal(rec.calls.length, 0);
   const { tools } = await client.listTools();
@@ -286,7 +286,7 @@ test('T2d: a rejected personal value never comes back through the bridge', async
   for (const name of ['precheck_subsidy_expense', 'review_settlement_finances', 'reconcile_workflow_finances']) {
     const result = await call(client, name, { request: { marker: 'FAKE_PII', case: { counterparty_ref: pii } } });
     assert.equal(result.isError, true);
-    assert.deepEqual(result.structuredContent, { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: 'Subsidy domain tool reported an error.' });
+    assert.deepEqual(result.structuredContent, { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: '보조금 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다.' });
     assert.ok(!JSON.stringify(result).includes('900101'), name);
   }
 });
@@ -294,7 +294,7 @@ test('T2d: a rejected personal value never comes back through the bridge', async
 test('T2e: value-free domain errors keep code and safe paths; echoed values and unsafe keys stay masked', async t => {
   const subsidy = await fake();
   const client = await connect(t, subsidy);
-  const base = { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: 'Subsidy domain tool reported an error.' };
+  const base = { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: '보조금 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다.' };
   const cases = [
     ['FAKE_TOKEN', { ...base, domain_error_code: 'workflow_finance_invalid' }],
     ['FAKE_OPAQUE_SAFE', { ...base, domain_error_code: 'OPAQUE_INPUT_BOUNDARY_VIOLATION', domain_error_locations: [
@@ -398,7 +398,7 @@ test('T3: safe unavailable, timeout, tool and malformed-result errors', async t 
     assert.equal(res.error_code, `SUBSIDY_DOMAIN_${expected}`);
     assert.doesNotMatch(JSON.stringify(res), /SECRET|RAW_|\/secret|\/private|nonexistent/);
   }
-  assert.deepEqual(await clients[3].callTool('fail', {}), { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: 'Subsidy domain tool reported an error.' });
+  assert.deepEqual(await clients[3].callTool('fail', {}), { schema_version: 'subsidy-bridge-error.v1', error_code: 'SUBSIDY_DOMAIN_TOOL_ERROR', message: '보조금 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다.' });
 });
 
 test('T3: crash reconnect, first-call concurrency, timeout leaves shared child intact', async t => {

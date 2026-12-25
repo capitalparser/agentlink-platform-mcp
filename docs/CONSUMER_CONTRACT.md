@@ -55,6 +55,8 @@
 | 업무 정보 부족 | `isError: false`이고 `result_state.state`가 `needs_information` | `E03-needs-information`, `T01` |
 | 정상 0건 | `isError: false`이고 목록이 빈 배열 | `N01-empty` |
 
+도메인 실패의 문구(`message`와 `content`의 첫 항목)는 무슨 일이 있었고 무엇을 할지 적은 고정된 한국어 문장입니다. 예전에는 영어였고, 앞으로도 바뀔 수 있습니다. 프로그램은 문장이 아니라 `error_code`로 판단하세요. 넣은 값, 경로, 도메인이 보낸 오류 원문은 들어가지 않습니다.
+
 도메인 실패에 칸 위치(`domain_error_locations`)가 있으면 고치는 법을 적은 한국어 안내 `domain_error_guidance`가 함께 옵니다. 위치마다 한 줄이고 순서가 같습니다. 같은 글이 `content`의 두 번째 항목에도 들어 있어, 글만 보여 주는 화면에서도 읽을 수 있습니다. 첫 번째 항목은 전과 같은 고정 문구입니다. 위치가 없는 오류에는 안내도 두 번째 항목도 없습니다.
 
 ```json
@@ -73,16 +75,24 @@
 이 서버가 도메인을 부르기 전에 거부하는 입력 형식 오류(`E01-invalid-argument`)는 글만 있습니다. 도구의 인자 이름, 문제 종류, 고를 수 있는 값은 나오고, 넣은 값과 도구에 없는 칸 이름은 나오지 않습니다. 모든 도구가 없는 칸을 거부합니다. 이름은 `#key`로 가리고 쓸 수 있는 칸을 알려 주며, 여럿이면 몇 곳인지 적습니다.
 
 ```text
-Unrecognized key: "#key" (이름은 가림. 쓸 수 있는 칸: request, detail)
-Expected 0–200 Unicode code points. at filters.#key (3곳, 이름은 가림)
+꼭 필요한 칸이 빠졌습니다. 숫자를 넣으세요. at year
+글을 넣어야 하는데 숫자를 넣었습니다. at question
+"full", "summary" 가운데 하나를 넣으세요. at detail
+도구에 없는 칸이 있습니다: "#key" (이름은 가림. 쓸 수 있는 칸: request, detail)
+깨진 글자 없이 200자까지 넣을 수 있습니다. at filters.#key (3곳, 이름은 가림)
 ```
+
+- 무엇을 고칠지는 한국어로 나옵니다. 한 줄에 한 가지이고, `at` 뒤가 고칠 칸입니다. 맨 앞의 `Input validation error: Invalid arguments for tool <도구 이름>:`은 MCP 라이브러리가 붙이는 영어 문구입니다.
+- 문장은 바뀔 수 있습니다. 예전에는 `Invalid input`, `Too big`, `Unrecognized key` 같은 영어였습니다. 프로그램은 문장을 비교하지 말고 `isError: true`이고 `structuredContent`가 없는지로 판단하세요.
+- 글 한 개를 넣을 칸에 목록을 넣으면 종류가 다르다는 줄과 목록이 길다는 줄이 함께 나올 수 있습니다. 목록 칸에 긴 글을 넣거나 숫자가 아주 클 때도 두 줄이 나올 수 있습니다. 종류부터 고치고, 범위가 두 가지면 더 좁은 쪽에 맞추세요.
+- 시험용 데모 도구(`AGENTLINK_DEMO_TOOLS=1`)의 문구에는 영어가 남아 있습니다.
 
 세무 도구와 `agentlink_bridge_status`는 예전에 인자 옆의 없는 칸을 버리고 답했습니다. `as_of`를 `as_off`로 잘못 적으면 날짜 없이 조회한 답이 정상처럼 나왔습니다. 이제는 거부하므로, 도구에 없는 칸을 함께 보내던 프로그램은 그 칸을 빼야 합니다. 도구에 있는 칸만 보내던 호출은 그대로입니다.
 
 `tax_verify_citations`의 `citations`는 항목 안쪽도 검사합니다. 한 항목은 `law_name`과 `article`을 함께 넣거나 `number`만 넣습니다. 다른 칸이 있거나, 두 가지를 섞거나, 하나가 빠지면 몇 번째 항목인지와 함께 거부합니다. 예전에는 연결한 세무 도메인에 따라 모르는 칸을 버리거나, 위치 없이 `invalid_input`으로 답했습니다. 빈 글과 `null`은 넣지 않은 것으로 봅니다.
 
 ```text
-Unrecognized key: "#key" (이름은 가림. 쓸 수 있는 칸: law_name, article, number) at citations[0]
+도구에 없는 칸이 있습니다: "#key" (이름은 가림. 쓸 수 있는 칸: law_name, article, number) at citations[0]
 항목마다 law_name과 article을 함께 넣거나 number만 넣으세요. at citations[1]
 ```
 
@@ -245,7 +255,7 @@ node dist/index.js
 | 운영체제 | 상태 |
 |---|---|
 | macOS (arm64) | 확인함. 버전은 `compatibility.json`의 `runtime` |
-| Linux | 확인하지 않음 |
+| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked` |
 | Windows | 확인하지 않음. Core가 Windows에 없는 Python 모듈 `fcntl`을 불러오므로 시작하지 못할 수 있습니다 |
 
 ## 바뀌거나 없어진 도구
@@ -258,16 +268,16 @@ node dist/index.js
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `1fc28b7` 다음 판부터 | `1fc28b7` |
+| 상위 서버 | `9672af7` 다음 판부터 | `9672af7` |
 | Core | 0.11.6 `eba66fb` | 같음 |
-| 세무 | `aefe8db` | `61edf54` |
+| 세무 | `14c9f73` | `aefe8db` |
 | 보조금 | `a7d5627` | 같음 |
 | 국가연구개발 | `1f83dc0` | 같음 |
 | 인사노무 | `6420525` | 같음 |
 | PFV·펀드 | `1766df0` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `1fc28b7`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `9672af7`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 

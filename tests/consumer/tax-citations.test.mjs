@@ -13,7 +13,7 @@ const ARTICLE = { law_name: '소득세법', article: '제59조' };
 const NUMBER = { number: '조심2023서0001' };
 const REFUSED = `Input validation error: Invalid arguments for tool ${TOOL}: `;
 const SHAPE = '항목마다 law_name과 article을 함께 넣거나 number만 넣으세요. at citations';
-const unknown = (count) => `Unrecognized key${count > 1 ? 's' : ''}: "#key" (${count > 1 ? `${count}곳, ` : ''}이름은 가림. 쓸 수 있는 칸: law_name, article, number) at citations`;
+const unknown = (count) => `도구에 없는 칸이 있습니다: "#key" (${count > 1 ? `${count}곳, ` : ''}이름은 가림. 쓸 수 있는 칸: law_name, article, number) at citations`;
 
 test('a wrong item is refused with its place and without the name or value that was put in', async (t) => {
   const upper = await startUpper(t, replayEnv(t, { tax: {} }).env);
@@ -31,8 +31,8 @@ test('a wrong item is refused with its place and without the name or value that 
     [[{ law_name: own, article: '' }], `${SHAPE}[0]`],
     [[{ number: null }], `${SHAPE}[0]`],
     [[{}], `${SHAPE}[0]`],
-    [[{ number: 771204 }], 'Invalid input: expected string, received number at citations[0].number'],
-    [[own], 'Invalid input: expected object, received string at citations[0]'],
+    [[{ number: 771204 }], '글을 넣어야 하는데 숫자를 넣었습니다. at citations[0].number'],
+    [[own], '칸과 값의 묶음을 넣어야 하는데 글을 넣었습니다. at citations[0]'],
   ]) {
     const result = await upper.call(TOOL, { citations });
     const at = JSON.stringify(citations);
