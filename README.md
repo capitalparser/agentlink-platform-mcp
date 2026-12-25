@@ -156,9 +156,9 @@ claude mcp add agentlink-korea \
 
 | 도메인 | 검증한 도메인 커밋 |
 |---|---|
-| 세무 | `agentlink-domain-tax` `14c9f73` |
+| 세무 | `agentlink-domain-tax` `6e90318` |
 | 보조금 | `agentlink-domain-subsidy` `a7d5627` |
-| 국가연구개발 | `agentlink-domain-rnd` `1f83dc0` |
+| 국가연구개발 | `agentlink-domain-rnd` `ce24ca1` |
 | 인사노무 | `agentlink-domain-labor-hr` `6420525` |
 | PFV·펀드 | `agentlink-domain-funds-pfv` `1766df0` |
 

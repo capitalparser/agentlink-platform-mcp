@@ -36,8 +36,8 @@
  "subsidy": ["인건비", "정산", "목적 외 사용", "증빙", "반환", "이자", "사업 변경", "집행 기한", "입찰", "재산 처분"],
  "rnd": ["참여율", "장비", "회의비", "인건비", "연구재료비", "간접비", "정산", "학생인건비", "출장", "사전승인"],
  "floor": {
-  "tax.routed": 14,
-  "tax.answered": 0,
+  "tax.routed": 30,
+  "tax.answered": 16,
   "subsidy.found": 5,
   "subsidy.relevant": 5,
   "rnd.found": 7,

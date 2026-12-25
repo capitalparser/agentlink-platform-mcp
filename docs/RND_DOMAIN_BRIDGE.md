@@ -91,7 +91,7 @@ domain-rnd `f4e3542`(Core 0.11.4)부터 `researcher_ref`와 `counterparty_ref`�
 
 연결 시 `tools/list`로 위 13개 필수 도메인 도구가 모두 있고 입력 스키마가 호환되는지 확인합니다. 네 계산 도구는 annotation(`readOnlyHint:true`, `destructiveHint:false`, `idempotentHint:true`, `openWorldHint:false`)도 일치해야 합니다. 하나라도 빠지거나 맞지 않으면 `RND_DOMAIN_TOOL_MISSING` 또는 `RND_DOMAIN_SCHEMA_MISMATCH`로 표시하고 모든 `rnd_` 도구를 비활성으로 둡니다. 따라서 자식은 정산 검토·장비 사전점검·연구비 집행 사전점검·인건비 점검 도구가 모두 있는 `agentlink-domain-rnd`(main `bd75ea8` 이상)여야 합니다. 계산 도구가 두 개뿐인 이전 버전은 연결되지 않습니다.
 
-`rnd_get_workflow_guide`는 선택 도구입니다. 자식 `tools/list`에 같은 이름으로 있고 입력 스키마가 호환되며 annotation이 위 읽기 전용 값과 같을 때만 보입니다. 없으면 이 도구만 숨기고 나머지 13개는 그대로 씁니다. 이 도구는 domain-rnd main `f4e3542`부터 있습니다. 지금 검증한 기준은 domain-rnd `1f83dc0`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)이고, 이때 14개 도구가 모두 보입니다. `1f83dc0`의 `tools/list` 입력 스키마와 annotation은 브리지 계약과 맞습니다(실제 자식으로 확인). `6106e77`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요.
+`rnd_get_workflow_guide`는 선택 도구입니다. 자식 `tools/list`에 같은 이름으로 있고 입력 스키마가 호환되며 annotation이 위 읽기 전용 값과 같을 때만 보입니다. 없으면 이 도구만 숨기고 나머지 13개는 그대로 씁니다. 이 도구는 domain-rnd main `f4e3542`부터 있습니다. 지금 검증한 기준은 domain-rnd `ce24ca1`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)이고, 이때 14개 도구가 모두 보입니다. `ce24ca1`의 `tools/list` 입력 스키마와 annotation은 브리지 계약과 맞습니다(실제 자식으로 확인). `6106e77`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요.
 
 ## 설정
 
@@ -151,6 +151,8 @@ domain-rnd `6106e77`(Core 0.11.6)부터 달라진 점은 다음과 같습니다.
   `E1`, `INV-20260315-0001`, `PO-26-000123`은 그대로 통과합니다. 이전에는 붙여 쓴 주민등록번호·전화번호(`9001011234567`)가 정산 ID로 받아들여져 작업표에 그대로 되풀이됐는데, 이제는 값 없이 거부됩니다. 정산의 사람·거래처 ID는 엄격 ID 칸이 아니라서 `HONG-GILDONG` 같은 이름 모양 값은 막지 않으니 이름을 넣지 마세요.
 - 장비 사전점검의 코드 칸에 9자리 넘게 이어진 숫자를 담은 문자열(`DOC-2026-03-15-0007`)도 `LONG_DIGIT_RUN_PATTERN`으로 거부됩니다.
 - 장비 완료일이 일반 기한보다 앞서면 예외 근거가 `verified`든 아니든 '늘어난 완료 기한 … 기댐' 줄과 검토할 점이 붙지 않고, 근거 미확인으로 멈추지도 않습니다.
+
+domain-rnd `ce24ca1`(Core 0.11.6)부터 `rnd_search_rules`의 제재부가금 상한 규칙이 이미 공포된 개정(국가연구개발혁신법 제32조, 2027-03-16 시행)도 함께 알립니다. 지금 기준과 바뀔 내용을 나눠 적으며, 사람이 원문과 대조하기 전입니다. 다른 규칙에 안내가 없다고 해서 개정이 없다는 뜻은 아닙니다. 도구 이름, 인자, 계산은 `1f83dc0`과 같습니다.
 
 domain-rnd `1f83dc0`(Core 0.11.6)부터 달라진 점은 다음과 같습니다.
 
