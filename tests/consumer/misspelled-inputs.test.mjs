@@ -50,7 +50,7 @@ for (const [children, closed] of [['children that ignore unknown arguments', fal
           tried += 1;
           assert.equal(result.isError, true, at);
           assert.equal(result.structuredContent, undefined, at);
-          assert.ok(result.content[0].text.endsWith(`Invalid arguments for tool ${tool}: Unrecognized key: "#key" (이름은 가림. 쓸 수 있는 칸: ${names.join(', ')})`), at);
+          assert.ok(result.content[0].text.endsWith(`Invalid arguments for tool ${tool}: 도구에 없는 칸이 있습니다: "#key" (이름은 가림. 쓸 수 있는 칸: ${names.join(', ')})`), at);
         }
       }
     }

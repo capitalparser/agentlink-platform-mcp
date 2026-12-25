@@ -42,7 +42,7 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   } },
   { name: "check_payroll_facts", kind: "draft", description:
     "정리해 둔 급여 지급 자료의 형식이 맞는지, 지급 건끼리 어긋나는 금액이 있는지 볼 때 씁니다. 예: '이번 달 급여 자료 합계가 맞나요?' 꼭 필요한 입력: document에 급여 지급 자료. 최저임금과 수당은 labor_review_pay_components로 봅니다. 급여대장 파일은 받지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 0건은 정상이 아닙니다.", shape: {
-    document: z.unknown().refine(documentWithinLimit, { message: "Document exceeds 262,144 UTF-8 bytes or is not JSON." })
+    document: z.unknown().refine(documentWithinLimit, { error: ({ input }) => `${input === undefined ? "꼭 필요한 칸이 빠졌습니다. " : ""}급여 자료를 262,144바이트를 넘지 않는 JSON으로 넣으세요.` })
       .meta(inputMeta("labor_check_payroll_facts", "document", PAY_DOCUMENT + " v1 형식도 받으며 262,144바이트까지입니다.")),
   } },
   { name: "prepare_social_insurance_report", kind: "draft", description:
@@ -59,7 +59,7 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     workplace_size: z.enum(["five_or_more", "under_five", "unknown"]).describe("five_or_more(5인 이상), under_five(5인 미만), unknown(모름)"),
     workers: z.array(z.record(z.string(), z.unknown())).min(1).max(5000).meta(inputMeta("labor_review_pay_components", "workers",
       "직원 한 명의 한 달이 한 줄입니다. 꼭 필요한 칸: payee_ref, month, overtime_hours, night_hours, holiday_hours_within_8, holiday_hours_over_8(휴일 8시간 초과). 최저임금을 보려면 minimum_wage_included_pay_krw(최저임금에 넣는 임금)와 minimum_wage_hours_basis(월 기준시간)도 넣습니다. 숫자는 문자로 적고, 0은 정말 없을 때만 적습니다." + REF)),
-    difference_tolerance_krw: z.string().regex(/^(0|[1-9][0-9]{0,4})$/).default("0").describe("이 금액(원)까지의 차이는 넘어갑니다."),
+    difference_tolerance_krw: z.string().regex(/^(0|[1-9][0-9]{0,4})$/, "0에서 99999까지의 숫자를 \"0\"처럼 글로 넣으세요.").default("0").describe("이 금액(원)까지의 차이는 넘어갑니다."),
   } },
   { name: "prepare_severance_leave_workpaper", kind: "draft", description:
     "퇴사하는 직원의 퇴직금과 남은 연차 수당을 어림하고, 이미 준 금액과 비교할 때 씁니다. 예: '2023년에 입사해 작년 말 퇴사한 직원의 퇴직금은 얼마인가요?' 꼭 필요한 입력: request에 직원 가명 번호, 입사일, 마지막 근무일, 마지막 석 달 임금, 상여, 연차수당, 주 15시간 여부, 출근율 80% 여부. 여부를 모르면 unknown. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
