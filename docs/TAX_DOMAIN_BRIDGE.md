@@ -101,7 +101,14 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `f54bf29`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `26eaacb`과 도구 이름, 도구 인자 이름, 계산은 같고, 달라진 점은 다음과 같습니다.
+도구 정의는 세무 도메인 `2bc769a`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `f54bf29`와 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+
+- `tax_plan_work`가 근거로 붙이는 조문(`legal_evidence`)과 계산 근거 대조도 **오늘 시행 중인 조문**을 씁니다. 전에는 공포일 기준 조문이라 아직 시행 전인 조항이 섞일 수 있었습니다.
+- 규칙이 인용한 조문도 시행일 기준으로 다시 대조했습니다. 규칙 안내에 나오는 시행일과 확인한 날이 바뀝니다. 예를 들어 소득세법은 2026년 7월 1일 시행본입니다. 규칙 문장은 그대로입니다.
+
+`f54bf29`를 연결해도 25개 도구가 그대로 동작하지만, `tax_plan_work`의 근거 조문은 공포일 기준입니다.
+
+`f54bf29`는 그 앞 기준 `26eaacb`과 도구 이름, 도구 인자 이름, 계산은 같고, 달라진 점은 다음과 같습니다.
 
 - `tax_get_law_article`에서 `as_of`와 `lookup_basis`를 모두 빼면 **오늘 시행 중인 조문**이 나옵니다. 전에는 공포일 기준 조문이었는데, 국가법령정보센터가 이 기준으로는 이미 시행된 개정이 빠진 조문을 줄 때가 있습니다. 예를 들어 부가가치세법 제60조의 가공 세금계산서 가산세가 4퍼센트가 아니라 3퍼센트로 나왔습니다.
 - `lookup_basis`를 적으면 전과 같습니다. 새 기본 결과에는 `text_check_draft`가 없습니다.
