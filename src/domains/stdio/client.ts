@@ -67,6 +67,11 @@ export interface StdioDomainConfig {
   /** Only for a domain with stateRootChildEnv: passed to the child under that name; never inherited from the parent. */
   stateRoot?: string;
   timeoutMs?: number;
+  /**
+   * Limit for starting the child and checking its tool list (startup and refresh). Unset: the same as
+   * timeoutMs. A child that is slower gets the usual <PREFIX>_DOMAIN_TIMEOUT status.
+   */
+  connectTimeoutMs?: number;
   configInvalid?: boolean;
 }
 
@@ -107,6 +112,7 @@ export interface StdioDomainSpec<P extends string> {
 
 const ENV_ALLOWLIST = ["PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH"];
 const DEFAULT_TIMEOUT_MS = 30_000;
+const MAX_CONNECT_TIMEOUT_MS = 600_000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -173,6 +179,12 @@ export function stdioConfigFromEnv(spec: StdioDomainSpec<string>, env: NodeJS.Pr
     const stateRoot = env[`${spec.envPrefix}_STATE_ROOT`];
     if (stateRoot !== undefined && (!stateRoot.trim() || stateRoot.includes("\0"))) configInvalid = true;
     config.stateRoot = stateRoot || undefined;
+  }
+  const connectTimeout = env[`${spec.envPrefix}_CONNECT_TIMEOUT_MS`];
+  if (connectTimeout !== undefined) {
+    // Whole milliseconds from 1 to 600000 (ten minutes); anything else is a configuration error, not a default.
+    if (/^[1-9]\d{0,5}$/.test(connectTimeout) && Number(connectTimeout) <= MAX_CONNECT_TIMEOUT_MS) config.connectTimeoutMs = Number(connectTimeout);
+    else configInvalid = true;
   }
   return configInvalid ? { ...config, configInvalid: true } : config;
 }
@@ -244,6 +256,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
   private pending: { client: Client; transport: StdioClientTransport; abort: AbortController; id: number } | null = null;
   private contracts: readonly ToolContract[] = [];
   private readonly timeoutMs: number;
+  private readonly connectTimeoutMs: number;
   private readonly configInvalid: boolean;
   private terminal = false;
   private nextGeneration = 1;
@@ -256,9 +269,11 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     private readonly env: NodeJS.ProcessEnv = process.env,
   ) {
     this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.connectTimeoutMs = config.connectTimeoutMs ?? this.timeoutMs;
     this.configInvalid = config.configInvalid === true || typeof config.command !== "string" || !config.command.trim() ||
       config.command.includes("\0") || !Array.isArray(config.args) || !config.args.every((arg) => typeof arg === "string") ||
-      !Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0;
+      !Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0 ||
+      !Number.isFinite(this.connectTimeoutMs) || this.connectTimeoutMs <= 0;
     if (this.configInvalid) this.publish({ ...this.status, state: "invalid", error_code: this.code("CONFIG_INVALID") });
   }
 
@@ -322,7 +337,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
   }
 
   private async openAndVerify(id: number): Promise<Generation> {
-    const deadline = Date.now() + this.timeoutMs;
+    const deadline = Date.now() + this.connectTimeoutMs;
     const transport = new StdioClientTransport({
       command: this.config.command,
       args: this.config.args,
