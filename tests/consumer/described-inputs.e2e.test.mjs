@@ -126,7 +126,7 @@ for (const domain of ['pfv', 'funds', 'labor']) {
       if (input === 'deal') assert.deepEqual(required, DEAL_REQUIRED, name);
       // "꼭 필요한 입력" in the tool description names the same fields (schema_version is in the example only), and nothing optional.
       const written = Object.values(REQUIRED_WORDING[name]).flat().filter((path) => !(path in (args ?? {})));
-      assert.deepEqual(written.toSorted(), required.filter((path) => path !== 'schema_version' && !required.some((inner) => inner.startsWith(`${path}.`))).toSorted(), name);
+      assert.deepEqual([...written].sort(), required.filter((path) => path !== 'schema_version' && !required.some((inner) => inner.startsWith(`${path}.`))).sort(), name);
       for (const request of [example, value]) {
         const sent = await send(request);
         if (sent.refused) wrong.push(`${name}: refused: ${sent.text}`);
