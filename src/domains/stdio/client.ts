@@ -4,6 +4,7 @@
  * domain errors) is an optional field on that spec.
  */
 
+import { failureMessage, type BridgeErrorSuffix } from "../failure-messages.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -12,17 +13,6 @@ import { discoverAndVerifyTools, DiscoveryFailure, type ToolContract } from "../
 import { forwardableArgs, supportedInputs } from "../detail-option.js";
 import { domainErrorDetail, errorContent, locationFieldsFor, type DomainErrorDetail, type DomainErrorLocation } from "./domain-error.js";
 import { locationFieldsOf, type LocationDomain } from "./location-fields.js";
-
-export type BridgeErrorSuffix =
-  | "UNAVAILABLE"
-  | "TIMEOUT"
-  | "TOOL_ERROR"
-  | "ERROR"
-  | "TOOL_MISSING"
-  | "SCHEMA_MISMATCH"
-  | "TOOL_UNKNOWN"
-  | "OPTION_UNSUPPORTED"
-  | "CONFIG_INVALID";
 
 export type DomainState = "not_configured" | "uninitialized" | "ready" | "unavailable" | "invalid" | "closed";
 
@@ -79,7 +69,7 @@ export interface StdioDomainConfig {
 export interface StdioDomainSpec<P extends string> {
   /** Error-code prefix, e.g. "PFV". */
   codePrefix: P;
-  /** Human label used in safe messages, e.g. "PFV". */
+  /** Korean name used in failure messages, e.g. "PFV". */
   label: string;
   /** Environment prefix, e.g. "AGENTLINK_PFV_MCP". */
   envPrefix: string;
@@ -95,8 +85,6 @@ export interface StdioDomainSpec<P extends string> {
   locationDomain?: LocationDomain;
   /** Fixed variables always set in the child environment; they override inherited values. */
   fixedChildEnv?: Readonly<Record<string, string>>;
-  /** Label inside a sentence ("... upgrade the subsidy domain server."); defaults to label. */
-  sentenceLabel?: string;
   /**
    * Child variable that receives the state root. When set, <envPrefix>_STATE_ROOT also turns the domain on
    * and is checked like the command.
@@ -117,28 +105,12 @@ const MAX_CONNECT_TIMEOUT_MS = 600_000;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-function safeMessage(spec: StdioDomainSpec<string>, suffix: BridgeErrorSuffix): string {
-  const label = spec.label;
-  const inSentence = spec.sentenceLabel ?? label;
-  switch (suffix) {
-    case "UNAVAILABLE": return `${label} domain server is unavailable.`;
-    case "TIMEOUT": return `${label} domain server did not respond in time.`;
-    case "TOOL_ERROR": return `${label} domain tool reported an error.`;
-    case "ERROR": return `${label} domain server returned an invalid result.`;
-    case "TOOL_MISSING": return `${label} domain server is missing a required tool.`;
-    case "SCHEMA_MISMATCH": return `${label} domain tool input does not match the supported contract.`;
-    case "TOOL_UNKNOWN": return `${label} domain tool is not supported by this bridge.`;
-    case "OPTION_UNSUPPORTED": return `The connected ${inSentence} domain server does not support a requested option; omit it or upgrade the ${inSentence} domain server.`;
-    case "CONFIG_INVALID": return `${label} domain configuration is invalid.`;
-  }
-}
-
 export function makeBridgeError<P extends string>(spec: StdioDomainSpec<P>, suffix: BridgeErrorSuffix, detail?: string | DomainErrorDetail): StdioBridgeError<P> {
   const extra = typeof detail === "string" ? { domain_error_code: detail } : detail ?? {};
   return {
     schema_version: spec.errorSchema,
     error_code: `${spec.codePrefix}_DOMAIN_${suffix}`,
-    message: safeMessage(spec, suffix),
+    message: failureMessage(spec.label, suffix),
     ...extra,
   };
 }

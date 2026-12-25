@@ -1336,6 +1336,7 @@ async function withUpper(scratch, credentialPath, run) {
   const env = credentialEnvironment();
   env.TMPDIR = scratch;
   env.AGENTLINK_TAX_MCP_COMMAND = python;
+  env.AGENTLINK_TOOLSET = "all";
   env.AGENTLINK_TAX_MCP_ARGS = JSON.stringify(["-I", "-B", "-m", "agentlink_tax.server"]);
   if (credentialPath !== undefined) env.AGENTLINK_CREDENTIALS_PATH = credentialPath;
   const transport = new StdioClientTransport({

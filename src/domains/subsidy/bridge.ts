@@ -22,8 +22,7 @@ export const SUBSIDY_DOMAIN_ERROR_CODES: ReadonlySet<string> = new Set([
 
 export const SUBSIDY_DOMAIN_SPEC: StdioDomainSpec<"SUBSIDY"> = {
   codePrefix: "SUBSIDY",
-  label: "Subsidy",
-  sentenceLabel: "subsidy",
+  label: "보조금",
   envPrefix: "AGENTLINK_SUBSIDY_MCP",
   defaultArgs: ["-m", "agentlink_domain_subsidy"],
   clientName: "agentlink-subsidy-bridge",

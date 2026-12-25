@@ -16,6 +16,9 @@ import { registerTaxDomainTools } from "../../dist/domains/tax/tools.js";
 import { memoryDomainClient, genericContracts } from "./fixtures/memory-domain-client.mjs";
 import { assertWorkflowMatrix, FOCUS_EXPECTATIONS, WORKFLOW_EXPECTATIONS } from "./fixtures/review-expectations.mjs";
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = "all";
+
 // Detailed rules live in the bridge document; the tool descriptions stay short.
 const taxDoc = readFileSync(new URL("../../docs/TAX_DOMAIN_BRIDGE.md", import.meta.url), "utf8");
 
@@ -861,6 +864,7 @@ test("safe law error packet passes through and authenticated MCP error is redact
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+
 const server = new McpServer({ name: "sentinel-tax-error", version: "0" });
 server.tool("get_law_article", "", {
   law_name: z.string().min(1).max(100), article: z.string().min(1).max(20),
@@ -875,7 +879,7 @@ await server.connect(new StdioServerTransport());
     assert.equal(status.state, "ready");
     const result = await bridge.callTool("get_law_article", { law_name: "소득세법", article: "제128조" });
     assert.equal(result.error_code, "TAX_DOMAIN_TOOL_ERROR");
-    assert.equal(result.message, "Tax domain tool reported an error.");
+    assert.equal(result.message, "세무 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다.");
     assert.ok(!JSON.stringify(result).includes("SYNTHETIC-LEAK-SENTINEL"));
     assert.ok(!JSON.stringify(result).includes("OC="));
   } finally {
@@ -913,7 +917,7 @@ test("practitioner bridge errors pass through without answer projection", async 
   const error = {
     schema_version: "tax-bridge-error.v1",
     error_code: "TAX_DOMAIN_TOOL_ERROR",
-    message: "Tax domain tool reported an error.",
+    message: "세무 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다.",
   };
   const errorText = JSON.stringify(error);
   const meta = { correlation: "safe" };

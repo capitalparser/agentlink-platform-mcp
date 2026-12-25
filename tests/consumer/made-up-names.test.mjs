@@ -12,7 +12,7 @@ const COMPATIBILITY = JSON.parse(readFileSync(new URL('../fixtures/consumer-v1/c
 const REFUSED = 'Input validation error: Invalid arguments for tool ';
 const HIDDEN = '이름은 가림';
 const places = (count) => (count > 1 ? `${count}곳, ` : '');
-const unknownField = (names, count) => `Unrecognized key${count > 1 ? 's' : ''}: "#key" (${places(count)}${HIDDEN}. 쓸 수 있는 칸: ${names.join(', ')})`;
+const unknownField = (names, count) => `도구에 없는 칸이 있습니다: "#key" (${places(count)}${HIDDEN}. 쓸 수 있는 칸: ${names.join(', ')})`;
 const LONE_SURROGATE = '\ud800';
 
 /** Small seeded generator: a failure can be repeated with SEED=<number>. */
@@ -85,7 +85,7 @@ test('a wrong value in any argument is refused by the name of the argument, with
         const at = `SEED=${SEED} ${tool} ${input}: ${JSON.stringify(result).slice(0, 400)}`;
         assert.ok(!carries(result, own), at);
         const text = textOf(result);
-        if (!text.includes(REFUSED)) { if (result.isError && text.startsWith('Invalid arguments: ')) refused += 1; continue; }
+        if (!text.includes(REFUSED)) { if (result.isError && text.startsWith('입력 전체가 ')) refused += 1; continue; }
         const lines = text.split('\n').filter((line) => new RegExp(` at ${input}([.[]|$)`).test(line));
         if (!lines.length) continue;
         refused += 1;
@@ -126,8 +126,8 @@ test('several wrong places under names the caller chose are counted, each kind o
     for (const { own } of names) assert.ok(!carries(result, own), textOf(result));
     const lines = textOf(result).slice(textOf(result).indexOf(tool) + tool.length + 2).split('\n');
     assert.deepEqual(lines, [
-      `Invalid input: expected string, received number at filters.#key (3곳, ${HIDDEN})`,
-      `Expected 0–200 Unicode code points. at filters.#key (${HIDDEN})`,
+      `글을 넣어야 하는데 숫자를 넣었습니다. at filters.#key (3곳, ${HIDDEN})`,
+      `깨진 글자 없이 200자까지 넣을 수 있습니다. at filters.#key (${HIDDEN})`,
     ]);
   }
 });

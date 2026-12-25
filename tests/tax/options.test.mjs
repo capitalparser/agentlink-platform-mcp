@@ -9,6 +9,9 @@ import { registerTaxDomainTools } from "../../dist/domains/tax/tools.js";
 import { TaxDomainClient, forwardableArgs } from "../../dist/domains/tax/bridge.js";
 import { discoverAndVerifyTools } from "../../dist/domains/discovery.js";
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = "all";
+
 const FAKE = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "fake-child.mjs");
 
 function contracts() {

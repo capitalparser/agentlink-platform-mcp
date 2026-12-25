@@ -201,6 +201,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
     HOME: scratch,
     TMPDIR: scratch,
     AGENTLINK_TAX_MCP_COMMAND: python,
+    AGENTLINK_TOOLSET: "all",
     AGENTLINK_TAX_MCP_ARGS: JSON.stringify(["-I", "-B", "-m", "agentlink_tax.server"]),
     AGENTLINK_CREDENTIALS_PATH: credentialsPath,
   };

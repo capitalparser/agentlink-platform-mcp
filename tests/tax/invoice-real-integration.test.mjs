@@ -92,12 +92,14 @@ test("installed owned-invoice tools work directly and through the upper bridge",
   const upperProfileEnv = {
     ...baseEnv,
     AGENTLINK_TAX_MCP_COMMAND: python,
+    AGENTLINK_TOOLSET: "all",
     AGENTLINK_TAX_MCP_ARGS: JSON.stringify(["-I", "-B", "-m", "agentlink_tax.server"]),
     AGENTLINK_TAX_INVOICE_PROFILE: profilePath,
   };
   const upperNoProfileEnv = {
     ...baseEnv,
     AGENTLINK_TAX_MCP_COMMAND: python,
+    AGENTLINK_TOOLSET: "all",
     AGENTLINK_TAX_MCP_ARGS: JSON.stringify(["-I", "-B", "-m", "agentlink_tax.server"]),
   };
 

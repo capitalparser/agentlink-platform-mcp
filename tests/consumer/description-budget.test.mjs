@@ -9,6 +9,10 @@ import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
 const MAX_DESCRIPTION_CHARS = 17_500; // all tools together
 const MAX_LIST_BYTES = 123_700; // the whole tools/list result as JSON
+// The default list (guide tools only) has to stay under MAX_LIST_BYTES when there are twelve domains, so each
+// connected domain may add a twelfth of it on average: 61,850 bytes for the six domains of today.
+const PLANNED_DOMAINS = 12;
+const MAX_DEFAULT_LIST_BYTES = Math.floor(MAX_LIST_BYTES * DOMAINS.length / PLANNED_DOMAINS);
 const PRIVACY = '이름이나 주민등록번호는 넣지 마세요';
 const EXAMPLE_NOTE = '예시는 지어낸 값이니 그대로 쓰지 마세요.';
 // Tools that take facts about a person, a payment or a case.
@@ -50,6 +54,30 @@ test('tool descriptions stay within the size budget with all six domains connect
     assert.ok(chars(tool) <= MAX_TOOL_CHARS, `${tool.name}: ${chars(tool)} characters, limit ${MAX_TOOL_CHARS}`);
     assert.match(tool.description, /^[가-힣]/, `${tool.name} must start in Korean`);
     assert.match(tool.description, /예: '[^']+'/, `${tool.name} must show an example question`);
+  }
+});
+
+test('the default list, guide tools only, leaves room for twelve domains', async (t) => {
+  const env = replayEnv(t, Object.fromEntries(DOMAINS.map((domain) => [domain, provided(domain)]))).env;
+  const upper = await startUpper(t, { ...env, AGENTLINK_TOOLSET: undefined });
+  const status = await upper.status();
+  for (const domain of DOMAINS) assert.equal(status[domain].state, 'ready', domain);
+  const tools = await upper.tools();
+  const all = await (await startUpper(t, env)).tools();
+  assert.ok(tools.length < all.length, 'the default list is the shorter one');
+  const chars = (tool) => [...(tool.description ?? '')].length;
+
+  const bytes = Buffer.byteLength(JSON.stringify({ tools }));
+  const largest = [...tools].sort((a, b) => chars(b) - chars(a)).slice(0, 5).map((tool) => `${tool.name} ${chars(tool)}`).join(', ');
+  assert.equal(MAX_DEFAULT_LIST_BYTES, 61_850);
+  assert.ok(bytes <= MAX_DEFAULT_LIST_BYTES, `default tools/list: ${bytes} bytes, limit ${MAX_DEFAULT_LIST_BYTES}; largest: ${largest}`);
+  assert.ok(bytes / DOMAINS.length * PLANNED_DOMAINS <= MAX_LIST_BYTES);
+
+  for (const tool of tools) {
+    assert.ok(chars(tool) <= MAX_TOOL_CHARS, `${tool.name}: ${chars(tool)} characters, limit ${MAX_TOOL_CHARS}`);
+    assert.match(tool.description, /^[가-힣]/, `${tool.name} must start in Korean`);
+    assert.match(tool.description, /예: '[^']+'/, `${tool.name} must show an example question`);
+    if (PERSON_INPUT.includes(tool.name)) assert.ok(tool.description.includes(PRIVACY), `${tool.name} must say to leave names out`);
   }
 });
 

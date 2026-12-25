@@ -19,7 +19,7 @@ export const RND_DOMAIN_ERROR_CODES: ReadonlySet<string> = new Set([
 
 export const RND_DOMAIN_SPEC: StdioDomainSpec<"RND"> = {
   codePrefix: "RND",
-  label: "R&D",
+  label: "국가연구개발",
   envPrefix: "AGENTLINK_RND_MCP",
   defaultArgs: ["-m", "agentlink_domain_rnd"],
   clientName: "agentlink-rnd-bridge",

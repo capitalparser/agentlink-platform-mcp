@@ -13,8 +13,7 @@ export const TAX_BRIDGE_ERROR_SCHEMA = "tax-bridge-error.v1";
 
 export const TAX_DOMAIN_SPEC: StdioDomainSpec<"TAX"> = {
   codePrefix: "TAX",
-  label: "Tax",
-  sentenceLabel: "tax",
+  label: "세무",
   envPrefix: "AGENTLINK_TAX_MCP",
   defaultArgs: ["-m", "agentlink_tax.server"],
   clientName: "agentlink-tax-bridge",

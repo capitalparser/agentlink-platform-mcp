@@ -10,7 +10,7 @@
       "content": [
         {
           "type": "text",
-          "text": "MCP error -32602: Input validation error: Invalid arguments for tool rnd_get_source_evidence: Too big: expected number to be <=200 at limit"
+          "text": "MCP error -32602: Input validation error: Invalid arguments for tool rnd_get_source_evidence: 숫자가 너무 큽니다. 200 이하로 넣으세요. at limit"
         }
       ],
       "isError": true

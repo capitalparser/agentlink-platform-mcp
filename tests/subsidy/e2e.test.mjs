@@ -11,6 +11,9 @@ import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
 import { checkGuidance } from '../fixtures/location-cases.mjs';
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = 'all';
+
 // Python with agentlink-domain-subsidy[mcp] (a7d5627 or later) and Core agentlink-processing 0.11.6 installed.
 const PY = process.env.AGENTLINK_SUBSIDY_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_SUBSIDY_E2E_PYTHON to a Python with agentlink-domain-subsidy[mcp] installed.' : false;

@@ -13,7 +13,7 @@ export const NO_LEDGER_INPUT_FLAG = "--no-ledger-input";
 
 export const LABOR_HR_DOMAIN_SPEC: StdioDomainSpec<"LABOR_HR"> = {
   codePrefix: "LABOR_HR",
-  label: "Labor-HR",
+  label: "인사노무",
   envPrefix: "AGENTLINK_LABOR_HR_MCP",
   defaultArgs: ["-m", "agentlink_labor_hr.server", NO_LEDGER_INPUT_FLAG],
   clientName: "agentlink-labor-hr-bridge",

@@ -4,8 +4,9 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { z } from "zod";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
-import { closedObject } from "../input-errors.js";
+import { ARGUMENTS_LIMIT, closedObject, textLength } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
+import { allText, guideTextOf, type ToolDescription, type ToolKind } from "../toolset.js";
 import { isStdioBridgeError, type StdioDomainClientLike, type StdioDomainSpec } from "./client.js";
 
 export const READ_ONLY_ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -47,7 +48,7 @@ export function validPayload(args: Record<string, unknown>): boolean {
 /** Python len(str) counts Unicode code points, unlike JavaScript string.length. */
 export const text = (max: number, min = 0) => z.string().refine(
   (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
-  { message: `Expected ${min}–${max} Unicode code points.` },
+  { message: textLength(min, max) },
 );
 /** A JSON object forwarded as-is; the domain validates its own input schema (e.g. pf-deal-input.v1). */
 export const jsonObject = (description: string) => z.record(z.string(), z.unknown()).describe(description);
@@ -58,7 +59,9 @@ export const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().op
 
 export interface StdioToolDefinition {
   name: string;
-  description: string;
+  /** Guide or draft; see toolset.ts. */
+  kind: ToolKind;
+  description: ToolDescription;
   shape: z.ZodRawShape;
   /**
    * Optional relay: verified only when the child lists the tool with a compatible input schema and
@@ -86,13 +89,13 @@ export function registerStdioDomainTools<P extends string>(
 ): RegisteredStdioTools {
   const contracts: ToolContract[] = [];
   const handles: RegisteredTool[] = [];
-  for (const { name, description, shape, optional } of definitions) {
+  for (const { name, kind, description, shape, optional } of definitions) {
     const publicName = `${publicPrefix}${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: READ_ONLY_ANNOTATIONS,
+      description: allText(description), inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: READ_ONLY_ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
-        isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
+        isError: true, content: [{ type: "text" as const, text: ARGUMENTS_LIMIT }],
       };
       const result = await client.callToolResult(name, args);
       return { ...result, ...(isStdioBridgeError(spec, result.structuredContent) ? { isError: true } : {}) };
@@ -100,7 +103,7 @@ export function registerStdioDomainTools<P extends string>(
     handle.disable();
     handles.push(handle);
     contracts.push({
-      publicName, domainName: name, expectedAnnotations: READ_ONLY_ANNOTATIONS,
+      publicName, domainName: name, kind, ...guideTextOf(description), expectedAnnotations: READ_ONLY_ANNOTATIONS,
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
       ...optionalInputSchemas(shape, DETAIL_INPUT),
       ...(optional ? { optional: true } : {}),
