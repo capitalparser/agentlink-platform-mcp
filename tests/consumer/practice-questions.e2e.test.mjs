@@ -26,8 +26,8 @@ const texts = (value, path = '', found = new Map()) => {
   else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) texts(item, Array.isArray(value) ? path : `${path}/${key}`, found);
   return found;
 };
-// A text that opens by saying nothing was found is not an answer, whatever list follows it.
-const EMPTY = /^[^\n]*찾지 못했습니다/;
+// A text that opens by saying nothing was found, or that there is no rule yet, is not an answer, whatever follows it.
+const EMPTY = /^[^\n]*(찾지 못했습니다|아직 없습니다)/;
 
 test('tax: questions that find their work, and questions answered with a rule the question brought', { skip: skip('AGENTLINK_TEST_TAX_PYTHON') }, async (t) => {
   const upper = await startUpper(t, { AGENTLINK_TAX_MCP_COMMAND: process.env.AGENTLINK_TEST_TAX_PYTHON });
