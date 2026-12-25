@@ -21,7 +21,7 @@ export const HOSTED_WITHHELD: ReadonlySet<string> = new Set([
 
 /** Searches that list everything when the query is left out, and the most results one call gives. A rule is long. */
 const SEARCHES: ReadonlyMap<string, number> = new Map([
-  ["subsidy_search_rules", 3], ["rnd_search_rules", 3], ["subsidy_search_sources", 10], ["rnd_search_sources", 10],
+  ["subsidy_search_rules", 3], ["rnd_search_rules", 3], ["tax_search_rules", 3], ["subsidy_search_sources", 10], ["rnd_search_sources", 10],
   ["pfv_search_sources", 10], ["funds_search_sources", 10],
 ]);
 const MIN_QUERY = 2;

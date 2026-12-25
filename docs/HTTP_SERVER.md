@@ -22,7 +22,7 @@
 | `subsidy_list_review_queue`, `subsidy_list_review_tasks`, `rnd_list_review_queue`, `rnd_list_review_tasks` | 자료를 관리하는 사람의 남은 일 목록입니다 |
 | `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff` | 요청을 서버에 저장하고 번호로 다시 읽습니다. 누구의 요청인지 구분하지 않아 여럿이 쓰면 안 됩니다 |
 
-규칙과 자료 검색 6개는 검색어를 비우면 전체가 나오므로, 서버에서는 글자나 숫자가 2자 이상이어야 하고 한 번에 규칙 3건, 자료 10건까지만 줍니다.
+규칙과 자료 검색 도구는 검색어를 비우면 전체가 나올 수 있으므로, 서버에서는 글자나 숫자가 2자 이상이어야 하고 한 번에 규칙 3건, 자료 10건까지만 줍니다.
 
 이 제한은 한꺼번에 가져가는 것을 막을 뿐입니다. 질문을 오래 되풀이해 조금씩 모으는 것은 하루 횟수로 늦출 수만 있습니다.
 
