@@ -255,7 +255,7 @@ node dist/index.js
 | 운영체제 | 상태 |
 |---|---|
 | macOS (arm64) | 확인함. 버전은 `compatibility.json`의 `runtime` |
-| Linux | 확인하지 않음 |
+| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked` |
 | Windows | 확인하지 않음. Core가 Windows에 없는 Python 모듈 `fcntl`을 불러오므로 시작하지 못할 수 있습니다 |
 
 ## 바뀌거나 없어진 도구
@@ -268,16 +268,16 @@ node dist/index.js
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `1fc28b7` 다음 판부터 | `1fc28b7` |
+| 상위 서버 | `9672af7` 다음 판부터 | `9672af7` |
 | Core | 0.11.6 `eba66fb` | 같음 |
-| 세무 | `aefe8db` | `61edf54` |
+| 세무 | `14c9f73` | `aefe8db` |
 | 보조금 | `a7d5627` | 같음 |
 | 국가연구개발 | `1f83dc0` | 같음 |
 | 인사노무 | `6420525` | 같음 |
 | PFV·펀드 | `1766df0` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `1fc28b7`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `9672af7`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 
