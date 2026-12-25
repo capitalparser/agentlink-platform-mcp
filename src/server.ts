@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { DOMAIN_REGISTRY, type AnyDomainClient, type DomainClientOptions, type DomainEntry } from "./domains/registry.js";
 import type { ToolContract } from "./domains/discovery.js";
 import { closedObject } from "./domains/input-errors.js";
+import { serverInstructions } from "./domains/instructions.js";
 import { hideTool, toolsetFromEnv, toolsetShows, toolsetStatus, type ToolsetSelection } from "./domains/toolset.js";
 import { StubDataProvider } from "./types/index.js";
 import type { DataProvider } from "./types/index.js";
@@ -40,7 +41,10 @@ function notConfigured() {
 
 /** Build the server and expose cleanup ownership before configured domain discovery. */
 export async function createServer(options: CreateServerOptions = {}): Promise<McpServer> {
-  const server = new McpServer({ name: "agentlink-korea", version: "0.1.0" });
+  const toolset = options.toolset ?? toolsetFromEnv();
+  const used = DOMAIN_REGISTRY.filter((entry) => options[entry.optionKey] || entry.alwaysOn || entry.configured());
+  const server = new McpServer({ name: "agentlink-korea", version: "0.1.0" },
+    { instructions: serverInstructions(used.map((entry) => entry.guidance), toolset.selected) });
   const demo = options.demo === true || process.env.AGENTLINK_DEMO_TOOLS === "1";
   if (demo || options.provider) {
     const provider = options.provider ?? new StubDataProvider();
@@ -53,12 +57,9 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
 
   // One client and one tool set per registry entry, in registry order. A domain that is neither injected
   // nor turned on by its variables gets no client and no tools.
-  const toolset = options.toolset ?? toolsetFromEnv();
   const active = new Map<DomainEntry, ActiveDomain>();
-  for (const entry of DOMAIN_REGISTRY) {
-    const client = (options[entry.optionKey] as AnyDomainClient | undefined) ??
-      (entry.alwaysOn || entry.configured() ? entry.createClient() : undefined);
-    if (!client) continue;
+  for (const entry of used) {
+    const client = (options[entry.optionKey] as AnyDomainClient | undefined) ?? entry.createClient();
     const { contracts, handles } = entry.registerTools(server, client);
     // A tool outside the toolset leaves the server's tool table: not listed, and a call by name finds no such tool.
     const hidden = contracts.filter((contract, index) => {

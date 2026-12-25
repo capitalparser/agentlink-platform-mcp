@@ -56,6 +56,10 @@
 - 값이 `all`도 `guide`도 아니면 `state`가 `invalid`, `error_code`가 `TOOLSET_CONFIG_INVALID`이고 안내 도구만 보입니다. 값을 고치고 서버를 다시 시작하세요.
 - [`compatibility.json`](../tests/fixtures/consumer-v1/compatibility.json)의 도구 목록은 `AGENTLINK_TOOLSET=all`로 받은 것입니다. 기본 목록에서 빠지는 도구 이름은 `upper.toolset.hidden_by_default`에 있습니다.
 
+### AI에게 주는 안내문(`instructions`)
+
+`initialize` 응답의 `instructions`에 짧은 한국어 안내문이 들어 있습니다. 어떤 질문에 이 서버를 먼저 쓰는지, 근거 조문과 링크, 확인 상태를 어떻게 전하는지, 분야마다 어느 도구부터 부르는지 적혀 있습니다. 설정한 분야의 줄만 나오고, 초안 도구가 꺼져 있으면 켜는 방법이 한 줄 붙습니다. 직접 만든 AI 연결 프로그램이라면 이 글을 모델에 함께 넘기세요. 글은 바뀔 수 있으니 내용을 읽어 동작을 정하지 마세요.
+
 ## 결과 읽기
 
 | 도메인 | 목록 위치 | 먼저 볼 상태 |
