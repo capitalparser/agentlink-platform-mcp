@@ -1,10 +1,10 @@
 {
  "schema_version": "agentlink-consumer-compatibility.v1",
- "verified_on": "2026-12-24",
+ "verified_on": "2026-12-25",
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "1fc28b7f5b5b4ed1f1c59f1dbbd4a3f21d9fdc33",
+  "base_commit": "9672af73a5abb1580bc01bbc67e99b02ce983b32",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -45,7 +45,7 @@
     },
     "all": {
      "tools": 87,
-     "bytes": 123644
+     "bytes": 123653
     }
    },
    "hidden_by_default": [
@@ -98,7 +98,14 @@
    "python_mcp": "1.30.0",
    "pydantic": "2.14.4"
   },
-  "linux": "not_run",
+  "linux": "run",
+  "linux_checked": {
+   "os": "Ubuntu 24.04 x86_64",
+   "node": "22.24.0",
+   "python": "3.12.3",
+   "python_mcp": "1.30.0",
+   "pydantic": "2.14.4"
+  },
   "windows": "not_run"
  },
  "agency_api": {
@@ -112,10 +119,10 @@
     "-m",
     "agentlink_tax.server"
    ],
-   "verified_on": "2026-12-24",
-   "commit": "aefe8dbfdb333ed442d1a8029b31c7720cda7cd8",
+   "verified_on": "2026-12-25",
+   "commit": "14c9f7307f7a253d830686ce7dd52ad1505af7d0",
    "package_version": "0.1.0",
-   "wheel_sha256": "02eaeb3ed315db76b55f6e6bc0c2cda9726cd655024baf40327d693b3ce28f5a",
+   "wheel_sha256": "1f22ac0069b182efd4a501f077ef3f16337da166521a712e149e4478d8104a83",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 25,

@@ -6,7 +6,7 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { isBridgeError, type SubsidyDomainClientLike } from "./bridge.js";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
-import { callerKeyedRecord, closedObject } from "../input-errors.js";
+import { ARGUMENTS_LIMIT, BROKEN_TEXT, callerKeyedRecord, closedObject, DATE_SHAPE, NESTED_LIMIT, textLength } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
 import { allText, guideTextOf, rewordedForGuide, TURN_ON_DRAFT_TOOLS, type ToolDescription, type ToolKind } from "../toolset.js";
 
@@ -45,13 +45,13 @@ function validPayload(args: Record<string, unknown>, rootDepth = 0): boolean {
   catch { return false; }
 }
 const unknownPayload = z.unknown().superRefine((value, ctx) => {
-  if (!validPayload({ value }, 1)) ctx.addIssue({ code: "custom", message: "Invalid nested payload." });
+  if (!validPayload({ value }, 1)) ctx.addIssue({ code: "custom", message: NESTED_LIMIT });
 });
-const recordKey = z.string().refine(wellFormed);
+const recordKey = z.string().refine(wellFormed, BROKEN_TEXT);
 // Python len(str) counts Unicode code points, unlike JavaScript string.length.
 const text = (max: number, min = 0) => z.string().refine(
   (v) => wellFormed(v) && Array.from(v).length >= min && Array.from(v).length <= max,
-  { message: `Expected ${min}–${max} Unicode code points.` },
+  { message: textLength(min, max) },
 );
 const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional();
 const limit = (max: number) => z.number().int().min(1).max(max).optional();
@@ -61,11 +61,11 @@ const requestFor = (tool: string, description: string) =>
   callerKeyedRecord(z.record(recordKey, unknownPayload).meta(inputMeta(tool, "request", description)));
 // Exactly the domain's pattern (discovery requires equal patterns). JavaScript $ without the m flag does not match
 // before a trailing newline, so "2026-01-01\n" is refused here although Python's re.match would accept it.
-const isoDate = z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+const isoDate = z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/, DATE_SHAPE);
 const evidenceState = z.enum(["provided", "missing", "unknown", "not_applicable"]);
 // The domain publishes minLength: 1 for these strings, so the bridge schema states it too (discovery checks it).
 const nonEmpty = (max: number) => z.string().min(1).refine((v) => wellFormed(v) && Array.from(v).length <= max,
-  { message: `Expected 1–${max} Unicode code points.` });
+  { message: textLength(1, max) });
 const workflowId = nonEmpty(80);
 const readinessEvidence = z.array(closedObject({ item_id: nonEmpty(200), state: evidenceState })).max(30);
 const reportEvidence = z.array(closedObject({
@@ -109,7 +109,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
       description: allText(description), inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
-        isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
+        isError: true, content: [{ type: "text" as const, text: ARGUMENTS_LIMIT }],
       };
       const result = await client.callToolResult(name, args);
       return { ...result, ...(isBridgeError(result.structuredContent) ? { isError: true } : {}) };

@@ -11,13 +11,13 @@
       "content": [
         {
           "type": "text",
-          "text": "R&D domain tool reported an error."
+          "text": "국가연구개발 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다."
         }
       ],
       "structuredContent": {
         "schema_version": "rnd-bridge-error.v1",
         "error_code": "RND_DOMAIN_TOOL_ERROR",
-        "message": "R&D domain tool reported an error."
+        "message": "국가연구개발 도메인이 요청을 처리하지 못하고 오류를 냈습니다. 넣은 값이 있으면 도구의 입력 설명과 맞는지 확인하세요. 값이 맞다면 도메인 쪽 문제일 수 있습니다."
       }
     }
   }

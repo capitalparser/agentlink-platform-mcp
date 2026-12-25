@@ -1,12 +1,20 @@
 # AgentLink Korea MCP Server
 
-> **English summary.** An MCP server that lets Claude and other MCP clients use Korean tax, subsidy, national R&D, labor/HR and PFV/fund workpaper tools on your own computer. Domain tools appear only after their separately installed domain package passes a contract check. Results are review drafts: the server suggests candidates and leaves the decision to a person.
+> **English summary.** An MCP server that lets Claude and other MCP clients look up and explain Korean tax, subsidy, national R&D, labor/HR and PFV/fund rules with their sources, on your own computer. It says which rule applies under which conditions, what has not been checked yet, and what to ask next. Some tools also make review drafts, but finishing the work is not this server's job: it suggests candidates and leaves the decision to a person. Domain tools appear only after their separately installed domain package passes a contract check.
 
-AgentLink Korea MCP 서버는 Claude 같은 AI 도구에 한국 세무·보조금·국가연구개발·인사노무·PFV 실무 도구를 붙여 주는 [MCP(Model Context Protocol)](https://modelcontextprotocol.io) 서버입니다. 회사 실무자, 세무·노무 담당자, 그리고 이런 도구를 AI에 연결하려는 분을 위해 만들었습니다. 내 컴퓨터에서 실행되고(로컬 stdio), 원격 호스팅은 지원하지 않습니다. 실무 도구가 내는 결과는 사람이 검토할 초안입니다.
+AgentLink Korea MCP 서버는 Claude 같은 AI 도구가 한국 세무·보조금·국가연구개발·인사노무·PFV 실무의 법령과 규칙을 **근거와 함께 안내하고 설명하도록** 돕는 [MCP(Model Context Protocol)](https://modelcontextprotocol.io) 서버입니다. 규정을 찾아봐야 하는 회사 실무자와 세무·노무 담당자, 그리고 이런 도구를 AI에 연결하려는 분을 위해 만들었습니다. 내 컴퓨터에서 실행되고(로컬 stdio), 원격 호스팅은 지원하지 않습니다.
+
+| | 내용 |
+|---|---|
+| 이 서버가 하는 일 | 질문에 맞는 규정 찾기, 적용 조건과 예외 설명, 근거 조문과 시행일 표시, 아직 확인하지 못한 부분 알리기, 더 확인할 사실 묻기 |
+| 덤으로 되는 일 | 일부 업무의 검토용 작업표와 계산 초안. 사람이 검토하기 전의 초안입니다 |
+| 하지 않는 일 | 자료를 받아 업무를 끝까지 처리하기, 최종 판단, 신고와 제출, 결과 저장 |
+
+분야마다 준비된 정도가 다릅니다. 지금 어디까지 되고 무엇을 먼저 채울지는 [방향과 작업 순서](docs/ROADMAP.md)에 적었습니다.
 
 ## 목차
 
-- [할 수 있는 일](#할-수-있는-일)
+- [할 수 있는 일](#할-수-있는-일) · [방향과 작업 순서](docs/ROADMAP.md)
 - [빠른 시작](#빠른-시작)
 - [도메인별 연결 방법](#도메인별-연결-방법)
 - [안전 원칙](#안전-원칙)
@@ -125,7 +133,7 @@ claude mcp add agentlink-korea \
 | 값 | 보이는 도구 | 여섯 분야를 모두 연결했을 때 |
 |---|---|---|
 | 없음 또는 `guide` | 안내 도구만(기본값) | 56개, 57,651바이트 |
-| `all` | 초안 도구까지 모두 | 87개, 123,644바이트 |
+| `all` | 초안 도구까지 모두 | 87개, 123,653바이트 |
 | 그 밖의 값 | 설정 오류로 보고 안내 도구만. `agentlink_bridge_status`가 값을 고치라고 알려 줍니다 | |
 
 > **예전 판에서 올라온다면**: 예전에는 모든 도구가 처음부터 보였습니다. 이번 판부터는 기본 목록이 줄어듭니다. `tax_plan_work`, `rnd_precheck_rnd_expense` 같은 작업표·계산·점검 도구를 쓰고 있었다면 `AGENTLINK_TOOLSET=all`을 주세요. 그러면 도구 목록이 예전과 한 글자도 다르지 않습니다.
@@ -144,11 +152,11 @@ claude mcp add agentlink-korea \
 | 인사노무 | `AGENTLINK_LABOR_HR_MCP_*` | [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV·펀드 | `AGENTLINK_PFV_MCP_*`, `AGENTLINK_FUNDS_MCP_*` | [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md) |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-24). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.6([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `eba66fb`)을 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-25, Linux). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.6([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `eba66fb`)을 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
 | 도메인 | 검증한 도메인 커밋 |
 |---|---|
-| 세무 | `agentlink-domain-tax` `aefe8db` |
+| 세무 | `agentlink-domain-tax` `14c9f73` |
 | 보조금 | `agentlink-domain-subsidy` `a7d5627` |
 | 국가연구개발 | `agentlink-domain-rnd` `1f83dc0` |
 | 인사노무 | `agentlink-domain-labor-hr` `6420525` |

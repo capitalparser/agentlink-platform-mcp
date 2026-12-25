@@ -1,5 +1,5 @@
 {
-  "note": "tools/list with all six domains connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). 'all' was recorded on refactor/one-domain-registry (d80b8aa) before AGENTLINK_TOOLSET existed; 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
-  "all": { "tools": 87, "bytes": 123644, "sha256": "08d037e9883e42e6ba92eff1697923914ab6df3f7a0765a0856fd7e506472f51" },
+  "note": "tools/list with all six domains connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). 'all' was recorded without the AGENTLINK_TOOLSET code, on main after the tax_prepare_vat_return_worksheet description changed (#69); 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
+  "all": { "tools": 87, "bytes": 123653, "sha256": "50b4b03b15781f8df14215074921577e98f663b988bdb0a1a5485f9540beb4d8" },
   "guide": { "tools": 56, "bytes": 57651, "sha256": "6decc3f98470a5ebffd9e0a58b6b225ee1f52238861b92bc85a70d81ec4a59fb" }
 }
