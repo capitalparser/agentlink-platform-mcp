@@ -1,6 +1,7 @@
 /** pfv_* tools: read-only PF deal and PFV requirement aids forwarded to the PFV domain server. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { rewordedForGuide, TURN_ON_DRAFT_TOOLS } from "../toolset.js";
 import { PFV_DOMAIN_SPEC, type PfvDomainClientLike } from "./bridge.js";
 import { exampleObject, jsonObject, nullable, registerStdioDomainTools, text, type RegisteredStdioTools, type StdioToolDefinition } from "../stdio/tools.js";
 
@@ -52,7 +53,9 @@ export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "status", kind: "guide", description:
     "부동산 PF와 프로젝트금융투자회사(PFV) 도구가 연결됐는지, 어떤 판인지 볼 때 씁니다. 예: 'PF 도구가 지금 켜져 있나요?' 입력은 없습니다. 판 번호와 도구 목록만 나오고 사업 내용은 점검하지 않습니다. 업무 순서는 pfv_get_workflow_guide에서 봅니다.", shape: {} },
   { name: "get_workflow_guide", kind: "guide", description:
-    "부동산 PF 구조 검토, PFV 설립, 공사 기간 매월 업무, PFV 운영에서 무엇을 어떤 순서로 하는지 볼 때 씁니다. 예: 'PFV를 세우려면 무엇부터 준비하나요?' 꼭 필요한 입력은 없고, workflow_id를 넣으면 그 업무만 봅니다. 도구가 없다고 나온 단계는 사람이 직접 해야 합니다. 순서만 알려 주고 점검은 하지 않습니다.", shape: {
+    rewordedForGuide("부동산 PF 구조 검토, PFV 설립, 공사 기간 매월 업무, PFV 운영에서 무엇을 어떤 순서로 하는지 볼 때 씁니다. 예: 'PFV를 세우려면 무엇부터 준비하나요?' 꼭 필요한 입력은 없고, workflow_id를 넣으면 그 업무만 봅니다. 도구가 없다고 나온 단계는 사람이 직접 해야 합니다. 순서만 알려 주고 점검은 하지 않습니다.",
+      "순서만 알려 주고 점검은 하지 않습니다.",
+      `순서만 알려 주고 점검은 하지 않습니다. 결과에 나온 점검·계산 도구는 ${TURN_ON_DRAFT_TOOLS}로 켜야 부를 수 있습니다.`), shape: {
     workflow_id: nullable(text(80)).describe("업무 종류: pf.structure_review(구조 검토), pfv.establishment(설립), pf.construction_period(공사 기간 매월), pfv.operation(운영). 비우면 모두. 결과에 나온 도구 이름은 앞에 pfv_를 붙여 부릅니다."),
   } },
   { name: "check_pf_deal_completeness", kind: "draft", description:

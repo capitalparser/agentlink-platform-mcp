@@ -8,7 +8,7 @@ import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { callerKeyedRecord, closedObject } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
-import type { ToolKind } from "../toolset.js";
+import { allText, guideTextOf, rewordedForGuide, TURN_ON_DRAFT_TOOLS, type ToolDescription, type ToolKind } from "../toolset.js";
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
 // Longer rules (ID shapes, result states, error locations) live in docs/RND_DOMAIN_BRIDGE.md.
@@ -84,10 +84,10 @@ const NUMBERS = " 사람과 거래처는 이름 대신 R-001, V-0007 같은 내�
 export function registerRndDomainTools(server: McpServer, client: RndDomainClientLike): RegisteredRndTools {
   const contracts: ToolContract[] = [];
   const handles: RegisteredTool[] = [];
-  const reg = (name: (typeof RND_DOMAIN_TOOLS)[number], kind: ToolKind, description: string, shape: z.ZodRawShape) => {
+  const reg = (name: (typeof RND_DOMAIN_TOOLS)[number], kind: ToolKind, description: ToolDescription, shape: z.ZodRawShape) => {
     const publicName = `rnd_${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
+      description: allText(description), inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
@@ -98,7 +98,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     handle.disable();
     handles.push(handle);
     contracts.push({
-      publicName, domainName: name, kind, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      publicName, domainName: name, kind, ...guideTextOf(description), inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
       ...optionalInputSchemas(shape, DETAIL_INPUT),
       expectedAnnotations: CALCULATORS.has(name) || OPTIONAL.has(name) ? ANNOTATIONS : undefined,
       ...(OPTIONAL.has(name) ? { optional: true } : {}),
@@ -173,7 +173,9 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
       " evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document," +
       " other_project_participation_list, plan_change_approval}." + NUMBERS) });
   reg("get_workflow_guide", "guide",
-    "연구비 지출, 연구원 인건비, 장비 구매, 정산을 할 때 어떤 자료를 어떤 순서로 모으는지 볼 때 씁니다. 예: '연구비 정산은 무엇부터 하면 되나요?' 꼭 필요한 입력은 없습니다. workflow_id를 빼면 업무 네 가지가 나오고, 넣으면 순서와 다음에 쓸 도구가 나옵니다. 안내만 하고 점검은 하지 않습니다.",
+    rewordedForGuide("연구비 지출, 연구원 인건비, 장비 구매, 정산을 할 때 어떤 자료를 어떤 순서로 모으는지 볼 때 씁니다. 예: '연구비 정산은 무엇부터 하면 되나요?' 꼭 필요한 입력은 없습니다. workflow_id를 빼면 업무 네 가지가 나오고, 넣으면 순서와 다음에 쓸 도구가 나옵니다. 안내만 하고 점검은 하지 않습니다.",
+      "안내만 하고 점검은 하지 않습니다.",
+      `안내만 하고 점검은 하지 않습니다. 결과에 나온 점검 도구는 ${TURN_ON_DRAFT_TOOLS}로 켜야 부를 수 있습니다.`),
     // maxLength mirrors the domain schema (discovery requires it); IDs and dates are ASCII, so UTF-16 length is code points.
     {
       workflow_id: nullable(z.string().max(80).refine(wellFormed)).describe("업무 종류: rnd.practice.expense_precheck(지출), rnd.practice.researcher_payroll(인건비), rnd.practice.equipment_purchase(장비), rnd.practice.settlement_preparation(정산). 결과에 나온 도구 이름은 앞에 rnd_를 붙이고, 사실을 채운 뒤 부릅니다."),

@@ -19,7 +19,7 @@ export interface CreateServerOptions extends DomainClientOptions {
   provider?: DataProvider;
   /** Explicit demonstration opt-in for StubDataProvider tools. */
   demo?: boolean;
-  /** Which tools are listed; otherwise read from AGENTLINK_TOOLSET (unset or "all" lists every tool). */
+  /** Which tools are listed; otherwise read from AGENTLINK_TOOLSET (guide tools only unless it is "all"). */
   toolset?: ToolsetSelection;
   /** Receives cleanup ownership before configured domain discovery begins. */
   onServerCreated?: (server: McpServer) => void;
@@ -62,9 +62,10 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
     const { contracts, handles } = entry.registerTools(server, client);
     // A tool outside the toolset leaves the server's tool table: not listed, and a call by name finds no such tool.
     const hidden = contracts.filter((contract, index) => {
-      if (toolsetShows(toolset.selected, contract.kind)) return false;
-      hideTool(handles[index]);
-      return true;
+      if (!toolsetShows(toolset.selected, contract.kind)) { hideTool(handles[index]); return true; }
+      // A guide tool that recommends a draft tool says how to turn it on while draft tools are hidden.
+      if (toolset.selected !== "all" && contract.guideDescription !== undefined) handles[index].update({ description: contract.guideDescription });
+      return false;
     });
     active.set(entry, { entry, client, contracts, hidden });
   }
@@ -89,7 +90,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
         hiddenNow += row.verified_tool_names.length - shown.length;
         status[entry.statusKey] = { ...row, verified_tool_names: shown, verified_tool_count: shown.length };
       }
-      // Added only while a narrowed set is in effect, so the default answer stays as it was.
+      // Not added with "all", whose answer stays what it was before the toolset existed.
       if (toolset.selected !== "all") status.toolset = toolsetStatus(toolset, hiddenNow);
       return { content: [{ type: "text" as const, text: JSON.stringify(status) }], structuredContent: status };
     });

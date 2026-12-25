@@ -10,6 +10,9 @@ import { RndDomainClient } from '../../dist/domains/rnd/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { checkGuidance } from '../fixtures/location-cases.mjs';
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = 'all';
+
 // Python environment with agentlink-domain-rnd (1f83dc0 or later) and Core agentlink-processing 0.11.6 installed.
 const PY = process.env.AGENTLINK_RND_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_RND_E2E_PYTHON to a Python with agentlink-domain-rnd[mcp] installed.' : false;

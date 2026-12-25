@@ -1,6 +1,7 @@
 /** funds_* tools: read-only fund accounting and audit aids forwarded to the funds domain server. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { rewordedForGuide, TURN_ON_DRAFT_TOOLS } from "../toolset.js";
 import { FUNDS_DOMAIN_SPEC, type FundsDomainClientLike } from "./bridge.js";
 import { exampleObject, nullable, registerStdioDomainTools, text, type RegisteredStdioTools, type StdioToolDefinition } from "../stdio/tools.js";
 
@@ -13,7 +14,9 @@ export const FUNDS_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "status", kind: "guide", description:
     "펀드 회계와 감사 도구가 연결됐는지, 어떤 판인지 볼 때 씁니다. 예: '펀드 도구가 지금 켜져 있나요?' 입력은 없습니다. 판 번호와 도구 목록만 나오고 펀드 내용은 점검하지 않습니다. 업무 순서는 funds_get_workflow_guide에서 봅니다.", shape: {} },
   { name: "get_workflow_guide", kind: "guide", description:
-    "펀드 설정, 운용 중 회계, 매일과 매월 업무, 결산과 감사에서 무엇을 어떤 순서로 하는지 볼 때 씁니다. 예: '펀드 기준가격은 어떤 자료로 맞춰 보나요?' 꼭 필요한 입력은 없고, workflow_id를 넣으면 그 업무만 봅니다. 도구가 없다고 나온 단계는 사람이 직접 해야 합니다. 순서만 알려 주고 점검은 하지 않습니다.", shape: {
+    rewordedForGuide("펀드 설정, 운용 중 회계, 매일과 매월 업무, 결산과 감사에서 무엇을 어떤 순서로 하는지 볼 때 씁니다. 예: '펀드 기준가격은 어떤 자료로 맞춰 보나요?' 꼭 필요한 입력은 없고, workflow_id를 넣으면 그 업무만 봅니다. 도구가 없다고 나온 단계는 사람이 직접 해야 합니다. 순서만 알려 주고 점검은 하지 않습니다.",
+      "순서만 알려 주고 점검은 하지 않습니다.",
+      `순서만 알려 주고 점검은 하지 않습니다. 결과에 나온 점검·계산 도구는 ${TURN_ON_DRAFT_TOOLS}로 켜야 부를 수 있습니다.`), shape: {
     workflow_id: nullable(text(80)).describe("업무 종류: fund.setup(설정), fund.operation_accounting(운용 중 회계), fund.daily_operation(매일과 매월), fund.audit_reporting(결산과 감사). 비우면 모두. 결과에 나온 도구 이름은 앞에 funds_를 붙여 부릅니다."),
   } },
   { name: "review_fund_consolidation_inputs", kind: "draft", description:

@@ -12,6 +12,9 @@ import { RND_DOMAIN_TOOLS } from '../../dist/domains/rnd/tools.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mjs';
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = 'all';
+
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
 const PUBLIC = RND_DOMAIN_TOOLS.map((name) => `rnd_${name}`);
 const scratch = () => mkdtempSync(join(tmpdir(), 'rndbridge-'));

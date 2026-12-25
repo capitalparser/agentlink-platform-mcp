@@ -10,6 +10,9 @@ import { FundsDomainClient, fundsConfigFromEnv } from '../../dist/domains/funds/
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 import { checkGuidance } from '../fixtures/location-cases.mjs';
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = 'all';
+
 const PY = process.env.AGENTLINK_FUNDS_PFV_E2E_PYTHON;
 const SRC = process.env.AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH;
 const skip = !PY || !existsSync(PY) || !SRC || !existsSync(join(SRC, 'agentlink_domain_funds_pfv'))

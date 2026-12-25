@@ -13,6 +13,9 @@ import { TaxDomainClient } from '../dist/domains/tax/bridge.js';
 import { SubsidyDomainClient } from '../dist/domains/subsidy/bridge.js';
 import { memoryDomainClient } from './tax/fixtures/memory-domain-client.mjs';
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = 'all';
+
 function lifecycleDomainClient(name, events, { delayMs = 0, rejectClose = false } = {}) {
   let status = { configured: true, state: 'uninitialized', verified_tool_names: [], verified_tool_count: 0 };
   let listener = () => {};
@@ -70,6 +73,7 @@ async function launchInstalledUpper(scratch, mode = 'stderr-secret') {
     HOME: scratch,
     TMPDIR: scratch,
     AGENTLINK_TAX_MCP_COMMAND: process.execPath,
+    AGENTLINK_TOOLSET: 'all',
     AGENTLINK_TAX_MCP_ARGS: JSON.stringify([fakeTaxChild, pidFile, mode]),
     AGENTLINK_CREDENTIALS_PATH: join(scratch, 'missing-credentials.json'),
   };
@@ -251,6 +255,7 @@ test('SIGTERM during domain initialization closes the owned child before startup
     HOME: scratch,
     TMPDIR: scratch,
     AGENTLINK_TAX_MCP_COMMAND: process.execPath,
+    AGENTLINK_TOOLSET: 'all',
     AGENTLINK_TAX_MCP_ARGS: JSON.stringify([fakeTaxChild, pidFile, 'initialization-hang-ignore-sigterm']),
     AGENTLINK_CREDENTIALS_PATH: join(scratch, 'missing-credentials.json'),
   };

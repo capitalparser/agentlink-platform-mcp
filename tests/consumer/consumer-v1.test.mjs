@@ -16,6 +16,9 @@ import { compareOptions, differences } from './fixtures/compare.mjs';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 import { mismatchedDomains, REPLAY_CHILD, replayEnv, startUpper } from './fixtures/upper.mjs';
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = 'all';
+
 const ROOT = fileURLToPath(new URL('../fixtures/consumer-v1/', import.meta.url));
 const read = (id, file) => JSON.parse(readFileSync(join(ROOT, id, file), 'utf8'));
 const CASES = readdirSync(ROOT, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);

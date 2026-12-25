@@ -8,7 +8,7 @@ import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { callerKeyedRecord, closedObject } from "../input-errors.js";
 import { inputMeta } from "../input-examples.js";
-import type { ToolKind } from "../toolset.js";
+import { allText, guideTextOf, rewordedForGuide, TURN_ON_DRAFT_TOOLS, type ToolDescription, type ToolKind } from "../toolset.js";
 
 // Descriptions follow one frame: when to use it, an example question, the inputs it needs, what it does not do.
 // Longer rules (ID shapes, result states, error locations) live in docs/SUBSIDY_DOMAIN_BRIDGE.md.
@@ -103,10 +103,10 @@ const NUMBERS = " 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내
 export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDomainClientLike): RegisteredSubsidyTools {
   const contracts: ToolContract[] = [];
   const handles: RegisteredTool[] = [];
-  const reg = (name: (typeof SUBSIDY_DOMAIN_TOOLS)[number], kind: ToolKind, description: string, shape: z.ZodRawShape) => {
+  const reg = (name: (typeof SUBSIDY_DOMAIN_TOOLS)[number], kind: ToolKind, description: ToolDescription, shape: z.ZodRawShape) => {
     const publicName = `subsidy_${name}`;
     const handle = server.registerTool(publicName, {
-      description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
+      description: allText(description), inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: ANNOTATIONS,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: "Invalid arguments: payload exceeds supported limits or contains malformed text." }],
@@ -117,14 +117,16 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
     handle.disable();
     handles.push(handle);
     contracts.push({
-      publicName, domainName: name, kind, inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
+      publicName, domainName: name, kind, ...guideTextOf(description), inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
       ...optionalInputSchemas(shape, DETAIL_INPUT),
       expectedAnnotations: CATALOG_TOOLS.has(name) ? undefined : ANNOTATIONS,
     });
   };
 
   reg("status", "guide",
-    "보조금 도구가 연결됐는지, 어떤 도구가 있는지 볼 때 씁니다. 예: '보조금 일은 어떤 도구부터 쓰면 되나요?' 입력은 없습니다. 돈을 쓰기 전에는 subsidy_precheck_subsidy_expense, 매월에는 subsidy_reconcile_workflow_finances, 사업이 끝나면 subsidy_review_settlement_finances를 씁니다.", {});
+    rewordedForGuide("보조금 도구가 연결됐는지, 어떤 도구가 있는지 볼 때 씁니다. 예: '보조금 일은 어떤 도구부터 쓰면 되나요?' 입력은 없습니다. 돈을 쓰기 전에는 subsidy_precheck_subsidy_expense, 매월에는 subsidy_reconcile_workflow_finances, 사업이 끝나면 subsidy_review_settlement_finances를 씁니다.",
+      "돈을 쓰기 전에는 subsidy_precheck_subsidy_expense, 매월에는 subsidy_reconcile_workflow_finances, 사업이 끝나면 subsidy_review_settlement_finances를 씁니다.",
+      `규칙은 subsidy_search_rules, 준비할 자료는 subsidy_get_workflow_guide에서 봅니다. 지출 점검, 매월 대조, 정산 같은 초안 도구는 ${TURN_ON_DRAFT_TOOLS}로 켜야 보입니다.`), {});
   reg("search_sources", "guide",
     "묶어 둔 보조금 지침, 공고, 정산 매뉴얼을 제목으로 찾을 때 씁니다. 예: '보조금 집행 지침 문서를 찾아 주세요.' 꼭 필요한 입력은 없고, 찾을 낱말(query)을 넣으면 좁혀집니다. 규칙은 subsidy_search_rules, 조문 문장은 subsidy_get_source_evidence, 개정 이력은 subsidy_query_edition_history로 봅니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 없다는 뜻이 아닙니다.", {
     query: text(500).optional().describe("찾을 낱말"),
@@ -165,7 +167,9 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
       snapshot_id: nullable(text(64)).describe("다음 쪽을 볼 때 앞 결과의 snapshot_id를 그대로 넣습니다."),
     });
   reg("get_workflow_guide", "guide",
-    "보조금 신청, 집행, 정산을 시작할 때 준비할 자료와 공식 안내 주소를 볼 때 씁니다. 예: '보조금을 신청하려면 어떤 서류를 준비하나요?' 꼭 필요한 입력: workflow_id(업무 종류). 가진 자료를 맞춰 보는 일은 subsidy_check_workflow_readiness로 합니다. 신청 자격, 기한, 제출해도 되는지는 판단하지 않습니다.",
+    rewordedForGuide("보조금 신청, 집행, 정산을 시작할 때 준비할 자료와 공식 안내 주소를 볼 때 씁니다. 예: '보조금을 신청하려면 어떤 서류를 준비하나요?' 꼭 필요한 입력: workflow_id(업무 종류). 가진 자료를 맞춰 보는 일은 subsidy_check_workflow_readiness로 합니다. 신청 자격, 기한, 제출해도 되는지는 판단하지 않습니다.",
+      "가진 자료를 맞춰 보는 일은 subsidy_check_workflow_readiness로 합니다.",
+      `가진 자료를 맞춰 보는 subsidy_check_workflow_readiness는 ${TURN_ON_DRAFT_TOOLS}로 켜야 보입니다.`),
     { workflow_id: workflowId.describe(WORKFLOW_IDS) });
   reg("check_workflow_readiness", "draft",
     "보조금 준비 목록에서 어떤 자료가 있고 어떤 자료가 빠졌는지 맞춰 볼 때 씁니다. 예: '신청 서류 중에 아직 없는 것이 무엇인가요?' 꼭 필요한 입력: workflow_id, evidence에 항목별 상태. 항목 번호는 subsidy_get_workflow_guide에서 봅니다. 파일은 읽지 않으며, 모두 있다고 나와도 제출해도 된다는 뜻은 아닙니다.",

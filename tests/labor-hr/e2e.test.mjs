@@ -8,6 +8,9 @@ import { createServer } from '../../dist/server.js';
 import { LaborHrDomainClient, laborHrConfigFromEnv } from '../../dist/domains/labor-hr/bridge.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = 'all';
+
 const PY = process.env.AGENTLINK_LABOR_HR_E2E_PYTHON;
 // Optional since labor-hr 70b80f1 (registry and vendor data ship in the package): leave unset for an installed
 // agentlink-domain-labor-hr, or point it at services/labor-hr-mcp/src (optionally followed by Core's

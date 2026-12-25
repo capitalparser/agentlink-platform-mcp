@@ -9,6 +9,9 @@ import { createServer } from "../../dist/server.js";
 import { registerTaxDomainTools } from "../../dist/domains/tax/tools.js";
 import { discoverAndVerifyTools } from "../../dist/domains/discovery.js";
 
+// These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
+process.env.AGENTLINK_TOOLSET = "all";
+
 const annotations = {
   tax_prepare_invoice: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   tax_get_invoice_status: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },

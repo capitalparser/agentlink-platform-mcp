@@ -36,24 +36,25 @@
 
 도메인이 죽으면 그 도메인의 도구가 목록에서 사라지고, 다른 도메인은 계속 쓸 수 있습니다. **다음 호출이 저절로 다시 연결하지는 않습니다.** 사라진 도구를 부르면 `structuredContent` 없이 `isError: true`가 옵니다. `agentlink_bridge_status`를 `{"refresh": true}`로 부른 다음 `tools/list`를 다시 읽으세요. 호출이 30초를 넘기면 `..._TIMEOUT`이 오지만 이때는 연결이 유지됩니다.
 
-### 안내 도구만 켰을 때(`AGENTLINK_TOOLSET`)
+### 기본은 안내 도구만(`AGENTLINK_TOOLSET`)
 
-서버를 `AGENTLINK_TOOLSET=guide`로 시작하면 안내 도구만 보입니다([도구 목록](TOOLS.md#안내와-초안-묶음)). 값이 없거나 `all`이면 `tools/list`와 상태 조회 결과가 전과 같고, 아래 `toolset` 줄도 없습니다.
+**기본 목록이 줄어드는 변경입니다.** 예전 판은 모든 도구를 처음부터 보여 줬지만, 이번 판부터는 아무것도 설정하지 않으면 안내 도구만 보입니다([도구 목록](TOOLS.md#안내와-초안-묶음)). 작업표, 계산, 점검 초안 도구를 부르는 제품은 서버를 `AGENTLINK_TOOLSET=all`로 시작하세요. 그러면 `tools/list`와 상태 조회 결과가 예전과 같고, 아래 `toolset` 줄도 없습니다.
 
-안내만 켠 동안에는 상태 조회 결과에 `toolset` 줄이 하나 더 있습니다. 분야 줄이 아니므로 분야를 돌며 읽는 코드는 이 이름을 건너뛰세요.
+초안 도구가 가려진 동안에는 상태 조회 결과에 `toolset` 줄이 하나 더 있습니다. 분야 줄이 아니므로 분야를 돌며 읽는 코드는 이 이름을 건너뛰세요.
 
 ```json
 "toolset": {
   "selected": "guide",
   "state": "ok",
   "hidden_tool_count": 31,
-  "message": "안내 도구만 켜져 있습니다(AGENTLINK_TOOLSET=guide). 지금 연결된 분야의 작업표·계산·점검 초안 도구 31개는 가려져 있습니다. 모두 보려면 AGENTLINK_TOOLSET을 지우거나 all로 두고 서버를 다시 시작하세요."
+  "message": "안내 도구만 켜져 있습니다(기본값). 지금 연결된 분야의 작업표·계산·점검 초안 도구 31개는 가려져 있습니다. 초안 도구까지 쓰려면 AGENTLINK_TOOLSET=all로 서버를 다시 시작하세요."
 }
 ```
 
 - 분야 줄의 `verified_tool_names`와 `verified_tool_count`는 지금 `tools/list`에 보이는 도구만 셉니다. 가려진 도구는 `hidden_tool_count`에 셉니다.
 - 가려진 도구를 부르면 없는 도구를 부른 것과 같은 답이 옵니다. `refresh`로는 돌아오지 않습니다.
 - 값이 `all`도 `guide`도 아니면 `state`가 `invalid`, `error_code`가 `TOOLSET_CONFIG_INVALID`이고 안내 도구만 보입니다. 값을 고치고 서버를 다시 시작하세요.
+- [`compatibility.json`](../tests/fixtures/consumer-v1/compatibility.json)의 도구 목록은 `AGENTLINK_TOOLSET=all`로 받은 것입니다. 기본 목록에서 빠지는 도구 이름은 `upper.toolset.hidden_by_default`에 있습니다.
 
 ## 결과 읽기
 
@@ -256,6 +257,8 @@ AGENTLINK_PFV_MCP_COMMAND=/path/to/agentlink/funds-venv/bin/python \
 AGENTLINK_FUNDS_MCP_COMMAND=/path/to/agentlink/funds-venv/bin/python \
 node dist/index.js
 ```
+
+초안 도구까지 쓰려면 위 줄들에 `AGENTLINK_TOOLSET=all \`를 더합니다. 없으면 안내 도구만 보입니다.
 
 국가연구개발과 보조금은 상태 폴더(`..._MCP_STATE_ROOT`)를 설정하지 않으면 패키지에 든 카탈로그를 씁니다. 설정한다면 두 폴더를 반드시 서로 다르게 둡니다.
 

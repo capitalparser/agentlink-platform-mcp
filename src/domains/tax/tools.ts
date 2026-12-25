@@ -15,7 +15,7 @@ import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { closedObject } from "../input-errors.js";
 import type { ToolContract } from "../discovery.js";
 import { inputMeta } from "../input-examples.js";
-import type { ToolKind } from "../toolset.js";
+import { allText, guideTextOf, rewordedForGuide, TURN_ON_DRAFT_TOOLS, type ToolDescription, type ToolKind } from "../toolset.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { registerInvoiceTools } from "./invoice-tools.js";
 
@@ -156,7 +156,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     name: string,
     domainTool: string,
     kind: ToolKind,
-    description: string,
+    description: ToolDescription,
     shape: z.ZodRawShape,
     openWorld = false,
     extraShape: z.ZodRawShape = {},
@@ -165,7 +165,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     const optionalShape = domainTool === "answer_practitioner_question" ? extraShape : { ...extraShape, ...DETAIL_INPUT };
     const publicShape = { ...shape, ...optionalShape };
     const handle = server.registerTool(name, {
-      description, inputSchema: closedObject(publicShape), annotations: annotations(openWorld),
+      description: allText(description), inputSchema: closedObject(publicShape), annotations: annotations(openWorld),
     }, async (args) => {
       const result = await client.callToolResult(domainTool, args as Record<string, unknown>);
       if (domainTool === "answer_practitioner_question") {
@@ -180,6 +180,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       publicName: name,
       domainName: domainTool,
       kind,
+      ...guideTextOf(description),
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
       ...optionalInputSchemas(shape, optionalShape),
     });
@@ -229,7 +230,9 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     });
 
   reg("tax_answer_practitioner_question", "answer_practitioner_question", "guide",
-    "세무 업무 질문에 필요한 사실, 준비 자료, 다음 할 일을 정리해 답할 때 씁니다. 예: '부가세 신고 전에 무엇을 확인해야 하나요?' 꼭 필요한 입력: matter에 업무 종류와 기준일. 금액 계산이 목적이면 tax_plan_work를 쓰세요. 2027년부터 주는 사업소득의 세율 구분 general은 사용자가 확인한 때만 넣으세요. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
+    rewordedForGuide("세무 업무 질문에 필요한 사실, 준비 자료, 다음 할 일을 정리해 답할 때 씁니다. 예: '부가세 신고 전에 무엇을 확인해야 하나요?' 꼭 필요한 입력: matter에 업무 종류와 기준일. 금액 계산이 목적이면 tax_plan_work를 쓰세요. 2027년부터 주는 사업소득의 세율 구분 general은 사용자가 확인한 때만 넣으세요. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
+      "금액 계산이 목적이면 tax_plan_work를 쓰세요.",
+      `금액 계산 도구 tax_plan_work처럼 답에 나오는 초안 도구는 ${TURN_ON_DRAFT_TOOLS}로 켜야 부를 수 있습니다.`),
     {
       matter: matterFor("tax_answer_practitioner_question",
         "세무 업무 내용. matter_id, workflow_id, as_of(기준일), facts를 넣습니다. facts는 비워도 되며 부족한 사실을 되묻습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다."),
@@ -284,11 +287,15 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     });
 
   reg("tax_list_holidays", "list_holidays", "guide",
-    "한 해의 공휴일과 대체공휴일을 볼 때 씁니다. 예: '2027년 5월에 쉬는 날이 언제인가요?' 꼭 필요한 입력: 연도(year). 신고 기한을 계산하지는 않으므로 회사 일정은 tax_build_tax_calendar를 씁니다. 조회하지 못한 것은 쉬는 날이 없다는 뜻이 아닙니다. 조회 인증키가 필요합니다.",
+    rewordedForGuide("한 해의 공휴일과 대체공휴일을 볼 때 씁니다. 예: '2027년 5월에 쉬는 날이 언제인가요?' 꼭 필요한 입력: 연도(year). 신고 기한을 계산하지는 않으므로 회사 일정은 tax_build_tax_calendar를 씁니다. 조회하지 못한 것은 쉬는 날이 없다는 뜻이 아닙니다. 조회 인증키가 필요합니다.",
+      "신고 기한을 계산하지는 않으므로 회사 일정은 tax_build_tax_calendar를 씁니다.",
+      `신고 기한은 계산하지 않습니다. 회사 일정을 만드는 tax_build_tax_calendar는 ${TURN_ON_DRAFT_TOOLS}로 켜야 보입니다.`),
     { year: z.number().int().min(1900).max(2100).describe("연도") }, true);
 
   reg("tax_get_schedule", "get_tax_schedule", "guide",
-    "국세청이 공개한 한 해 세무 일정표를 볼 때 씁니다. 예: '국세청 일정표에서 3월 일정을 보여 주세요.' 꼭 필요한 입력: 연도(year). 달(month)이나 낱말(query)로 좁힐 수 있습니다. 모든 사업자에게 공통인 표라 우리 회사에 해당하는지는 모릅니다. 회사에 맞춘 기한은 tax_build_tax_calendar를 씁니다. 조회 인증키가 필요합니다.",
+    rewordedForGuide("국세청이 공개한 한 해 세무 일정표를 볼 때 씁니다. 예: '국세청 일정표에서 3월 일정을 보여 주세요.' 꼭 필요한 입력: 연도(year). 달(month)이나 낱말(query)로 좁힐 수 있습니다. 모든 사업자에게 공통인 표라 우리 회사에 해당하는지는 모릅니다. 회사에 맞춘 기한은 tax_build_tax_calendar를 씁니다. 조회 인증키가 필요합니다.",
+      "회사에 맞춘 기한은 tax_build_tax_calendar를 씁니다.",
+      `회사에 맞춘 기한을 만드는 tax_build_tax_calendar는 ${TURN_ON_DRAFT_TOOLS}로 켜야 보입니다.`),
     {
       year: z.number().int().min(2000).max(2100).describe("연도"),
       query: z.string().max(100).optional().describe("선택. 일정 이름에 들어 있는 낱말"),
