@@ -47,6 +47,8 @@ export interface DomainEntry {
   statusKey: string;
   /** createServer option that injects a client for this domain. */
   optionKey: keyof DomainClientOptions;
+  /** One line of the server instructions: which guide tools to start with. At most GUIDANCE_MAX_CHARS characters. */
+  guidance: string;
   /** Connection description; its codePrefix names the <PREFIX>_DOMAIN_* error codes. */
   spec: StdioDomainSpec<string>;
   /** True for a domain that is always created (tax). The others are created only when their variables are set. */
@@ -70,26 +72,32 @@ function domain<C>(entry: Omit<DomainEntry, "createClient" | "registerTools"> & 
 export const DOMAIN_REGISTRY: readonly DomainEntry[] = [
   domain<TaxDomainClientLike>({
     statusKey: "tax", optionKey: "taxDomainClient", spec: TAX_DOMAIN_SPEC, alwaysOn: true,
+    guidance: "세무: tax_route_question으로 업무를 찾고, tax_answer_practitioner_question에 질문을 넣습니다.",
     configured: () => true, createClient: () => new TaxDomainClient(), registerTools: registerTaxDomainTools,
   }),
   domain<SubsidyDomainClientLike>({
     statusKey: "subsidy", optionKey: "subsidyDomainClient", spec: SUBSIDY_DOMAIN_SPEC,
+    guidance: "보조금: subsidy_search_rules로 규칙을, subsidy_get_workflow_guide로 업무 순서를 찾습니다.",
     configured: () => subsidyDomainConfigured(), createClient: () => new SubsidyDomainClient(), registerTools: registerSubsidyDomainTools,
   }),
   domain<RndDomainClientLike>({
     statusKey: "rnd", optionKey: "rndDomainClient", spec: RND_DOMAIN_SPEC,
+    guidance: "국가연구개발: rnd_search_rules로 규칙을, rnd_get_workflow_guide로 업무 순서를 찾습니다.",
     configured: () => rndDomainConfigured(), createClient: () => new RndDomainClient(), registerTools: registerRndDomainTools,
   }),
   domain<PfvDomainClientLike>({
     statusKey: "pfv", optionKey: "pfvDomainClient", spec: PFV_DOMAIN_SPEC,
+    guidance: "PF와 PFV: pfv_search_sources로 조문을, pfv_get_workflow_guide로 업무 순서를 찾습니다.",
     configured: () => pfvDomainConfigured(), createClient: () => new PfvDomainClient(), registerTools: registerPfvDomainTools,
   }),
   domain<FundsDomainClientLike>({
     statusKey: "funds", optionKey: "fundsDomainClient", spec: FUNDS_DOMAIN_SPEC,
+    guidance: "펀드 회계와 감사: funds_search_sources로 조문을, funds_list_audit_points로 확인할 점을 찾습니다.",
     configured: () => fundsDomainConfigured(), createClient: () => new FundsDomainClient(), registerTools: registerFundsDomainTools,
   }),
   domain<LaborHrDomainClientLike>({
     statusKey: "labor_hr", optionKey: "laborHrDomainClient", spec: LABOR_HR_DOMAIN_SPEC,
+    guidance: "인사노무: labor_list_labor_hr_workflows로 업무를, labor_get_workflow_contract로 준비할 사실을 봅니다.",
     configured: () => laborHrDomainConfigured(), createClient: () => new LaborHrDomainClient(), registerTools: registerLaborHrDomainTools,
   }),
 ];
