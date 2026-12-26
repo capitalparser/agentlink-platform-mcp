@@ -58,8 +58,8 @@ export interface StdioDomainConfig {
   stateRoot?: string;
   timeoutMs?: number;
   /**
-   * Limit for starting the child and checking its tool list (startup and refresh). Unset: the same as
-   * timeoutMs. A child that is slower gets the usual <PREFIX>_DOMAIN_TIMEOUT status.
+   * Limit for starting the child and checking its tool list (startup and refresh). Unset: 20 s, or
+   * timeoutMs if that is shorter. A child that is slower gets the usual <PREFIX>_DOMAIN_TIMEOUT status.
    */
   connectTimeoutMs?: number;
   configInvalid?: boolean;
@@ -100,6 +100,11 @@ export interface StdioDomainSpec<P extends string> {
 
 const ENV_ALLOWLIST = ["PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "PYTHONPATH"];
 const DEFAULT_TIMEOUT_MS = 30_000;
+/**
+ * Start limit when none is set. Six installed domains starting together took at most 9.1 s on Linux (first run after
+ * install, one CPU), and 20 s plus about 2 s to end a silent child stays under a client's 30 s wait for initialize.
+ */
+const DEFAULT_CONNECT_TIMEOUT_MS = 20_000;
 const MAX_CONNECT_TIMEOUT_MS = 600_000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -159,6 +164,11 @@ export function stdioConfigFromEnv(spec: StdioDomainSpec<string>, env: NodeJS.Pr
     else configInvalid = true;
   }
   return configInvalid ? { ...config, configInvalid: true } : config;
+}
+
+/** How long a domain may take to start: connectTimeoutMs, otherwise 20 s or the call limit if that is shorter. */
+export function startLimitMs(config: Pick<StdioDomainConfig, "timeoutMs" | "connectTimeoutMs">): number {
+  return config.connectTimeoutMs ?? Math.min(config.timeoutMs ?? DEFAULT_TIMEOUT_MS, DEFAULT_CONNECT_TIMEOUT_MS);
 }
 
 function childEnv(spec: StdioDomainSpec<string>, config: StdioDomainConfig, env: NodeJS.ProcessEnv): Record<string, string | undefined> {
@@ -241,7 +251,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     private readonly env: NodeJS.ProcessEnv = process.env,
   ) {
     this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    this.connectTimeoutMs = config.connectTimeoutMs ?? this.timeoutMs;
+    this.connectTimeoutMs = startLimitMs(config);
     this.configInvalid = config.configInvalid === true || typeof config.command !== "string" || !config.command.trim() ||
       config.command.includes("\0") || !Array.isArray(config.args) || !config.args.every((arg) => typeof arg === "string") ||
       !Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0 ||
