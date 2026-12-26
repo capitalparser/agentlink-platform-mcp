@@ -2,7 +2,7 @@
   "name": "agentlink-mcp-server",
   "version": "0.1.0",
   "description": "MCP server for Korean public and financial data — AI agents' gateway to Korea (한국 공공·재무 데이터 MCP 서버)",
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "author": "AgentLink Korea",
   "type": "module",
   "bin": {
