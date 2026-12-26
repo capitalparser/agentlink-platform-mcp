@@ -47,7 +47,7 @@ test('tools whose name says list, export, search or history were each decided on
     'funds_list_audit_points', 'funds_list_impairment_indicators', 'funds_search_sources', 'labor_list_external_labor_sources',
     'labor_list_labor_hr_workflows', 'pfv_search_sources', 'rnd_list_programs', 'rnd_search_rules', 'rnd_search_sources',
     'subsidy_list_programs', 'subsidy_query_edition_history', 'subsidy_search_rules', 'subsidy_search_sources', 'tax_list_form_guides',
-    'tax_list_holidays', 'tax_list_workflows', 'tax_search_forms', 'tax_search_interpretations', 'tax_search_law']);
+    'tax_list_holidays', 'tax_list_workflows', 'tax_search_forms', 'tax_search_interpretations', 'tax_search_law', 'tax_search_rules']);
 });
 
 test('a search needs words and gives a few results; other tools are passed on unchanged', async (t) => {
@@ -62,6 +62,7 @@ test('a search needs words and gives a few results; other tools are passed on un
   const sent = async (name, args) => (await ask(name, args)).structuredContent.arguments;
   assert.deepEqual(await sent('subsidy_search_rules', { query: '정산', limit: 100 }), { query: '정산', limit: 3 });
   assert.deepEqual(await sent('rnd_search_rules', { query: '정산' }), { query: '정산', limit: 3 });
+  assert.deepEqual(await sent('tax_search_rules', { query: '접대비' }), { query: '접대비', limit: 3 });
   assert.deepEqual(await sent('rnd_search_sources', { query: '정산', limit: 2 }), { query: '정산', limit: 2 });
   assert.deepEqual(await sent('subsidy_get_rule', { card_id: 'x' }), { card_id: 'x' });
 });

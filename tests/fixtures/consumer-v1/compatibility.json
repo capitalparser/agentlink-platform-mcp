@@ -1388,7 +1388,8 @@
    "not_provided_by_this_build": [
     "tax_prepare_invoice",
     "tax_get_invoice_status",
-    "tax_get_invoice_handoff"
+    "tax_get_invoice_handoff",
+    "tax_search_rules"
    ]
   },
   "rnd": {

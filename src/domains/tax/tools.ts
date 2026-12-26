@@ -344,12 +344,12 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     });
 
   // Optional tools: each is enabled only when the connected tax domain server advertises it with a
-  // compatible schema and the exact read-only, open-world annotations. Older children keep working without them.
-  const optionalAnnotations = annotations(true);
+  // compatible schema and the exact read-only annotations. Older children keep working without them.
   const optionalContracts: ToolContract[] = [];
   const optionalHandles: RegisteredTool[] = [];
   // `contractShape` is what the child must accept, when this server's own check is stricter than any child's schema.
-  const optionalTool = (name: string, domainTool: string, kind: ToolKind, description: string, shape: z.ZodRawShape, contractShape = shape) => {
+  const optionalTool = (name: string, domainTool: string, kind: ToolKind, description: string, shape: z.ZodRawShape, contractShape = shape, openWorld = true) => {
+    const optionalAnnotations = annotations(openWorld);
     const handle = server.registerTool(name, {
       description, inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: optionalAnnotations,
     }, async (args) => {
@@ -380,6 +380,16 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   optionalTool("tax_verify_citations", "verify_citations", "guide",
     "답변이나 보고서를 내보내기 전에, 적어 둔 세법 조문과 해석, 심판, 판결 번호가 실제로 있는지 확인할 때 씁니다. 예: '제가 쓴 답변에 나오는 조문이 실제로 있나요?' 꼭 필요한 입력: text에 글 또는 citations에 번호 목록. gate가 pass가 아니면 통과가 아닙니다. 번호만 보고 내용이 맞는지는 보지 않습니다. 법령 조회 인증키가 필요합니다. 이름이나 주민등록번호는 넣지 마세요.",
     citationsShape(CITATION), citationsShape(z.object({}).passthrough()));
+
+  const searchRulesShape = {
+    query: z.string().min(1).max(200).describe("주제어. 예: 접대비 한도"),
+    workflow_id: z.string().nullable().optional().describe("선택. 업무 번호. 넣으면 그 업무의 규칙만 봅니다."),
+    as_of: z.string().regex(DATE, DATE_SHAPE).nullable().optional().describe("선택. 기준일(YYYY-MM-DD). 확인한 조문의 시행일보다 앞이면 알려 줍니다."),
+    limit: z.number().int().min(1).max(10).default(4).describe("받을 건수"),
+  };
+  optionalTool("tax_search_rules", "search_rules", "guide",
+    "주제어 하나로 세무 규칙만 짧게 찾을 때 씁니다. 예: '접대비 한도 규칙을 찾아 주세요.' 꼭 필요한 입력: 주제어(query). 문장, 조건, 예외, 근거 조문, 시행일, 금액과 비율을 나눠 줍니다. 못 찾아도 법에 정함이 없다는 뜻이 아닙니다. 우리 경우에 적용되는지는 판단하지 않습니다. 회사 이름이나 금액은 넣지 마세요.",
+    searchRulesShape, searchRulesShape, false);
 
   optionalTool("tax_build_tax_calendar", "build_tax_calendar", "draft",
     "우리 회사 조건에 맞춰 한 해의 원천세, 부가세, 법인세, 소득세, 지방세 기한 후보를 만들 때 씁니다. 예: '반기 납부 사업자의 내년 신고 일정을 만들어 주세요.' 꼭 필요한 입력: year, profile에 법인·개인 구분, 부가세 유형, 원천세 납부 주기. 휴업이나 폐업을 모르면 비워 두세요. 면제되는지는 판단하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",

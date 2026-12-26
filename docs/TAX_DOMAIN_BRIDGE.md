@@ -20,6 +20,21 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 같은 방식으로 child가 `build_tax_calendar`, `prepare_vat_return_worksheet`를 같은 schema와 읽기 전용·open-world annotation으로 노출하면 `tax_build_tax_calendar`(회사 조건으로 1년치 세무 기한 후보 목록)와 `tax_prepare_vat_return_worksheet`(대사한 매출·매입 행을 부가세 신고서 칸에 매핑하는 작업표, 불공제 후보·카드매입 분리, 세액은 확정이 아닌 초안만, 제출 없음)도 표시됩니다. 두 도구 모두 입력은 불투명 ID만 받고, 기한·칸 번호 규칙 파일이 다루지 않는 연도는 `status=stopped`로 멈추며, `decision_use_allowed`는 항상 false입니다. 이전 child에서는 두 도구가 표시되지 않고 호출하면 `TAX_DOMAIN_TOOL_MISSING`입니다.
 
+### 주제어로 규칙만 짧게 찾기
+
+child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_search_rules`도 표시됩니다. 업무 내용(`matter`)을 넣지 않고 `접대비 한도` 같은 주제어만으로 규칙을 받을 때 씁니다. 아래 표의 확인한 세무 버전(`2bc769a`)에는 아직 없는 도구이며, 그때는 나머지 도구만 그대로 보입니다.
+
+| 칸 | 뜻 |
+|---|---|
+| `status` | `ok`(규칙이 하나라도 있음), `not_found`(없음), `unknown_workflow`(업무 번호가 틀림) |
+| `rules[]` | `statement`, `conditions`, `exceptions`, `basis`(법령 이름, 조문, 링크), `effective_date`, `text_checked`, `unverified_parts` |
+| `rules[].figures[]` | 규칙에 적힌 금액과 비율. `{"text":"1천200만원","value":12000000,"unit":"원"}`. `110분의 10`처럼 나누어떨어지지 않으면 `value`는 `null`이고 `fraction`에 분수만 있습니다. 기간과 날짜는 없습니다 |
+| `rules[].as_of_before_effective_date` | 넣은 기준일이 확인한 조문의 시행일보다 앞이면 `true`. 그때의 조문을 따로 확인하세요 |
+| `missing_topics[]` | 규칙이 아직 없다고 알고 있는 주제 |
+| `other_workflows[]` | 낱말이 맞는 규칙이 다른 세금에만 있을 때 그 업무. 규칙은 싣지 않습니다 |
+
+`not_found`는 법에 정함이 없다는 뜻이 아닙니다. `applicability`는 항상 `not_determined`이며 우리 경우에 적용되는지는 판단하지 않습니다. 이월결손금처럼 업무를 알면 `workflow_id`도 넣으세요. 같은 낱말이라도 세금마다 규칙이 다릅니다.
+
 ### 회사 세무 달력의 휴업·폐업·변경 입력
 
 `tax_build_tax_calendar`의 `profile`에는 `has_closure_or_change_in_year`(참/거짓, 선택)를 넣을 수 있습니다. 그해에 휴업·폐업·사업연도 변경·과세유형 전환이 있었는지에 대한 사용자의 답입니다. 도구가 확인한 사실은 아닙니다.
