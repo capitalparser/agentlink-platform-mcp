@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../../dist/server.js';
-import { StdioDomainClient, stdioConfigFromEnv } from '../../dist/domains/stdio/client.js';
+import { StdioDomainClient, startLimitMs, stdioConfigFromEnv } from '../../dist/domains/stdio/client.js';
 import { RND_DOMAIN_SPEC, RndDomainClient } from '../../dist/domains/rnd/bridge.js';
 import { TaxDomainClient } from '../../dist/domains/tax/bridge.js';
 import { REPLAY_CHILD } from '../consumer/fixtures/upper.mjs';
@@ -48,7 +48,7 @@ test('a child that starts slowly is connected when connectTimeoutMs allows it, w
   t.after(() => Promise.all([patient.close(), hasty.close()]));
   const [slowStart, unset] = await Promise.all([patient.initialize(PING), hasty.initialize(PING)]);
   assert.deepEqual(slowStart, { configured: true, state: 'ready', verified_tool_names: ['rnd_ping'], verified_tool_count: 1 });
-  // Without connectTimeoutMs the start limit is the call limit, as before.
+  // Without connectTimeoutMs a call limit under 20 s is the start limit too.
   assert.deepEqual(unset, TIMED_OUT);
 });
 
@@ -67,6 +67,15 @@ test('one silent domain: the server starts after that domain\'s limit, and the o
   assert.ok(alone.tools.length > 1);
   assert.equal(JSON.stringify(withSilent.tools), JSON.stringify(alone.tools));
   assert.deepEqual(withSilent.status.tax, alone.status.tax);
+});
+
+test('the start limit is 20 s when none is set, and a set one is used as it is', () => {
+  const base = { AGENTLINK_RND_MCP_COMMAND: 'python3' };
+  assert.equal(startLimitMs(stdioConfigFromEnv(RND_DOMAIN_SPEC, base)), 20_000);
+  assert.equal(startLimitMs(stdioConfigFromEnv(RND_DOMAIN_SPEC, { ...base, AGENTLINK_RND_MCP_CONNECT_TIMEOUT_MS: '45000' })), 45_000);
+  assert.equal(startLimitMs({ timeoutMs: 60_000 }), 20_000);
+  assert.equal(startLimitMs({ timeoutMs: 200 }), 200);
+  assert.equal(startLimitMs({ timeoutMs: 200, connectTimeoutMs: 45_000 }), 45_000);
 });
 
 test('<PREFIX>_CONNECT_TIMEOUT_MS: whole milliseconds are read, anything else is a configuration error', () => {
