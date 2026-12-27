@@ -25,4 +25,4 @@
 ## 경계 주의
 - 고정 데모 데이터(`StubDataProvider`)를 쓰는 도구 9개는 실연동이 아니다. `AGENTLINK_DEMO_TOOLS=1`을 설정했을 때만 보인다([도구 목록](TOOLS.md), Core 등록부 finding F-012).
 - funding 도구와 Core HTTP adapter는 이 저장소의 코드에 없다. 이를 넣으려던 PR #2는 2026-12-14에 병합하지 않고 닫았다.
-- `package.json`의 `repository.url`은 정식 owner·이름과 다르며 Core 등록부 finding `F-001`로만 기록하고 이 변경에서 수정하지 않는다.
+- `package.json`의 `repository.url`은 정식 주소(`capitalparser/agentlink-platform-mcp`)를 가리킨다. 예전 주소를 적어 둔 Core 등록부 finding `F-001`은 Core 저장소에서 닫는다. 패키지 이름은 이전 이름 그대로다.
