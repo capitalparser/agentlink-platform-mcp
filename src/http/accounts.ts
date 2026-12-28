@@ -82,6 +82,8 @@ export class AccountBook {
       if (stamp !== this.seen) this.load(stamp);
     } catch {
       this.byDigest = new Map();
+      // The same file may come back: read it again then.
+      this.seen = "";
     }
     const found = this.byDigest.get(keyDigest(key));
     if (!found || found.disabled || (found.expires_on !== undefined && koreanDate(now) > found.expires_on)) return undefined;

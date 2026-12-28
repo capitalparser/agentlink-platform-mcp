@@ -30,8 +30,8 @@ class SharedDomain {
     client.setStatusListener((status) => { for (const listener of this.listeners) listener(status); });
   }
 
-  /** The first request (or the start of the server) connects; later ones only wait when the domain is down. */
-  private async ready(contracts: readonly ToolContract[]): Promise<void> {
+  /** The first request (or the start of the server) connects; later ones only wait when the domain is down and they need it. */
+  private async ready(contracts: readonly ToolContract[], wait: boolean): Promise<void> {
     if (!this.started) {
       this.lastAttempt = Date.now();
       this.started = this.client.initialize(contracts).catch(() => undefined);
@@ -45,17 +45,21 @@ class SharedDomain {
         this.retrying = undefined;
       });
     }
+    if (!wait) return;
     let timer: NodeJS.Timeout | undefined;
     await Promise.race([this.retrying, new Promise((resolve) => { timer = setTimeout(resolve, RETRY_WAIT_MS); })]);
     clearTimeout(timer);
   }
 
-  view(): AnyDomainClient {
+  has(publicName: string): boolean { return [...this.publicNames.values()].includes(publicName); }
+
+  /** needed: whether the request waits for this domain when it is down. */
+  view(needed: boolean): AnyDomainClient {
     const { client, listeners, publicNames } = this;
     let own: Listener | undefined;
-    const initialize = async (contracts: readonly ToolContract[] = []): Promise<Status> => {
+    const connect = async (contracts: readonly ToolContract[], wait: boolean): Promise<Status> => {
       for (const { domainName, publicName } of contracts) publicNames.set(domainName, publicName);
-      await this.ready(contracts);
+      await this.ready(contracts, wait);
       return client.getStatus();
     };
     const callToolResult: AnyDomainClient["callToolResult"] = async (name, args) => {
@@ -63,8 +67,8 @@ class SharedDomain {
       return "refused" in allowed ? allowed.refused : client.callToolResult(name, allowed.args);
     };
     return {
-      initialize,
-      refresh: initialize,
+      initialize: (contracts = []) => connect(contracts, needed),
+      refresh: (contracts = []) => connect(contracts, true),
       getStatus: () => client.getStatus(),
       setStatusListener(listener) {
         if (own) listeners.delete(own);
@@ -92,13 +96,13 @@ export class SharedDomains {
       .map((entry) => new SharedDomain(entry, (clients[entry.optionKey] as AnyDomainClient | undefined) ?? entry.createClient()));
   }
 
-  /** createServer options for one request. */
-  views(): DomainClientOptions {
-    return Object.fromEntries(this.domains.map((domain) => [domain.entry.optionKey, domain.view()])) as DomainClientOptions;
+  /** createServer options for one request. needed: the tool it calls, or "all" when it needs every domain. */
+  views(needed?: string): DomainClientOptions {
+    return Object.fromEntries(this.domains.map((domain) => [domain.entry.optionKey, domain.view(needed === "all" || (needed !== undefined && domain.has(needed)))])) as DomainClientOptions;
   }
 
   /** Whether the text is a tool name of a connected domain, and so safe to write to the log. */
-  isTool(name: string): boolean { return this.domains.some(({ publicNames }) => [...publicNames.values()].includes(name)); }
+  isTool(name: string): boolean { return this.domains.some((domain) => domain.has(name)); }
 
   async close(): Promise<void> { await Promise.allSettled(this.domains.map((domain) => domain.close())); }
 }

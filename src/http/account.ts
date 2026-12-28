@@ -4,6 +4,7 @@
  * A new key is printed once and cannot be shown again.
  */
 
+import { closeSync, openSync, rmSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { ACCOUNT_ID, accountsIn, DEFAULT_PER_DAY, DEFAULT_PER_MINUTE, keyDigest, newKey, writeAccounts, type Account } from "./accounts.js";
 
@@ -32,6 +33,16 @@ function parsed() {
 const { values, positionals: [command, id, ...rest] } = parsed();
 const path = process.env.AGENTLINK_HTTP_ACCOUNTS_FILE || stop("AGENTLINK_HTTP_ACCOUNTS_FILE에 계정 파일의 위치를 적어 주세요.");
 if (rest.length || (command === "list") !== (id === undefined)) stop(USAGE);
+// Two commands at once would each write back the list they read, and one change would be lost.
+if (command !== "list") {
+  const lock = `${path}.lock`;
+  try { closeSync(openSync(lock, "wx", 0o600)); } catch (error) {
+    stop((error as NodeJS.ErrnoException).code === "EEXIST"
+      ? `다른 계정 명령이 돌고 있어 아무것도 바꾸지 않았습니다. 잠시 뒤 다시 하세요. 돌고 있는 명령이 없는데도 이러면 ${lock} 파일을 지우세요.`
+      : "계정 파일이 있는 폴더에 쓸 수 없습니다.");
+  }
+  process.on("exit", () => rmSync(lock, { force: true }));
+}
 let accounts: Account[];
 try { accounts = accountsIn(path); } catch { stop("계정 파일을 읽을 수 없습니다. 고친 뒤 다시 하세요."); }
 
