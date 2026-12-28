@@ -23,7 +23,7 @@ export interface CreateServerOptions extends DomainClientOptions {
   demo?: boolean;
   /** Which tools are listed; otherwise read from AGENTLINK_TOOLSET (guide tools only unless it is "all"). */
   toolset?: ToolsetSelection;
-  /** True for the network server (src/http): whole-list, locally stored and official-text look-up tools are left out; see domains/hosted.ts. */
+  /** True for the network server (src/http): whole-list and locally stored tools are left out; see domains/hosted.ts. */
   hosted?: boolean;
   /** Receives cleanup ownership before configured domain discovery begins. */
   onServerCreated?: (server: McpServer) => void;
