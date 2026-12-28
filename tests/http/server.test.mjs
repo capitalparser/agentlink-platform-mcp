@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import test from 'node:test';
 import { hostedArguments, HOSTED_WITHHELD } from '../../dist/domains/hosted.js';
-import { MAX_BODY_BYTES } from '../../dist/http/server.js';
+import { MAX_BODY_BYTES, MAX_RUNNING_TOTAL } from '../../dist/http/server.js';
 import { SharedDomains } from '../../dist/http/shared-domains.js';
 import { MAX_RUNNING } from '../../dist/http/usage.js';
 import { DOMAINS } from '../consumer/fixtures/contracts.mjs';
@@ -176,13 +176,67 @@ test('a domain that is down is tried again after a pause, once for all waiting r
   const shared = new SharedDomains({ taxDomainClient: {
     initialize: connect, refresh: async () => { state = 'ready'; return connect(); }, getStatus: status, setStatusListener() {}, async close() {},
   } });
-  const ask = async () => (await shared.views().taxDomainClient.initialize([])).state;
+  const ask = async () => (await shared.views('all').taxDomainClient.initialize([])).state;
   assert.equal(await ask(), 'unavailable');
   assert.equal(await ask(), 'unavailable');
   assert.equal(attempts, 1);
   t.mock.timers.tick(30_000);
   assert.deepEqual(await Promise.all([ask(), ask()]), ['ready', 'ready']);
   assert.equal(attempts, 2);
+});
+
+test('while a domain is being connected again only the requests that need it wait', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  let state = 'unavailable';
+  let finish;
+  const status = () => ({ configured: true, state, verified_tool_names: [], verified_tool_count: 0 });
+  const shared = new SharedDomains({ taxDomainClient: {
+    initialize: async () => status(), refresh: () => new Promise((resolve) => { finish = () => { state = 'ready'; resolve(status()); }; }),
+    getStatus: status, setStatusListener() {}, async close() {},
+  } });
+  const contracts = [{ domainName: 'health', publicName: 'tax_health' }];
+  const ask = async (needed) => (await shared.views(needed).taxDomainClient.initialize(contracts)).state;
+  assert.equal(await ask(), 'unavailable');
+  t.mock.timers.tick(30_000);
+  const asked = performance.now();
+  assert.equal(await ask('subsidy_get_rule'), 'unavailable');
+  assert.ok(performance.now() - asked < 2_000, 'a request for another domain does not wait');
+  assert.equal(typeof finish, 'function', 'the attempt started without a request waiting for it');
+  const waiting = [ask('tax_health'), ask('all'), shared.views().taxDomainClient.refresh(contracts).then(({ state }) => state)];
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  finish();
+  assert.deepEqual(await Promise.all(waiting), ['ready', 'ready', 'ready']);
+});
+
+test('when the whole server is full a tool call says so in words', async (t) => {
+  const ids = ['aaa', 'bbb', 'ccc', 'ddd'];
+  const http = await startHttp(t, Object.fromEntries([...ids, 'eee'].map((id) => [id, {}])), replayEnv(t, { subsidy: { hang: 'get_rule' } }).env);
+  const hangUp = new AbortController();
+  const held = Array.from({ length: MAX_RUNNING_TOTAL }, (_, i) =>
+    http.post(callTool('subsidy_get_rule', { card_id: 'x' }), bearer(http.keys[ids[i % ids.length]]), { signal: hangUp.signal }).catch(() => 'hung up'));
+  const last = bearer(http.keys.eee);
+  const list = { jsonrpc: '2.0', id: 7, method: 'tools/list' };
+  let full;
+  for (let i = 0; i < 100 && full?.status !== 503; i++) { full = await http.post(list, last); await new Promise((resolve) => setTimeout(resolve, 50)); }
+  assert.deepEqual([full.status, (await full.json()).id], [503, 7]);
+  const call = await http.post(callTool('subsidy_get_rule', { card_id: 'x' }, 8), last);
+  const answer = await call.json();
+  assert.deepEqual([call.status, answer.id, answer.result.isError], [200, 8, true]);
+  assert.match(answer.result.content[0].text, /서버가 바쁩니다/);
+  hangUp.abort();
+  await Promise.all(held);
+});
+
+test('a request cut off while it is sent is not logged as answered', async (t) => {
+  const http = await startHttp(t, { one: {} }, replayEnv(t, { tax: {} }).env);
+  const req = request(http.url, { method: 'POST', headers: { ...bearer(http.keys.one), 'content-length': '500' } });
+  req.on('error', () => {});
+  req.write('{"jsonrpc"');
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  req.destroy();
+  for (let i = 0; i < 50 && !http.log.length; i++) await new Promise((resolve) => setTimeout(resolve, 50));
+  const { status, refused } = JSON.parse(http.log[0]);
+  assert.deepEqual([status, refused], [499, 'aborted']);
 });
 
 test('input a domain program could not parse is refused at once', () => {

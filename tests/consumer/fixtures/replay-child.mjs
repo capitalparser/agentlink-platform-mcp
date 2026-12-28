@@ -3,6 +3,7 @@
 // argv: <tax|rnd|subsidy|labor_hr|pfv|funds> [config.json]
 // config: omit [tool], no_options (leave out optional arguments), options_only [tool] (only these tools keep them),
 //         options_file path (leave them out unless that file exists at start), break_schema tool, results {tool: CallToolResult}, any_result (for every other tool), crash tool, hang tool,
+//         freeze tool (the whole program stops answering), reject tool (answer with a protocol error),
 //         closed true (list and refuse unknown arguments, the way a strict domain does), down_until path (exit at start until that file exists)
 import { existsSync, readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -37,6 +38,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
 server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   if (config.crash === params.name) process.exit(3);
   if (config.hang === params.name) return new Promise(() => {});
+  if (config.freeze === params.name) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
+  if (config.reject === params.name) throw new Error('child: rejected');
   if (config.closed) {
     const known = tools.find((tool) => tool.name === params.name).inputSchema.properties ?? {};
     if (Object.keys(params.arguments ?? {}).some((name) => !Object.hasOwn(known, name))) return { content: [{ type: 'text', text: 'child: unknown argument' }], isError: true };

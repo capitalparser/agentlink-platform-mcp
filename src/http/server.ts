@@ -36,7 +36,7 @@ export interface HttpOptions {
   usage: Usage;
   /** Host header values that are accepted, without the port. */
   allowedHosts: readonly string[];
-  /** Browser pages that may call the server. Requests without an Origin header do not come from a page. */
+  /** Values of the Origin header that are accepted. There are no CORS headers yet, so a page in a browser still cannot read the answers. Requests without an Origin header do not come from a page. */
   allowedOrigins?: readonly string[];
   /** Injected clients, for tests. */
   domains?: DomainClientOptions;
@@ -44,7 +44,8 @@ export interface HttpOptions {
   now?: () => number;
 }
 
-const REFUSED: Record<Refusal, string> = {
+const REFUSED: Record<Refusal | "busy", string> = {
+  busy: "서버가 바쁩니다. 잠시 뒤 다시 시도하세요. 조회한 결과가 없다는 뜻이 아닙니다.",
   minute: "1분에 쓸 수 있는 횟수를 넘었습니다. 잠시 뒤 다시 시도하세요. 조회한 결과가 없다는 뜻이 아닙니다.",
   day: "오늘 쓸 수 있는 횟수를 다 썼습니다. 한국 시각 자정이 지나면 다시 쓸 수 있습니다. 조회한 결과가 없다는 뜻이 아닙니다.",
   running: "동시에 보낸 요청이 너무 많습니다. 앞의 요청이 끝난 뒤 다시 시도하세요. 조회한 결과가 없다는 뜻이 아닙니다.",
@@ -102,8 +103,8 @@ export class HttpMcpServer {
     await (await this.mcpServer("guide")).close();
   }
 
-  private mcpServer(toolset: Account["toolset"]) {
-    return createServer({ ...this.shared.views(), toolset: { selected: toolset }, hosted: true, demo: false });
+  private mcpServer(toolset: Account["toolset"], needed?: string) {
+    return createServer({ ...this.shared.views(needed), toolset: { selected: toolset }, hosted: true, demo: false });
   }
 
   private async serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -122,7 +123,9 @@ export class HttpMcpServer {
       sendJson(res, known ? error.status : 500, rpcError(null, known ? error.message : "서버에서 오류가 났습니다. 잠시 뒤 다시 시도하세요."));
     } finally {
       if (req.url !== "/healthz") {
-        line.status = res.statusCode;
+        // 499: the caller hung up before an answer was sent.
+        line.status = res.headersSent ? res.statusCode : 499;
+        if (!res.headersSent) line.refused ??= "aborted";
         line.ms = Math.round(performance.now() - started);
         this.options.log?.(line);
       }
@@ -153,25 +156,26 @@ export class HttpMcpServer {
       line.tool = typeof name === "string" && (name === "agentlink_bridge_status" || this.shared.isTool(name)) ? name : "unknown";
     }
 
-    if (this.running >= MAX_RUNNING_TOTAL) throw new Rejected(503, "busy", "서버가 바쁩니다. 잠시 뒤 다시 시도하세요.");
-    const admission = this.options.usage.admit(account, toolCall);
-    if (admission.refused) {
-      line.refused = admission.refused;
-      const text = REFUSED[admission.refused];
-      const { id } = message;
+    const { id } = message;
+    const refuse = (reason: Refusal | "busy", status: number, headers: Record<string, string>) => {
+      line.refused = reason;
+      const text = REFUSED[reason];
       // A tool result reaches the user through the assistant; an HTTP error would only look like a broken connection.
       if (toolCall && (typeof id === "string" || typeof id === "number")) {
         sendJson(res, 200, { jsonrpc: "2.0", id, result: { isError: true, content: [{ type: "text", text }] } });
       } else {
-        sendJson(res, 429, rpcError(id, text), { "retry-after": String(admission.retryAfterSeconds) });
+        sendJson(res, status, rpcError(id, text), headers);
       }
-      return;
-    }
+    };
+    if (this.running >= MAX_RUNNING_TOTAL) { refuse("busy", 503, { "retry-after": "5" }); return; }
+    const admission = this.options.usage.admit(account, toolCall);
+    if (admission.refused) { refuse(admission.refused, 429, { "retry-after": String(admission.retryAfterSeconds) }); return; }
 
     this.running += 1;
     let server: Awaited<ReturnType<typeof createServer>> | undefined;
     try {
-      server = await this.mcpServer(account.toolset);
+      // A tool list is kept by the client, so it waits for every domain; a call waits only for its own.
+      server = await this.mcpServer(account.toolset, message.method === "tools/list" ? "all" : line.tool);
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       const send = transport.send.bind(transport);
       transport.send = (reply, sendOptions) => {

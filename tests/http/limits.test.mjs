@@ -1,7 +1,7 @@
 // Accounts and limits on their own, with a made-up clock.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -78,6 +78,30 @@ test('keys: unknown, disabled and expired ones are refused, and the file is foll
   writeFileSync(path, 'not json');
   assert.equal(book.find('k1', NOON), undefined, 'a broken file lets nobody in');
   assert.equal(book.find('k1', NOON), undefined);
+  writePrivateJson(path, accountsFile(account('one', 'k1')));
+  assert.equal(book.find('k1', NOON).id, 'one');
+  renameSync(path, `${path}.away`);
+  assert.equal(book.find('k1', NOON), undefined);
+  renameSync(`${path}.away`, path);
+  assert.equal(book.find('k1', NOON).id, 'one', 'the same file put back is read again');
+});
+
+test('account commands at the same time: none reports a change that was lost', async (t) => {
+  const path = join(tempDir(t), 'accounts.json');
+  const script = fileURLToPath(new URL('../../dist/http/account.js', import.meta.url));
+  const ids = ['aaa', 'bbb', 'ccc', 'ddd'];
+  writePrivateJson(path, accountsFile(...ids.map((id) => account(id, id))));
+  const env = { PATH: process.env.PATH, AGENTLINK_HTTP_ACCOUNTS_FILE: path };
+  const disable = (id) => new Promise((resolve) => spawn(process.execPath, [script, 'disable', id], { env, stdio: 'ignore' }).on('exit', resolve));
+  const codes = await Promise.all(ids.map(disable));
+  const { accounts } = JSON.parse(readFileSync(path, 'utf8'));
+  assert.deepEqual(accounts.map(({ disabled }) => disabled === true), codes.map((code) => code === 0));
+  assert.ok(codes.includes(0) && !existsSync(`${path}.lock`));
+  writeFileSync(`${path}.lock`, '');
+  const held = spawnSync(process.execPath, [script, 'enable', 'aaa'], { encoding: 'utf8', env });
+  assert.equal(held.status, 1);
+  assert.match(held.stderr, /아무것도 바꾸지 않았습니다/);
+  assert.ok(existsSync(`${path}.lock`), 'the lock of another command stays');
 });
 
 test('a wrong accounts file is refused at start: misspelled field, same id or key twice', (t) => {

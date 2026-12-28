@@ -183,12 +183,18 @@ function childEnv(spec: StdioDomainSpec<string>, config: StdioDomainConfig, env:
   return out;
 }
 
+/** After a call ran out of time, how long the program gets to show that it still answers. */
+const ALIVE_CHECK_MS = 5_000;
+
 interface Generation {
   id: number;
   client: Client;
   transport: StdioClientTransport;
   verified: Set<string>;
   supportedOptionalInputs: Map<string, Set<string>>;
+  /** Calls the program has answered, in any way. */
+  answers: number;
+  checking?: true;
 }
 
 function mappedSuffix(error: unknown, connecting: boolean): BridgeErrorSuffix {
@@ -240,6 +246,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
   private readonly timeoutMs: number;
   private readonly connectTimeoutMs: number;
   private readonly configInvalid: boolean;
+  private readonly stopping = new Set<Promise<void>>();
   private terminal = false;
   private nextGeneration = 1;
   private status: StdioDomainStatus<P> = { configured: true, state: "uninitialized", verified_tool_names: [], verified_tool_count: 0 };
@@ -351,7 +358,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
       if (discoveryTimeout <= 0) throw new DiscoveryFailure("DOMAIN_TIMEOUT");
       const tools = await discoverAndVerifyTools(client, this.contracts, discoveryTimeout);
       if (this.terminal || this.pending?.id !== id) throw new Error("closed");
-      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()), supportedOptionalInputs: supportedInputs(tools) };
+      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()), supportedOptionalInputs: supportedInputs(tools), answers: 0 };
       this.generation = generation;
       this.publish({
         configured: true, state: "ready",
@@ -390,8 +397,10 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     if (!generation.verified.has(name)) return this.errorResult("TOOL_MISSING");
     const forwarded = forwardableArgs(contract, generation.supportedOptionalInputs.get(name), args);
     if (forwarded === null) return this.errorResult("OPTION_UNSUPPORTED");
+    const answersBefore = generation.answers;
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: forwarded }, undefined, { timeout: this.timeoutMs });
+      generation.answers += 1;
       if (isRecord(result) && result.isError === true) {
         if (this.spec.maskDomainErrors) return this.errorResult("TOOL_ERROR");
         const domainFields = this.spec.locationDomain ? locationFieldsOf(this.spec.locationDomain, name) : new Set<string>();
@@ -403,16 +412,32 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
       return result as unknown as CallToolResult;
     } catch (error) {
       const suffix = mappedSuffix(error, false);
-      if (suffix !== "TIMEOUT") await this.reset(generation);
+      if (suffix === "TIMEOUT") void this.checkAlive(generation, answersBefore);
+      // An error the program answered with is about this one call; other calls may be running in the same program.
+      else if (error instanceof McpError && suffix === "ERROR") generation.answers += 1;
+      else await this.reset(generation);
       return this.errorResult(suffix);
     }
+  }
+
+  /** A slow call leaves the program running. One that answers nothing at all is stopped, so that the next call starts a new one. */
+  private async checkAlive(generation: Generation, answersBefore: number): Promise<void> {
+    if (generation.checking || generation.answers !== answersBefore) return;
+    generation.checking = true;
+    try { await generation.client.ping({ timeout: ALIVE_CHECK_MS }); }
+    catch (error) {
+      if (mappedSuffix(error, false) === "TIMEOUT" && generation.answers === answersBefore) await this.reset(generation);
+    } finally { generation.checking = undefined; }
   }
 
   private async reset(expected: Generation): Promise<void> {
     if (this.generation !== expected) return;
     this.generation = null;
     this.publish(this.failed("unavailable", "UNAVAILABLE"));
-    try { await expected.client.close(); } catch { /* ignore */ }
+    const stopped = expected.client.close().catch(() => undefined);
+    this.stopping.add(stopped);
+    await stopped;
+    this.stopping.delete(stopped);
   }
 
   async close(): Promise<void> {
@@ -431,6 +456,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     if (this.connecting) {
       try { await this.connecting; } catch { /* ignore */ }
     }
+    await Promise.all(this.stopping);
     this.publish({ configured: true, state: "closed", verified_tool_names: [], verified_tool_count: 0 });
   }
 }
