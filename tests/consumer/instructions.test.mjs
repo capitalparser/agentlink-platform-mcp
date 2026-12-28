@@ -29,6 +29,7 @@ test('only the domains the server was set up with are described, and turned-on d
   const upper = await startUpper(t, { ...replayEnv(t, { rnd: {} }).env, AGENTLINK_TOOLSET: 'all' });
   const text = upper.client.getInstructions();
   assert.ok(text.includes('rnd_search_rules') && text.includes('tax_route_question'), 'tax is always on');
+  assert.ok(!text.includes('lawmcp'), 'the look-up tools are here, so nobody is sent elsewhere');
   for (const prefix of ['subsidy_', 'pfv_', 'funds_', 'labor_']) assert.ok(!text.includes(prefix), prefix);
   assert.ok(!text.includes(TURN_ON));
 });
@@ -37,6 +38,8 @@ test('there is room for twelve domains', () => {
   for (const { statusKey, guidance } of DOMAIN_REGISTRY) {
     assert.ok(chars(guidance) <= GUIDANCE_MAX_CHARS, `${statusKey}: ${chars(guidance)} characters, limit ${GUIDANCE_MAX_CHARS}`);
   }
-  const full = serverInstructions(Array.from({ length: PLANNED_DOMAINS }, () => '가'.repeat(GUIDANCE_MAX_CHARS)), 'guide');
-  assert.ok(chars(full) <= INSTRUCTIONS_MAX_CHARS, `${chars(full)} characters with twelve full lines`);
+  for (const hosted of [false, true]) {
+    const full = serverInstructions(Array.from({ length: PLANNED_DOMAINS }, () => '가'.repeat(GUIDANCE_MAX_CHARS)), 'guide', hosted);
+    assert.ok(chars(full) <= INSTRUCTIONS_MAX_CHARS, `${chars(full)} characters with twelve full lines, hosted: ${hosted}`);
+  }
 });

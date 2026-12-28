@@ -3,7 +3,8 @@
  * the user's own computer. The local stdio server does not use anything here.
  *
  * Rule content is served one question at a time. Tools that hand over a whole rule set, show the maintainers' own
- * to-do lists, or keep a caller's records on the server's disk are not offered.
+ * to-do lists, or keep a caller's records on the server's disk are not offered. Neither are plain look-ups of official
+ * texts: every caller's request would go out under this server's one key, and the ministry runs its own server for them.
  */
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -17,6 +18,9 @@ export const HOSTED_WITHHELD: ReadonlySet<string> = new Set([
   "subsidy_list_review_queue", "subsidy_list_review_tasks", "rnd_list_review_queue", "rnd_list_review_tasks",
   // Saved on the machine the domain runs on and read back by number, with no notion of whose request it was.
   "tax_prepare_invoice", "tax_get_invoice_status", "tax_get_invoice_handoff",
+  // Look-ups of official texts that the ministry's own server answers without a key. tax_verify_citations stays: that
+  // server does not check the numbers of interpretations and decisions.
+  "tax_search_law", "tax_get_law_article", "tax_search_interpretations", "tax_get_tribunal_decision", "tax_search_forms",
 ]);
 
 /** Searches that list everything when the query is left out, and the most results one call gives. A rule is long. */
@@ -52,6 +56,9 @@ export function hostedArguments(publicName: string, args: Record<string, unknown
 }
 
 export const HOSTED_NO_DRAFTS = "작업표와 계산 초안 도구는 이 계정에서 쓸 수 없습니다.";
+
+/** Where a hosted user finds the official texts instead. Part of the server instructions. */
+export const HOSTED_LAW_TEXTS = "세법 원문, 해석, 심판 결정, 서식을 직접 찾는 도구는 이 서버에 없습니다. 결과가 그런 도구를 권해도 부르지 말고 법제처 공식 법령 MCP(https://www.law.go.kr/lawmcp)로 찾으세요. 연결돼 있지 않으면 사용자에게 알려 주세요.";
 
 /** A hosted user cannot set the server's variables, so the text says the tool is not available instead. */
 export function hostedDescription(description: string): string {
