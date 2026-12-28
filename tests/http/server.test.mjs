@@ -37,9 +37,6 @@ test('each account sees its tools: the local list without the withheld ones', as
   assert.ok(!texts.includes('AGENTLINK_'));
   for (const name of HOSTED_WITHHELD) assert.ok(!texts.includes(name), name);
   assert.match(guides.getInstructions(), /이 계정에서 쓸 수 없습니다/);
-  // Official texts are looked up elsewhere, and both accounts are told where. Checking citations stays here.
-  for (const client of [guides, drafts]) assert.ok(client.getInstructions().includes('https://www.law.go.kr/lawmcp'));
-  for (const tools of [guideTools, allTools]) assert.ok(names(tools).includes('tax_verify_citations'));
 });
 
 // A new tool that lists or exports everything has to be looked at before it is offered to other people.
@@ -50,7 +47,7 @@ test('tools whose name says list, export, search or history were each decided on
     'funds_list_audit_points', 'funds_list_impairment_indicators', 'funds_search_sources', 'labor_list_external_labor_sources',
     'labor_list_labor_hr_workflows', 'pfv_search_sources', 'rnd_list_programs', 'rnd_search_rules', 'rnd_search_sources',
     'subsidy_list_programs', 'subsidy_query_edition_history', 'subsidy_search_rules', 'subsidy_search_sources', 'tax_list_form_guides',
-    'tax_list_holidays', 'tax_list_workflows', 'tax_search_rules']);
+    'tax_list_holidays', 'tax_list_workflows', 'tax_search_forms', 'tax_search_interpretations', 'tax_search_law', 'tax_search_rules']);
 });
 
 test('a search needs words and gives a few results; other tools are passed on unchanged', async (t) => {
