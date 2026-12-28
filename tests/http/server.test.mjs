@@ -167,8 +167,7 @@ test('a domain that stops does not stop the server or the other domains', async 
   assert.equal((await client.callTool({ name: 'rnd_get_rule', arguments: { card_id: 'x' } })).isError, false);
   const down = await client.callTool({ name: 'subsidy_get_rule', arguments: { card_id: 'x' } });
   assert.deepEqual([down.isError, down.structuredContent.error_code], [true, 'SUBSIDY_DOMAIN_UNAVAILABLE']);
-  assert.match(down.content[0].text, /[가-힣]/);
-  assert.doesNotMatch(down.content[0].text, /disabled/);
+  assert.match(down.content[0].text, /서버 쪽 문제.*없다는 뜻이 아닙니다/);
   // Within the pause before the next attempt the domain is shown as down, not left out.
   const { structuredContent } = await client.callTool({ name: 'agentlink_bridge_status', arguments: {} });
   assert.deepEqual([structuredContent.subsidy.state, structuredContent.rnd.state], ['unavailable', 'ready']);
@@ -220,8 +219,10 @@ test('one domain cannot fill the server, and when the server is full a tool call
   const http = await startHttp(t, Object.fromEntries([...ids, 'eee'].map((id) => [id, {}])), replayEnv(t, { subsidy: { hang: 'get_rule' }, rnd: { hang: 'get_rule' }, tax: {} }).env);
   const hangUp = new AbortController();
   const last = bearer(http.keys.eee);
-  const hold = (name, from) => Array.from({ length: MAX_RUNNING_PER_DOMAIN }, (_, i) => from + i).map((i) =>
-    http.post(callTool(name, { card_id: 'x' }), bearer(http.keys[ids[i % ids.length]]), { signal: hangUp.signal }).catch(() => 'hung up'));
+  const hold = (name, from) => Array.from({ length: MAX_RUNNING_PER_DOMAIN }, (_, i) => from + i).map(async (i) => {
+    // Sent again when it was turned away: a request of the test itself may have had the last place for a moment.
+    while (!hangUp.signal.aborted) await http.post(callTool(name, { card_id: 'x' }), bearer(http.keys[ids[i % ids.length]]), { signal: hangUp.signal }).then(() => new Promise((resolve) => setTimeout(resolve, 50)), () => {});
+  });
   const held = hold('subsidy_get_rule', 0);
   let busy;
   for (let i = 0; i < 100 && !busy?.result; i++) {

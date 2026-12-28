@@ -100,7 +100,8 @@ class SharedDomain {
     const { spec } = this.entry;
     const { state, error_code } = this.client.getStatus();
     const suffix = state === "ready" ? "TOOL_MISSING" : error_code?.slice(`${spec.codePrefix}_DOMAIN_`.length) as BridgeErrorSuffix | undefined ?? "UNAVAILABLE";
-    const error = makeBridgeError(spec, suffix);
+    // The usual text tells the reader to check variables and versions, which only the one who runs the server can do.
+    const error = { ...makeBridgeError(spec, suffix), message: `${spec.label} 도구를 지금 쓸 수 없습니다. 서버 쪽 문제이니 잠시 뒤 다시 시도하세요. 조회한 결과가 없다는 뜻이 아닙니다.` };
     return { isError: true, content: [{ type: "text", text: error.message }], structuredContent: { ...error } };
   }
 
