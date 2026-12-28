@@ -182,8 +182,12 @@ export class HttpMcpServer {
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       const send = transport.send.bind(transport);
       transport.send = (reply, sendOptions) => {
-        if ("result" in reply && reply.result.isError === true) line.tool_error = true;
-        return send(reply, sendOptions);
+        if (!("result" in reply) || reply.result.isError !== true) return send(reply, sendOptions);
+        line.tool_error = true;
+        // The SDK says only "disabled", in English, for a tool whose domain is down. A withheld tool is "not found" and stays so.
+        const [first] = Array.isArray(reply.result.content) ? reply.result.content : [];
+        const down = line.tool && first?.text === `MCP error -32602: Tool ${line.tool} disabled` ? this.shared.downResult(line.tool) : undefined;
+        return send(down ? { ...reply, result: down } : reply, sendOptions);
       };
       await server.connect(transport);
       res.setHeader("cache-control", "no-store");

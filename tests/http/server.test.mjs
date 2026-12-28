@@ -8,7 +8,7 @@ import { hostedArguments, HOSTED_WITHHELD } from '../../dist/domains/hosted.js';
 import { SubsidyDomainClient } from '../../dist/domains/subsidy/bridge.js';
 import { AccountBook, writePrivateJson } from '../../dist/http/accounts.js';
 import { HttpMcpServer, MAX_BODY_BYTES, MAX_RUNNING_TOTAL } from '../../dist/http/server.js';
-import { SharedDomains } from '../../dist/http/shared-domains.js';
+import { MAX_RUNNING_PER_DOMAIN, SharedDomains } from '../../dist/http/shared-domains.js';
 import { MAX_RUNNING, Usage } from '../../dist/http/usage.js';
 import { DOMAINS } from '../consumer/fixtures/contracts.mjs';
 import { REPLAY_CHILD, replayEnv, startUpper } from '../consumer/fixtures/upper.mjs';
@@ -165,6 +165,10 @@ test('a domain that stops does not stop the server or the other domains', async 
   const client = await http.connect('one');
   assert.equal((await client.callTool({ name: 'subsidy_get_rule', arguments: { card_id: 'x' } })).isError, true);
   assert.equal((await client.callTool({ name: 'rnd_get_rule', arguments: { card_id: 'x' } })).isError, false);
+  const down = await client.callTool({ name: 'subsidy_get_rule', arguments: { card_id: 'x' } });
+  assert.deepEqual([down.isError, down.structuredContent.error_code], [true, 'SUBSIDY_DOMAIN_UNAVAILABLE']);
+  assert.match(down.content[0].text, /[가-힣]/);
+  assert.doesNotMatch(down.content[0].text, /disabled/);
   // Within the pause before the next attempt the domain is shown as down, not left out.
   const { structuredContent } = await client.callTool({ name: 'agentlink_bridge_status', arguments: {} });
   assert.deepEqual([structuredContent.subsidy.state, structuredContent.rnd.state], ['unavailable', 'ready']);
@@ -211,13 +215,21 @@ test('while a domain is being connected again only the requests that need it wai
   assert.deepEqual(await Promise.all(waiting), ['ready', 'ready', 'ready']);
 });
 
-test('when the whole server is full a tool call says so in words', async (t) => {
+test('one domain cannot fill the server, and when the server is full a tool call says so in words', async (t) => {
   const ids = ['aaa', 'bbb', 'ccc', 'ddd'];
-  const http = await startHttp(t, Object.fromEntries([...ids, 'eee'].map((id) => [id, {}])), replayEnv(t, { subsidy: { hang: 'get_rule' } }).env);
+  const http = await startHttp(t, Object.fromEntries([...ids, 'eee'].map((id) => [id, {}])), replayEnv(t, { subsidy: { hang: 'get_rule' }, rnd: { hang: 'get_rule' }, tax: {} }).env);
   const hangUp = new AbortController();
-  const held = Array.from({ length: MAX_RUNNING_TOTAL }, (_, i) =>
-    http.post(callTool('subsidy_get_rule', { card_id: 'x' }), bearer(http.keys[ids[i % ids.length]]), { signal: hangUp.signal }).catch(() => 'hung up'));
   const last = bearer(http.keys.eee);
+  const hold = (name, from) => Array.from({ length: MAX_RUNNING_PER_DOMAIN }, (_, i) => from + i).map((i) =>
+    http.post(callTool(name, { card_id: 'x' }), bearer(http.keys[ids[i % ids.length]]), { signal: hangUp.signal }).catch(() => 'hung up'));
+  const held = hold('subsidy_get_rule', 0);
+  let busy;
+  for (let i = 0; i < 100 && !busy?.result; i++) {
+    busy = await (await http.post(callTool('subsidy_get_rule', { card_id: 'x' }), { ...last }, { signal: AbortSignal.timeout(500) }).catch(() => undefined))?.json();
+  }
+  assert.match(busy.result.content[0].text, /이 분야에 요청이 몰려/);
+  assert.equal((await (await http.post(callTool('tax_health'), last)).json()).result.isError, false, 'another domain still answers');
+  held.push(...hold('rnd_get_rule', MAX_RUNNING_PER_DOMAIN));
   const list = { jsonrpc: '2.0', id: 7, method: 'tools/list' };
   let full;
   for (let i = 0; i < 100 && full?.status !== 503; i++) { full = await http.post(list, last); await new Promise((resolve) => setTimeout(resolve, 50)); }
