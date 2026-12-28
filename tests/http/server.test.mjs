@@ -2,14 +2,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
+import { join } from 'node:path';
 import test from 'node:test';
 import { hostedArguments, HOSTED_WITHHELD } from '../../dist/domains/hosted.js';
-import { MAX_BODY_BYTES, MAX_RUNNING_TOTAL } from '../../dist/http/server.js';
+import { SubsidyDomainClient } from '../../dist/domains/subsidy/bridge.js';
+import { AccountBook, writePrivateJson } from '../../dist/http/accounts.js';
+import { HttpMcpServer, MAX_BODY_BYTES, MAX_RUNNING_TOTAL } from '../../dist/http/server.js';
 import { SharedDomains } from '../../dist/http/shared-domains.js';
-import { MAX_RUNNING } from '../../dist/http/usage.js';
+import { MAX_RUNNING, Usage } from '../../dist/http/usage.js';
 import { DOMAINS } from '../consumer/fixtures/contracts.mjs';
-import { replayEnv, startUpper } from '../consumer/fixtures/upper.mjs';
-import { callTool, startHttp } from './fixtures.mjs';
+import { REPLAY_CHILD, replayEnv, startUpper } from '../consumer/fixtures/upper.mjs';
+import { account, accountsFile, callTool, startHttp, tempDir } from './fixtures.mjs';
 
 const every = (config = {}) => Object.fromEntries(DOMAINS.map((domain) => [domain, config]));
 const names = (tools) => tools.map(({ name }) => name).sort();
@@ -237,6 +240,28 @@ test('a request cut off while it is sent is not logged as answered', async (t) =
   for (let i = 0; i < 50 && !http.log.length; i++) await new Promise((resolve) => setTimeout(resolve, 50));
   const { status, refused } = JSON.parse(http.log[0]);
   assert.deepEqual([status, refused], [499, 'aborted']);
+});
+
+test('a tool call whose caller hung up is not logged as answered', async (t) => {
+  const dir = tempDir(t);
+  writePrivateJson(join(dir, 'accounts.json'), accountsFile(account('one', 'k1')));
+  writePrivateJson(join(dir, 'child.json'), { hang: 'get_rule' });
+  const log = [];
+  const server = new HttpMcpServer({
+    accounts: new AccountBook(join(dir, 'accounts.json')), usage: new Usage(undefined), allowedHosts: ['127.0.0.1'], log: (line) => log.push(line),
+    domains: { subsidyDomainClient: new SubsidyDomainClient({ command: process.execPath, args: [REPLAY_CHILD, 'subsidy', join(dir, 'child.json')], timeoutMs: 3_000 }) },
+  });
+  t.after(() => server.close());
+  await server.start();
+  await new Promise((resolve) => server.http.listen(0, '127.0.0.1', resolve));
+  const req = request({ host: '127.0.0.1', port: server.http.address().port, path: '/mcp', method: 'POST', headers: { ...bearer('k1'), 'content-type': 'application/json', accept: 'application/json, text/event-stream' } });
+  req.on('error', () => {});
+  req.end(JSON.stringify(callTool('subsidy_get_rule', { card_id: 'x' })));
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  req.destroy();
+  for (let i = 0; i < 100 && !log.length; i++) await new Promise((resolve) => setTimeout(resolve, 50));
+  const { status, refused, tool } = log[0];
+  assert.deepEqual([status, refused, tool], [499, 'aborted', 'subsidy_get_rule']);
 });
 
 test('input a domain program could not parse is refused at once', () => {

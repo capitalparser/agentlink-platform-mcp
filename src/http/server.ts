@@ -110,6 +110,8 @@ export class HttpMcpServer {
   private async serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const started = performance.now();
     const line: LogLine = { at: new Date(this.now()).toISOString(), status: 0, ms: 0 };
+    let hungUp = false;
+    res.once("close", () => { hungUp = !res.headersSent; });
     try {
       if (req.url === "/healthz" && req.method === "GET") { sendJson(res, 200, { status: "ok" }); return; }
       await this.mcp(req, res, line);
@@ -124,8 +126,9 @@ export class HttpMcpServer {
     } finally {
       if (req.url !== "/healthz") {
         // 499: the caller hung up before an answer was sent.
-        line.status = res.headersSent ? res.statusCode : 499;
-        if (!res.headersSent) line.refused ??= "aborted";
+        hungUp ||= !res.headersSent;
+        line.status = hungUp ? 499 : res.statusCode;
+        if (hungUp) line.refused ??= "aborted";
         line.ms = Math.round(performance.now() - started);
         this.options.log?.(line);
       }

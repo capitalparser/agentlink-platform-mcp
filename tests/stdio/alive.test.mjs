@@ -37,7 +37,17 @@ test('one test per kind of program', { concurrency: true }, async (t) => {
       const { client, states, call } = await start(t, { hang: 'get_rule' });
       client.timeoutMs = 300;
       assert.equal((await call('get_rule')).error_code, 'SUBSIDY_DOMAIN_TIMEOUT');
-      await pause(5_500);
+      await pause(1_000);
+      assert.deepEqual(states, ['ready']);
+    }),
+    t.test('a program busy with one call after the other is not stopped while a call can still be answered in time', async (t) => {
+      const { client, states, call } = await start(t, { busy: { get_rule: 7_000, search_rules: 5_000 } });
+      client.timeoutMs = 6_500;
+      const late = call('get_rule');
+      await pause(6_000);
+      const next = call('search_rules');
+      assert.equal((await late).error_code, 'SUBSIDY_DOMAIN_TIMEOUT');
+      assert.equal((await next).tool, 'search_rules');
       assert.deepEqual(states, ['ready']);
     }),
     t.test('a protocol error on one call leaves the program running for the others', async (t) => {

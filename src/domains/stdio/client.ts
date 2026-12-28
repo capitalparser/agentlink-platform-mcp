@@ -183,17 +183,14 @@ function childEnv(spec: StdioDomainSpec<string>, config: StdioDomainConfig, env:
   return out;
 }
 
-/** After a call ran out of time, how long the program gets to show that it still answers. */
-const ALIVE_CHECK_MS = 5_000;
-
 interface Generation {
   id: number;
   client: Client;
   transport: StdioClientTransport;
   verified: Set<string>;
   supportedOptionalInputs: Map<string, Set<string>>;
-  /** Calls the program has answered, in any way. */
-  answers: number;
+  /** Messages received from the program, also answers that came after their call had run out of time. */
+  received: number;
   checking?: true;
 }
 
@@ -358,7 +355,9 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
       if (discoveryTimeout <= 0) throw new DiscoveryFailure("DOMAIN_TIMEOUT");
       const tools = await discoverAndVerifyTools(client, this.contracts, discoveryTimeout);
       if (this.terminal || this.pending?.id !== id) throw new Error("closed");
-      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()), supportedOptionalInputs: supportedInputs(tools), answers: 0 };
+      const generation: Generation = { id, client, transport, verified: new Set(tools.keys()), supportedOptionalInputs: supportedInputs(tools), received: 0 };
+      const { onmessage } = transport;
+      transport.onmessage = (message) => { generation.received += 1; onmessage?.(message); };
       this.generation = generation;
       this.publish({
         configured: true, state: "ready",
@@ -397,10 +396,9 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     if (!generation.verified.has(name)) return this.errorResult("TOOL_MISSING");
     const forwarded = forwardableArgs(contract, generation.supportedOptionalInputs.get(name), args);
     if (forwarded === null) return this.errorResult("OPTION_UNSUPPORTED");
-    const answersBefore = generation.answers;
+    const receivedBefore = generation.received;
     try {
       const result: unknown = await generation.client.callTool({ name, arguments: forwarded }, undefined, { timeout: this.timeoutMs });
-      generation.answers += 1;
       if (isRecord(result) && result.isError === true) {
         if (this.spec.maskDomainErrors) return this.errorResult("TOOL_ERROR");
         const domainFields = this.spec.locationDomain ? locationFieldsOf(this.spec.locationDomain, name) : new Set<string>();
@@ -412,21 +410,22 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
       return result as unknown as CallToolResult;
     } catch (error) {
       const suffix = mappedSuffix(error, false);
-      if (suffix === "TIMEOUT") void this.checkAlive(generation, answersBefore);
+      if (suffix === "TIMEOUT") void this.checkAlive(generation, receivedBefore);
       // An error the program answered with is about this one call; other calls may be running in the same program.
-      else if (error instanceof McpError && suffix === "ERROR") generation.answers += 1;
-      else await this.reset(generation);
+      else if (!(error instanceof McpError && suffix === "ERROR")) await this.reset(generation);
       return this.errorResult(suffix);
     }
   }
 
-  /** A slow call leaves the program running. One that answers nothing at all is stopped, so that the next call starts a new one. */
-  private async checkAlive(generation: Generation, answersBefore: number): Promise<void> {
-    if (generation.checking || generation.answers !== answersBefore) return;
+  /** A slow call leaves the program running. One that answers nothing at all is stopped, so that the next call starts a new one.
+   *  A program that works on one call at a time says nothing until all waiting calls are done. The check therefore takes as long
+   *  as a call may take: every call sent before it has then been answered or has run out of time itself. */
+  private async checkAlive(generation: Generation, receivedBefore: number): Promise<void> {
+    if (generation.checking || generation.received !== receivedBefore) return;
     generation.checking = true;
-    try { await generation.client.ping({ timeout: ALIVE_CHECK_MS }); }
+    try { await generation.client.ping({ timeout: this.timeoutMs }); }
     catch (error) {
-      if (mappedSuffix(error, false) === "TIMEOUT" && generation.answers === answersBefore) await this.reset(generation);
+      if (mappedSuffix(error, false) === "TIMEOUT" && generation.received === receivedBefore) await this.reset(generation);
     } finally { generation.checking = undefined; }
   }
 
