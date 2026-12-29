@@ -3,7 +3,7 @@ name: verify
 description: AgentLink MCP 서버가 정말 되는지 처음부터 끝까지 확인하는 절차. 일을 끝냈다고 말하기 전에 바꾼 부분에 해당하는 단계를 돌린다.
 ---
 
-저장소 폴더에서 돌립니다. 1~4는 2026-12-27에 Linux, Node 22에서 돌려 봤고, 5는 분야 프로그램이 없어 **못 돌려 봤습니다**.
+저장소 폴더에서 돌립니다. 1~4는 2026-12-27에 Linux, Node 22에서 돌려 봤고, 5는 2026-12-29에 macOS에서 여섯 분야를 모두 연결해 통과했습니다(#94).
 
 | 바꾼 것 | 돌릴 단계 |
 |---|---|
@@ -39,11 +39,11 @@ ask() { curl -s --noproxy '*' -o /dev/null -w '%{http_code}\n' -H 'content-type:
 ask; ask -H "Authorization: Bearer $K"; grep -c "$K" "$D/server.log" "$D/accounts.json"; kill $P
 ```
 
-**5. 실제 분야 연결(못 돌려 봄)**: [설치 방법](../../../docs/CONSUMER_CONTRACT.md#설치)대로 설치하고 분야 변수를 준 뒤 3을 다시 돌립니다. 세무는 `node dist/tax-doctor.js`(분야가 없을 때 `blocked`와 종료 코드 1이 나오는 것까지만 확인)와 [설치본 시험](../../../docs/TAX_ONLY_SETUP.md#run-the-installed-child-integration-check)도 돌립니다.
+**5. 실제 분야 연결(맥에서)**: [설치 방법](../../../docs/CONSUMER_CONTRACT.md#설치)대로 설치하고 분야 변수를 준 뒤 3을 다시 돌립니다. 세무는 `node dist/tax-doctor.js`(분야가 없을 때 `blocked`와 종료 코드 1이 나오는 것까지만 확인)와 [설치본 시험](../../../docs/TAX_ONLY_SETUP.md#run-the-installed-child-integration-check)도 돌립니다.
 
 ## 꼭 볼 답과 통과 기준
 
-1. `npm test`: `fail 0`. 건너뜀은 분야 프로그램이 없을 때 46개였습니다. 더 늘었으면 까닭을 찾습니다.
+1. `npm test`: `fail 0`. 건너뜀은 분야 프로그램이 없을 때 46개, 여섯 분야를 연결했을 때 9개였습니다. 더 늘었으면 까닭을 찾습니다.
 2. 3번, 분야 없음: 도구는 `agentlink_bridge_status` 하나, 세무는 `unavailable`, 나머지는 `not_configured`.
 3. 3번, 분야 연결: 그 분야가 `ready`이고 바꾼 도구를 지어낸 값으로 불러 근거와 상태가 나옴.
 4. 4번: 키 없이 `401`, 키가 있으면 `200`, 기록과 계정 파일에서 키가 나온 횟수는 둘 다 `0`.
@@ -57,4 +57,4 @@ ask; ask -H "Authorization: Bearer $K"; grep -c "$K" "$D/server.log" "$D/account
 
 ## 맥에서만 되는 확인
 
-인증키가 필요한 실제 법령 조회, 비공개 분야 설치, 실제 AI 앱 화면은 `맥작업` 이슈로 맡깁니다(이 저장소에는 아직 그 라벨이 없어 제목으로 구분). 제목은 "맥에서 할 일: ...", 본문은 돌릴 명령, 볼 답, 통과 기준입니다. 공개 저장소이므로 키, 실제 자료, 비공개 저장소의 이름과 값은 적지 않습니다.
+인증키가 필요한 실제 법령 조회, 비공개 분야 설치, 실제 AI 앱 화면은 `맥작업` 이슈로 맡깁니다(라벨 "맥작업"). 제목은 "[맥작업] ...", 본문은 돌릴 명령, 볼 답, 통과 기준입니다. 공개 저장소이므로 키, 실제 자료, 비공개 저장소의 이름과 값은 적지 않습니다.
