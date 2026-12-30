@@ -97,7 +97,7 @@ export const DOMAIN_REGISTRY: readonly DomainEntry[] = [
   }),
   domain<LaborHrDomainClientLike>({
     statusKey: "labor_hr", optionKey: "laborHrDomainClient", spec: LABOR_HR_DOMAIN_SPEC,
-    guidance: "인사노무: labor_list_labor_hr_workflows로 업무를, labor_get_workflow_contract로 준비할 사실을 봅니다.",
+    guidance: "인사노무: labor_search_rules로 규칙을, labor_list_labor_hr_workflows로 업무를 찾습니다.",
     configured: () => laborHrDomainConfigured(), createClient: () => new LaborHrDomainClient(), registerTools: registerLaborHrDomainTools,
   }),
 ];

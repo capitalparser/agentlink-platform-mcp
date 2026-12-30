@@ -34,6 +34,7 @@ const MORE = {
   build_project_monitoring_pack: { evidence: { doc_progress_report: true } },
   list_audit_points: { topics: ['valuation'] }, get_workflow_guide: { workflow_id: 'none' }, get_workflow_contract: { workflow_id: 'none' },
   get_source_evidence: { item_id: 'none' }, search_sources: { query: '요건', limit: 5 },
+  search_rules: { query: '연차', workplace_size: 'five_or_more', as_of: '2026-12-30', limit: 3 },
 };
 
 async function connect(t, domain) {

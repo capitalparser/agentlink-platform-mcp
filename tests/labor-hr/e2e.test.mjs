@@ -21,7 +21,7 @@ const NO_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_NO_CORE_PYTHON;
 const MISMATCH_CORE_PY = process.env.AGENTLINK_LABOR_HR_E2E_CORE_MISMATCH_PYTHON;
 const srcInvalid = SRC !== undefined && !SRC.split(delimiter).some((entry) => existsSync(join(entry, 'agentlink_labor_hr')));
 const skip = !PY || !existsSync(PY) || srcInvalid
-  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr (6420525 or later) and agentlink-processing 0.11.6 (Core eba66fb) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
+  ? 'Set AGENTLINK_LABOR_HR_E2E_PYTHON to a Python with agentlink-domain-labor-hr (94215aa or later) and agentlink-processing 0.11.6 (Core eba66fb) installed; AGENTLINK_LABOR_HR_E2E_PYTHONPATH is optional and must contain agentlink_labor_hr when set.' : false;
 const skipFor = (python, name) => !python || !existsSync(python) || srcInvalid ? `Set ${name} to run this check.` : false;
 
 // Synthetic pseudonymous input only.
@@ -64,7 +64,7 @@ async function connect(t, python) {
 
 test('E2E: real agentlink-domain-labor-hr server behind labor_ tools, ledger input off', { skip }, async t => {
   const { client, status } = await connect(t, PY);
-  assert.equal(status.labor_hr.verified_tool_count, 12);
+  assert.equal(status.labor_hr.verified_tool_count, 13);
   const health = await client.callTool({ name: 'labor_health', arguments: {} });
   assert.equal(health.structuredContent.legal_figures_registry, 'available', 'the labor-hr Python must have agentlink-processing 0.11.6');
   const names = (await client.listTools()).tools.map((tool) => tool.name);
@@ -246,7 +246,7 @@ const CORE_STOPS = [
 for (const stop of CORE_STOPS) {
   test(`E2E: ${stop.name} check tools stop and basic tools still work`, { skip: skipFor(stop.python, stop.env) }, async t => {
     const { client, status } = await connect(t, stop.python);
-    assert.equal(status.labor_hr.verified_tool_count, 12);
+    assert.equal(status.labor_hr.verified_tool_count, 13);
     // Basic tools keep working.
     const health = await client.callTool({ name: 'labor_health', arguments: {} });
     assert.equal(health.structuredContent.status, 'ok');

@@ -27,7 +27,7 @@ test('the description says what a miss means and that nothing was decided; wrong
   const upper = await startUpper(t, replayEnv(t, { labor_hr: {} }).env);
   const tool = (await upper.tools()).find((one) => one.name === TOOL);
   for (const said of ['법에 정함이 없다는 뜻이 아닙니다', '적용되는지는 판단하지 않습니다', '이름은 넣지 마세요', 'workplace_size']) assert.ok(tool.description.includes(said), said);
-  for (const args of [{}, { query: '' }, { query: '연차', limit: 11 }, { query: '연차', workplace_size: '4' }, { query: '연차', as_of: '2026' }, { query: '연차', payee_ref: 'x' }]) {
+  for (const args of [{}, { query: '' }, { query: '연차', limit: 11 }, { query: '연차', workplace_size: '4' }, { query: '연차', as_of: '2026' }, { query: '연차', as_of: '2026-13-45' }, { query: '연차', as_of: '2026-02-30' }, { query: '연차', payee_ref: 'x' }]) {
     assert.equal((await upper.call(TOOL, args)).isError, true, JSON.stringify(args));
   }
   assert.notEqual((await upper.call(TOOL, { query: '연차', workplace_size: 'under_five' })).isError, true);
