@@ -2,7 +2,9 @@
 
 [agentlink-domain-subsidy](https://github.com/capitalparser/agentlink-domain-subsidy)의 stdio MCP를 로컬 자식으로 실행하고, 도구를 `subsidy_` 접두사로 보여 줍니다. `AGENTLINK_SUBSIDY_MCP_*` 환경 변수 중 하나라도 설정했을 때만 켜집니다. 설정하지 않으면 도구가 등록되지 않고 `agentlink_bridge_status`의 `subsidy`는 `not_configured`입니다. 세무와 다른 도메인에는 영향을 주지 않습니다.
 
-기준 도메인은 `a7d5627`(패키지 0.2.0, Core `agentlink-processing` 0.11.6)입니다. `56284a3`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고(그 밖에는 스키마 제목만 다름), 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `a7d5627`에서 점검이 달라진 점은 다음과 같습니다.
+기준 도메인은 `6f93184`(패키지 0.2.0, Core `agentlink-processing` 0.11.6)입니다. 바로 앞 기준 `a7d5627`과 도구 이름, 도구 인자, annotation은 같고, 실무 낱말로 규칙을 찾는 시험에서 10개 중 10개를 찾습니다(앞 기준은 5개).
+
+`a7d5627`은 `56284a3`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고(그 밖에는 스키마 제목만 다름), 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `a7d5627`에서 점검이 달라진 점은 다음과 같습니다.
 
 - 정산 검토에서 비목에 연결되지 않은 집행은 비목 합계에서 말없이 빠지지 않고 따로 검토할 점으로 나옵니다.
 - 예산이 연결되지 않은 비목은 예산 0원으로 비교하지 않고 비교하지 못한 상태로 표시합니다. 그 비목에 교부액이 있으면 전체 결과는 `ok`가 아니라 `needs_information`이고, `current.budgets`를 빠진 입력으로 묻습니다. 교부액이 0원인 비목은 묻지 않습니다. 예산을 없앤 비목이면 0원을 적으세요.
@@ -114,7 +116,7 @@ python3.12 -m venv /path/to/subsidy-venv
 mkdir -p /path/to/core-src /path/to/subsidy-src
 git -C /path/to/agentlink-platform-core archive eba66fb packages/agentlink-processing | tar -xf - -C /path/to/core-src
 /path/to/subsidy-venv/bin/python -m pip install "/path/to/core-src/packages/agentlink-processing[mcp]"
-git -C /path/to/agentlink-domain-subsidy archive a7d5627 | tar -xf - -C /path/to/subsidy-src
+git -C /path/to/agentlink-domain-subsidy archive 6f93184 | tar -xf - -C /path/to/subsidy-src
 /path/to/subsidy-venv/bin/python -m pip install "/path/to/subsidy-src[mcp]"
 ```
 
