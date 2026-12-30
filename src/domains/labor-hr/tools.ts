@@ -29,6 +29,12 @@ function documentWithinLimit(value: unknown): boolean {
 const REF = " 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다.";
 const PAY_DOCUMENT = "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다." + REF;
 
+/** The labor-hr domain fails without a reason on a date the calendar does not have, so it is refused here. */
+const onCalendar = (value: string) => {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+};
+
 const records = (min: number, max: number, description: string) =>
   z.array(z.record(z.string(), z.unknown())).min(min).max(max).describe(description);
 
@@ -86,10 +92,10 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   } },
   // Optional: a labor-hr domain that has no rule search keeps its other tools.
   { name: "search_rules", kind: "guide", optional: true, description:
-    "연차, 해고, 퇴직금 같은 주제어로 인사노무 규칙을 찾습니다. 예: '직원이 4명인데 연차를 줘야 하나요?' 꼭 필요한 입력: 주제어(query). 규모에 따라 규칙이 다르니 알면 workplace_size도 넣으세요. 못 찾아도 법에 정함이 없다는 뜻이 아닙니다. 적용되는지는 판단하지 않습니다. 이름은 넣지 마세요.", shape: {
+    "연차, 해고, 퇴직금 같은 주제어로 인사노무 규칙을 찾습니다. 예: '직원이 4명인데 연차를 줘야 하나요?' 꼭 필요한 입력: 주제어(query). 규모별로 다르니 알면 workplace_size도 넣으세요. 못 찾아도 법에 정함이 없다는 뜻이 아닙니다. 적용되는지는 판단하지 않습니다. 이름은 넣지 마세요.", shape: {
     query: z.string().min(1).max(200).describe("주제어. 예: 연차"),
     workplace_size: z.enum(["five_or_more", "under_five", "unknown"]).default("unknown").describe("five_or_more(5인 이상), under_five(5인 미만), unknown(모름)"),
-    as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 2026-12-30처럼 넣으세요.").nullable().optional().describe("선택. 기준일(YYYY-MM-DD)"),
+    as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 2026-12-30처럼 넣으세요.").refine(onCalendar, "달력에 있는 날짜를 넣으세요.").nullable().optional().describe("선택. 기준일(YYYY-MM-DD)"),
     limit: z.number().int().min(1).max(10).default(4).describe("받을 건수"),
   } },
 ];

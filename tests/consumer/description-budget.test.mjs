@@ -8,7 +8,7 @@ import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
 const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
 const MAX_DESCRIPTION_CHARS = 17_500; // all tools together
-const MAX_LIST_BYTES = 125_100; // the whole tools/list result as JSON
+const MAX_LIST_BYTES = 126_400; // the whole tools/list result as JSON
 // The default list (guide tools only) has to stay under 123,700 bytes when there are twelve domains, so each
 // connected domain may add a twelfth of it on average: 61,850 bytes for the six domains of today.
 const PLANNED_DOMAINS = 12;

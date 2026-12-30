@@ -35,12 +35,28 @@
  ],
  "subsidy": ["인건비", "정산", "목적 외 사용", "증빙", "반환", "이자", "사업 변경", "집행 기한", "입찰", "재산 처분"],
  "rnd": ["참여율", "장비", "회의비", "인건비", "연구재료비", "간접비", "정산", "학생인건비", "출장", "사전승인"],
+ "labor": [
+  { "question": "직원이 4명인데 연차를 줘야 하나요?", "expect": "연차" },
+  { "question": "알바생도 주휴수당을 받나요?", "expect": "휴일" },
+  { "question": "해고 예고는 며칠 전에 해야 하나요?", "expect": "30일" },
+  { "question": "퇴직금은 언제까지 지급해야 하나요?", "expect": "14일" },
+  { "question": "야근수당은 몇 배인가요?", "expect": "가산" },
+  { "question": "배우자 출산휴가는 며칠인가요?", "expect": "20일" },
+  { "question": "육아휴직은 얼마나 쓸 수 있나요?", "expect": "육아휴직" },
+  { "question": "수습 기간에도 최저임금을 줘야 하나요?", "expect": "수습" },
+  { "question": "휴게시간은 얼마나 줘야 하나요?", "expect": "30분" },
+  { "question": "임금명세서를 꼭 줘야 하나요?", "expect": "임금명세서" },
+  { "question": "직장 내 괴롭힘 신고가 들어오면 어떻게 하나요?", "expect": "괴롭힘" },
+  { "question": "임금을 밀리면 어떻게 되나요?", "expect": "지연이자" }
+ ],
  "floor": {
   "tax.routed": 30,
   "tax.answered": 30,
   "subsidy.found": 10,
   "subsidy.relevant": 10,
   "rnd.found": 10,
-  "rnd.relevant": 10
+  "rnd.relevant": 10,
+  "labor.found": 10,
+  "labor.answered": 10
  }
 }

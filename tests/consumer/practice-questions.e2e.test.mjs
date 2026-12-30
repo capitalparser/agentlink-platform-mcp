@@ -68,3 +68,18 @@ for (const [domain, variable, prefix] of [['subsidy', 'AGENTLINK_SUBSIDY_E2E_PYT
     t.diagnostic(`no rule with the word: ${missed.join(' | ')}`);
   });
 }
+
+test('labor: questions that find a rule, and a found rule that has the term the answer needs', { skip: skip('AGENTLINK_LABOR_HR_E2E_PYTHON') }, async (t) => {
+  const upper = await startUpper(t, { AGENTLINK_LABOR_HR_MCP_COMMAND: process.env.AGENTLINK_LABOR_HR_E2E_PYTHON });
+  const counts = { found: 0, answered: 0 };
+  const unanswered = [];
+  for (const { question, expect } of SET.labor) {
+    const result = await upper.call('labor_search_rules', { query: question });
+    assert.notEqual(result.isError, true, `${question}: ${JSON.stringify(result).slice(0, 400)}`);
+    const found = result.structuredContent.status === 'ok';
+    if (found) counts.found += 1;
+    if (found && JSON.stringify(result.structuredContent).includes(expect)) counts.answered += 1; else unanswered.push(question);
+  }
+  report(t, 'labor', counts, SET.labor.length);
+  t.diagnostic(`not answered with a rule: ${unanswered.join(' | ')}`);
+});
