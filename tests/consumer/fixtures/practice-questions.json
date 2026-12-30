@@ -38,9 +38,9 @@
  "floor": {
   "tax.routed": 30,
   "tax.answered": 30,
-  "subsidy.found": 5,
-  "subsidy.relevant": 5,
-  "rnd.found": 7,
-  "rnd.relevant": 7
+  "subsidy.found": 10,
+  "subsidy.relevant": 10,
+  "rnd.found": 10,
+  "rnd.relevant": 10
  }
 }

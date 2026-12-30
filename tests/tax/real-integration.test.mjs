@@ -271,11 +271,12 @@ test("installed tax child matches the native and upper review matrix over MCP st
     const taxNames = names.filter((name) => name.startsWith("tax_"));
     const bridgeStatus = await call("agentlink_bridge_status");
     // Optional practitioner relays appear only when the installed child has them (verify_citations from
-    // domain-tax #48, build_tax_calendar from #50, prepare_vat_return_worksheet from #51); an older child
+    // domain-tax #48, build_tax_calendar from #50, prepare_vat_return_worksheet from #51, search_rules from #86); an older child
     // keeps the 22 base tools.
     const optionalPractitioner = [["verify_citations", "tax_verify_citations"],
       ["build_tax_calendar", "tax_build_tax_calendar"],
-      ["prepare_vat_return_worksheet", "tax_prepare_vat_return_worksheet"]]
+      ["prepare_vat_return_worksheet", "tax_prepare_vat_return_worksheet"],
+      ["search_rules", "tax_search_rules"]]
       .filter(([nativeName]) => nativeNames.includes(nativeName));
     assert.equal(taxNames.length, 22 + optionalPractitioner.length,
       `all mapped tax tools should be exposed after real child discovery; status=${JSON.stringify(bridgeStatus)}; tools=${names.join(",")}`);

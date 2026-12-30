@@ -22,7 +22,7 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 주제어로 규칙만 짧게 찾기
 
-child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_search_rules`도 표시됩니다. 업무 내용(`matter`)을 넣지 않고 `접대비 한도` 같은 주제어만으로 규칙을 받을 때 씁니다. 아래 표의 확인한 세무 버전(`2bc769a`)에는 아직 없는 도구이며, 그때는 나머지 도구만 그대로 보입니다.
+child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_search_rules`도 표시됩니다. 업무 내용(`matter`)을 넣지 않고 `접대비 한도` 같은 주제어만으로 규칙을 받을 때 씁니다. 지금 확인한 세무 버전(`a46f56c`)에는 있는 도구입니다. 이 도구가 없는 child에서는 나머지 도구만 그대로 보입니다.
 
 | 칸 | 뜻 |
 |---|---|
@@ -116,7 +116,11 @@ child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldH
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `2bc769a`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 25개 도구). 바로 앞 기준 `f54bf29`와 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
+도구 정의는 세무 도메인 `a46f56c`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 26개 도구). 바로 앞 기준 `2bc769a`와 비교하면 `tax_search_rules`가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+
+`2bc769a`를 연결해도 나머지 25개 도구가 그대로 동작하지만, `tax_search_rules`는 보이지 않습니다.
+
+`2bc769a`는 그 앞 기준 `f54bf29`와 도구 이름, 도구 인자, 계산은 같고, 달라진 점은 다음과 같습니다.
 
 - `tax_plan_work`가 근거로 붙이는 조문(`legal_evidence`)과 계산 근거 대조도 **오늘 시행 중인 조문**을 씁니다. 전에는 공포일 기준 조문이라 아직 시행 전인 조항이 섞일 수 있었습니다.
 - 규칙이 인용한 조문도 시행일 기준으로 다시 대조했습니다. 규칙 안내에 나오는 시행일과 확인한 날이 바뀝니다. 예를 들어 소득세법은 2026년 7월 1일 시행본입니다. 규칙 문장은 그대로입니다.

@@ -1,10 +1,10 @@
 {
  "schema_version": "agentlink-consumer-compatibility.v1",
- "verified_on": "2026-12-25",
+ "verified_on": "2026-12-30",
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "429f2fb2e402e93aa2b5de8a767448a2c9edc8e5",
+  "base_commit": "6d326b2e9618bdd23eaafba2b924530580af926f",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -40,12 +40,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 56,
-     "bytes": 57639
+     "tools": 57,
+     "bytes": 59006
     },
     "all": {
-     "tools": 87,
-     "bytes": 123641
+     "tools": 88,
+     "bytes": 125008
     }
    },
    "hidden_by_default": [
@@ -119,13 +119,13 @@
     "-m",
     "agentlink_tax.server"
    ],
-   "verified_on": "2026-12-25",
-   "commit": "2bc769a5e1976fb3555a28e4aa27af9bc5b43b7b",
+   "verified_on": "2026-12-30",
+   "commit": "a46f56cca7a716976c668b154ee63a6efe26f0f5",
    "package_version": "0.1.0",
-   "wheel_sha256": "24c700c230c41cd6fc6e04087bca699a5b66e44ee100c980ecf0c1c82ce6b534",
+   "wheel_sha256": "24210ae14a012b5919db8cd5fa087e1fe96b69767a5ceecab196fb93222c7612",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
-   "tool_count": 25,
+   "tool_count": 26,
    "tools": [
     {
      "name": "tax_route_question",
@@ -1279,6 +1279,70 @@
      ]
     },
     {
+     "name": "tax_search_rules",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "주제어. 예: 접대비 한도"
+       },
+       "workflow_id": {
+        "description": "선택. 업무 번호. 넣으면 그 업무의 규칙만 봅니다.",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "as_of": {
+        "description": "선택. 기준일(YYYY-MM-DD). 확인한 조문의 시행일보다 앞이면 알려 줍니다.",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "limit": {
+        "default": 4,
+        "description": "받을 건수",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
      "name": "tax_build_tax_calendar",
      "required": false,
      "read_only": true,
@@ -1388,8 +1452,7 @@
    "not_provided_by_this_build": [
     "tax_prepare_invoice",
     "tax_get_invoice_status",
-    "tax_get_invoice_handoff",
-    "tax_search_rules"
+    "tax_get_invoice_handoff"
    ]
   },
   "rnd": {
@@ -1398,9 +1461,9 @@
     "-m",
     "agentlink_domain_rnd"
    ],
-   "commit": "ce24ca14e739a46b93e90c965b1ad2dcf024e3bb",
+   "commit": "29833aa3cb47ff9dc520bd7be0c6eb2e9e3ccad4",
    "package_version": "0.2.0",
-   "wheel_sha256": "88944a867162f4eaeb927c8665c3028afc0e798b06751033b0f0f86dd96be39c",
+   "wheel_sha256": "2e5b52cc84b3fd5e9c6c19dd31cb060e08adde449f60d4e5bd94e3ae1eaf965b",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 14,
@@ -2124,9 +2187,9 @@
     "-m",
     "agentlink_domain_subsidy"
    ],
-   "commit": "a7d5627d28224878089a388bdd08af59eefcf113",
+   "commit": "6f93184162ba39e9374ed1a35b20f7a8f9112e72",
    "package_version": "0.2.0",
-   "wheel_sha256": "ccc1def71f4d88424c25bcf00df0e60783d24cacca682bad87e027284bdf7fea",
+   "wheel_sha256": "cb2a4ba7975ffd32575f8dffef382dd286f654bca3745342e3879323007ad376",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 16,

@@ -200,7 +200,7 @@ git -C /path/to/agentlink/core archive eba66fb packages/agentlink-processing | t
 # 국가연구개발
 mkdir -p /path/to/agentlink/rnd-src
 git clone https://github.com/capitalparser/agentlink-domain-rnd.git /path/to/agentlink/rnd
-git -C /path/to/agentlink/rnd archive ce24ca1 | tar -xf - -C /path/to/agentlink/rnd-src
+git -C /path/to/agentlink/rnd archive 29833aa | tar -xf - -C /path/to/agentlink/rnd-src
 python3.12 -m venv /path/to/agentlink/rnd-venv
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/rnd-src[mcp]"
@@ -210,7 +210,7 @@ python3.12 -m venv /path/to/agentlink/rnd-venv
 # 보조금
 mkdir -p /path/to/agentlink/subsidy-src
 git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink/subsidy
-git -C /path/to/agentlink/subsidy archive a7d5627 | tar -xf - -C /path/to/agentlink/subsidy-src
+git -C /path/to/agentlink/subsidy archive 6f93184 | tar -xf - -C /path/to/agentlink/subsidy-src
 python3.12 -m venv /path/to/agentlink/subsidy-venv
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/subsidy-src[mcp]"
@@ -283,7 +283,7 @@ node dist/index.js
 | 운영체제 | 상태 |
 |---|---|
 | macOS (arm64) | 확인함. 버전은 `compatibility.json`의 `runtime` |
-| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked` |
+| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked`. 세무·보조금·국가연구개발의 지금 버전은 Linux에서 확인하지 않음 |
 | Windows | 확인하지 않음. Core가 Windows에 없는 Python 모듈 `fcntl`을 불러오므로 시작하지 못할 수 있습니다 |
 
 ## 바뀌거나 없어진 도구
@@ -296,16 +296,16 @@ node dist/index.js
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `429f2fb` 다음 판부터 | `429f2fb` |
+| 상위 서버 | `6d326b2` 다음 판부터 | `6d326b2` |
 | Core | 0.11.6 `eba66fb` | 같음 |
-| 세무 | `2bc769a` | `f54bf29` |
-| 보조금 | `a7d5627` | 같음 |
-| 국가연구개발 | `ce24ca1` | 같음 |
+| 세무 | `a46f56c` | `2bc769a` |
+| 보조금 | `6f93184` | `a7d5627` |
+| 국가연구개발 | `29833aa` | `ce24ca1` |
 | 인사노무 | `6420525` | 같음 |
 | PFV·펀드 | `1766df0` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `429f2fb`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `6d326b2`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 
