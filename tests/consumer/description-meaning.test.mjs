@@ -98,7 +98,7 @@ const KEYS = {
   '금액 계산에는 법령 조회 인증키가 필요합니다.': ['tax_plan_work'],
 };
 // Input names and choices that begin like a tool name.
-const FIELDS = new Set(['rnd_burden', 'tax_invoice_or_card_slip']);
+const FIELDS = new Set(['rnd_burden', 'tax_invoice_or_card_slip', 'subsidy_management_act']);
 /** Tool -> the other tools its description sends the reader to. */
 const GUIDES = {
   tax_get_workflow_contract: ['tax_list_workflows'],

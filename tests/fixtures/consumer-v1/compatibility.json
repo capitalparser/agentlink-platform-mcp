@@ -1,10 +1,10 @@
 {
  "schema_version": "agentlink-consumer-compatibility.v1",
- "verified_on": "2026-12-30",
+ "verified_on": "2026-12-31",
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "0df9ec9df61f5a78b9080ba56423d7f24dc78b79",
+  "base_commit": "6607f9b313b0e9d75d036173668ce8c8bbbbe8a6",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -44,8 +44,8 @@
      "bytes": 60319
     },
     "all": {
-     "tools": 89,
-     "bytes": 126321
+     "tools": 91,
+     "bytes": 135963
     }
    },
    "hidden_by_default": [
@@ -53,6 +53,8 @@
     "tax_create_draft_bundle",
     "tax_build_tax_calendar",
     "tax_prepare_vat_return_worksheet",
+    "tax_check_subsidy_deduction",
+    "tax_check_subsidy_addback",
     "subsidy_check_workflow_readiness",
     "subsidy_build_verification_report",
     "subsidy_precheck_subsidy_expense",
@@ -119,13 +121,13 @@
     "-m",
     "agentlink_tax.server"
    ],
-   "verified_on": "2026-12-30",
-   "commit": "a46f56cca7a716976c668b154ee63a6efe26f0f5",
+   "verified_on": "2026-12-31",
+   "commit": "33cc7d5bd130ee8fd1256b32992d1771ed869539",
    "package_version": "0.1.0",
-   "wheel_sha256": "24210ae14a012b5919db8cd5fa087e1fe96b69767a5ceecab196fb93222c7612",
+   "wheel_sha256": "72f56f0f799264ef41b334cb4d35d13c0015799b97b52cdc16c92b4b7a801da3",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
-   "tool_count": 26,
+   "tool_count": 28,
    "tools": [
     {
      "name": "tax_route_question",
@@ -1441,6 +1443,550 @@
       "required": [
        "request"
       ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "tax_check_subsidy_deduction",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "business_year_start": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "보조금을 받은 사업연도의 개시일"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "business_year_end": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "보조금을 받은 사업연도의 종료일"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "grant_law": {
+        "description": "지급 근거 법률. subsidy_management_act(보조금 관리에 관한 법률), local_finance_act(지방재정법), local_subsidy_act(지방자치단체 보조금 관리에 관한 법률), rural_electricity_act(농어촌 전기공급사업 촉진법), electricity_business_act(전기사업법), private_investment_act(사회기반시설에 대한 민간투자법), korail_act(한국철도공사법), rural_improvement_act(농어촌정비법), urban_renewal_act(도시 및 주거환경정비법), industrial_accident_act(산업재해보상보험법), environment_policy_act(환경정책기본법), industrial_technology_act(산업기술혁신 촉진법), other(그 밖)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "subsidy_management_act",
+           "local_finance_act",
+           "local_subsidy_act",
+           "rural_electricity_act",
+           "electricity_business_act",
+           "private_investment_act",
+           "korail_act",
+           "rural_improvement_act",
+           "urban_renewal_act",
+           "industrial_accident_act",
+           "environment_policy_act",
+           "industrial_technology_act",
+           "other"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "asset_type": {
+        "description": "마련하는 자산. tangible(사업용 유형자산, 토지 포함), intangible(사업용 무형자산), petroleum(석유류), not_business_asset(그 밖: 재고자산, 비용 지출 등)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "tangible",
+           "intangible",
+           "petroleum",
+           "not_business_asset"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "local_subsidy": {
+        "description": "지방자치단체의 지방보조금이면 yes. 출연금, 위탁비 등이면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "used_year_start": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "취득·개량한(할) 날이 속하는 사업연도의 개시일. 받은 사업연도와 같으면 business_year_start와 같은 날"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "depreciable": {
+        "description": "감가상각하는 자산이면 yes, 토지처럼 아니면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "receipt_form": {
+        "description": "보조금을 받은 형태. money(금전), asset(금전이 아닌 자산)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "money",
+           "asset"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "received_date": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "보조금을 받은 날. 자산을 취득한 날이 아닙니다."
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "acquisition_status": {
+        "description": "done(이미 취득·개량함. 자산으로 받았으면 사업에 사용함), not_yet(아직 아님)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "done",
+           "not_yet"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "used_date": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "자산을 취득·개량한 날(자산으로 받았으면 사업에 사용한 날). 이미 한 일만 넣고 예정일은 넣지 않습니다."
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "plan_within_deadline": {
+        "description": "아직이면, 기한 안에 취득·개량(자산으로 받았으면 사용)할 계획이 있는지",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "delay_reason": {
+        "description": "기한을 못 지키는 사유. permit_delay(공사 허가·인가 지연), site_undetermined(공사 장소 미확정 등으로 공사기간 연장), compensation_suit(용지 보상 소송 등), similar(이에 준함), none(없음)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "permit_delay",
+           "site_undetermined",
+           "compensation_suit",
+           "similar",
+           "none"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "delay_reason_state": {
+        "description": "그 사유가 ended(끝남), ongoing(계속 중)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "ended",
+           "ongoing"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "delay_end_year_end": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "사유가 끝난 날이 아니라, 그날이 속하는 사업연도의 종료일"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "elects_deduction": {
+        "description": "손금산입을 신고에 넣었거나 넣을 예정(yes), 하지 않기로 함(no), 신고에서 빠뜨림(missed)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no",
+           "missed"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "statement": {
+        "description": "명세서(아직 안 썼으면 사용계획서)를 submitted(냈음), with_return(법인세 신고와 함께 낼 예정), not_submitted(신고하면서 안 냄)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "submitted",
+           "with_return",
+           "not_submitted"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "grant_amount": {
+        "description": "받은 보조금 전체 금액(원). 자산으로 받았으면 그 자산의 가액",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "used_amount": {
+        "description": "받은 보조금 가운데 이 자산의 취득·개량에 쓴(쓸) 금액(원). 자산값 전체가 아닙니다.",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "asset_cost": {
+        "description": "이 자산의 가액(원). 보조금이 아닌 돈까지 포함한 취득·개량 금액",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "prior_depreciation": {
+        "description": "보조금을 받은 사업연도 전에 이 자산에 이미 손금에 넣은 감가상각비(원). 없으면 0",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "as_of": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "기준일. 빼면 오늘"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "tax_check_subsidy_addback",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "event": {
+        "description": "손금산입한 뒤의 일. depreciation(감가상각), disposal(전부 처분), partial_disposal(일부 처분), unused_by_deadline(기한 안에 안 씀), closure_before_use(쓰기 전 폐업), dissolution_before_use(쓰기 전 해산), succeeded_in_merger_or_split(쓰기 전 합병·분할로 승계)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "depreciation",
+           "disposal",
+           "partial_disposal",
+           "unused_by_deadline",
+           "closure_before_use",
+           "dissolution_before_use",
+           "succeeded_in_merger_or_split"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "event_date": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "감가상각, 처분, 폐업, 해산이 있었던 날"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "use_deadline": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "사용 기한이 끝나는 날. 실제 쓴 날이 아닙니다. 늘어난 기한이면 늘어난 끝 날"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "depreciable": {
+        "description": "감가상각하는 자산이면 yes, 아니면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "deducted_under_plan": {
+        "description": "쓰기 전에 사용계획서로 손금산입(법 제36조 제2항)했으면 yes, 이미 쓴 금액이면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "delay_reason": {
+        "description": "기한을 늘리는 사유(허가·인가 지연 등)가 exists(있음), none(없음)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "exists",
+           "none"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "deducted_amount": {
+        "description": "당초 손금에 넣은 금액(원)",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "reserve_balance": {
+        "description": "그 일이 생기기 직전의 충당금 잔액(원). 당초 손금산입액과 다를 수 있습니다.",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "asset_cost": {
+        "description": "자산 전체의 취득가액(원)",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "depreciation_amount": {
+        "description": "그 사업연도에 이 자산에서 손금에 넣은 감가상각비(원)",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "disposed_cost": {
+        "description": "처분한 부분의 취득가액(원). 판 값이 아닙니다.",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "unused_amount": {
+        "description": "손금에 넣고 아직 쓰지 않은 금액(원)",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
