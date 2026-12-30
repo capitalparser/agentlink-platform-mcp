@@ -4,6 +4,7 @@
  * build_payroll_facts (needs a job and reviewed facts that exist only in a direct local session).
  * draft_employment_contract, build_onboarding_offboarding_checklist and draft_pay_statements are optional:
  * they take already reviewed facts (never a ledger file) and appear only when the child lists them exactly.
+ * search_rules is optional too: it takes a topic and no facts about a person.
  */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -82,6 +83,14 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     "직원에게 줄 임금명세서 초안을 만들 때 씁니다. 예: '12월 임금명세서를 만들어 주세요.' 꼭 필요한 입력: 검토를 마친 급여 자료(payment_facts). 직원별 임금 항목과 공제는 statements에 넣습니다. 소득세나 보험료 공제액은 계산하지 않으며, 급여 자료와 합계가 다르면 알려 줍니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     payment_facts: exampleObject("labor_draft_pay_statements", "payment_facts", PAY_DOCUMENT),
     statements: records(0, 5000, "직원별 한 달 명세. payee_ref와 임금 항목(components), 공제(deductions)를 넣습니다. 계산 방법(calculation_method)의 금액은 1,200,000처럼 적습니다.").default([]),
+  } },
+  // Optional: a labor-hr domain that has no rule search keeps its other tools.
+  { name: "search_rules", kind: "guide", optional: true, description:
+    "연차, 해고, 퇴직금 같은 주제어로 인사노무 규칙을 찾습니다. 예: '직원이 4명인데 연차를 줘야 하나요?' 꼭 필요한 입력: 주제어(query). 규모에 따라 규칙이 다르니 알면 workplace_size도 넣으세요. 못 찾아도 법에 정함이 없다는 뜻이 아닙니다. 적용되는지는 판단하지 않습니다. 이름은 넣지 마세요.", shape: {
+    query: z.string().min(1).max(200).describe("주제어. 예: 연차"),
+    workplace_size: z.enum(["five_or_more", "under_five", "unknown"]).default("unknown").describe("five_or_more(5인 이상), under_five(5인 미만), unknown(모름)"),
+    as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 2026-12-30처럼 넣으세요.").nullable().optional().describe("선택. 기준일(YYYY-MM-DD)"),
+    limit: z.number().int().min(1).max(10).default(4).describe("받을 건수"),
   } },
 ];
 

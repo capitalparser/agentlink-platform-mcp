@@ -3760,6 +3760,9 @@
       "detail"
      ]
     }
+   ],
+   "not_provided_by_this_build": [
+    "labor_search_rules"
    ]
   },
   "pfv": {
