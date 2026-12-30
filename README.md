@@ -133,7 +133,7 @@ claude mcp add agentlink-korea \
 | 값 | 보이는 도구 | 여섯 분야를 모두 연결했을 때 |
 |---|---|---|
 | 없음 또는 `guide` | 안내 도구만(기본값) | 58개, 60,319바이트 |
-| `all` | 초안 도구까지 모두 | 91개, 135,963바이트 |
+| `all` | 초안 도구까지 모두 | 92개, 143,913바이트 |
 | 그 밖의 값 | 설정 오류로 보고 안내 도구만. `agentlink_bridge_status`가 값을 고치라고 알려 줍니다 | |
 
 > **예전 판에서 올라온다면**: 예전에는 모든 도구가 처음부터 보였습니다. 이번 판부터는 기본 목록이 줄어듭니다. `tax_plan_work`, `rnd_precheck_rnd_expense` 같은 작업표·계산·점검 도구를 쓰고 있었다면 `AGENTLINK_TOOLSET=all`을 주세요. 그러면 예전 도구가 모두 보입니다.
@@ -152,11 +152,11 @@ claude mcp add agentlink-korea \
 | 인사노무 | `AGENTLINK_LABOR_HR_MCP_*` | [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV·펀드 | `AGENTLINK_PFV_MCP_*`, `AGENTLINK_FUNDS_MCP_*` | [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md) |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-30, 세무는 2026-12-31, macOS. Linux에서는 2026-12-25의 앞 버전 묶음까지 확인했습니다). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.6([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `eba66fb`)을 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.6([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `eba66fb`)을 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
 | 도메인 | 검증한 도메인 커밋 |
 |---|---|
-| 세무 | `agentlink-domain-tax` `33cc7d5` |
+| 세무 | `agentlink-domain-tax` `64632e3` |
 | 보조금 | `agentlink-domain-subsidy` `6f93184` |
 | 국가연구개발 | `agentlink-domain-rnd` `29833aa` |
 | 인사노무 | `agentlink-domain-labor-hr` `94215aa` |

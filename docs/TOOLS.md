@@ -43,7 +43,7 @@
 
 | 도메인 | 이름 앞부분 | 도구 수 | 도구 설명 |
 |---|---|---:|---|
-| 세무 | `tax_` | 28 | [세무](TAX_DOMAIN_BRIDGE.md) |
+| 세무 | `tax_` | 29 | [세무](TAX_DOMAIN_BRIDGE.md) |
 | 보조금 | `subsidy_` | 16 | [보조금](SUBSIDY_DOMAIN_BRIDGE.md) |
 | 국가연구개발 | `rnd_` | 14 | [국가연구개발](RND_DOMAIN_BRIDGE.md) |
 | 인사노무 | `labor_` | 13 | [인사노무](LABOR_HR_DOMAIN_BRIDGE.md) |
@@ -70,15 +70,15 @@
 | `AGENTLINK_TOOLSET` | 도구 수 | 바이트 | 시험이 지키는 한도 |
 |---|---|---|---|
 | 없음 또는 `guide`(기본값) | 58 | 60,319 | 61,850 |
-| `all` | 91 | 135,963 | 136,000 |
+| `all` | 92 | 143,913 | 144,000 |
 
 기본 목록의 한도는 분야가 12개로 늘어도 123,700바이트 안에 들도록 정했습니다. 분야 하나가 평균 123,700 ÷ 12 = 10,308바이트까지 쓸 수 있고, 지금은 여섯 분야이므로 61,850바이트입니다.
 
-초안 도구는 다음 36개이고, 나머지는 모두 안내 도구입니다. 세금계산서 도구 3개는 검증한 세무 버전에 없어서 위 표에서 가려진 것은 33개입니다.
+초안 도구는 다음 37개이고, 나머지는 모두 안내 도구입니다. 세금계산서 도구 3개는 검증한 세무 버전에 없어서 위 표에서 가려진 것은 34개입니다.
 
 | 분야 | 안내 | 초안 | 초안 도구 |
 |---|---|---|---|
-| 세무 | 22 | 9 | `tax_plan_work`, `tax_create_draft_bundle`, `tax_build_tax_calendar`, `tax_prepare_vat_return_worksheet`, `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`, `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff` |
+| 세무 | 22 | 10 | `tax_plan_work`, `tax_create_draft_bundle`, `tax_build_tax_calendar`, `tax_prepare_vat_return_worksheet`, `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`, `tax_check_investment_credit`, `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff` |
 | 보조금 | 11 | 5 | `subsidy_check_workflow_readiness`, `subsidy_build_verification_report`, `subsidy_precheck_subsidy_expense`, `subsidy_reconcile_workflow_finances`, `subsidy_review_settlement_finances` |
 | 국가연구개발 | 10 | 4 | `rnd_review_settlement_finances`, `rnd_precheck_equipment_purchase`, `rnd_precheck_rnd_expense`, `rnd_review_researcher_payroll` |
 | 인사노무 | 5 | 8 | `labor_check_payroll_facts`, `labor_prepare_social_insurance_report`, `labor_review_pay_components`, `labor_prepare_severance_leave_workpaper`, `labor_prepare_labor_audit_workpaper`, `labor_draft_employment_contract`, `labor_build_onboarding_offboarding_checklist`, `labor_draft_pay_statements` |

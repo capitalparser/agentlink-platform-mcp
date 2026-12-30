@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "6607f9b313b0e9d75d036173668ce8c8bbbbe8a6",
+  "base_commit": "ef3f33adf14171456da479f80887df0829a09a4b",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -44,8 +44,8 @@
      "bytes": 60319
     },
     "all": {
-     "tools": 91,
-     "bytes": 135963
+     "tools": 92,
+     "bytes": 143913
     }
    },
    "hidden_by_default": [
@@ -55,6 +55,7 @@
     "tax_prepare_vat_return_worksheet",
     "tax_check_subsidy_deduction",
     "tax_check_subsidy_addback",
+    "tax_check_investment_credit",
     "subsidy_check_workflow_readiness",
     "subsidy_build_verification_report",
     "subsidy_precheck_subsidy_expense",
@@ -122,12 +123,12 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-31",
-   "commit": "33cc7d5bd130ee8fd1256b32992d1771ed869539",
+   "commit": "64632e3f853cd2adfd016fa5d4fc859861f0c03b",
    "package_version": "0.1.0",
-   "wheel_sha256": "72f56f0f799264ef41b334cb4d35d13c0015799b97b52cdc16c92b4b7a801da3",
+   "wheel_sha256": "769e7764959b59e8b08eed839e8d8e7ca15e1ddc130b01093280b8d8cfc1ff22",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
-   "tool_count": 28,
+   "tool_count": 29,
    "tools": [
     {
      "name": "tax_route_question",
@@ -1972,6 +1973,421 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "tax_check_investment_credit",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "year_start": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "투자한(할) 날이 속하는 과세연도의 개시일"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "year_end": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "description": "그 과세연도의 종료일"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "taxpayer": {
+        "description": "공제받을 사람. domestic_corp(내국법인), resident(거주자인 개인사업자), foreign(외국법인·비거주자)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "domestic_corp",
+           "resident",
+           "foreign"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "business": {
+        "description": "자산을 쓰는 사업. consumer_service(소비성서비스업: 관광숙박업이 아닌 호텔·여관업, 유흥주점업, 단란주점, 무도장, 사행시설, 안마·마사지업), real_estate(부동산임대 및 공급업), mixed(그 업종과 다른 사업에 함께 씀), eligible(그 밖의 사업)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "eligible",
+           "consumer_service",
+           "real_estate",
+           "mixed"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "asset_type": {
+        "description": "투자 자산. machinery(기계장치 등 시행규칙 별표 1에 없는 사업용 유형자산), annex1(별표 1의 자산: 차량·운반구, 공구, 기구, 비품, 선박, 항공기, 건물과 부속설비, 구축물), land(토지), software(업종의 사업에 직접 쓰는 소프트웨어), office_software(인사·급여·회계·일반 사무·운영체제 소프트웨어), ip(특허권·실용신안권·디자인권), other_intangible(그 밖의 무형자산), not_business_asset(사업용 자산이 아님: 재고자산 등)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "machinery",
+           "annex1",
+           "land",
+           "software",
+           "office_software",
+           "ip",
+           "other_intangible",
+           "not_business_asset"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "special_use": {
+        "description": "시행규칙 제12조가 정한 시설. facility(제2항: 연구·시험·직업훈련, 에너지절약, 환경보전, 근로자복지, 안전), transport_fishery(제3항 제1호·제2호: 운수업의 차량·운반구·선박, 어업의 선박. 자가용 승용차 제외), other_industry(제3항 제3호~제6호: 건설업 기계장비, 도소매·물류업, 관광숙박·국제회의·휴양업의 시설), none(해당 없음)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "facility",
+           "transport_fishery",
+           "other_industry",
+           "none"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "ip_origin": {
+        "description": "ip를 얻은 방법. bought_unrelated(국내에서 연구·개발해 최초로 설정등록된 권리를 특수관계 없는 자에게서 취득), bought_related(특수관계인에게서 취득), own(스스로 개발해 등록), not_domestic_first(국내 연구·개발이나 최초 등록이 아님)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "bought_unrelated",
+           "bought_related",
+           "own",
+           "not_domestic_first"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "used_asset": {
+        "description": "중고품이면 yes, 새것이면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "lease_out": {
+        "description": "남에게 빌려주려고 취득했으면 yes, 아니면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "financing": {
+        "description": "purchase(직접 취득. 할부·대출 포함), finance_lease(시행규칙 제3조의2의 금융리스), operating_lease(그 밖의 리스나 빌려 씀)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "purchase",
+           "finance_lease",
+           "operating_lease"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "invested_in_year": {
+        "description": "그 과세연도에 투자했거나 투자할 예정이면 yes, 다른 과세연도면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "in_metro": {
+        "description": "자산을 쓰는 사업장이 수도권정비계획법의 과밀억제권역 안이면 yes, 밖이면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "metro_exempt": {
+        "description": "과밀억제권역에서도 허용되는 자산(방송장비, 전기통신·정보처리설비, 시행규칙 별표 7·7의2·11의 시설)이면 yes, 아니면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "expansion": {
+        "description": "증설투자(공장은 연면적, 그 밖의 사업장은 고정자산 수량이나 연면적이 늘어남)면 yes, 낡은 설비 교체 등이면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "industrial_zone": {
+        "description": "사업장이 산업단지나 공업지역이면 yes, 아니면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "site_start": {
+        "description": "과밀억제권역 사업장을 새로 설치하거나 이전해 온 때. before_1990(1989-12-31 이전부터), after_as_sme(1990-01-01 이후, 그때 중소기업), after_not_sme(1990-01-01 이후, 그때 중소기업이 아님)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "before_1990",
+           "after_as_sme",
+           "after_not_sme"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "other_benefit": {
+        "description": "이 자산의 다른 투자세액공제나 같은 과세연도의 세액감면(제7조 등). none(받지 않음), both(함께 받으려 함), separate_accounting(감면 사업을 구분경리하고 이 자산은 그 밖의 사업에 씀), foreign_investment(외국인투자 감면을 받음)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "none",
+           "both",
+           "separate_accounting",
+           "foreign_investment"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "filing_basis": {
+        "description": "소득금액 신고. books(장부), estimated(추계)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "books",
+           "estimated"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "investment_proof": {
+        "description": "투자 증거서류를 냈거나 낼 예정이면 yes, 아니면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "application": {
+        "description": "공제신청서. submitted(신고서와 함께 냈음), with_return(함께 낼 예정), missed(신고하면서 빠뜨림), no(신청하지 않음)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "submitted",
+           "with_return",
+           "missed",
+           "no"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "company_size": {
+        "description": "그 과세연도의 기업 규모. sme(중소기업, 유예기간 포함), graduated(2025-01-01 이후 개시한 과세연도에 유예기간까지 지나 처음 중소기업이 아니게 되고 그 개시일부터 3년 안), mid(그 밖의 중견기업), large(그 밖의 기업)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "sme",
+           "graduated",
+           "mid",
+           "large"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "facility_class": {
+        "description": "general(일반 자산), tech(신성장·원천기술이나 국가전략기술 시설로 공제받으려 함)",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "general",
+           "tech"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "invested_amount": {
+        "description": "그 과세연도에 이 자산에 투자한(할) 금액(원). 여러 해에 걸치면 시행령 제21조 제7항으로 계산한 그해 몫",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "grant_used": {
+        "description": "그중 국가·지방자치단체·공공기관·지방공기업의 출연금 등으로 쓴 금액(원). 없으면 0",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "other_support": {
+        "description": "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes, 아니면 no",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ]
          },
          {
           "type": "null"

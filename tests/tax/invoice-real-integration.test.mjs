@@ -192,9 +192,9 @@ test("installed owned-invoice tools work directly and through the upper bridge",
     const { tools: noProfileTools } = await noProfile.client.listTools();
     const taxNames = noProfileTools.map((tool) => tool.name).filter((name) => name.startsWith("tax_"));
     // Without a profile the invoice tools stay hidden. The 22 base tools remain, plus the optional practitioner relays
-    // (verify_citations, build_tax_calendar, prepare_vat_return_worksheet, search_rules, the two subsidy checks) when the installed child lists them.
+    // (verify_citations, build_tax_calendar, prepare_vat_return_worksheet, search_rules, the two subsidy checks, the investment credit check) when the installed child lists them.
     const optionalRelays = ["tax_verify_citations", "tax_build_tax_calendar", "tax_prepare_vat_return_worksheet", "tax_search_rules",
-      "tax_check_subsidy_deduction", "tax_check_subsidy_addback"];
+      "tax_check_subsidy_deduction", "tax_check_subsidy_addback", "tax_check_investment_credit"];
     assert.equal(taxNames.filter((name) => !optionalRelays.includes(name)).length, 22,
       "without a profile, only the existing required tax tools and optional practitioner relays remain exposed");
     assert.ok(!taxNames.some((name) => name.startsWith("tax_" + "get_invoice_") || name === "tax_prepare_invoice"));

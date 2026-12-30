@@ -48,8 +48,8 @@
 "toolset": {
   "selected": "guide",
   "state": "ok",
-  "hidden_tool_count": 33,
-  "message": "안내 도구만 켜져 있습니다(기본값). 지금 연결된 분야의 작업표·계산·점검 초안 도구 33개는 가려져 있습니다. 초안 도구까지 쓰려면 AGENTLINK_TOOLSET=all로 서버를 다시 시작하세요."
+  "hidden_tool_count": 34,
+  "message": "안내 도구만 켜져 있습니다(기본값). 지금 연결된 분야의 작업표·계산·점검 초안 도구 34개는 가려져 있습니다. 초안 도구까지 쓰려면 AGENTLINK_TOOLSET=all로 서버를 다시 시작하세요."
 }
 ```
 
@@ -282,8 +282,8 @@ node dist/index.js
 
 | 운영체제 | 상태 |
 |---|---|
-| macOS (arm64) | 확인함. 버전은 `compatibility.json`의 `runtime` |
-| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked`. 세무·보조금·국가연구개발·인사노무의 지금 버전은 Linux에서 확인하지 않음 |
+| macOS (arm64) | 확인함. 버전은 `compatibility.json`의 `runtime`. 세무의 지금 버전은 macOS에서 확인하지 않음 |
+| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked`. 여섯 분야의 지금 버전을 2026-12-31에 확인함 |
 | Windows | 확인하지 않음. Core가 Windows에 없는 Python 모듈 `fcntl`을 불러오므로 시작하지 못할 수 있습니다 |
 
 ## 바뀌거나 없어진 도구
@@ -296,16 +296,16 @@ node dist/index.js
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `6607f9b` 다음 판부터 | `6607f9b` |
+| 상위 서버 | `ef3f33a` 다음 판부터 | `ef3f33a` |
 | Core | 0.11.6 `eba66fb` | 같음 |
-| 세무 | `33cc7d5` | `a46f56c` |
+| 세무 | `64632e3` | `33cc7d5` |
 | 보조금 | `6f93184` | 같음 |
 | 국가연구개발 | `29833aa` | 같음 |
 | 인사노무 | `94215aa` | 같음 |
 | PFV·펀드 | `1766df0` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `6607f9b`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `ef3f33a`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 
