@@ -70,7 +70,7 @@ const NOT_INPUT = {
     labor_prepare_labor_audit_workpaper labor_prepare_severance_leave_workpaper
     labor_prepare_social_insurance_report labor_review_pay_components list_external_labor_sources
     list_labor_hr_workflows prepare_labor_audit_workpaper prepare_severance_leave_workpaper
-    prepare_social_insurance_report report_kind review_pay_components under_five workflow_id hong_gildong_memo
+    prepare_social_insurance_report report_kind review_pay_components search_rules under_five workflow_id hong_gildong_memo
   `,
 };
 

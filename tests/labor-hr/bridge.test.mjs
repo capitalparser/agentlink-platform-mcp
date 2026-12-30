@@ -24,6 +24,8 @@ const NAMES = ['health', 'list_labor_hr_workflows', 'get_workflow_contract', 'ch
   'list_external_labor_sources', 'review_pay_components', 'prepare_severance_leave_workpaper', 'prepare_labor_audit_workpaper'];
 const OPTIONAL = ['draft_employment_contract', 'build_onboarding_offboarding_checklist', 'draft_pay_statements'];
 const ALL = [...NAMES, ...OPTIONAL];
+// Relayed when the domain has it; the recorded version does not. See search-rules.test.mjs.
+const LATER = ['search_rules'];
 const NOT_BRIDGED = ['build_payroll_facts', 'extract_payroll_facts'];
 const NOT_CONFIGURED = { configured: false, state: 'not_configured', verified_tool_names: [], verified_tool_count: 0 };
 
@@ -42,11 +44,11 @@ const bridgeStatus = async (client, args = {}) => (await client.callTool({ name:
 
 test('contracts match the recorded agentlink-domain-labor-hr tools/list; ledger tools are not bridged', () => {
   const { contracts } = registerLaborHrDomainTools(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
-  assert.deepEqual(contracts.map((c) => c.domainName), ALL);
-  assert.deepEqual(contracts.filter((c) => c.optional).map((c) => c.domainName), OPTIONAL);
+  assert.deepEqual(contracts.map((c) => c.domainName), [...ALL, ...LATER]);
+  assert.deepEqual(contracts.filter((c) => c.optional).map((c) => c.domainName), [...OPTIONAL, ...LATER]);
   assert.deepEqual(RECORDED.map((tool) => tool.name).filter((name) => !ALL.includes(name)), ['build_payroll_facts']);
   assert.equal(RECORDED.some((tool) => tool.name === 'extract_payroll_facts'), false, 'recorded with --no-ledger-input');
-  for (const contract of contracts) {
+  for (const contract of contracts.filter((c) => !LATER.includes(c.domainName))) {
     const child = RECORDED.find((tool) => tool.name === contract.domainName);
     assert.equal(contract.publicName, `labor_${contract.domainName}`);
     assert.ok(inputSchemasCompatible(contract.inputSchema, child.inputSchema), `${contract.publicName} schema`);
