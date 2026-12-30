@@ -22,7 +22,7 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 주제어로 규칙만 짧게 찾기
 
-child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_search_rules`도 표시됩니다. 업무 내용(`matter`)을 넣지 않고 `접대비 한도` 같은 주제어만으로 규칙을 받을 때 씁니다. 지금 확인한 세무 버전(`33cc7d5`)에는 있는 도구입니다. 이 도구가 없는 child에서는 나머지 도구만 그대로 보입니다.
+child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_search_rules`도 표시됩니다. 업무 내용(`matter`)을 넣지 않고 `접대비 한도` 같은 주제어만으로 규칙을 받을 때 씁니다. 지금 확인한 세무 버전(`64632e3`)에는 있는 도구입니다. 이 도구가 없는 child에서는 나머지 도구만 그대로 보입니다.
 
 | 칸 | 뜻 |
 |---|---|
@@ -62,6 +62,24 @@ child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 
 `모름`은 `미충족`이 아닙니다. 결론에 필요한 값이 하나라도 모름이면 결론과 금액을 내지 않습니다. 이미 미충족이 확실하면 나머지는 묻지 않지만, 결론에 필요하지 않은 물음이 하나 더 나올 수 있습니다.
 
 회계처리(이연법인세 포함)와 기부금 손금 한도는 다루지 않습니다. 2019-01-01 전에 시작한 사업연도는 확인하지 않습니다.
+
+### 통합투자세액공제 점검
+
+child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_check_investment_credit`도 표시됩니다. 초안 도구라 `AGENTLINK_TOOLSET=all`일 때만 보입니다. 조세특례제한법 제24조의 요건 11가지와 기본공제액을 확인하며, **전문가 검토 전**입니다.
+
+묻고 답하는 순서와 `requirements[].answer`, `conclusion`, `status`를 읽는 법은 [국고보조금등 손금산입 점검](#국고보조금등-손금산입-점검)과 같습니다. 다른 점은 다음과 같습니다.
+
+| 값 | 뜻 |
+|---|---|
+| `credit.rate_percent`, `credit.rate_basis` | 기본공제율과 그 근거 조문. 요건을 모두 채웠을 때만 나옵니다 |
+| `credit.base_krw`, `credit.krw` | 공제 대상 투자금액과 기본공제액(원). 금액을 모르거나 정할 수 없으면 `null` |
+| `credit.note` | 공제율이나 금액을 내지 않은 까닭 |
+| `not_decided` | 이 도구가 정하지 않는 것 |
+
+- **2025-01-01부터 2026-12-31 사이에 개시한 과세연도만** 답합니다. 2027-01-01 이후 개시하는 과세연도는 공제율이 투자지역에 따라 달라지도록 법이 바뀌었고, 지역을 나누는 시행령을 대조하지 못해 `status: blocked`로 멈춥니다. 2026년까지의 공제율을 그대로 쓰지 마세요.
+- 신성장·원천기술과 국가전략기술 시설은 요건만 답하고 공제율과 금액은 내지 않습니다.
+- 추가공제, 최저한세, 농어촌특별세, 사후관리 추징액, 회계처리는 다루지 않습니다.
+- 유권해석과 판례는 찾아 대조하지 않았습니다.
 
 ### 회사 세무 달력의 휴업·폐업·변경 입력
 
@@ -144,7 +162,11 @@ child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `33cc7d5`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 28개 도구). 바로 앞 기준 `a46f56c`와 비교하면 [국고보조금등 손금산입 점검 도구 2개](#국고보조금등-손금산입-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+도구 정의는 세무 도메인 `64632e3`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 29개 도구). 바로 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+
+`33cc7d5`를 연결해도 나머지 28개 도구가 그대로 동작하지만, 통합투자세액공제 점검 도구는 보이지 않습니다.
+
+`33cc7d5`는 그 앞 기준 `a46f56c`와 비교하면 [국고보조금등 손금산입 점검 도구 2개](#국고보조금등-손금산입-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다.
 
 `a46f56c`를 연결해도 나머지 26개 도구가 그대로 동작하지만, 두 점검 도구는 보이지 않습니다.
 

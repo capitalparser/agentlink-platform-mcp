@@ -90,6 +90,45 @@ const SUBSIDY_ADDBACK_SHAPE = {
   unused_amount: won("손금에 넣고 아직 쓰지 않은 금액(원)"),
 };
 
+/** Inputs of the integrated investment credit check (조세특례제한법 제24조). Every one may be left out: the answer asks for the next one. */
+const INVESTMENT_CREDIT_SHAPE = {
+  year_start: day("투자한(할) 날이 속하는 과세연도의 개시일"),
+  year_end: day("그 과세연도의 종료일"),
+  taxpayer: choice(["domestic_corp", "resident", "foreign"],
+    "공제받을 사람. domestic_corp(내국법인), resident(거주자인 개인사업자), foreign(외국법인·비거주자)"),
+  business: choice(["eligible", "consumer_service", "real_estate", "mixed"],
+    "자산을 쓰는 사업. consumer_service(소비성서비스업: 관광숙박업이 아닌 호텔·여관업, 유흥주점업, 단란주점, 무도장, 사행시설, 안마·마사지업), real_estate(부동산임대 및 공급업), mixed(그 업종과 다른 사업에 함께 씀), eligible(그 밖의 사업)"),
+  asset_type: choice(["machinery", "annex1", "land", "software", "office_software", "ip", "other_intangible", "not_business_asset"],
+    "투자 자산. machinery(기계장치 등 시행규칙 별표 1에 없는 사업용 유형자산), annex1(별표 1의 자산: 차량·운반구, 공구, 기구, 비품, 선박, 항공기, 건물과 부속설비, 구축물), land(토지), software(업종의 사업에 직접 쓰는 소프트웨어), office_software(인사·급여·회계·일반 사무·운영체제 소프트웨어), ip(특허권·실용신안권·디자인권), other_intangible(그 밖의 무형자산), not_business_asset(사업용 자산이 아님: 재고자산 등)"),
+  special_use: choice(["facility", "transport_fishery", "other_industry", "none"],
+    "시행규칙 제12조가 정한 시설. facility(제2항: 연구·시험·직업훈련, 에너지절약, 환경보전, 근로자복지, 안전), transport_fishery(제3항 제1호·제2호: 운수업의 차량·운반구·선박, 어업의 선박. 자가용 승용차 제외), other_industry(제3항 제3호~제6호: 건설업 기계장비, 도소매·물류업, 관광숙박·국제회의·휴양업의 시설), none(해당 없음)"),
+  ip_origin: choice(["bought_unrelated", "bought_related", "own", "not_domestic_first"],
+    "ip를 얻은 방법. bought_unrelated(국내에서 연구·개발해 최초로 설정등록된 권리를 특수관계 없는 자에게서 취득), bought_related(특수관계인에게서 취득), own(스스로 개발해 등록), not_domestic_first(국내 연구·개발이나 최초 등록이 아님)"),
+  used_asset: choice(YES_NO, "중고품이면 yes, 새것이면 no"),
+  lease_out: choice(YES_NO, "남에게 빌려주려고 취득했으면 yes, 아니면 no"),
+  financing: choice(["purchase", "finance_lease", "operating_lease"],
+    "purchase(직접 취득. 할부·대출 포함), finance_lease(시행규칙 제3조의2의 금융리스), operating_lease(그 밖의 리스나 빌려 씀)"),
+  invested_in_year: choice(YES_NO, "그 과세연도에 투자했거나 투자할 예정이면 yes, 다른 과세연도면 no"),
+  in_metro: choice(YES_NO, "자산을 쓰는 사업장이 수도권정비계획법의 과밀억제권역 안이면 yes, 밖이면 no"),
+  metro_exempt: choice(YES_NO, "과밀억제권역에서도 허용되는 자산(방송장비, 전기통신·정보처리설비, 시행규칙 별표 7·7의2·11의 시설)이면 yes, 아니면 no"),
+  expansion: choice(YES_NO, "증설투자(공장은 연면적, 그 밖의 사업장은 고정자산 수량이나 연면적이 늘어남)면 yes, 낡은 설비 교체 등이면 no"),
+  industrial_zone: choice(YES_NO, "사업장이 산업단지나 공업지역이면 yes, 아니면 no"),
+  site_start: choice(["before_1990", "after_as_sme", "after_not_sme"],
+    "과밀억제권역 사업장을 새로 설치하거나 이전해 온 때. before_1990(1989-12-31 이전부터), after_as_sme(1990-01-01 이후, 그때 중소기업), after_not_sme(1990-01-01 이후, 그때 중소기업이 아님)"),
+  other_benefit: choice(["none", "both", "separate_accounting", "foreign_investment"],
+    "이 자산의 다른 투자세액공제나 같은 과세연도의 세액감면(제7조 등). none(받지 않음), both(함께 받으려 함), separate_accounting(감면 사업을 구분경리하고 이 자산은 그 밖의 사업에 씀), foreign_investment(외국인투자 감면을 받음)"),
+  filing_basis: choice(["books", "estimated"], "소득금액 신고. books(장부), estimated(추계)"),
+  investment_proof: choice(YES_NO, "투자 증거서류를 냈거나 낼 예정이면 yes, 아니면 no"),
+  application: choice(["submitted", "with_return", "missed", "no"],
+    "공제신청서. submitted(신고서와 함께 냈음), with_return(함께 낼 예정), missed(신고하면서 빠뜨림), no(신청하지 않음)"),
+  company_size: choice(["sme", "graduated", "mid", "large"],
+    "그 과세연도의 기업 규모. sme(중소기업, 유예기간 포함), graduated(2025-01-01 이후 개시한 과세연도에 유예기간까지 지나 처음 중소기업이 아니게 되고 그 개시일부터 3년 안), mid(그 밖의 중견기업), large(그 밖의 기업)"),
+  facility_class: choice(["general", "tech"], "general(일반 자산), tech(신성장·원천기술이나 국가전략기술 시설로 공제받으려 함)"),
+  invested_amount: won("그 과세연도에 이 자산에 투자한(할) 금액(원). 여러 해에 걸치면 시행령 제21조 제7항으로 계산한 그해 몫"),
+  grant_used: won("그중 국가·지방자치단체·공공기관·지방공기업의 출연금 등으로 쓴 금액(원). 없으면 0"),
+  other_support: choice(YES_NO, "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes, 아니면 no"),
+};
+
 /** One citation: a statute article or a document number, never both. Empty text and null count as left out. */
 const citationPart = z.string().nullable().optional();
 const CITATION = closedObject({ law_name: citationPart, article: citationPart, number: citationPart })
@@ -480,6 +519,10 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   optionalTool("tax_check_subsidy_addback", "check_subsidy_addback", "draft",
     "정부보조금을 손금산입한 뒤 감가상각, 처분, 기한 안 미사용, 폐업 때 익금에 넣을 금액을 볼 때 씁니다. 예: '보조금으로 산 기계를 팔면 익금은 얼마인가요?' 꼭 필요한 입력은 없습니다. 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     SUBSIDY_ADDBACK_SHAPE, SUBSIDY_ADDBACK_SHAPE, false);
+
+  optionalTool("tax_check_investment_credit", "check_investment_credit", "draft",
+    "통합투자세액공제(조세특례제한법 제24조) 요건과 기본공제액을 하나씩 점검할 때 씁니다. 예: '새로 산 기계로 투자세액공제를 받을 수 있나요?' 꼭 필요한 입력은 없습니다. 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 추가공제와 사후관리 추징액은 계산하지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    INVESTMENT_CREDIT_SHAPE, INVESTMENT_CREDIT_SHAPE, false);
 
   const invoiceTools = registerInvoiceTools(server, client);
   optionalContracts.push(...invoiceTools.contracts);
