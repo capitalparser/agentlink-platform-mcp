@@ -7,8 +7,8 @@ import { replayEnv, startUpper } from './fixtures/upper.mjs';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
 const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
-const MAX_DESCRIPTION_CHARS = 17_500; // all tools together
-const MAX_LIST_BYTES = 126_400; // the whole tools/list result as JSON
+const MAX_DESCRIPTION_CHARS = 17_900; // all tools together
+const MAX_LIST_BYTES = 136_000; // the whole tools/list result as JSON
 // The default list (guide tools only) has to stay under 123,700 bytes when there are twelve domains, so each
 // connected domain may add a twelfth of it on average: 61,850 bytes for the six domains of today.
 const PLANNED_DOMAINS = 12;
@@ -20,6 +20,7 @@ const EXAMPLE_NOTE = '예시는 지어낸 값이니 그대로 쓰지 마세요.'
 const PERSON_INPUT = [
   'tax_route_question', 'tax_plan_work', 'tax_create_draft_bundle', 'tax_answer_practitioner_question',
   'tax_check_business_status', 'tax_verify_citations', 'tax_build_tax_calendar', 'tax_prepare_vat_return_worksheet',
+  'tax_check_subsidy_deduction', 'tax_check_subsidy_addback',
   'subsidy_precheck_subsidy_expense', 'subsidy_reconcile_workflow_finances', 'subsidy_review_settlement_finances',
   'rnd_review_settlement_finances', 'rnd_precheck_equipment_purchase', 'rnd_precheck_rnd_expense',
   'rnd_review_researcher_payroll', 'pfv_check_pf_deal_completeness', 'pfv_compute_pf_deal_metrics',

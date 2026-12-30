@@ -22,7 +22,7 @@ child가 `verify_citations`를 같은 schema·annotation으로 노출하면 `tax
 
 ### 주제어로 규칙만 짧게 찾기
 
-child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_search_rules`도 표시됩니다. 업무 내용(`matter`)을 넣지 않고 `접대비 한도` 같은 주제어만으로 규칙을 받을 때 씁니다. 지금 확인한 세무 버전(`a46f56c`)에는 있는 도구입니다. 이 도구가 없는 child에서는 나머지 도구만 그대로 보입니다.
+child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_search_rules`도 표시됩니다. 업무 내용(`matter`)을 넣지 않고 `접대비 한도` 같은 주제어만으로 규칙을 받을 때 씁니다. 지금 확인한 세무 버전(`33cc7d5`)에는 있는 도구입니다. 이 도구가 없는 child에서는 나머지 도구만 그대로 보입니다.
 
 | 칸 | 뜻 |
 |---|---|
@@ -34,6 +34,34 @@ child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldH
 | `other_workflows[]` | 낱말이 맞는 규칙이 다른 세금에만 있을 때 그 업무. 규칙은 싣지 않습니다 |
 
 `not_found`는 법에 정함이 없다는 뜻이 아닙니다. `applicability`는 항상 `not_determined`이며 우리 경우에 적용되는지는 판단하지 않습니다. 이월결손금처럼 업무를 알면 `workflow_id`도 넣으세요. 같은 낱말이라도 세금마다 규칙이 다릅니다.
+
+### 국고보조금등 손금산입 점검
+
+child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`도 표시됩니다. 둘 다 초안 도구라 `AGENTLINK_TOOLSET=all`일 때만 보입니다. 법인세법 제36조의 요건을 하나씩 확인하며, **전문가 검토 전**입니다.
+
+| 도구 | 보는 것 |
+|---|---|
+| `tax_check_subsidy_deduction` | 손금산입 요건, 손금산입액, 계정, 사용 기한, 효과 |
+| `tax_check_subsidy_addback` | 손금산입한 뒤 감가상각, 처분, 기한 안 미사용, 폐업 때 익금에 넣을 금액 |
+
+**묻고 답하는 순서**
+
+1. 아는 값만 넣어 부릅니다. 모든 칸이 선택이고, 모르는 값은 비웁니다. 이름이나 주민등록번호는 넣지 않습니다.
+2. 답에 `next_question`(`field`, `question`, 고를 수 있는 `choices`)이 있으면 `status`와 상관없이 사용자에게 묻습니다. `eligible`이어도 금액 칸이 비어 `deduction.amount`가 `null`이고 금액을 묻는 물음이 올 수 있습니다.
+3. 받은 답을 그 `field`에 더해, 앞에서 넣은 값과 함께 다시 부릅니다. `next_question`이 없어질 때까지 되풀이합니다.
+
+**결과 읽기**
+
+| 값 | 뜻 |
+|---|---|
+| `requirements[].answer` | 요건마다 `충족`, `미충족`, `모름`. 근거 조문은 `basis`, 조문 링크는 `sources[]` |
+| `conclusion` | `eligible`(요건 충족), `not_eligible`(미충족), `need_information`(더 알아야 함), `interpretation_needed`(조문만으로 정해지지 않아 해석 확인이 필요), `out_of_scope`(확인하지 않는 범위) |
+| `status: needs_information` | `next_question`이 있으면 물어 더 채웁니다. 없으면 다시 부르지 말고, `conclusion`이 `interpretation_needed`처럼 더 물어도 정해지지 않는다는 것을 알립니다 |
+| `status: blocked` | 결론을 내지 않고 멈춤. 까닭은 `answer`에 있습니다. **기다려야 함**(예: 자산으로 받아 아직 취득 전이고, 쓸 계획이 있으며, 받은 사업연도가 끝나지 않은 경우)일 수도, 확인하지 않는 범위(예: 2019-01-01 전에 시작한 사업연도, 합병·분할 승계의 일부)일 수도 있습니다 |
+
+`모름`은 `미충족`이 아닙니다. 결론에 필요한 값이 하나라도 모름이면 결론과 금액을 내지 않습니다. 이미 미충족이 확실하면 나머지는 묻지 않지만, 결론에 필요하지 않은 물음이 하나 더 나올 수 있습니다.
+
+회계처리(이연법인세 포함)와 기부금 손금 한도는 다루지 않습니다. 2019-01-01 전에 시작한 사업연도는 확인하지 않습니다.
 
 ### 회사 세무 달력의 휴업·폐업·변경 입력
 
@@ -116,7 +144,11 @@ child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldH
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `a46f56c`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 26개 도구). 바로 앞 기준 `2bc769a`와 비교하면 `tax_search_rules`가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+도구 정의는 세무 도메인 `33cc7d5`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 28개 도구). 바로 앞 기준 `a46f56c`와 비교하면 [국고보조금등 손금산입 점검 도구 2개](#국고보조금등-손금산입-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+
+`a46f56c`를 연결해도 나머지 26개 도구가 그대로 동작하지만, 두 점검 도구는 보이지 않습니다.
+
+`a46f56c`는 그 앞 기준 `2bc769a`와 비교하면 `tax_search_rules`가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다.
 
 `2bc769a`를 연결해도 나머지 25개 도구가 그대로 동작하지만, `tax_search_rules`는 보이지 않습니다.
 

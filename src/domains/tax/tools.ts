@@ -27,6 +27,69 @@ const matterFor = (tool: string, description: string) =>
   z.object({}).passthrough().meta(inputMeta(tool, "matter", description));
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** A date the calendar has, sent as the plain `format: date` the domain declares. */
+const onCalendar = (value: string) => {
+  if (!DATE.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+};
+const day = (description: string) =>
+  z.string().refine(onCalendar, "달력에 있는 날짜를 2026-03-31처럼 넣으세요.").meta({ format: "date", description }).nullable().optional();
+const won = (description: string) => z.number().int().min(0).max(10 ** 15).nullable().optional().describe(description);
+const choice = <const T extends readonly [string, ...string[]]>(values: T, description: string) =>
+  z.enum(values).nullable().optional().describe(description);
+const YES_NO = ["yes", "no"] as const;
+
+/** Inputs of the two subsidy checks (법인세법 제36조). Every one may be left out: the answer asks for the next one. */
+const SUBSIDY_DEDUCTION_SHAPE = {
+  business_year_start: day("보조금을 받은 사업연도의 개시일"),
+  business_year_end: day("보조금을 받은 사업연도의 종료일"),
+  grant_law: choice([
+    "subsidy_management_act", "local_finance_act", "local_subsidy_act", "rural_electricity_act", "electricity_business_act",
+    "private_investment_act", "korail_act", "rural_improvement_act", "urban_renewal_act", "industrial_accident_act",
+    "environment_policy_act", "industrial_technology_act", "other",
+  ], "지급 근거 법률. subsidy_management_act(보조금 관리에 관한 법률), local_finance_act(지방재정법), local_subsidy_act(지방자치단체 보조금 관리에 관한 법률), rural_electricity_act(농어촌 전기공급사업 촉진법), electricity_business_act(전기사업법), private_investment_act(사회기반시설에 대한 민간투자법), korail_act(한국철도공사법), rural_improvement_act(농어촌정비법), urban_renewal_act(도시 및 주거환경정비법), industrial_accident_act(산업재해보상보험법), environment_policy_act(환경정책기본법), industrial_technology_act(산업기술혁신 촉진법), other(그 밖)"),
+  asset_type: choice(["tangible", "intangible", "petroleum", "not_business_asset"],
+    "마련하는 자산. tangible(사업용 유형자산, 토지 포함), intangible(사업용 무형자산), petroleum(석유류), not_business_asset(그 밖: 재고자산, 비용 지출 등)"),
+  local_subsidy: choice(YES_NO, "지방자치단체의 지방보조금이면 yes. 출연금, 위탁비 등이면 no"),
+  used_year_start: day("취득·개량한(할) 날이 속하는 사업연도의 개시일. 받은 사업연도와 같으면 business_year_start와 같은 날"),
+  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes, 토지처럼 아니면 no"),
+  receipt_form: choice(["money", "asset"], "보조금을 받은 형태. money(금전), asset(금전이 아닌 자산)"),
+  received_date: day("보조금을 받은 날. 자산을 취득한 날이 아닙니다."),
+  acquisition_status: choice(["done", "not_yet"], "done(이미 취득·개량함. 자산으로 받았으면 사업에 사용함), not_yet(아직 아님)"),
+  used_date: day("자산을 취득·개량한 날(자산으로 받았으면 사업에 사용한 날). 이미 한 일만 넣고 예정일은 넣지 않습니다."),
+  plan_within_deadline: choice(YES_NO, "아직이면, 기한 안에 취득·개량(자산으로 받았으면 사용)할 계획이 있는지"),
+  delay_reason: choice(["permit_delay", "site_undetermined", "compensation_suit", "similar", "none"],
+    "기한을 못 지키는 사유. permit_delay(공사 허가·인가 지연), site_undetermined(공사 장소 미확정 등으로 공사기간 연장), compensation_suit(용지 보상 소송 등), similar(이에 준함), none(없음)"),
+  delay_reason_state: choice(["ended", "ongoing"], "그 사유가 ended(끝남), ongoing(계속 중)"),
+  delay_end_year_end: day("사유가 끝난 날이 아니라, 그날이 속하는 사업연도의 종료일"),
+  elects_deduction: choice(["yes", "no", "missed"], "손금산입을 신고에 넣었거나 넣을 예정(yes), 하지 않기로 함(no), 신고에서 빠뜨림(missed)"),
+  statement: choice(["submitted", "with_return", "not_submitted"],
+    "명세서(아직 안 썼으면 사용계획서)를 submitted(냈음), with_return(법인세 신고와 함께 낼 예정), not_submitted(신고하면서 안 냄)"),
+  grant_amount: won("받은 보조금 전체 금액(원). 자산으로 받았으면 그 자산의 가액"),
+  used_amount: won("받은 보조금 가운데 이 자산의 취득·개량에 쓴(쓸) 금액(원). 자산값 전체가 아닙니다."),
+  asset_cost: won("이 자산의 가액(원). 보조금이 아닌 돈까지 포함한 취득·개량 금액"),
+  prior_depreciation: won("보조금을 받은 사업연도 전에 이 자산에 이미 손금에 넣은 감가상각비(원). 없으면 0"),
+  as_of: day("기준일. 빼면 오늘"),
+};
+const SUBSIDY_ADDBACK_SHAPE = {
+  event: choice([
+    "depreciation", "disposal", "partial_disposal", "unused_by_deadline", "closure_before_use", "dissolution_before_use",
+    "succeeded_in_merger_or_split",
+  ], "손금산입한 뒤의 일. depreciation(감가상각), disposal(전부 처분), partial_disposal(일부 처분), unused_by_deadline(기한 안에 안 씀), closure_before_use(쓰기 전 폐업), dissolution_before_use(쓰기 전 해산), succeeded_in_merger_or_split(쓰기 전 합병·분할로 승계)"),
+  event_date: day("감가상각, 처분, 폐업, 해산이 있었던 날"),
+  use_deadline: day("사용 기한이 끝나는 날. 실제 쓴 날이 아닙니다. 늘어난 기한이면 늘어난 끝 날"),
+  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes, 아니면 no"),
+  deducted_under_plan: choice(YES_NO, "쓰기 전에 사용계획서로 손금산입(법 제36조 제2항)했으면 yes, 이미 쓴 금액이면 no"),
+  delay_reason: choice(["exists", "none"], "기한을 늘리는 사유(허가·인가 지연 등)가 exists(있음), none(없음)"),
+  deducted_amount: won("당초 손금에 넣은 금액(원)"),
+  reserve_balance: won("그 일이 생기기 직전의 충당금 잔액(원). 당초 손금산입액과 다를 수 있습니다."),
+  asset_cost: won("자산 전체의 취득가액(원)"),
+  depreciation_amount: won("그 사업연도에 이 자산에서 손금에 넣은 감가상각비(원)"),
+  disposed_cost: won("처분한 부분의 취득가액(원). 판 값이 아닙니다."),
+  unused_amount: won("손금에 넣고 아직 쓰지 않은 금액(원)"),
+};
+
 /** One citation: a statute article or a document number, never both. Empty text and null count as left out. */
 const citationPart = z.string().nullable().optional();
 const CITATION = closedObject({ law_name: citationPart, article: citationPart, number: citationPart })
@@ -409,6 +472,14 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
         " evidence는 항목마다 true, false 또는 상태(provided, verified, missing, unverified, conflict, unknown, not_applicable)를 적고," +
         " 숫자는 받지 않습니다. true, provided, verified만 가진 자료로 봅니다.")),
     });
+
+  optionalTool("tax_check_subsidy_deduction", "check_subsidy_deduction", "draft",
+    "정부보조금(국고보조금등) 손금산입 요건을 하나씩 점검할 때 씁니다. 예: '보조금으로 산 기계를 손금산입할 수 있나요?' 꼭 필요한 입력은 없습니다. 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 회계처리와 기부금 한도는 다루지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    SUBSIDY_DEDUCTION_SHAPE, SUBSIDY_DEDUCTION_SHAPE, false);
+
+  optionalTool("tax_check_subsidy_addback", "check_subsidy_addback", "draft",
+    "정부보조금을 손금산입한 뒤 감가상각, 처분, 기한 안 미사용, 폐업 때 익금에 넣을 금액을 볼 때 씁니다. 예: '보조금으로 산 기계를 팔면 익금은 얼마인가요?' 꼭 필요한 입력은 없습니다. 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    SUBSIDY_ADDBACK_SHAPE, SUBSIDY_ADDBACK_SHAPE, false);
 
   const invoiceTools = registerInvoiceTools(server, client);
   optionalContracts.push(...invoiceTools.contracts);
