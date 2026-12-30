@@ -48,8 +48,8 @@
 "toolset": {
   "selected": "guide",
   "state": "ok",
-  "hidden_tool_count": 31,
-  "message": "안내 도구만 켜져 있습니다(기본값). 지금 연결된 분야의 작업표·계산·점검 초안 도구 31개는 가려져 있습니다. 초안 도구까지 쓰려면 AGENTLINK_TOOLSET=all로 서버를 다시 시작하세요."
+  "hidden_tool_count": 33,
+  "message": "안내 도구만 켜져 있습니다(기본값). 지금 연결된 분야의 작업표·계산·점검 초안 도구 33개는 가려져 있습니다. 초안 도구까지 쓰려면 AGENTLINK_TOOLSET=all로 서버를 다시 시작하세요."
 }
 ```
 

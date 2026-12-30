@@ -47,8 +47,8 @@ child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 
 **묻고 답하는 순서**
 
 1. 아는 값만 넣어 부릅니다. 모든 칸이 선택이고, 모르는 값은 비웁니다. 이름이나 주민등록번호는 넣지 않습니다.
-2. `status`가 `needs_information`이면 `next_question`(`field`, `question`, 고를 수 있는 `choices`)을 사용자에게 묻습니다.
-3. 받은 답을 그 `field`에 더해, 앞에서 넣은 값과 함께 다시 부릅니다. 결론이 날 때까지 되풀이합니다.
+2. 답에 `next_question`(`field`, `question`, 고를 수 있는 `choices`)이 있으면 `status`와 상관없이 사용자에게 묻습니다. `eligible`이어도 금액 칸이 비어 `deduction.amount`가 `null`이고 금액을 묻는 물음이 올 수 있습니다.
+3. 받은 답을 그 `field`에 더해, 앞에서 넣은 값과 함께 다시 부릅니다. `next_question`이 없어질 때까지 되풀이합니다.
 
 **결과 읽기**
 
@@ -56,8 +56,8 @@ child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 
 |---|---|
 | `requirements[].answer` | 요건마다 `충족`, `미충족`, `모름`. 근거 조문은 `basis`, 조문 링크는 `sources[]` |
 | `conclusion` | `eligible`(요건 충족), `not_eligible`(미충족), `need_information`(더 알아야 함), `interpretation_needed`(조문만으로 정해지지 않아 해석 확인이 필요), `out_of_scope`(확인하지 않는 범위) |
-| `status: needs_information` | 사용자에게 물어 더 채워야 함 |
-| `status: blocked` | 물을 것은 없고 **기다려야 함**. 예: 자산으로 받아 아직 취득 전이고, 쓸 계획이 있으며, 받은 사업연도가 끝나지 않은 경우 |
+| `status: needs_information` | `next_question`이 있으면 물어 더 채웁니다. 없으면 다시 부르지 말고, `conclusion`이 `interpretation_needed`처럼 더 물어도 정해지지 않는다는 것을 알립니다 |
+| `status: blocked` | 결론을 내지 않고 멈춤. 까닭은 `answer`에 있습니다. **기다려야 함**(예: 자산으로 받아 아직 취득 전이고, 쓸 계획이 있으며, 받은 사업연도가 끝나지 않은 경우)일 수도, 확인하지 않는 범위(예: 2019-01-01 전에 시작한 사업연도, 합병·분할 승계의 일부)일 수도 있습니다 |
 
 `모름`은 `미충족`이 아닙니다. 결론에 필요한 값이 하나라도 모름이면 결론과 금액을 내지 않습니다. 이미 미충족이 확실하면 나머지는 묻지 않지만, 결론에 필요하지 않은 물음이 하나 더 나올 수 있습니다.
 
