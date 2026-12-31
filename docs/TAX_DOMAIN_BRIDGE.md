@@ -63,6 +63,8 @@ child가 `search_tribunal_cases`를 노출하면(domain-tax `41f6404`부터) `ta
 
 - `results`와 `by_year`는 조건에 맞는 모든 결정을 센 것입니다. `result`로 좁혀도 바뀌지 않습니다.
 - 공개된 결정만 센 것이라 **이길 가능성이 아닙니다**. `about.complete_from`은 결정을 담기 시작한 해, `about.checked_on`은 마지막으로 확인한 날입니다.
+- 받아들인 처분이 증여세나 부가가치세처럼 다른 세목뿐인 결정은 `results`에서 `다른 세목만 인용`으로 따로 셉니다. 그 세목은 결정의 `won_other_tax`에 나옵니다.
+- `basis_ko`는 무엇을 센 것인지입니다. 조문으로 찾은 수와 낱말로 찾은 수는 다릅니다. 예: `법인세법 제52조`는 763건, "부당행위계산"은 437건.
 - `rest`가 있으면 나머지 청구는 기각되거나 각하된 것입니다. 이유 전문은 `tax_get_interpretation`에 `source: tribunal_decision`과 `id`를 넣어 읽습니다.
 
 ### 국고보조금등 손금산입 점검
@@ -206,7 +208,7 @@ child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `71bc508`(Core `agentlink-processing` 0.11.21, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `0e36064`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 33개 도구). 바로 앞 기준 `793f674`와는 도구의 이름, 인자, 설명이 같고, 조세심판 결정례가 2012년부터로 늘었습니다. 그 앞 기준 `41f6404`와는 도구의 이름, 인자, 설명이 같고, 상법처럼 이름이 짧은 법령을 찾지 못하던 것만 고쳤습니다. `41f6404`는 `806ae27`에 [조세심판에서 비슷한 사례를 찾는 도구](#조세심판에서-비슷한-사례-찾기)가 더해진 판입니다. `806ae27`은 `d3e3466`과 계산·요건 확인 도구의 `topic` 값만 다릅니다. `d3e3466`은 `abffb7e`에 [주제를 골라 계산하고 확인하는 도구](#주제를-골라-계산하고-확인하기) 2개가 더해졌고 나머지 도구의 이름과 인자는 같습니다. `abffb7e`는 `c800191`에 `get_tax_interpretation`이 더해졌고 나머지 도구의 이름과 인자는 같습니다. `c800191`은 `59ce409`(Core 0.11.8)과 도구 이름, 인자, 설명이 같습니다. `tax_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `tax_check_subsidy_deduction` 결과에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `64632e3`(Core 0.11.6)과도 도구 이름과 인자가 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+도구 정의는 세무 도메인 `3f9d125`(Core `agentlink-processing` 0.11.21, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `0e36064`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 33개 도구). 바로 앞 기준 `71bc508`와는 도구의 이름, 인자, 설명이 같고, 심판례 답에 `won_other_tax`와 `basis_ko`가 더해졌습니다. 그 앞 기준 `793f674`와는 도구의 이름, 인자, 설명이 같고, 조세심판 결정례가 2012년부터로 늘었습니다. 그 앞 기준 `41f6404`와는 도구의 이름, 인자, 설명이 같고, 상법처럼 이름이 짧은 법령을 찾지 못하던 것만 고쳤습니다. `41f6404`는 `806ae27`에 [조세심판에서 비슷한 사례를 찾는 도구](#조세심판에서-비슷한-사례-찾기)가 더해진 판입니다. `806ae27`은 `d3e3466`과 계산·요건 확인 도구의 `topic` 값만 다릅니다. `d3e3466`은 `abffb7e`에 [주제를 골라 계산하고 확인하는 도구](#주제를-골라-계산하고-확인하기) 2개가 더해졌고 나머지 도구의 이름과 인자는 같습니다. `abffb7e`는 `c800191`에 `get_tax_interpretation`이 더해졌고 나머지 도구의 이름과 인자는 같습니다. `c800191`은 `59ce409`(Core 0.11.8)과 도구 이름, 인자, 설명이 같습니다. `tax_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `tax_check_subsidy_deduction` 결과에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `64632e3`(Core 0.11.6)과도 도구 이름과 인자가 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
 
 `33cc7d5`를 연결해도 나머지 28개 도구가 그대로 동작하지만, 통합투자세액공제 점검 도구는 보이지 않습니다.
 
