@@ -30,7 +30,7 @@ const PERSON_INPUT = [
   'labor_prepare_social_insurance_report', 'labor_review_pay_components', 'labor_prepare_severance_leave_workpaper',
   'labor_prepare_labor_audit_workpaper', 'labor_draft_employment_contract',
   'labor_build_onboarding_offboarding_checklist', 'labor_draft_pay_statements',
-  'deal_check_deal_requirement', 'nonprofit_check_audit_duty', 'nonprofit_calculate_diagnosed_capital',
+  'accounting_check_audit_requirement', 'deal_check_deal_requirement', 'nonprofit_check_audit_duty', 'nonprofit_calculate_diagnosed_capital',
 ];
 const COMPATIBILITY = JSON.parse(readFileSync(new URL('../fixtures/consumer-v1/compatibility.json', import.meta.url), 'utf8'));
 

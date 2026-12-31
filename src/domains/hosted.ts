@@ -28,7 +28,7 @@ const SEARCHES: ReadonlyMap<string, number> = new Map([
   ["funds_search_fund_rules", 3], ["disclosure_search_disclosure_rules", 3],
   ["deal_find_deal_rules", 3], ["nonprofit_find_audit_duty_rule", 3],
   ["funds_search_fund_standards", 10], ["accounting_search_accounting_standards", 10],
-  ["accounting_search_external_audit_rules", 10], ["disclosure_search_disclosure_standards", 10],
+  ["accounting_search_external_audit_rules", 10], ["accounting_find_audit_compliance_rules", 3], ["disclosure_search_disclosure_standards", 10],
 ]);
 const MIN_QUERY = 2;
 

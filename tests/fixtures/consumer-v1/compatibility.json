@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "134ef601b0706ecfbe1546cd337a2887d3b30797",
+  "base_commit": "0524d0d29833e2aef8ffceb7039b5c67089eee3a",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -38,12 +38,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 80,
-     "bytes": 69369
+     "tools": 81,
+     "bytes": 70248
     },
     "all": {
-     "tools": 121,
-     "bytes": 155284
+     "tools": 123,
+     "bytes": 156929
     }
    },
    "hidden_by_default": [
@@ -83,6 +83,7 @@
     "labor_draft_employment_contract",
     "labor_build_onboarding_offboarding_checklist",
     "labor_draft_pay_statements",
+    "accounting_check_audit_requirement",
     "disclosure_calculate_inquiry_reply_deadline",
     "disclosure_build_exchange_disclosure_calendar",
     "deal_check_deal_requirement",
@@ -5742,12 +5743,18 @@
     "-m",
     "agentlink_accounting.server"
    ],
-   "commit": "5ba58eebf204a7b7000920af5391920056b06047",
-   "package_version": "0.1.0",
-   "wheel_sha256": "1154555a0af611ff7dd684f972a97b065c2b41160a1e8930d22c32dc29e66025",
+   "commit": "bb38e692e27cf7dbab5ff8315f9a9fb2e8938bb9",
+   "package_version": "0.2.0",
+   "wheel_sha256": "29ca24e84cbcc6ef8c1ad02a6d163b56f291e3857c421e09bedba96e8929de0f",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
-   "tool_count": 3,
+   "tool_count": 5,
+   "core": {
+    "package_version": "0.11.26",
+    "commit": "0dad761393eaafdb7935455a65f79889f147e13d",
+    "wheel_sha256": "9dbb56f9007ce071a096b627cb70c4eaaf4bad565de29bc0aa5d895126ac8944",
+    "wheel_rebuild_reproducible": true
+   },
    "tools": [
     {
      "name": "accounting_search_accounting_standards",
@@ -5870,6 +5877,82 @@
       "required": [
        "rule_id"
       ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "accounting_find_audit_compliance_rules",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "질문이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "card_id": {
+        "description": "규칙 하나만 볼 때",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "accounting_check_audit_requirement",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "check_id": {
+        "default": "",
+        "description": "확인 이름. 비우면 목록",
+        "type": "string"
+       },
+       "facts": {
+        "description": "확인한 사실만",
+        "type": [
+         "object",
+         "null"
+        ]
+       }
+      },
       "additionalProperties": false
      },
      "optional_arguments": []

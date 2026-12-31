@@ -29,7 +29,7 @@ const DRAFT_TOOLS = [
   'labor_prepare_severance_leave_workpaper', 'labor_prepare_labor_audit_workpaper', 'labor_draft_employment_contract',
   'labor_build_onboarding_offboarding_checklist', 'labor_draft_pay_statements',
   'disclosure_calculate_inquiry_reply_deadline', 'disclosure_build_exchange_disclosure_calendar',
-  'deal_check_deal_requirement', 'nonprofit_check_audit_duty', 'nonprofit_calculate_diagnosed_capital',
+  'accounting_check_audit_requirement', 'deal_check_deal_requirement', 'nonprofit_check_audit_duty', 'nonprofit_calculate_diagnosed_capital',
 ];
 
 /** Contracts of every domain, read through the one registry the server walks. */
@@ -89,7 +89,7 @@ test('the draft tools are the ones written out here, and every tool that is not 
   for (const prefix of ['tax_', 'subsidy_', 'rnd_', 'pfv_', 'funds_', 'labor_']) {
     assert.ok(contracts.filter((contract) => contract.publicName.startsWith(prefix) && contract.kind === 'guide').length >= 4, prefix);
   }
-  for (const [prefix, count] of [['accounting_', 3], ['disclosure_', 5], ['law_', 2], ['deal_', 1], ['nonprofit_', 1]]) {
+  for (const [prefix, count] of [['accounting_', 4], ['disclosure_', 5], ['law_', 2], ['deal_', 1], ['nonprofit_', 1]]) {
     assert.equal(contracts.filter((contract) => contract.publicName.startsWith(prefix) && contract.kind === 'guide').length, count, prefix);
   }
 });
