@@ -3,7 +3,9 @@
  * address on each input schema, and the keywords used here mean the same in every draft the protocol allows) and
  * `execution: { taskSupport: "forbidden" }` (the protocol's meaning when it is absent). About 90 bytes a tool, which is
  * room for more domains. Inside an input schema it also leaves out keywords that rule nothing out: `propertyNames` of
- * strings (every JSON key is one), an empty `additionalProperties`, and the largest safe integer as a bound; and
+ * strings (every JSON key is one), an empty `additionalProperties`, and a bound no amount in won reaches (10^15 or the
+ * largest safe integer; the check on a call still refuses more); "선택. " before the description of an input, which
+ * `required` already says; and
  * "this or null" is written as a pair of types, the way the SDK already writes it for plain text.
  * How a tool is called and how its input is checked do not change.
  */
@@ -15,6 +17,8 @@ type ListHandler = (request: unknown, extra: unknown) => Promise<ListToolsResult
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
+const NO_REAL_BOUND = 10 ** 15;
+const OPTIONAL = /^선택\. /;
 const isEmpty = (value: unknown): boolean => isRecord(value) && Object.keys(value).length === 0;
 const onlyString = (value: unknown): boolean => isRecord(value) && Object.keys(value).length === 1 && value.type === "string";
 
@@ -28,6 +32,11 @@ function orNull(schema: Json): Json {
   return { ...outer, ...one, type: [one.type, "null"], ...(Array.isArray(one.enum) ? { enum: [...one.enum, null] } : {}) };
 }
 
+function withoutOptional(schema: unknown, required: boolean): unknown {
+  if (required || !isRecord(schema) || typeof schema.description !== "string") return schema;
+  return { ...schema, description: schema.description.replace(OPTIONAL, "") };
+}
+
 /** Goes only where a schema can stand, so a property name, a default or an example is never taken for a keyword. */
 export function compactSchema(schema: unknown): unknown {
   if (!isRecord(schema)) return schema;
@@ -35,9 +44,10 @@ export function compactSchema(schema: unknown): unknown {
   for (const [key, value] of Object.entries(schema)) {
     if (key === "propertyNames" && onlyString(value)) continue;
     if (key === "additionalProperties" && isEmpty(value)) continue;
-    if ((key === "maximum" && value === Number.MAX_SAFE_INTEGER) || (key === "minimum" && value === Number.MIN_SAFE_INTEGER)) continue;
+    if ((key === "maximum" && typeof value === "number" && value >= NO_REAL_BOUND) || (key === "minimum" && value === Number.MIN_SAFE_INTEGER)) continue;
     if ((key === "properties" || key === "$defs") && isRecord(value)) {
-      out[key] = Object.fromEntries(Object.entries(value).map(([name, one]) => [name, compactSchema(one)]));
+      const required = Array.isArray(schema.required) ? schema.required : [];
+      out[key] = Object.fromEntries(Object.entries(value).map(([name, one]) => [name, withoutOptional(compactSchema(one), required.includes(name))]));
     } else if ((key === "anyOf" || key === "allOf" || key === "oneOf") && Array.isArray(value)) out[key] = value.map(compactSchema);
     else out[key] = key === "items" || key === "additionalProperties" ? compactSchema(value) : value;
   }

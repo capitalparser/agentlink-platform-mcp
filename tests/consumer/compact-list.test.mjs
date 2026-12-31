@@ -12,6 +12,12 @@ test('keywords that rule nothing out go, at any depth', () => {
   } }), { type: 'object', properties: { facts: { type: 'object' }, rows: { type: 'array', items: { type: 'integer' } } } });
 });
 
+test('an optional input is not also called optional, and a bound past any amount in won goes', () => {
+  const text = (description) => ({ type: 'string', description });
+  assert.deepEqual(compactSchema({ type: 'object', required: ['a'], properties: { a: text('선택. 가'), b: text('선택. 나'), c: { type: 'integer', maximum: 10 ** 15 } } }),
+    { type: 'object', required: ['a'], properties: { a: text('선택. 가'), b: text('나'), c: { type: 'integer' } } });
+});
+
 test('a rule that does rule something out stays', () => {
   for (const schema of [
     { type: 'object', additionalProperties: false }, { type: 'object', additionalProperties: { type: 'string' } },

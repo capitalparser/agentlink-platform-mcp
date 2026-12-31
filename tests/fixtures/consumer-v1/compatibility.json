@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "8d678bf6e14275492a026b0ab28f2b56305b6ad9",
+  "base_commit": "34ce5db7d464e92d8f331c36816188a5774df066",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -39,12 +39,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 79,
-     "bytes": 72193
+     "tools": 80,
+     "bytes": 72715
     },
     "all": {
-     "tools": 120,
-     "bytes": 159763
+     "tools": 121,
+     "bytes": 159710
     }
    },
    "hidden_by_default": [
@@ -129,12 +129,12 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-31",
-   "commit": "806ae27e3611882dfb9fb575dd3ce89447a2fd72",
+   "commit": "41f640420b5ac9e6b13f80571a7a4853556e8c07",
    "package_version": "0.1.0",
-   "wheel_sha256": "be0154fd469fc281f774efe4be2a58e5bde93843934e06529c983e50b7571977",
+   "wheel_sha256": "93b88aa7e443f970c9178cb9e7d317369a1aa0847346db2bb4c9f6241198e800",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
-   "tool_count": 32,
+   "tool_count": 33,
    "not_provided_by_this_build": [
     "tax_prepare_invoice",
     "tax_get_invoice_status",
@@ -284,7 +284,7 @@
       "type": "object",
       "properties": {
        "workflow_id": {
-        "description": "선택. 업무 번호. 빼면 모두",
+        "description": "업무 번호. 빼면 모두",
         "type": "string",
         "maxLength": 80
        },
@@ -462,7 +462,7 @@
         ]
        },
        "question": {
-        "description": "사용자의 질문. 500자까지",
+        "description": "사용자의 질문",
         "type": [
          "string",
          "null"
@@ -511,7 +511,7 @@
         ]
        },
        "workflow_id": {
-        "description": "선택. 업무 번호. 빼면 모두",
+        "description": "업무 번호. 빼면 모두",
         "type": [
          "string",
          "null"
@@ -597,7 +597,6 @@
        },
        "limit": {
         "default": 10,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
@@ -652,7 +651,7 @@
         "description": "조 번호. 예: 제127조"
        },
        "law_id": {
-        "description": "선택. tax_search_law 결과의 법령 번호",
+        "description": "tax_search_law 결과의 법령 번호",
         "type": [
          "string",
          "null"
@@ -756,7 +755,7 @@
         "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        },
        "topic_query": {
-        "description": "선택. 주제에 들어 있는 낱말",
+        "description": "주제에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        },
@@ -833,19 +832,18 @@
         "description": "연도"
        },
        "query": {
-        "description": "선택. 일정 이름에 들어 있는 낱말",
+        "description": "일정 이름에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        },
        "month": {
-        "description": "선택. 달",
+        "description": "달",
         "type": "integer",
         "minimum": 1,
         "maximum": 12
        },
        "limit": {
         "default": 100,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 300
@@ -940,7 +938,6 @@
        },
        "limit": {
         "default": 10,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
@@ -1017,12 +1014,11 @@
         "description": "서식 이름에 들어 있는 낱말"
        },
        "law_name": {
-        "description": "선택. 서식이 붙은 법령의 정확한 이름. 예: 소득세법 시행규칙",
+        "description": "서식이 붙은 법령의 정확한 이름. 예: 소득세법 시행규칙",
         "type": "string"
        },
        "limit": {
         "default": 10,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
@@ -1058,7 +1054,7 @@
       "type": "object",
       "properties": {
        "form_id": {
-        "description": "선택. 서식 번호. 빼면 모두",
+        "description": "서식 번호. 빼면 모두",
         "type": "string",
         "maxLength": 60
        },
@@ -1096,18 +1092,17 @@
         "description": "tax_list_form_guides 결과에 나온 서식 번호. 예: wh-payment-report"
        },
        "code": {
-        "description": "선택. 서식에 적힌 칸 번호나 기호",
+        "description": "서식에 적힌 칸 번호나 기호",
         "type": "string",
         "maxLength": 80
        },
        "query": {
-        "description": "선택. 칸 이름이나 설명에 들어 있는 낱말",
+        "description": "칸 이름이나 설명에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        },
        "limit": {
         "default": 20,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 50
@@ -1143,7 +1138,7 @@
       "type": "object",
       "properties": {
        "text": {
-        "description": "확인할 글. 20000자까지",
+        "description": "확인할 글",
         "type": [
          "string",
          "null"
@@ -1260,6 +1255,79 @@
      ]
     },
     {
+     "name": "tax_search_tribunal_cases",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "description": "쟁점의 낱말",
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 100
+       },
+       "article": {
+        "description": "예: 법인세법 제52조",
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 60
+       },
+       "similar_to": {
+        "description": "결과의 id",
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{1,12}$"
+       },
+       "result": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "취소",
+         "경정",
+         "재조사",
+         "기각",
+         "각하",
+         null
+        ]
+       },
+       "from_year": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 1970,
+        "maximum": 2100
+       },
+       "detail": {
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
      "name": "tax_search_rules",
      "required": false,
      "read_only": true,
@@ -1279,14 +1347,14 @@
         "description": "주제어. 예: 접대비 한도"
        },
        "workflow_id": {
-        "description": "선택. 업무 번호. 넣으면 그 업무의 규칙만 봅니다.",
+        "description": "업무 번호. 넣으면 그 업무의 규칙만 봅니다.",
         "type": [
          "string",
          "null"
         ]
        },
        "as_of": {
-        "description": "선택. 기준일(YYYY-MM-DD). 확인한 조문의 시행일보다 앞이면 알려 줍니다.",
+        "description": "기준일(YYYY-MM-DD). 확인한 조문의 시행일보다 앞이면 알려 줍니다.",
         "type": [
          "string",
          "null"
@@ -1295,7 +1363,6 @@
        },
        "limit": {
         "default": 4,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 10
@@ -1447,7 +1514,7 @@
         "description": "보조금을 받은 사업연도의 종료일"
        },
        "grant_law": {
-        "description": "지급 근거 법률. subsidy_management_act(보조금 관리에 관한 법률), local_finance_act(지방재정법), local_subsidy_act(지방자치단체 보조금 관리에 관한 법률), rural_electricity_act(농어촌 전기공급사업 촉진법), electricity_business_act(전기사업법), private_investment_act(사회기반시설에 대한 민간투자법), korail_act(한국철도공사법), rural_improvement_act(농어촌정비법), urban_renewal_act(도시 및 주거환경정비법), industrial_accident_act(산업재해보상보험법), environment_policy_act(환경정책기본법), industrial_technology_act(산업기술혁신 촉진법), other(그 밖)",
+        "description": "지급 근거 법률. subsidy_management_act(보조금법), local_finance_act(지방재정법), local_subsidy_act(지방보조금법), rural_electricity_act(농어촌 전기공급사업 촉진법), electricity_business_act(전기사업법), private_investment_act(민간투자법), korail_act(한국철도공사법), rural_improvement_act(농어촌정비법), urban_renewal_act(도시정비법), industrial_accident_act(산재보험법), environment_policy_act(환경정책기본법), industrial_technology_act(산업기술혁신 촉진법), other(그 밖)",
         "type": [
          "string",
          "null"
@@ -1634,8 +1701,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "used_amount": {
         "description": "받은 보조금 가운데 이 자산의 취득·개량에 쓴(쓸) 금액(원). 자산값 전체가 아닙니다.",
@@ -1643,8 +1709,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "asset_cost": {
         "description": "이 자산의 가액(원). 보조금이 아닌 돈까지 포함한 취득·개량 금액",
@@ -1652,8 +1717,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "prior_depreciation": {
         "description": "보조금을 받은 사업연도 전에 이 자산에 이미 손금에 넣은 감가상각비(원). 없으면 0",
@@ -1661,8 +1725,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "as_of": {
         "type": [
@@ -1774,8 +1837,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "reserve_balance": {
         "description": "그 일이 생기기 직전의 충당금 잔액(원). 당초 손금산입액과 다를 수 있습니다.",
@@ -1783,8 +1845,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "asset_cost": {
         "description": "자산 전체의 취득가액(원)",
@@ -1792,8 +1853,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "depreciation_amount": {
         "description": "그 사업연도에 이 자산에서 손금에 넣은 감가상각비(원)",
@@ -1801,8 +1861,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "disposed_cost": {
         "description": "처분한 부분의 취득가액(원). 판 값이 아닙니다.",
@@ -1810,8 +1869,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "unused_amount": {
         "description": "손금에 넣고 아직 쓰지 않은 금액(원)",
@@ -1819,8 +1877,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "detail": {
         "type": "string",
@@ -2132,8 +2189,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "grant_used": {
         "description": "그중 국가·지방자치단체·공공기관·지방공기업의 출연금 등으로 쓴 금액(원). 없으면 0",
@@ -2141,8 +2197,7 @@
          "integer",
          "null"
         ],
-        "minimum": 0,
-        "maximum": 1000000000000000
+        "minimum": 0
        },
        "other_support": {
         "description": "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes",
@@ -2350,7 +2405,7 @@
         "type": "string"
        },
        "filters": {
-        "description": "선택. 분류로 좁히는 조건",
+        "description": "분류로 좁히는 조건",
         "type": [
          "object",
          "null"
@@ -2637,14 +2692,14 @@
       "type": "object",
       "properties": {
        "status": {
-        "description": "선택. 검토 상태로 좁히기",
+        "description": "검토 상태로 좁히기",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
-        "description": "선택. 검토 종류로 좁히기",
+        "description": "검토 종류로 좁히기",
         "type": [
          "string",
          "null"
@@ -3191,7 +3246,7 @@
         "type": "string"
        },
        "filters": {
-        "description": "선택. 분류로 좁히는 조건",
+        "description": "분류로 좁히는 조건",
         "type": [
          "object",
          "null"
@@ -3468,14 +3523,14 @@
       "type": "object",
       "properties": {
        "status": {
-        "description": "선택. 검토 상태로 좁히기",
+        "description": "검토 상태로 좁히기",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
-        "description": "선택. 검토 종류로 좁히기",
+        "description": "검토 종류로 좁히기",
         "type": [
          "string",
          "null"
@@ -3518,21 +3573,21 @@
       "type": "object",
       "properties": {
        "family_id": {
-        "description": "선택. 한 문서 묶음의 번호",
+        "description": "한 문서 묶음의 번호",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
-        "description": "선택. 문서 종류",
+        "description": "문서 종류",
         "type": [
          "string",
          "null"
         ]
        },
        "edition_id": {
-        "description": "선택. 판 하나를 자세히 볼 때 그 번호",
+        "description": "판 하나를 자세히 볼 때 그 번호",
         "type": [
          "string",
          "null"
@@ -4787,7 +4842,7 @@
         ]
        },
        "as_of": {
-        "description": "선택. 기준일(YYYY-MM-DD)",
+        "description": "기준일(YYYY-MM-DD)",
         "type": [
          "string",
          "null"
@@ -5201,14 +5256,14 @@
          "object",
          "null"
         ],
-        "description": "선택. PF 사업 내용(pf-deal-input.v1). 분양 총액, 준공 기한, 만기를 여기서 가져옵니다."
+        "description": "PF 사업 내용(pf-deal-input.v1). 분양 총액, 준공 기한, 만기를 여기서 가져옵니다."
        },
        "evidence": {
         "type": [
          "object",
          "null"
         ],
-        "description": "선택. 가진 자료 표시: doc_progress_report, doc_sales_status, doc_controlled_account_statement, doc_payment_ledger, doc_loan_agreement_covenants"
+        "description": "가진 자료 표시: doc_progress_report, doc_sales_status, doc_controlled_account_statement, doc_payment_ledger, doc_loan_agreement_covenants"
        },
        "detail": {
         "type": "string",

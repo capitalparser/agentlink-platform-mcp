@@ -43,7 +43,7 @@
 
 | 도메인 | 이름 앞부분 | 도구 수 | 도구 설명 |
 |---|---|---:|---|
-| 세무 | `tax_` | 32 | [세무](TAX_DOMAIN_BRIDGE.md) |
+| 세무 | `tax_` | 33 | [세무](TAX_DOMAIN_BRIDGE.md) |
 | 보조금 | `subsidy_` | 19 | [보조금](SUBSIDY_DOMAIN_BRIDGE.md) |
 | 국가연구개발 | `rnd_` | 17 | [국가연구개발](RND_DOMAIN_BRIDGE.md) |
 | 인사노무 | `labor_` | 13 | [인사노무](LABOR_HR_DOMAIN_BRIDGE.md) |
@@ -74,20 +74,20 @@
 
 | `AGENTLINK_TOOLSET` | 도구 수 | 바이트 | 시험이 지키는 한도 |
 |---|---|---|---|
-| 없음 또는 `guide`(기본값) | 79 | 72,193 | 123,750 |
-| `all` | 120 | 159,763 | 160,000 |
+| 없음 또는 `guide`(기본값) | 80 | 72,715 | 123,750 |
+| `all` | 121 | 159,710 | 160,000 |
 
 기본 목록의 한도는 분야가 12개로 늘어도 135,000바이트 안에 들도록 정했습니다. 분야 하나가 평균 135,000 ÷ 12 = 11,250바이트까지 쓸 수 있고, 지금은 열한 분야이므로 123,750바이트입니다. 다음 도구는 한도를 올리기 전에 기본 목록에서 뺄 것이 있는지 먼저 봅니다.
 
 2026-12-31에 도구마다 똑같이 되풀이되던 글(`$schema` 주소와 `execution`)을 목록에서 뺐습니다. 도구 하나에 약 90바이트이고, 도구를 부르는 방법과 입력 검사는 그대로입니다. 같은 날 회계·감사, 공시, 법령 도구 12개와 펀드 도구 2개를 더하면서 `all`의 한도를 151,000에서 160,000으로 올렸습니다.
 
-그 뒤 딜·기업법과 비영리·공공 감사 도구 5개를 더할 때는 한도를 올리지 않고, 아무것도 막지 않는 글을 입력 형식에서 뺐습니다(`src/domains/compact-list.ts`). 문자열이라고만 적힌 `propertyNames`, 빈 `additionalProperties`, 가장 큰 안전 정수로 적힌 한도가 그것이고, "이 형식 또는 null"은 `type: ["string", "null"]`처럼 짧게 적습니다. `detail` 입력의 설명("summary는 짧게")도 뺐습니다. 받는 값과 입력 검사는 그대로입니다. `all`의 남은 자리는 237바이트뿐이라, 초안 도구를 더 붙이려면 먼저 줄일 곳을 찾아야 합니다.
+그 뒤 딜·기업법과 비영리·공공 감사 도구 5개를 더할 때는 한도를 올리지 않고, 아무것도 막지 않는 글을 입력 형식에서 뺐습니다(`src/domains/compact-list.ts`). 문자열이라고만 적힌 `propertyNames`, 빈 `additionalProperties`, 가장 큰 안전 정수로 적힌 한도가 그것이고, "이 형식 또는 null"은 `type: ["string", "null"]`처럼 짧게 적습니다. `detail` 입력의 설명("summary는 짧게")도 뺐습니다. 받는 값과 입력 검사는 그대로입니다. 조세심판 사례 도구를 더할 때도 한도를 그대로 두고 되풀이되는 글을 뺐습니다. 빼도 되는 입력의 설명 앞에 붙던 "선택.", 1,000조 원을 넘지 말라는 한도(넘으면 부를 때 거절하는 것은 같습니다), 세무 도구의 `limit` 설명이 그것입니다. `all`의 남은 자리는 290바이트뿐이라, 도구를 더 붙이려면 먼저 줄일 곳을 찾아야 합니다.
 
 초안 도구는 다음 41개이고, 나머지는 모두 안내 도구입니다. 세금계산서 도구 3개는 검증한 세무 버전에 없어서 위 표에서 가려진 것은 38개입니다.
 
 | 분야 | 안내 | 초안 | 초안 도구 |
 |---|---|---|---|
-| 세무 | 23 | 12 | `tax_plan_work`, `tax_create_draft_bundle`, `tax_build_tax_calendar`, `tax_prepare_vat_return_worksheet`, `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`, `tax_check_investment_credit`, `tax_calculate_tax`, `tax_check_tax_requirements`, `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff` |
+| 세무 | 24 | 12 | `tax_plan_work`, `tax_create_draft_bundle`, `tax_build_tax_calendar`, `tax_prepare_vat_return_worksheet`, `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`, `tax_check_investment_credit`, `tax_calculate_tax`, `tax_check_tax_requirements`, `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff` |
 | 보조금 | 14 | 5 | `subsidy_check_workflow_readiness`, `subsidy_build_verification_report`, `subsidy_precheck_subsidy_expense`, `subsidy_reconcile_workflow_finances`, `subsidy_review_settlement_finances` |
 | 국가연구개발 | 13 | 4 | `rnd_review_settlement_finances`, `rnd_precheck_equipment_purchase`, `rnd_precheck_rnd_expense`, `rnd_review_researcher_payroll` |
 | 인사노무 | 5 | 8 | `labor_check_payroll_facts`, `labor_prepare_social_insurance_report`, `labor_review_pay_components`, `labor_prepare_severance_leave_workpaper`, `labor_prepare_labor_audit_workpaper`, `labor_draft_employment_contract`, `labor_build_onboarding_offboarding_checklist`, `labor_draft_pay_statements` |

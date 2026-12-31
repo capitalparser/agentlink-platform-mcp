@@ -50,6 +50,21 @@ child가 `get_tax_interpretation`을 같은 schema와 읽기 전용 annotation�
 
 판례, 심판 결정, 행정안전부 해석은 국가법령정보센터 API로, 국세청과 재정경제부 해석은 국세법령정보시스템의 공개 화면이 쓰는 주소로 물을 때마다 읽고 저장하지 않습니다. 그 사이트에서 글을 옮겨 실어도 되는지 밝힌 조건을 찾지 못해, 여러 사람에게 여는 HTTP 서버에서는 국세청과 재정경제부 해석의 본문을 주지 않습니다.
 
+### 조세심판에서 비슷한 사례 찾기
+
+child가 `search_tribunal_cases`를 노출하면(domain-tax `41f6404`부터) `tax_search_tribunal_cases`도 표시됩니다. 도메인이 저장해 둔 법인세 조세심판 결정례에서 찾으므로 인증키가 필요 없습니다.
+
+| 입력 | 뜻 |
+|---|---|
+| `query` | 쟁점의 낱말. 띄어 쓰면 모두 들어 있는 결정만 |
+| `article` | 법령과 조문. 예: `법인세법 제52조` |
+| `similar_to` | 결과에 있는 `id`. 같은 조문을 다룬 결정을 말이 많이 겹치는 순서로 |
+| `result`, `from_year` | 결과(취소, 경정, 재조사, 기각, 각하)와 의결한 해로 좁히기 |
+
+- `results`와 `by_year`는 조건에 맞는 모든 결정을 센 것입니다. `result`로 좁혀도 바뀌지 않습니다.
+- 공개된 결정만 센 것이라 **이길 가능성이 아닙니다**. `about.complete_from`은 결정을 담기 시작한 해, `about.checked_on`은 마지막으로 확인한 날입니다.
+- `rest`가 있으면 나머지 청구는 기각되거나 각하된 것입니다. 이유 전문은 `tax_get_interpretation`에 `source: tribunal_decision`과 `id`를 넣어 읽습니다.
+
 ### 국고보조금등 손금산입 점검
 
 child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`도 표시됩니다. 둘 다 초안 도구라 `AGENTLINK_TOOLSET=all`일 때만 보입니다. 법인세법 제36조의 요건을 하나씩 확인하며, **전문가 검토 전**입니다.
@@ -191,7 +206,7 @@ child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `806ae27`(Core `agentlink-processing` 0.11.21, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `0e36064`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 32개 도구). `d3e3466`과는 이 두 도구의 `topic` 값만 다릅니다. `d3e3466`은 `abffb7e`에 [주제를 골라 계산하고 확인하는 도구](#주제를-골라-계산하고-확인하기) 2개가 더해졌고 나머지 도구의 이름과 인자는 같습니다. `abffb7e`는 `c800191`에 `get_tax_interpretation`이 더해졌고 나머지 도구의 이름과 인자는 같습니다. `c800191`은 `59ce409`(Core 0.11.8)과 도구 이름, 인자, 설명이 같습니다. `tax_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `tax_check_subsidy_deduction` 결과에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `64632e3`(Core 0.11.6)과도 도구 이름과 인자가 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+도구 정의는 세무 도메인 `41f6404`(Core `agentlink-processing` 0.11.21, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `0e36064`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 33개 도구). 바로 앞 기준 `806ae27`에 [조세심판에서 비슷한 사례를 찾는 도구](#조세심판에서-비슷한-사례-찾기)가 더해졌습니다. `d3e3466`과는 계산·요건 확인 도구의 `topic` 값만 다릅니다. `d3e3466`은 `abffb7e`에 [주제를 골라 계산하고 확인하는 도구](#주제를-골라-계산하고-확인하기) 2개가 더해졌고 나머지 도구의 이름과 인자는 같습니다. `abffb7e`는 `c800191`에 `get_tax_interpretation`이 더해졌고 나머지 도구의 이름과 인자는 같습니다. `c800191`은 `59ce409`(Core 0.11.8)과 도구 이름, 인자, 설명이 같습니다. `tax_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `tax_check_subsidy_deduction` 결과에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `64632e3`(Core 0.11.6)과도 도구 이름과 인자가 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
 
 `33cc7d5`를 연결해도 나머지 28개 도구가 그대로 동작하지만, 통합투자세액공제 점검 도구는 보이지 않습니다.
 

@@ -31,6 +31,7 @@ const SAYS = {
   tax_create_draft_bundle: [TAX_DRAFT, '세액 계산, 저장, 신고는 하지 않습니다.'],
   tax_build_tax_calendar: [HALT, TAX_DRAFT, '휴업이나 폐업을 모르면 비워 두세요.'],
   tax_prepare_vat_return_worksheet: [HALT, TAX_DRAFT, '낼 세액은 초안일 뿐이며 제출하지 않습니다.'],
+  tax_search_tribunal_cases: ['이길 가능성을 뜻하지 않습니다.'],
   tax_calculate_tax: ['모르는 값은 지어내지 말고 비우세요.', '전문가 검토 전입니다.'],
   tax_check_tax_requirements: ['모름이 있으면 결론을 내지 않습니다.', '전문가 검토 전입니다.'],
   tax_list_workflows: ['세액 계산은 원천징수 업무만 되고 나머지는 준비 안내입니다.'],
@@ -212,6 +213,7 @@ test('"꼭 필요한 입력" names what the input schema requires', async (t) =>
     const required = tool.inputSchema.required ?? [];
     const sentence = requiredSentence(tool.description);
     if (tool.name === 'tax_verify_citations') { assert.equal(sentence, 'text에 글 또는 citations에 번호 목록'); continue; } // one of the two
+    if (tool.name === 'tax_search_tribunal_cases') { assert.equal(sentence, 'query, article, similar_to 가운데 하나'); continue; } // one of the three
     if (required.length === 0) assert.match(tool.description, /입력은 없습니다|꼭 필요한 입력은 없/, tool.name);
     else assert.ok(sentence, `${tool.name} must say what it needs`);
     const wording = REQUIRED_WORDING[tool.name];
