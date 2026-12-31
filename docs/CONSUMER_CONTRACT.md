@@ -192,12 +192,13 @@ Core와 도메인 패키지는 패키지 색인에 없습니다. 가상환경마
 `/path/to/agentlink`를 비어 있는 폴더 경로로 바꿔 실행하세요. Core는 한 번만 받고, 도메인은 쓸 것만 설치하면 됩니다.
 
 ```sh
-# Core 0.11.15 (국가연구개발, 보조금), 0.11.20 (공시, 법령), 0.11.21 (세무, 딜·기업법, 비영리·공공 감사), 0.11.26 (회계·감사)과 0.11.14 (나머지 도메인)
-mkdir -p /path/to/agentlink/core-0.11.26-src /path/to/agentlink/core-0.11.21-src /path/to/agentlink/core-src /path/to/agentlink/core-0.11.15-src /path/to/agentlink/core-0.11.20-src
+# Core 0.11.15 (국가연구개발, 보조금), 0.11.20 (공시, 법령), 0.11.21 (딜·기업법, 비영리·공공 감사), 0.11.24 (세무), 0.11.26 (회계·감사)과 0.11.14 (나머지 도메인)
+mkdir -p /path/to/agentlink/core-0.11.26-src /path/to/agentlink/core-0.11.24-src /path/to/agentlink/core-0.11.21-src /path/to/agentlink/core-src /path/to/agentlink/core-0.11.15-src /path/to/agentlink/core-0.11.20-src
 git clone https://github.com/capitalparser/agentlink-platform-core.git /path/to/agentlink/core
 git -C /path/to/agentlink/core archive e2e6687 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.15-src
 git -C /path/to/agentlink/core archive d8b92be packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.20-src
 git -C /path/to/agentlink/core archive 0e36064 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.21-src
+git -C /path/to/agentlink/core archive 8596d6f packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.24-src
 git -C /path/to/agentlink/core archive 0dad761 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.26-src
 git -C /path/to/agentlink/core archive fe40eee packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-src
 ```
@@ -297,7 +298,7 @@ python3.12 -m venv /path/to/agentlink/nonprofit-venv
 ```sh
 # 세무
 python3.12 -m venv /path/to/agentlink/tax-venv
-/path/to/agentlink/tax-venv/bin/python -m pip install /path/to/agentlink/core-0.11.21-src/packages/agentlink-processing
+/path/to/agentlink/tax-venv/bin/python -m pip install /path/to/agentlink/core-0.11.24-src/packages/agentlink-processing
 /path/to/agentlink/tax-venv/bin/python -m pip install /path/to/authorized/tax-domain.whl
 ```
 
@@ -442,21 +443,21 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `0524d0d` 다음 판부터 | `0524d0d` |
-| Core | 보조금·국가연구개발 0.11.15 `e2e6687`, 공시·법령 0.11.20 `d8b92be`, 세무, 딜·기업법, 비영리·공공 감사 0.11.21 `0e36064`, 회계·감사 0.11.26 `0dad761`, 나머지 0.11.14 `fe40eee` | 회계·감사만 0.11.14 `fe40eee`, 나머지는 같음 |
-| 세무 | `3f9d125` | 같음 |
+| 상위 서버 | `bd46273` 다음 판부터 | `bd46273` |
+| Core | 보조금·국가연구개발 0.11.15 `e2e6687`, 공시·법령 0.11.20 `d8b92be`, 딜·기업법, 비영리·공공 감사 0.11.21 `0e36064`, 세무 0.11.24 `8596d6f`, 회계·감사 0.11.26 `0dad761`, 나머지 0.11.14 `fe40eee` | 세무만 0.11.21 `0e36064`, 나머지는 같음 |
+| 세무 | `071c021` | `3f9d125` |
 | 보조금 | `2707170` | 같음 |
 | 국가연구개발 | `0fa4dbf` | 같음 |
 | 인사노무 | `a64d60d` | 같음 |
 | PFV·펀드 | `7289abf` | 같음 |
-| 회계·감사 | `bb38e69` | `5ba58ee` |
+| 회계·감사 | `bb38e69` | 같음 |
 | 공시 | `9a331bb` | 같음 |
 | 법령 | `41bc386` | 같음 |
 | 딜·기업법 | `7e426ca` | 같음 |
 | 비영리·공공 감사 | `40e00ce` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `0524d0d`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `bd46273`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 
