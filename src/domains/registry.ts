@@ -29,6 +29,10 @@ import { DEAL_DOMAIN_SPEC, DealDomainClient, dealDomainConfigured, type DealDoma
 import { registerDealDomainTools } from "./deal/tools.js";
 import { NONPROFIT_DOMAIN_SPEC, NonprofitDomainClient, nonprofitDomainConfigured, type NonprofitDomainClientLike } from "./nonprofit/bridge.js";
 import { registerNonprofitDomainTools } from "./nonprofit/tools.js";
+import { FINANCE_DOMAIN_SPEC, FinanceDomainClient, financeDomainConfigured, type FinanceDomainClientLike } from "./finance/bridge.js";
+import { registerFinanceDomainTools } from "./finance/tools.js";
+import { TRADE_DOMAIN_SPEC, TradeDomainClient, tradeDomainConfigured, type TradeDomainClientLike } from "./trade/bridge.js";
+import { registerTradeDomainTools } from "./trade/tools.js";
 
 /** Clients a caller of createServer may inject, one per domain. */
 export interface DomainClientOptions {
@@ -52,6 +56,10 @@ export interface DomainClientOptions {
   dealDomainClient?: DealDomainClientLike;
   /** Optional nonprofit and public audit domain; otherwise created only when AGENTLINK_NONPROFIT_MCP_* is set. */
   nonprofitDomainClient?: NonprofitDomainClientLike;
+  /** Optional foreign exchange domain; otherwise created only when AGENTLINK_FINANCE_MCP_* is set. */
+  financeDomainClient?: FinanceDomainClientLike;
+  /** Optional trade regulation domain; otherwise created only when AGENTLINK_TRADE_MCP_* is set. */
+  tradeDomainClient?: TradeDomainClientLike;
 }
 
 export type AnyDomainClient = StdioDomainClientLike<string>;
@@ -132,7 +140,7 @@ export const DOMAIN_REGISTRY: readonly DomainEntry[] = [
   }),
   domain<LawDomainClientLike>({
     statusKey: "law", optionKey: "lawDomainClient", spec: LAW_DOMAIN_SPEC,
-    guidance: "법 조문: law_get_article_relations로 이어진 조문을, law_get_article_later_editions로 개정을 봅니다.",
+    guidance: "조문: law_get_article_relations로 이어진 조문, law_get_article_later_editions로 개정을 봅니다.",
     configured: () => lawDomainConfigured(), createClient: () => new LawDomainClient(), registerTools: registerLawDomainTools,
   }),
   domain<DealDomainClientLike>({
@@ -144,5 +152,15 @@ export const DOMAIN_REGISTRY: readonly DomainEntry[] = [
     statusKey: "nonprofit", optionKey: "nonprofitDomainClient", spec: NONPROFIT_DOMAIN_SPEC,
     guidance: "비영리와 공공 감사: nonprofit_find_audit_duty_rule로 외부감사법 밖의 감사 의무를 찾습니다.",
     configured: () => nonprofitDomainConfigured(), createClient: () => new NonprofitDomainClient(), registerTools: registerNonprofitDomainTools,
+  }),
+  domain<FinanceDomainClientLike>({
+    statusKey: "finance", optionKey: "financeDomainClient", spec: FINANCE_DOMAIN_SPEC,
+    guidance: "외국환: finance_find_finance_rules로 해외 송금, 차입, 투자의 신고와 보고 규칙을 찾습니다.",
+    configured: () => financeDomainConfigured(), createClient: () => new FinanceDomainClient(), registerTools: registerFinanceDomainTools,
+  }),
+  domain<TradeDomainClientLike>({
+    statusKey: "trade", optionKey: "tradeDomainClient", spec: TRADE_DOMAIN_SPEC,
+    guidance: "거래 규제: trade_find_trade_rules로 하도급, 약관, 전자상거래 규칙을 찾습니다.",
+    configured: () => tradeDomainConfigured(), createClient: () => new TradeDomainClient(), registerTools: registerTradeDomainTools,
   }),
 ];

@@ -10,11 +10,11 @@ const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
 // Raised from 19,000 and 151,000 when the seventh to ninth domains came in (99 tools to 113). Clients read the default list below.
 const MAX_DESCRIPTION_CHARS = 22_000; // all tools together
 const MAX_LIST_BYTES = 160_000; // the whole tools/list result as JSON
-// The default list (guide tools only) has to stay under 135,000 bytes when there are twelve domains, so each
-// connected domain may add a twelfth of it on average: 123,750 bytes for the eleven domains of today.
-const PLANNED_DOMAINS = 12;
-const MAX_TWELVE_DOMAIN_DEFAULT_BYTES = 135_000;
-const MAX_DEFAULT_LIST_BYTES = Math.floor(MAX_TWELVE_DOMAIN_DEFAULT_BYTES * DOMAINS.length / PLANNED_DOMAINS);
+// The default list (guide tools only) has to stay under 135,000 bytes when there are fourteen domains, so each
+// connected domain may add a fourteenth of it on average: 125,357 bytes for the thirteen domains of today.
+const PLANNED_DOMAINS = 14;
+const MAX_PLANNED_DEFAULT_BYTES = 135_000;
+const MAX_DEFAULT_LIST_BYTES = Math.floor(MAX_PLANNED_DEFAULT_BYTES * DOMAINS.length / PLANNED_DOMAINS);
 const PRIVACY = '이름이나 주민등록번호는 넣지 마세요';
 const EXAMPLE_NOTE = '예시는 지어낸 값이니 그대로 쓰지 마세요.';
 // Tools that take facts about a person, a payment or a case.
@@ -30,7 +30,7 @@ const PERSON_INPUT = [
   'labor_prepare_social_insurance_report', 'labor_review_pay_components', 'labor_prepare_severance_leave_workpaper',
   'labor_prepare_labor_audit_workpaper', 'labor_draft_employment_contract',
   'labor_build_onboarding_offboarding_checklist', 'labor_draft_pay_statements',
-  'accounting_check_audit_requirement', 'deal_check_deal_requirement', 'nonprofit_check_audit_duty', 'nonprofit_calculate_diagnosed_capital',
+  'accounting_check_audit_requirement', 'deal_check_deal_requirement', 'deal_plan_due_diligence', 'nonprofit_check_audit_duty', 'nonprofit_calculate_diagnosed_capital',
 ];
 const COMPATIBILITY = JSON.parse(readFileSync(new URL('../fixtures/consumer-v1/compatibility.json', import.meta.url), 'utf8'));
 
@@ -61,7 +61,7 @@ test('tool descriptions stay within the size budget with every domain connected'
   }
 });
 
-test('the default list, guide tools only, leaves room for twelve domains', async (t) => {
+test('the default list, guide tools only, leaves room for fourteen domains', async (t) => {
   const env = replayEnv(t, Object.fromEntries(DOMAINS.map((domain) => [domain, provided(domain)]))).env;
   const upper = await startUpper(t, { ...env, AGENTLINK_TOOLSET: undefined });
   const status = await upper.status();
@@ -73,9 +73,9 @@ test('the default list, guide tools only, leaves room for twelve domains', async
 
   const bytes = Buffer.byteLength(JSON.stringify({ tools }));
   const largest = [...tools].sort((a, b) => chars(b) - chars(a)).slice(0, 5).map((tool) => `${tool.name} ${chars(tool)}`).join(', ');
-  assert.equal(MAX_DEFAULT_LIST_BYTES, 123_750);
+  assert.equal(MAX_DEFAULT_LIST_BYTES, 125_357);
   assert.ok(bytes <= MAX_DEFAULT_LIST_BYTES, `default tools/list: ${bytes} bytes, limit ${MAX_DEFAULT_LIST_BYTES}; largest: ${largest}`);
-  assert.ok(bytes / DOMAINS.length * PLANNED_DOMAINS <= MAX_TWELVE_DOMAIN_DEFAULT_BYTES);
+  assert.ok(bytes / DOMAINS.length * PLANNED_DOMAINS <= MAX_PLANNED_DEFAULT_BYTES);
 
   for (const tool of tools) {
     assert.ok(chars(tool) <= MAX_TOOL_CHARS, `${tool.name}: ${chars(tool)} characters, limit ${MAX_TOOL_CHARS}`);

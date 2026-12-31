@@ -49,11 +49,11 @@ test('tools whose name says list, export, search, find or history were each deci
   assert.deepEqual(names(tools).filter((name) => /_(list|export|search|find|queue|history)(_|$)/.test(name)).sort(), [
     'accounting_find_audit_compliance_rules', 'accounting_search_accounting_standards', 'accounting_search_external_audit_rules', 'deal_find_deal_rules', 'disclosure_search_disclosure_rules',
     'disclosure_search_disclosure_standards', 'disclosure_summarize_market_action_history',
-    'funds_list_audit_points', 'funds_list_impairment_indicators', 'funds_search_fund_rules', 'funds_search_fund_standards', 'funds_search_sources', 'labor_list_external_labor_sources',
+    'finance_find_finance_rules', 'funds_list_audit_points', 'funds_list_impairment_indicators', 'funds_search_fund_rules', 'funds_search_fund_standards', 'funds_search_sources', 'labor_list_external_labor_sources',
     'labor_list_labor_hr_workflows', 'labor_search_rules', 'nonprofit_find_audit_duty_rule', 'pfv_search_sources', 'rnd_list_programs', 'rnd_search_agency_rules', 'rnd_search_rules', 'rnd_search_sources',
     'subsidy_list_programs', 'subsidy_query_edition_history', 'subsidy_search_agency_rules', 'subsidy_search_rules', 'subsidy_search_sources', 'tax_find_office', 'tax_list_form_guides',
     'tax_list_holidays', 'tax_list_workflows', 'tax_search_forms', 'tax_search_interpretations', 'tax_search_law', 'tax_search_rules',
-    'tax_search_tribunal_cases']); // public decisions that may be passed on with their source, so not narrowed
+    'tax_search_tribunal_cases', 'trade_find_trade_rules']); // public decisions that may be passed on with their source, so not narrowed
 });
 
 test('a search needs words and gives a few results; other tools are passed on unchanged', async (t) => {

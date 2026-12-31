@@ -3,15 +3,15 @@
  *
  * It says when to call these tools and how to pass their results on. A domain package's own instructions stop at this
  * server, so each registry entry states one line of its own (`guidance`). Clients may cut a long text, so the general
- * part comes first and the whole stays under INSTRUCTIONS_MAX_CHARS with twelve domains.
+ * part comes first and the whole stays under INSTRUCTIONS_MAX_CHARS with fourteen domains.
  */
 
 import { HOSTED_NO_DRAFTS } from "./hosted.js";
 import { TOOLSET_ENV, type Toolset } from "./toolset.js";
 
 export const INSTRUCTIONS_MAX_CHARS = 2_000;
-/** One domain's line. Twelve of them and the general part fit in INSTRUCTIONS_MAX_CHARS. */
-export const GUIDANCE_MAX_CHARS = 85;
+/** One domain's line. Fourteen of them and the general part fit in INSTRUCTIONS_MAX_CHARS. */
+export const GUIDANCE_MAX_CHARS = 79;
 
 const WHEN = "한국의 법령과 실무 규칙을 근거와 함께 안내하는 서버입니다. 아래 분야의 규정, 요건, 기한, 절차, 준비 자료를 묻는 질문에는 기억이나 웹 검색으로 답하기 전에 이 도구를 먼저 부르세요.";
 

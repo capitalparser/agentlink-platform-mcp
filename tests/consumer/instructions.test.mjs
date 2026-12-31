@@ -7,7 +7,7 @@ import { DOMAIN_REGISTRY } from '../../dist/domains/registry.js';
 import { GUIDANCE_MAX_CHARS, INSTRUCTIONS_MAX_CHARS, serverInstructions } from '../../dist/domains/instructions.js';
 
 const chars = (text) => [...text].length;
-const PLANNED_DOMAINS = 12;
+const PLANNED_DOMAINS = 14;
 const TURN_ON = 'AGENTLINK_TOOLSET=all';
 const every = Object.fromEntries(DOMAINS.map((domain) => [domain, {}]));
 
@@ -33,12 +33,12 @@ test('only the domains the server was set up with are described, and turned-on d
   assert.ok(!text.includes(TURN_ON));
 });
 
-test('there is room for twelve domains', () => {
+test('there is room for fourteen domains', () => {
   for (const { statusKey, guidance } of DOMAIN_REGISTRY) {
     assert.ok(chars(guidance) <= GUIDANCE_MAX_CHARS, `${statusKey}: ${chars(guidance)} characters, limit ${GUIDANCE_MAX_CHARS}`);
   }
   for (const hosted of [false, true]) {
     const full = serverInstructions(Array.from({ length: PLANNED_DOMAINS }, () => '가'.repeat(GUIDANCE_MAX_CHARS)), 'guide', hosted);
-    assert.ok(chars(full) <= INSTRUCTIONS_MAX_CHARS, `${chars(full)} characters with twelve full lines, hosted: ${hosted}`);
+    assert.ok(chars(full) <= INSTRUCTIONS_MAX_CHARS, `${chars(full)} characters with fourteen full lines, hosted: ${hosted}`);
   }
 });

@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-accounting-finance @ bb38e69 (Core 0.11.26), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 41bc386 (Core 0.11.20), agentlink-domain-deal-corporate @ 7e426ca and agentlink-domain-nonprofit-public-audit @ 40e00ce (Core 0.11.21): tools/list without descriptions",
+ "source": "agentlink-domain-accounting-finance @ bb38e69 (Core 0.11.26), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 41bc386 (Core 0.11.20), agentlink-domain-deal-corporate @ 96e93f7 (Core 0.11.26), agentlink-domain-nonprofit-public-audit @ 40e00ce (Core 0.11.21), services/finance-mcp of agentlink-domain-accounting-finance @ 290fc2b (Core 0.11.25), services/trade-mcp of agentlink-domain-regulation @ 5e48065 (Core 0.11.26): tools/list without descriptions",
  "domains": {
   "accounting": [
    {
@@ -656,6 +656,53 @@
      "idempotentHint": true,
      "openWorldHint": false
     }
+   },
+   {
+    "name": "plan_due_diligence",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "facts": {
+       "anyOf": [
+        {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "area": {
+       "default": "",
+       "type": "string"
+      },
+      "received": {
+       "anyOf": [
+        {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "title": "plan_due_diligenceArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
    }
   ],
   "nonprofit": [
@@ -970,6 +1017,108 @@
       }
      },
      "title": "calculate_diagnosed_capitalArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   }
+  ],
+  "finance": [
+   {
+    "name": "find_finance_rules",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "card_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      }
+     },
+     "title": "find_finance_rulesArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   }
+  ],
+  "trade": [
+   {
+    "name": "find_trade_rules",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "card_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      }
+     },
+     "title": "find_trade_rulesArguments"
     },
     "annotations": {
      "readOnlyHint": true,

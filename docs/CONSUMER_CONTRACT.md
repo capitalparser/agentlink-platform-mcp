@@ -192,13 +192,14 @@ Core와 도메인 패키지는 패키지 색인에 없습니다. 가상환경마
 `/path/to/agentlink`를 비어 있는 폴더 경로로 바꿔 실행하세요. Core는 한 번만 받고, 도메인은 쓸 것만 설치하면 됩니다.
 
 ```sh
-# Core 0.11.15 (국가연구개발, 보조금), 0.11.20 (공시, 법령), 0.11.21 (딜·기업법, 비영리·공공 감사), 0.11.24 (세무), 0.11.26 (회계·감사)과 0.11.14 (나머지 도메인)
-mkdir -p /path/to/agentlink/core-0.11.26-src /path/to/agentlink/core-0.11.24-src /path/to/agentlink/core-0.11.21-src /path/to/agentlink/core-src /path/to/agentlink/core-0.11.15-src /path/to/agentlink/core-0.11.20-src
+# Core 0.11.15 (국가연구개발, 보조금), 0.11.20 (공시, 법령), 0.11.21 (비영리·공공 감사), 0.11.24 (세무), 0.11.25 (외국환), 0.11.26 (회계·감사, 딜·기업법, 거래 규제)과 0.11.14 (나머지 도메인)
+mkdir -p /path/to/agentlink/core-0.11.26-src /path/to/agentlink/core-0.11.25-src /path/to/agentlink/core-0.11.24-src /path/to/agentlink/core-0.11.21-src /path/to/agentlink/core-src /path/to/agentlink/core-0.11.15-src /path/to/agentlink/core-0.11.20-src
 git clone https://github.com/capitalparser/agentlink-platform-core.git /path/to/agentlink/core
 git -C /path/to/agentlink/core archive e2e6687 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.15-src
 git -C /path/to/agentlink/core archive d8b92be packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.20-src
 git -C /path/to/agentlink/core archive 0e36064 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.21-src
 git -C /path/to/agentlink/core archive 8596d6f packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.24-src
+git -C /path/to/agentlink/core archive 981ee64 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.25-src
 git -C /path/to/agentlink/core archive 0dad761 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.26-src
 git -C /path/to/agentlink/core archive fe40eee packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-src
 ```
@@ -217,7 +218,7 @@ python3.12 -m venv /path/to/agentlink/rnd-venv
 # 보조금
 mkdir -p /path/to/agentlink/subsidy-src
 git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink/subsidy
-git -C /path/to/agentlink/subsidy archive 2707170 | tar -xf - -C /path/to/agentlink/subsidy-src
+git -C /path/to/agentlink/subsidy archive 2ac8a14 | tar -xf - -C /path/to/agentlink/subsidy-src
 python3.12 -m venv /path/to/agentlink/subsidy-venv
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/core-0.11.15-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/subsidy-src[mcp]"
@@ -277,9 +278,9 @@ python3.12 -m venv /path/to/agentlink/law-venv
 # 딜·기업법
 mkdir -p /path/to/agentlink/deal-src
 git clone https://github.com/capitalparser/agentlink-domain-deal-corporate.git /path/to/agentlink/deal
-git -C /path/to/agentlink/deal archive 7e426ca | tar -xf - -C /path/to/agentlink/deal-src
+git -C /path/to/agentlink/deal archive 96e93f7 | tar -xf - -C /path/to/agentlink/deal-src
 python3.12 -m venv /path/to/agentlink/deal-venv
-/path/to/agentlink/deal-venv/bin/python -m pip install /path/to/agentlink/core-0.11.21-src/packages/agentlink-processing
+/path/to/agentlink/deal-venv/bin/python -m pip install /path/to/agentlink/core-0.11.26-src/packages/agentlink-processing
 /path/to/agentlink/deal-venv/bin/python -m pip install /path/to/agentlink/deal-src/services/deal-corporate-mcp
 ```
 
@@ -293,6 +294,26 @@ python3.12 -m venv /path/to/agentlink/nonprofit-venv
 /path/to/agentlink/nonprofit-venv/bin/python -m pip install /path/to/agentlink/nonprofit-src/services/nonprofit-public-audit-mcp
 ```
 
+```sh
+# 외국환
+mkdir -p /path/to/agentlink/finance-src
+git clone https://github.com/capitalparser/agentlink-domain-accounting-finance.git /path/to/agentlink/finance
+git -C /path/to/agentlink/finance archive 290fc2b | tar -xf - -C /path/to/agentlink/finance-src
+python3.12 -m venv /path/to/agentlink/finance-venv
+/path/to/agentlink/finance-venv/bin/python -m pip install /path/to/agentlink/core-0.11.25-src/packages/agentlink-processing
+/path/to/agentlink/finance-venv/bin/python -m pip install /path/to/agentlink/finance-src/services/finance-mcp
+```
+
+```sh
+# 거래 규제
+mkdir -p /path/to/agentlink/trade-src
+git clone https://github.com/capitalparser/agentlink-domain-regulation.git /path/to/agentlink/trade
+git -C /path/to/agentlink/trade archive 5e48065 | tar -xf - -C /path/to/agentlink/trade-src
+python3.12 -m venv /path/to/agentlink/trade-venv
+/path/to/agentlink/trade-venv/bin/python -m pip install /path/to/agentlink/core-0.11.26-src/packages/agentlink-processing
+/path/to/agentlink/trade-venv/bin/python -m pip install /path/to/agentlink/trade-src/services/trade-mcp
+```
+
 세무는 소스가 아니라 **전달받은 휠**로 설치합니다. 휠에 맞는 레지스트리가 함께 들어 있습니다. 자세한 절차는 [세무 단독 설치 안내](TAX_ONLY_SETUP.md)에 있습니다.
 
 ```sh
@@ -302,7 +323,7 @@ python3.12 -m venv /path/to/agentlink/tax-venv
 /path/to/agentlink/tax-venv/bin/python -m pip install /path/to/authorized/tax-domain.whl
 ```
 
-받은 휠은 `compatibility.json`의 `wheel_sha256`과 대조할 수 있습니다. 다만 **세무와 인사노무는 같은 커밋이라도 다시 빌드할 때마다 해시가 달라집니다.** 이 두 곳은 해시가 다르다고 다른 코드라고 보지 말고 커밋으로 확인하세요(`wheel_rebuild_reproducible: false`). Core, 국가연구개발, 보조금, PFV·펀드, 회계·감사, 공시, 법령, 딜·기업법, 비영리·공공 감사는 두 번 빌드한 해시가 같았습니다.
+받은 휠은 `compatibility.json`의 `wheel_sha256`과 대조할 수 있습니다. 다만 **세무와 인사노무는 같은 커밋이라도 다시 빌드할 때마다 해시가 달라집니다.** 이 두 곳은 해시가 다르다고 다른 코드라고 보지 말고 커밋으로 확인하세요(`wheel_rebuild_reproducible: false`). Core, 국가연구개발, 보조금, PFV·펀드, 회계·감사, 공시, 법령, 딜·기업법, 비영리·공공 감사, 외국환, 거래 규제는 두 번 빌드한 해시가 같았습니다.
 
 ### 실행
 
@@ -321,10 +342,12 @@ python3.12 -m venv /path/to/agentlink/tax-venv
 | 법령 | `AGENTLINK_LAW_MCP_COMMAND` | `-m agentlink_law.server` | `AGENTLINK_LAW_MCP_ARGS`, `LAW_GO_KR_OC` 또는 `AGENTLINK_LAW_SOURCE` |
 | 딜·기업법 | `AGENTLINK_DEAL_MCP_COMMAND` | `-m agentlink_deal_corporate.server` | `AGENTLINK_DEAL_MCP_ARGS` |
 | 비영리·공공 감사 | `AGENTLINK_NONPROFIT_MCP_COMMAND` | `-m agentlink_nonprofit_audit.server` | `AGENTLINK_NONPROFIT_MCP_ARGS` |
+| 외국환 | `AGENTLINK_FINANCE_MCP_COMMAND` | `-m agentlink_finance.server` | `AGENTLINK_FINANCE_MCP_ARGS` |
+| 거래 규제 | `AGENTLINK_TRADE_MCP_COMMAND` | `-m agentlink_trade.server` | `AGENTLINK_TRADE_MCP_ARGS` |
 
 `..._MCP_ARGS`는 JSON 문자열 배열입니다. 소스 폴더에서 돌릴 때만 `..._MCP_PYTHONPATH`를 씁니다.
 
-상위 서버는 이 저장소에서 `npm ci && npm run build`로 만듭니다. 아래는 열한 도메인을 모두 켜는 예시입니다. 쓰지 않는 도메인의 줄은 빼세요.
+상위 서버는 이 저장소에서 `npm ci && npm run build`로 만듭니다. 아래는 열세 도메인을 모두 켜는 예시입니다. 쓰지 않는 도메인의 줄은 빼세요.
 
 ```sh
 AGENTLINK_TAX_MCP_COMMAND=/path/to/agentlink/tax-venv/bin/python \
@@ -338,6 +361,8 @@ AGENTLINK_DISCLOSURE_MCP_COMMAND=/path/to/agentlink/disclosure-venv/bin/python \
 AGENTLINK_LAW_MCP_COMMAND=/path/to/agentlink/law-venv/bin/python \
 AGENTLINK_DEAL_MCP_COMMAND=/path/to/agentlink/deal-venv/bin/python \
 AGENTLINK_NONPROFIT_MCP_COMMAND=/path/to/agentlink/nonprofit-venv/bin/python \
+AGENTLINK_FINANCE_MCP_COMMAND=/path/to/agentlink/finance-venv/bin/python \
+AGENTLINK_TRADE_MCP_COMMAND=/path/to/agentlink/trade-venv/bin/python \
 node dist/index.js
 ```
 
@@ -350,7 +375,7 @@ node dist/index.js
 | 운영체제 | 상태 |
 |---|---|
 | macOS (arm64) | 확인함. 버전은 `compatibility.json`의 `runtime`. 세무의 지금 버전은 macOS에서 확인하지 않음 |
-| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked`. 열한 분야의 지금 버전을 2026-12-31에 확인함 |
+| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked`. 열세 분야의 지금 버전을 2026-12-31에 확인함 |
 | Windows | 확인하지 않음. Core가 Windows에 없는 Python 모듈 `fcntl`을 불러오므로 시작하지 못할 수 있습니다 |
 
 ## 바뀌거나 없어진 도구
@@ -443,21 +468,23 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `bd46273` 다음 판부터 | `bd46273` |
-| Core | 보조금·국가연구개발 0.11.15 `e2e6687`, 공시·법령 0.11.20 `d8b92be`, 딜·기업법, 비영리·공공 감사 0.11.21 `0e36064`, 세무 0.11.24 `8596d6f`, 회계·감사 0.11.26 `0dad761`, 나머지 0.11.14 `fe40eee` | 세무만 0.11.21 `0e36064`, 나머지는 같음 |
-| 세무 | `071c021` | `3f9d125` |
-| 보조금 | `2707170` | 같음 |
+| 상위 서버 | `8e4cb5b` 다음 판부터 | `8e4cb5b` |
+| Core | 보조금·국가연구개발 0.11.15 `e2e6687`, 공시·법령 0.11.20 `d8b92be`, 비영리·공공 감사 0.11.21 `0e36064`, 세무 0.11.24 `8596d6f`, 외국환 0.11.25 `981ee64`, 회계·감사, 딜·기업법, 거래 규제 0.11.26 `0dad761`, 나머지 0.11.14 `fe40eee` | 딜·기업법만 0.11.21 `0e36064`, 나머지는 같음 |
+| 세무 | `af7721c` | `071c021` |
+| 보조금 | `2ac8a14` | `2707170` |
 | 국가연구개발 | `0fa4dbf` | 같음 |
 | 인사노무 | `a64d60d` | 같음 |
 | PFV·펀드 | `7289abf` | 같음 |
 | 회계·감사 | `bb38e69` | 같음 |
 | 공시 | `9a331bb` | 같음 |
 | 법령 | `41bc386` | 같음 |
-| 딜·기업법 | `7e426ca` | 같음 |
+| 딜·기업법 | `96e93f7` | `7e426ca` |
 | 비영리·공공 감사 | `40e00ce` | 같음 |
+| 외국환 | `290fc2b` | 없음 |
+| 거래 규제 | `5e48065` | 없음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `bd46273`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `8e4cb5b`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 

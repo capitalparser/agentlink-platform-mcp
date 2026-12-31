@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "bd46273a7da902c20bafe58bb7ff908e7ee84dea",
+  "base_commit": "8e4cb5b8ec68512e4558df060744975b90c9da23",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -38,12 +38,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 81,
-     "bytes": 70248
+     "tools": 83,
+     "bytes": 71831
     },
     "all": {
-     "tools": 123,
-     "bytes": 156929
+     "tools": 126,
+     "bytes": 159408
     }
    },
    "hidden_by_default": [
@@ -87,6 +87,7 @@
     "disclosure_calculate_inquiry_reply_deadline",
     "disclosure_build_exchange_disclosure_calendar",
     "deal_check_deal_requirement",
+    "deal_plan_due_diligence",
     "nonprofit_check_audit_duty",
     "nonprofit_calculate_diagnosed_capital"
    ]
@@ -129,9 +130,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-31",
-   "commit": "071c0218ec8f3df1ea4d8675befed68cb7b16271",
+   "commit": "af7721ca6ea29fd436aeb6a99b3a9828600997e4",
    "package_version": "0.1.0",
-   "wheel_sha256": "bf849d146a47bc019325b7807416aa8c68a9f6efee714a596dbac9b158453675",
+   "wheel_sha256": "e8b4b84c059baf7adb0e4a98929eaa5f81df935f70ecf508336d3275955e8422",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 33,
@@ -3135,9 +3136,9 @@
     "-m",
     "agentlink_domain_subsidy"
    ],
-   "commit": "2707170af7d2801657a30c76a24565ede49b7144",
+   "commit": "2ac8a1467972a6986c07fd78555d5d9aa681d6e9",
    "package_version": "0.2.0",
-   "wheel_sha256": "a227e7ce0ca04bf8449bbfdafee658f45c16044349d19ee730fb815a8f0bff89",
+   "wheel_sha256": "96e5674058c5c30043c925864ca43ae32248d9e6b3af925c56a5f0123563b4e2",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 19,
@@ -6383,16 +6384,16 @@
     "-m",
     "agentlink_deal_corporate.server"
    ],
-   "commit": "7e426ca1b25af4478ca28587e77865d5aaf74189",
+   "commit": "96e93f75c3ac152faecca29ef707215b78754b4a",
    "package_version": "0.1.0",
-   "wheel_sha256": "ddaddfb506d9e8c067b0b382e057cb791f689cd16373d830bdd76ade7f578a73",
+   "wheel_sha256": "994e0e8d59e5b2055f89a9d17d53cf54146c34d4a942039f5819e4c2b6c9ea33",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
-   "tool_count": 2,
+   "tool_count": 3,
    "core": {
-    "package_version": "0.11.21",
-    "commit": "0e3606431819dab9dc76c96ee05ff32c19c329c1",
-    "wheel_sha256": "189bbc987e233ec7036045eb43a2d80ac0032870a55a3ddde493fbeda5faf2d7",
+    "package_version": "0.11.26",
+    "commit": "0dad761393eaafdb7935455a65f79889f147e13d",
+    "wheel_sha256": "9dbb56f9007ce071a096b627cb70c4eaaf4bad565de29bc0aa5d895126ac8944",
     "wheel_rebuild_reproducible": true
    },
    "tools": [
@@ -6466,6 +6467,48 @@
          "object",
          "null"
         ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "deal_plan_due_diligence",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "facts": {
+        "description": "확인한 사실만",
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": {
+         "type": "string"
+        }
+       },
+       "area": {
+        "default": "",
+        "description": "financial=재무, tax=세무, labor=노무, legal=법무. 고르면 할 일과 볼 규칙까지",
+        "type": "string"
+       },
+       "received": {
+        "description": "받은 자료의 상태",
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": {
+         "type": "string"
+        }
        }
       },
       "additionalProperties": false
@@ -6749,6 +6792,142 @@
        "total_assets",
        "total_liabilities"
       ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    }
+   ]
+  },
+  "finance": {
+   "command_env": "AGENTLINK_FINANCE_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_finance.server"
+   ],
+   "commit": "290fc2b4872be73ecfb5900253eb4638d813209b",
+   "package_version": "0.1.0",
+   "wheel_sha256": "1789f7da42368c653660ff7d9616e90df70002d9bf7f8a4266fc745e0b53466f",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 1,
+   "core": {
+    "package_version": "0.11.25",
+    "commit": "981ee6427a927caf4e366c5e6cb08a0cd7e681a5",
+    "wheel_sha256": "4073b98f873274de48cca176776d2b9bf792320583b36be2edad47927f7bc902",
+    "wheel_rebuild_reproducible": true
+   },
+   "tools": [
+    {
+     "name": "finance_find_finance_rules",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "질문이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "card_id": {
+        "description": "규칙 하나만 볼 때",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    }
+   ]
+  },
+  "trade": {
+   "command_env": "AGENTLINK_TRADE_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_trade.server"
+   ],
+   "commit": "5e48065bf1650401a102e56585eadb5a537c368c",
+   "package_version": "0.1.0",
+   "wheel_sha256": "63d3a31f73f4a9c8e3b059251f281c1ccd28419b52476cde3a87021b386b0203",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 1,
+   "core": {
+    "package_version": "0.11.26",
+    "commit": "0dad761393eaafdb7935455a65f79889f147e13d",
+    "wheel_sha256": "9dbb56f9007ce071a096b627cb70c4eaaf4bad565de29bc0aa5d895126ac8944",
+    "wheel_rebuild_reproducible": true
+   },
+   "tools": [
+    {
+     "name": "trade_find_trade_rules",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "질문이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "card_id": {
+        "description": "규칙 하나만 볼 때",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0
+       }
+      },
       "additionalProperties": false
      },
      "optional_arguments": []

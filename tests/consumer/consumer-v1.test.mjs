@@ -267,7 +267,7 @@ test('compatibility.json agrees with the documents on commits, read-only marks a
   const { core, domains, upper, runtime } = COMPATIBILITY;
   const row = (text, label) => text.split('\n').find((line) => line.startsWith(`| ${label} |`));
   const bundle = guide.slice(guide.indexOf('## 되돌리기'));
-  const labels = { tax: '세무', rnd: '국가연구개발', subsidy: '보조금', labor_hr: '인사노무', pfv: 'PFV·펀드', funds: 'PFV·펀드', accounting: '회계·감사', disclosure: '공시', law: '법령', deal: '딜·기업법', nonprofit: '비영리·공공 감사' };
+  const labels = { tax: '세무', rnd: '국가연구개발', subsidy: '보조금', labor_hr: '인사노무', pfv: 'PFV·펀드', funds: 'PFV·펀드', accounting: '회계·감사', disclosure: '공시', law: '법령', deal: '딜·기업법', nonprofit: '비영리·공공 감사', finance: '외국환', trade: '거래 규제' };
   // The guide and README give short commits, so the full value is checked by its prefix and form.
   const same = (text, commit) => { assert.match(commit, /^[0-9a-f]{40}$/); assert.ok(text?.includes(`\`${commit.slice(0, 7)}\``), `${commit}: ${text}`); };
   const current = (label) => row(bundle, label).split('|')[2];

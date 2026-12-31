@@ -38,7 +38,7 @@ test('only a tool that asks an outside service says so, and only its domain gets
   const live = Object.keys(RECORDED).flatMap(contractsOf).filter((contract) => contract.expectedAnnotations.openWorldHint).map((contract) => contract.publicName);
   assert.deepEqual(live, ['disclosure_summarize_market_action_history', 'law_get_article_relations', 'law_get_article_later_editions']);
   const keys = (key) => (entry(key).spec.extraInheritedEnv ?? []).filter((name) => /KEY|_OC$|SOURCE/.test(name));
-  assert.deepEqual([keys('accounting'), keys('disclosure'), keys('law'), keys('deal'), keys('nonprofit')], [[], ['OPENDART_API_KEY'], ['LAW_GO_KR_OC', 'AGENTLINK_LAW_SOURCE'], [], []]);
+  assert.deepEqual([keys('accounting'), keys('disclosure'), keys('law'), keys('deal'), keys('nonprofit'), keys('finance'), keys('trade')], [[], ['OPENDART_API_KEY'], ['LAW_GO_KR_OC', 'AGENTLINK_LAW_SOURCE'], [], [], [], []]);
 });
 
 test('a law call may take longer than the usual 30 s, but less than the 60 s a client waits', () => {
