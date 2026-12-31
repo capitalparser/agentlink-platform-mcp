@@ -75,6 +75,17 @@ const SAYS = {
   labor_review_pay_components: [HALT, LABOR_DRAFT, '위반 여부는 판정하지 않습니다.'],
   labor_prepare_labor_audit_workpaper: [HALT, LABOR_DRAFT], labor_draft_employment_contract: [HALT, LABOR_DRAFT],
   labor_build_onboarding_offboarding_checklist: [HALT, LABOR_DRAFT], labor_draft_pay_statements: [HALT, LABOR_DRAFT],
+  funds_search_fund_rules: ['0건은 의무가 없다는 뜻이 아닙니다.', '우리 펀드가 해당하는지는 정하지 않습니다.'],
+  funds_search_fund_standards: ['0건은 기준이 없다는 뜻이 아닙니다.'],
+  accounting_search_accounting_standards: ['기준서 본문은 없으며 0건은 기준이 없다는 뜻이 아닙니다.'],
+  accounting_search_external_audit_rules: ['회사가 대상인지는 정하지 않습니다.'], accounting_get_external_audit_rule: ['회사가 대상인지는 정하지 않습니다.'],
+  disclosure_search_disclosure_rules: ['거래소 규정은 없습니다. 0건은 의무가 없다는 뜻이 아닙니다.'],
+  disclosure_search_disclosure_standards: ['0건은 기준이 없다는 뜻이 아닙니다.'],
+  disclosure_list_disclosure_figures: ['2차 자료에서 옮긴 값이라 원문 확인이 필요합니다.'],
+  disclosure_summarize_market_action_history: ['0건은 이력이나 문제가 없다는 뜻이 아닙니다.'],
+  disclosure_calculate_inquiry_reply_deadline: ['확정 전에 거래소 규정을 확인하세요.'],
+  disclosure_build_exchange_disclosure_calendar: ['해당하는지는 정하지 않고 넣은 대로 씁니다.'],
+  law_get_article_relations: ['확인 못 함은 없다는 뜻이 아닙니다.'], law_get_article_later_editions: ['확인 못 함은 바뀌지 않는다는 뜻이 아닙니다.'],
   agentlink_bridge_status: ['점검 결과가 정상이라는 뜻이 아닙니다.'],
 };
 // The example says regular, so the wording must stop a client from copying it for someone else.
@@ -100,11 +111,11 @@ const INPUT_SAYS = {
 /** Tools that need a key, and what the key is for. No other tool may say so. */
 const KEYS = {
   '법령 조회 인증키가 필요합니다.': ['tax_search_law', 'tax_get_law_article', 'tax_search_interpretations', 'tax_get_tribunal_decision', 'tax_get_interpretation', 'tax_search_forms', 'tax_verify_citations'],
-  ' 조회 인증키가 필요합니다.': ['tax_check_business_status', 'tax_list_holidays', 'tax_get_schedule', 'tax_find_office'],
+  ' 조회 인증키가 필요합니다.': ['tax_check_business_status', 'tax_list_holidays', 'tax_get_schedule', 'tax_find_office', 'disclosure_summarize_market_action_history'],
   '금액 계산에는 법령 조회 인증키가 필요합니다.': ['tax_plan_work'],
 };
 // Input names and choices that begin like a tool name.
-const FIELDS = new Set(['rnd_burden', 'tax_invoice_or_card_slip', 'subsidy_management_act']);
+const FIELDS = new Set(['rnd_burden', 'tax_invoice_or_card_slip', 'subsidy_management_act', 'law_name', 'law_id']);
 /** Tool -> the other tools its description sends the reader to. */
 const GUIDES = {
   tax_get_workflow_contract: ['tax_list_workflows'],
@@ -153,6 +164,8 @@ const GUIDES = {
   labor_get_workflow_contract: ['labor_list_labor_hr_workflows'],
   labor_check_payroll_facts: ['labor_review_pay_components'],
   labor_prepare_labor_audit_workpaper: ['labor_prepare_severance_leave_workpaper'],
+  accounting_search_external_audit_rules: ['accounting_get_external_audit_rule'],
+  accounting_get_external_audit_rule: ['accounting_search_external_audit_rules'],
 };
 
 test('descriptions keep the sentences that stop a result from being read as normal, final or reviewed', async (t) => {
@@ -182,7 +195,7 @@ test('descriptions guide to the intended tools, and every tool they name exists'
   const guides = {};
   for (const tool of all.values()) {
     const text = [tool.description, ...Object.values(tool.inputSchema.properties ?? {}).map((schema) => schema.description ?? '')].join('\n');
-    const named = [...new Set(text.match(/(?<![\w.])(?:tax|subsidy|rnd|pfv|funds|labor)_[a-z0-9_]+[a-z0-9]/g) ?? [])].filter((name) => !FIELDS.has(name) && name !== tool.name);
+    const named = [...new Set(text.match(/(?<![\w.])(?:tax|subsidy|rnd|pfv|funds|labor|accounting|disclosure|law)_[a-z0-9_]+[a-z0-9]/g) ?? [])].filter((name) => !FIELDS.has(name) && name !== tool.name);
     for (const name of named) assert.ok(all.has(name), `${tool.name} names ${name}, which does not exist`);
     if (named.length) guides[tool.name] = named.sort();
   }

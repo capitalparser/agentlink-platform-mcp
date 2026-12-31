@@ -1,8 +1,8 @@
 # AgentLink Korea MCP Server
 
-> **English summary.** An MCP server that lets Claude and other MCP clients look up and explain Korean tax, subsidy, national R&D, labor/HR and PFV/fund rules with their sources, on your own computer. It says which rule applies under which conditions, what has not been checked yet, and what to ask next. Some tools also make review drafts, but finishing the work is not this server's job: it suggests candidates and leaves the decision to a person. Domain tools appear only after their separately installed domain package passes a contract check.
+> **English summary.** An MCP server that lets Claude and other MCP clients look up and explain Korean tax, subsidy, national R&D, labor/HR, PFV/fund, external audit and disclosure rules with their sources, on your own computer. It says which rule applies under which conditions, what has not been checked yet, and what to ask next. Some tools also make review drafts, but finishing the work is not this server's job: it suggests candidates and leaves the decision to a person. Domain tools appear only after their separately installed domain package passes a contract check.
 
-AgentLink Korea MCP 서버는 Claude 같은 AI 도구가 한국 세무·보조금·국가연구개발·인사노무·PFV 실무의 법령과 규칙을 **근거와 함께 안내하고 설명하도록** 돕는 [MCP(Model Context Protocol)](https://modelcontextprotocol.io) 서버입니다. 규정을 찾아봐야 하는 회사 실무자와 세무·노무 담당자, 그리고 이런 도구를 AI에 연결하려는 분을 위해 만들었습니다. 내 컴퓨터에서 실행되고(로컬 stdio), 원격 호스팅은 지원하지 않습니다.
+AgentLink Korea MCP 서버는 Claude 같은 AI 도구가 한국 세무·보조금·국가연구개발·인사노무·PFV·회계감사·공시 실무의 법령과 규칙을 **근거와 함께 안내하고 설명하도록** 돕는 [MCP(Model Context Protocol)](https://modelcontextprotocol.io) 서버입니다. 규정을 찾아봐야 하는 회사 실무자와 세무·노무 담당자, 그리고 이런 도구를 AI에 연결하려는 분을 위해 만들었습니다. 내 컴퓨터에서 실행되고(로컬 stdio), 원격 호스팅은 지원하지 않습니다.
 
 | | 내용 |
 |---|---|
@@ -32,7 +32,10 @@ AgentLink Korea MCP 서버는 Claude 같은 AI 도구가 한국 세무·보조�
 | 보조금 | `subsidy_` | 지출 건별 사전 점검, 매월·분기 예산·집행 대조, 정산 검토 작업표, 단계별 준비 안내와 준비 항목 대조, 점검 보고서, 보조금 출처·규칙·지침 개정 이력 조회 |
 | 국가연구개발 | `rnd_` | 업무 안내(무엇을 모으고 어떤 도구를 쓸지), 연구비 집행 건별 사전점검(결제 전후), 매월 참여연구원 인건비 점검(참여율 합계·동시 수행 과제 수), 장비 구매 사전점검, 연구비 정산 검토, 연구개발 출처·규칙 검색 |
 | 인사노무 | `labor_` | 주제어로 규칙 찾기, 급여 지급 사실 점검, 4대보험 취득·상실·보수총액 신고 준비, 임금 구성 검토, 퇴직금·연차 작업표, 노무 점검 작업표. 도메인이 지원하면 근로계약서·입퇴사 체크리스트·임금명세서 초안도 |
-| PFV·펀드 | `pfv_`, `funds_` | 공사 기간 매월 대출 인출 전 점검과 대주 월간 모니터링 자료, PF 딜 자료 누락 점검, 딜 지표 계산, 상환 순서(워터폴) 정리, PFV 요건 입력 점검, 펀드 연결·공정가치·손상 징후·감사 포인트 검토 자료 |
+| PFV·펀드 | `pfv_`, `funds_` | 공사 기간 매월 대출 인출 전 점검과 대주 월간 모니터링 자료, PF 딜 자료 누락 점검, 딜 지표 계산, 상환 순서(워터폴) 정리, PFV 요건 입력 점검, 펀드 연결·공정가치·손상 징후·감사 포인트 검토 자료, 펀드 평가·기준가격·보고서·회계감사 규칙과 지킬 규정 찾기 |
+| 회계·감사 | `accounting_` | 외부감사 대상과 감사인 선임·지정 규칙 찾기, 따라야 할 회계·감사 기준서와 규정 찾기 |
+| 공시 | `disclosure_` | 정기보고서·주요사항보고서·대량보유 보고 규칙 찾기, 거래소 조치 공시 이력 모으기, 조회공시 답변 기한과 거래소 공시 일정 초안 |
+| 법령 | `law_` | 조문 하나와 이어진 시행령·예외·벌칙·서식 찾기, 앞으로 시행될 개정에서 그 조문이 바뀌는지 보기 |
 
 도메인을 하나도 연결하지 않으면 연결 상태를 보여 주는 `agentlink_bridge_status` 도구 하나만 보입니다. 전체 도구 표와 표시 규칙은 [도구 목록](docs/TOOLS.md)에 있습니다.
 
@@ -130,10 +133,10 @@ claude mcp add agentlink-korea \
   -- node /path/to/agentlink-platform-mcp/dist/index.js
 ```
 
-| 값 | 보이는 도구 | 여섯 분야를 모두 연결했을 때 |
+| 값 | 보이는 도구 | 모든 분야를 연결했을 때 |
 |---|---|---|
-| 없음 또는 `guide` | 안내 도구만(기본값) | 65개, 67,456바이트 |
-| `all` | 초안 도구까지 모두 | 99개, 150,993바이트 |
+| 없음 또는 `guide` | 안내 도구만(기본값) | 77개, 73,694바이트 |
+| `all` | 초안 도구까지 모두 | 113개, 156,375바이트 |
 | 그 밖의 값 | 설정 오류로 보고 안내 도구만. `agentlink_bridge_status`가 값을 고치라고 알려 줍니다 | |
 
 > **예전 판에서 올라온다면**: 예전에는 모든 도구가 처음부터 보였습니다. 이번 판부터는 기본 목록이 줄어듭니다. `tax_plan_work`, `rnd_precheck_rnd_expense` 같은 작업표·계산·점검 도구를 쓰고 있었다면 `AGENTLINK_TOOLSET=all`을 주세요. 그러면 예전 도구가 모두 보입니다.
@@ -151,8 +154,11 @@ claude mcp add agentlink-korea \
 | 국가연구개발 | `AGENTLINK_RND_MCP_*` | [국가연구개발 도메인 브리지](docs/RND_DOMAIN_BRIDGE.md) |
 | 인사노무 | `AGENTLINK_LABOR_HR_MCP_*` | [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV·펀드 | `AGENTLINK_PFV_MCP_*`, `AGENTLINK_FUNDS_MCP_*` | [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md) |
+| 회계·감사 | `AGENTLINK_ACCOUNTING_MCP_*` | [회계·감사, 공시, 법령 도메인 브리지](docs/ACCOUNTING_DISCLOSURE_LAW_BRIDGE.md) |
+| 공시 | `AGENTLINK_DISCLOSURE_MCP_*` | 위와 같음 |
+| 법령 | `AGENTLINK_LAW_MCP_*` | 위와 같음 |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.15(커밋 `e2e6687`), 나머지는 0.11.14(`fe40eee`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.15(커밋 `e2e6687`), 공시와 법령은 0.11.20(`d8b92be`), 나머지는 0.11.14(`fe40eee`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
 | 도메인 | 검증한 도메인 커밋 | Core |
 |---|---|---|
@@ -160,13 +166,16 @@ claude mcp add agentlink-korea \
 | 보조금 | `agentlink-domain-subsidy` `2707170` | 0.11.15 |
 | 국가연구개발 | `agentlink-domain-rnd` `0fa4dbf` | 0.11.15 |
 | 인사노무 | `agentlink-domain-labor-hr` `a64d60d` | 0.11.14 |
-| PFV·펀드 | `agentlink-domain-funds-pfv` `a41aa3c` | 0.11.14 |
+| PFV·펀드 | `agentlink-domain-funds-pfv` `7289abf` | 0.11.14 |
+| 회계·감사 | `agentlink-domain-accounting-finance` `5ba58ee` | 0.11.14 |
+| 공시 | `agentlink-domain-disclosure` `9a331bb` | 0.11.20 |
+| 법령 | `agentlink-domain-regulation` `24333a5` | 0.11.20 |
 
-공시 도메인(`agentlink-domain-disclosure`, `e86c156`)은 아직 이 서버에 연결하지 않으므로 이 표에 없습니다. 0.11.8은 분야마다 따로 두던 한국어 결론 규칙을 한곳에 모은 판이고, 0.11.10은 규칙마다 닿는 [회계 주제와 업무 주제](docs/CONSUMER_CONTRACT.md#규칙이-닿는-주제)를 더한 판, 0.11.11은 [조문 사이의 관계](docs/CONSUMER_CONTRACT.md#조문-사이의-관계)를 더한 판이라 도구와 입력 형식은 그대로입니다. 0.11.12는 [부처마다 다른 규정](docs/CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구를 더한 판으로, 보조금과 국가연구개발에 도구가 3개씩 늘었습니다. 0.11.14와 0.11.15는 답마다 [어디서 온 자료인지](docs/CONSUMER_CONTRACT.md#답이-어디서-온-자료인지)를 붙인 판입니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
+0.11.8은 분야마다 따로 두던 한국어 결론 규칙을 한곳에 모은 판이고, 0.11.10은 규칙마다 닿는 [회계 주제와 업무 주제](docs/CONSUMER_CONTRACT.md#규칙이-닿는-주제)를 더한 판, 0.11.11은 [조문 사이의 관계](docs/CONSUMER_CONTRACT.md#조문-사이의-관계)를 더한 판이라 도구와 입력 형식은 그대로입니다. 0.11.12는 [부처마다 다른 규정](docs/CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구를 더한 판으로, 보조금과 국가연구개발에 도구가 3개씩 늘었습니다. 0.11.14와 0.11.15는 답마다 [어디서 온 자료인지](docs/CONSUMER_CONTRACT.md#답이-어디서-온-자료인지)를 붙인 판입니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
 
 공통 흐름은 같습니다.
 
-1. 도메인 패키지를 Python 가상환경에 설치합니다(세무·인사노무·PFV·펀드는 Python 3.12).
+1. 도메인 패키지를 Python 가상환경에 설치합니다(보조금과 국가연구개발을 뺀 도메인은 Python 3.12).
 2. `..._MCP_COMMAND`에 그 가상환경의 Python 경로를 넣습니다.
 3. 서버를 다시 시작하고 `agentlink_bridge_status`로 `ready`인지 확인합니다.
 

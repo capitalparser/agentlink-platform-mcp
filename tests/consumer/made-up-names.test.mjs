@@ -1,4 +1,4 @@
-// Every tool of the six domains and agentlink_bridge_status: when this server's own check of the arguments refuses a call,
+// Every tool of every domain and agentlink_bridge_status: when this server's own check of the arguments refuses a call,
 // the answer names the tool's own arguments and what is wrong, but never a name the caller made up nor a value put in.
 // The domains are replay children (tests/consumer/fixtures), so a refused call never needs a real domain.
 import test from 'node:test';

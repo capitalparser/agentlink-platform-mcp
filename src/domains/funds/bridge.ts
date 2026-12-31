@@ -17,6 +17,7 @@ export const FUNDS_DOMAIN_SPEC: StdioDomainSpec<"FUNDS"> = {
   domainErrorCodes: new Set([
     "fund_consolidation_invalid", "fund_valuation_invalid", "fund_impairment_invalid", "audit_points_invalid",
     "workflow_guide_invalid", "search_sources_invalid", "source_not_found",
+    "search_fund_rules_invalid", "search_fund_standards_invalid",
   ]),
 };
 

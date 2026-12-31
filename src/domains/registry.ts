@@ -19,6 +19,12 @@ import { FUNDS_DOMAIN_SPEC, FundsDomainClient, fundsDomainConfigured, type Funds
 import { registerFundsDomainTools } from "./funds/tools.js";
 import { LABOR_HR_DOMAIN_SPEC, LaborHrDomainClient, laborHrDomainConfigured, type LaborHrDomainClientLike } from "./labor-hr/bridge.js";
 import { registerLaborHrDomainTools } from "./labor-hr/tools.js";
+import { ACCOUNTING_DOMAIN_SPEC, AccountingDomainClient, accountingDomainConfigured, type AccountingDomainClientLike } from "./accounting/bridge.js";
+import { registerAccountingDomainTools } from "./accounting/tools.js";
+import { DISCLOSURE_DOMAIN_SPEC, DisclosureDomainClient, disclosureDomainConfigured, type DisclosureDomainClientLike } from "./disclosure/bridge.js";
+import { registerDisclosureDomainTools } from "./disclosure/tools.js";
+import { LAW_DOMAIN_SPEC, LawDomainClient, lawDomainConfigured, type LawDomainClientLike } from "./law/bridge.js";
+import { registerLawDomainTools } from "./law/tools.js";
 
 /** Clients a caller of createServer may inject, one per domain. */
 export interface DomainClientOptions {
@@ -32,6 +38,12 @@ export interface DomainClientOptions {
   fundsDomainClient?: FundsDomainClientLike;
   /** Optional labor-hr domain; otherwise created only when AGENTLINK_LABOR_HR_MCP_* is set. */
   laborHrDomainClient?: LaborHrDomainClientLike;
+  /** Optional accounting domain; otherwise created only when AGENTLINK_ACCOUNTING_MCP_* is set. */
+  accountingDomainClient?: AccountingDomainClientLike;
+  /** Optional disclosure domain; otherwise created only when AGENTLINK_DISCLOSURE_MCP_* is set. */
+  disclosureDomainClient?: DisclosureDomainClientLike;
+  /** Optional law domain; otherwise created only when AGENTLINK_LAW_MCP_* is set. */
+  lawDomainClient?: LawDomainClientLike;
 }
 
 export type AnyDomainClient = StdioDomainClientLike<string>;
@@ -99,5 +111,20 @@ export const DOMAIN_REGISTRY: readonly DomainEntry[] = [
     statusKey: "labor_hr", optionKey: "laborHrDomainClient", spec: LABOR_HR_DOMAIN_SPEC,
     guidance: "인사노무: labor_search_rules로 규칙을, labor_list_labor_hr_workflows로 업무를 찾습니다.",
     configured: () => laborHrDomainConfigured(), createClient: () => new LaborHrDomainClient(), registerTools: registerLaborHrDomainTools,
+  }),
+  domain<AccountingDomainClientLike>({
+    statusKey: "accounting", optionKey: "accountingDomainClient", spec: ACCOUNTING_DOMAIN_SPEC,
+    guidance: "회계와 감사: accounting_search_external_audit_rules로 외부감사 규칙을 찾습니다.",
+    configured: () => accountingDomainConfigured(), createClient: () => new AccountingDomainClient(), registerTools: registerAccountingDomainTools,
+  }),
+  domain<DisclosureDomainClientLike>({
+    statusKey: "disclosure", optionKey: "disclosureDomainClient", spec: DISCLOSURE_DOMAIN_SPEC,
+    guidance: "공시: disclosure_search_disclosure_rules로 보고 요건과 기한을 찾습니다.",
+    configured: () => disclosureDomainConfigured(), createClient: () => new DisclosureDomainClient(), registerTools: registerDisclosureDomainTools,
+  }),
+  domain<LawDomainClientLike>({
+    statusKey: "law", optionKey: "lawDomainClient", spec: LAW_DOMAIN_SPEC,
+    guidance: "법 조문: law_get_article_relations로 이어진 조문을, law_get_article_later_editions로 개정을 봅니다.",
+    configured: () => lawDomainConfigured(), createClient: () => new LawDomainClient(), registerTools: registerLawDomainTools,
   }),
 ];

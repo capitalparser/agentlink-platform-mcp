@@ -7,10 +7,11 @@ import { replayEnv, startUpper } from './fixtures/upper.mjs';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
 const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
-const MAX_DESCRIPTION_CHARS = 19_000; // all tools together
-const MAX_LIST_BYTES = 151_000; // the whole tools/list result as JSON
+// Raised from 19,000 and 151,000 when the seventh to ninth domains came in (99 tools to 113). Clients read the default list below.
+const MAX_DESCRIPTION_CHARS = 22_000; // all tools together
+const MAX_LIST_BYTES = 160_000; // the whole tools/list result as JSON
 // The default list (guide tools only) has to stay under 135,000 bytes when there are twelve domains, so each
-// connected domain may add a twelfth of it on average: 67,500 bytes for the six domains of today.
+// connected domain may add a twelfth of it on average: 101,250 bytes for the nine domains of today.
 const PLANNED_DOMAINS = 12;
 const MAX_TWELVE_DOMAIN_DEFAULT_BYTES = 135_000;
 const MAX_DEFAULT_LIST_BYTES = Math.floor(MAX_TWELVE_DOMAIN_DEFAULT_BYTES * DOMAINS.length / PLANNED_DOMAINS);
@@ -39,7 +40,7 @@ function provided(domain) {
     .filter((contract) => missing.includes(contract.publicName)).map((contract) => contract.domainName) };
 }
 
-test('tool descriptions stay within the size budget with all six domains connected', async (t) => {
+test('tool descriptions stay within the size budget with every domain connected', async (t) => {
   const upper = await startUpper(t, replayEnv(t, Object.fromEntries(DOMAINS.map((domain) => [domain, provided(domain)]))).env);
   const status = await upper.status();
   for (const domain of DOMAINS) assert.equal(status[domain].state, 'ready', domain);
@@ -71,7 +72,7 @@ test('the default list, guide tools only, leaves room for twelve domains', async
 
   const bytes = Buffer.byteLength(JSON.stringify({ tools }));
   const largest = [...tools].sort((a, b) => chars(b) - chars(a)).slice(0, 5).map((tool) => `${tool.name} ${chars(tool)}`).join(', ');
-  assert.equal(MAX_DEFAULT_LIST_BYTES, 67_500);
+  assert.equal(MAX_DEFAULT_LIST_BYTES, 101_250);
   assert.ok(bytes <= MAX_DEFAULT_LIST_BYTES, `default tools/list: ${bytes} bytes, limit ${MAX_DEFAULT_LIST_BYTES}; largest: ${largest}`);
   assert.ok(bytes / DOMAINS.length * PLANNED_DOMAINS <= MAX_TWELVE_DOMAIN_DEFAULT_BYTES);
 
@@ -81,6 +82,17 @@ test('the default list, guide tools only, leaves room for twelve domains', async
     assert.match(tool.description, /예: '[^']+'/, `${tool.name} must show an example question`);
     if (PERSON_INPUT.includes(tool.name)) assert.ok(tool.description.includes(PRIVACY), `${tool.name} must say to leave names out`);
   }
+});
+
+test('what every tool would repeat is left out of the list, and an input schema still says what it takes', async (t) => {
+  const upper = await startUpper(t, replayEnv(t, { funds: {} }).env);
+  const tools = await upper.tools();
+  for (const tool of tools) {
+    assert.ok(!('execution' in tool) && !('$schema' in tool.inputSchema), tool.name);
+    assert.equal(tool.inputSchema.type, 'object', tool.name);
+    assert.equal(tool.inputSchema.additionalProperties, false, tool.name);
+  }
+  assert.deepEqual(tools.find((tool) => tool.name === 'funds_search_sources').inputSchema.required, ['query']);
 });
 
 test('object inputs with an example say it is made up, and case inputs say to leave names out', async (t) => {

@@ -12,7 +12,7 @@ import { TURN_ON_DRAFT_TOOLS } from "./toolset.js";
 /** Public names of the tools a hosted server never offers, whatever the account. */
 export const HOSTED_WITHHELD: ReadonlySet<string> = new Set([
   // Whole rule sets in one call.
-  "tax_export_rule_cards", "tax_list_rule_cards", "tax_list_practice_cards",
+  "tax_export_rule_cards", "tax_list_rule_cards", "tax_list_practice_cards", "disclosure_list_disclosure_figures",
   // Maintainers' open reviews.
   "subsidy_list_review_queue", "subsidy_list_review_tasks", "rnd_list_review_queue", "rnd_list_review_tasks",
   // Saved on the machine the domain runs on and read back by number, with no notion of whose request it was.
@@ -25,6 +25,9 @@ const SEARCHES: ReadonlyMap<string, number> = new Map([
   ["subsidy_search_sources", 10], ["rnd_search_sources", 10],
   ["subsidy_search_agency_rules", 10], ["rnd_search_agency_rules", 10],
   ["pfv_search_sources", 10], ["funds_search_sources", 10],
+  ["funds_search_fund_rules", 3], ["disclosure_search_disclosure_rules", 3],
+  ["funds_search_fund_standards", 10], ["accounting_search_accounting_standards", 10],
+  ["accounting_search_external_audit_rules", 10], ["disclosure_search_disclosure_standards", 10],
 ]);
 const MIN_QUERY = 2;
 
@@ -53,7 +56,9 @@ export function hostedArguments(publicName: string, args: Record<string, unknown
   const most = SEARCHES.get(publicName);
   if (most === undefined) return { args };
   const query = typeof args.query === "string" ? args.query.replace(/[^\p{L}\p{N}]/gu, "") : "";
-  if (Array.from(query).length < MIN_QUERY) return refuse(QUERY_NEEDED);
+  // One rule named by its number is not a listing.
+  const named = typeof args.card_id === "string" && args.card_id.trim() !== "";
+  if (!named && Array.from(query).length < MIN_QUERY) return refuse(QUERY_NEEDED);
   const limit = typeof args.limit === "number" ? Math.min(args.limit, most) : most;
   return { args: { ...args, limit } };
 }

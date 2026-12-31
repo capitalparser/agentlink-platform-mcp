@@ -18,13 +18,14 @@ import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mj
 process.env.AGENTLINK_TOOLSET = 'all';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.1766df0.json', import.meta.url), 'utf8')).domains;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.7289abf.json', import.meta.url), 'utf8')).domains;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const PFV = ['status', 'get_workflow_guide', 'check_pf_deal_completeness', 'compute_pf_deal_metrics', 'build_repayment_waterfall',
   'review_pf_structure', 'check_pfv_requirement_inputs', 'precheck_loan_drawdown', 'build_project_monitoring_pack',
   'search_sources', 'get_source_evidence'];
 const FUNDS = ['status', 'get_workflow_guide', 'review_fund_consolidation_inputs', 'reconcile_fund_valuation',
-  'list_impairment_indicators', 'list_audit_points', 'search_sources', 'get_source_evidence'];
+  'list_impairment_indicators', 'list_audit_points', 'search_sources', 'get_source_evidence',
+  'search_fund_rules', 'search_fund_standards'];
 const DOMAINS = {
   pfv: { Client: PfvDomainClient, register: registerPfvDomainTools, names: PFV, code: 'PFV', schema: 'pfv-bridge-error.v1', domainError: 'pf_deal_invalid', objectTool: 'check_pf_deal_completeness', objectArg: 'deal' },
   funds: { Client: FundsDomainClient, register: registerFundsDomainTools, names: FUNDS, code: 'FUNDS', schema: 'funds-bridge-error.v1', domainError: 'fund_valuation_invalid', objectTool: 'reconcile_fund_valuation', objectArg: 'request' },
@@ -69,7 +70,7 @@ async function open(t, options) {
 }
 const bridgeStatus = async (client, args = {}) => (await client.callTool({ name: 'agentlink_bridge_status', arguments: args })).structuredContent;
 
-test('contracts match the recorded agentlink-domain-funds-pfv 1766df0 tools/list schemas and annotations', () => {
+test('contracts match the recorded agentlink-domain-funds-pfv 7289abf tools/list schemas and annotations', () => {
   for (const [key, spec] of Object.entries(DOMAINS)) {
     const { contracts } = spec.register(new McpServer({ name: 'contract-source', version: '0' }), memoryDomainClient());
     assert.deepEqual(contracts.map((c) => c.domainName), spec.names);

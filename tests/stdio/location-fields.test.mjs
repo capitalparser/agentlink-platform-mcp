@@ -39,6 +39,10 @@ const NOT_INPUT = {
     funds_reconcile_fund_valuation funds_review_fund_consolidation_inputs funds_search_sources
     get_source_evidence get_workflow_guide item_id list_audit_points list_impairment_indicators
     reconcile_fund_valuation review_fund_consolidation_inputs search_sources source_id workflow_id
+    search_fund_rules search_fund_standards
+    general_private_professional general_private_retail institutional_private
+    delegated_notice self_regulation accounting_standard fund_administrator public_fund general_private_fund
+    institutional_private_fund real_estate_fund infrastructure_fund venture_fund venture_manager new_technology_manager reit_manager
   `,
   rnd: `
     article_id bank_transfer card_id commissioned_rnd corporate_card_before_research_card for_profit get_rule

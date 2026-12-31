@@ -3,6 +3,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { DOMAIN_REGISTRY, type AnyDomainClient, type DomainClientOptions, type DomainEntry } from "./domains/registry.js";
 import type { ToolContract } from "./domains/discovery.js";
+import { compactToolList } from "./domains/compact-list.js";
 import { closedObject } from "./domains/input-errors.js";
 import { HOSTED_NO_DRAFTS, HOSTED_WITHHELD, hostedDescription } from "./domains/hosted.js";
 import { serverInstructions } from "./domains/instructions.js";
@@ -78,7 +79,7 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
   const domains = [...active.values()];
 
   server.registerTool("agentlink_bridge_status", {
-    description: "세무, 보조금, 연구개발, 인사노무, PFV, 펀드 도구 묶음이 각각 연결됐는지 볼 때 씁니다. 예: '왜 보조금 도구가 안 보이나요?' 꼭 필요한 입력은 없습니다. refresh를 true로 하면 끊긴 묶음을 다시 연결해 봅니다. 연결됐다는 것은 도구를 쓸 수 있다는 뜻일 뿐, 점검 결과가 정상이라는 뜻이 아닙니다.",
+    description: "세무, 보조금, 연구개발, 인사노무, PFV, 펀드, 회계, 공시, 법령 도구 묶음이 각각 연결됐는지 볼 때 씁니다. 예: '왜 보조금 도구가 안 보이나요?' 꼭 필요한 입력은 없습니다. refresh를 true로 하면 끊긴 묶음을 다시 연결해 봅니다. 연결됐다는 것은 도구를 쓸 수 있다는 뜻일 뿐, 점검 결과가 정상이라는 뜻이 아닙니다.",
     inputSchema: closedObject({ refresh: z.boolean().optional().describe("true면 연결에 실패한 묶음을 다시 연결해 봅니다.") }),
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
@@ -100,6 +101,8 @@ export async function createServer(options: CreateServerOptions = {}): Promise<M
       if (toolset.selected !== "all") status.toolset = options.hosted ? { selected: toolset.selected, state: "ok", message: HOSTED_NO_DRAFTS } : toolsetStatus(toolset, hiddenNow);
       return { content: [{ type: "text" as const, text: JSON.stringify(status) }], structuredContent: status };
     });
+
+  compactToolList(server);
 
   const prevOnClose = server.server.onclose;
   let closing = false;

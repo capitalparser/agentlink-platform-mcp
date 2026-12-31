@@ -1,4 +1,4 @@
-/** Shared read-only tool registration for optional stdio domains (PFV, funds, labor-hr). */
+/** Shared read-only tool registration for optional stdio domains (PFV, funds, labor-hr, accounting, disclosure, law). */
 import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { z } from "zod";
@@ -69,6 +69,10 @@ export interface StdioToolDefinition {
    * failing the domain.
    */
   optional?: boolean;
+  /** What differs from READ_ONLY_ANNOTATIONS, for a child that asks an outside service. The whole is still compared exactly. */
+  live?: { title?: string; openWorldHint: true; idempotentHint?: false };
+  /** The child has one result size: the shared `detail` input is not offered. */
+  noDetail?: true;
 }
 
 export interface RegisteredStdioTools {
@@ -89,10 +93,12 @@ export function registerStdioDomainTools<P extends string>(
 ): RegisteredStdioTools {
   const contracts: ToolContract[] = [];
   const handles: RegisteredTool[] = [];
-  for (const { name, kind, description, shape, optional } of definitions) {
+  for (const { name, kind, description, shape, optional, live, noDetail } of definitions) {
+    const annotations = { ...READ_ONLY_ANNOTATIONS, ...live };
+    const optionalShape = noDetail ? {} : DETAIL_INPUT;
     const publicName = `${publicPrefix}${name}`;
     const handle = server.registerTool(publicName, {
-      description: allText(description), inputSchema: closedObject({ ...shape, ...DETAIL_INPUT }), annotations: READ_ONLY_ANNOTATIONS,
+      description: allText(description), inputSchema: closedObject({ ...shape, ...optionalShape }), annotations,
     }, async (args) => {
       if (!validPayload(args)) return {
         isError: true, content: [{ type: "text" as const, text: ARGUMENTS_LIMIT }],
@@ -103,9 +109,9 @@ export function registerStdioDomainTools<P extends string>(
     handle.disable();
     handles.push(handle);
     contracts.push({
-      publicName, domainName: name, kind, ...guideTextOf(description), expectedAnnotations: READ_ONLY_ANNOTATIONS,
+      publicName, domainName: name, kind, ...guideTextOf(description), expectedAnnotations: annotations,
       inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
-      ...optionalInputSchemas(shape, DETAIL_INPUT),
+      ...optionalInputSchemas(shape, optionalShape),
       ...(optional ? { optional: true } : {}),
     });
   }

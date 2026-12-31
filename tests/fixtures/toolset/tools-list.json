@@ -1,5 +1,5 @@
 {
-  "note": "tools/list with all six domains connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). 'all' was recorded without the AGENTLINK_TOOLSET code, on main after the tax_prepare_vat_return_worksheet description changed (#69), and re-recorded when the tax_get_law_article descriptions changed and when the checked tax version first provided tax_search_rules and the checked labor-hr version first provided labor_search_rules, and when the two subsidy checks were added (#126), and when the investment credit check was added, and when the six ministry-rule tools were added; 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
-  "all": { "tools": 99, "bytes": 150993, "sha256": "1d938fad29976db00196d6a510af7bb3b9868d1155cb470327d07b0297e2a1e7" },
-  "guide": { "tools": 65, "bytes": 67456, "sha256": "5c0920fdb550bb95cdb8d89ac57b04ae9f65fee59ff9594cdbf18bb66f42695b" }
+  "note": "tools/list with every domain connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). Both rows were re-recorded on 2026-12-31, when the accounting, disclosure and law domains and two funds tools were added and what every tool repeated ($schema and execution) was taken out of the list; 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
+  "all": { "tools": 113, "bytes": 156375, "sha256": "dfd652ddb43e850e992ac444d828789e9e48395f7280bf76e093820445110123" },
+  "guide": { "tools": 77, "bytes": 73694, "sha256": "560099d727c2d8fd11851f9ccac5c6f556fc4e9bb45639ccdfed9263df4a0226" }
 }
