@@ -43,8 +43,10 @@ child가 `get_tax_interpretation`을 같은 schema와 읽기 전용 annotation�
 |---|---|
 | `conclusion` | 결론으로 볼 부분. `name_ko`(판결요지, 주문, 회답, 요지, 회신 가운데 하나), `text`(1,500자까지), `truncated`. 결론만 따로 적힌 부분이 없으면 `null` |
 | `sections[]` | 부분별 글. `name_ko`, `text`(4,000자까지), `truncated`, `total_chars` |
-| `source_link` | 원문 주소 |
+| `source_link` | 원문 주소. 원천이 그런 자료가 없다고 답하면(`not_found`) 붙지 않습니다 |
 | `code: body_not_provided` | 원천이 본문을 주지 않음. 결론이 없다는 뜻이 아니니 `source_link`로 안내합니다 |
+
+`tax_search_interpretations` 결과의 `read_id`가 `null`이면 본문을 읽을 수 없으니 `detail_link`로 안내합니다. 행정규칙과, `data_source`가 `국세법령정보시스템`인 판례가 그렇습니다. 그 판례의 번호(`id`)를 넣으면 원천이 일치하는 판례가 없다고 답해 `not_found`가 됩니다. 판례가 없다는 뜻이 아닙니다.
 
 판례, 심판 결정, 행정안전부 해석은 국가법령정보센터 API로, 국세청과 재정경제부 해석은 국세법령정보시스템의 공개 화면이 쓰는 주소로 물을 때마다 읽고 저장하지 않습니다. 그 사이트에서 글을 옮겨 실어도 되는지 밝힌 조건을 찾지 못해, 여러 사람에게 여는 HTTP 서버에서는 국세청과 재정경제부 해석의 본문을 주지 않습니다.
 
@@ -175,7 +177,7 @@ child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `c800191`(Core `agentlink-processing` 0.11.14, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `fe40eee`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 29개 도구). 바로 앞 기준 `59ce409`(Core 0.11.8)과 도구 이름, 인자, 설명이 같습니다. `tax_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `tax_check_subsidy_deduction` 결과에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `64632e3`(Core 0.11.6)과도 도구 이름과 인자가 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+도구 정의는 세무 도메인 `abffb7e`(Core `agentlink-processing` 0.11.14, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `fe40eee`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 30개 도구). 바로 앞 기준 `c800191`에 `get_tax_interpretation`이 더해졌고 나머지 도구의 이름과 인자는 같습니다. `c800191`은 `59ce409`(Core 0.11.8)과 도구 이름, 인자, 설명이 같습니다. `tax_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `tax_check_subsidy_deduction` 결과에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `64632e3`(Core 0.11.6)과도 도구 이름과 인자가 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
 
 `33cc7d5`를 연결해도 나머지 28개 도구가 그대로 동작하지만, 통합투자세액공제 점검 도구는 보이지 않습니다.
 
