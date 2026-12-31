@@ -278,6 +278,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
       ["build_tax_calendar", "tax_build_tax_calendar"],
       ["prepare_vat_return_worksheet", "tax_prepare_vat_return_worksheet"],
       ["search_rules", "tax_search_rules"],
+      ["get_tax_interpretation", "tax_get_interpretation"],
       ["check_subsidy_deduction", "tax_check_subsidy_deduction"],
       ["check_subsidy_addback", "tax_check_subsidy_addback"],
       ["check_investment_credit", "tax_check_investment_credit"]]

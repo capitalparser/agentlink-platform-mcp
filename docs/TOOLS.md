@@ -43,7 +43,7 @@
 
 | 도메인 | 이름 앞부분 | 도구 수 | 도구 설명 |
 |---|---|---:|---|
-| 세무 | `tax_` | 29 | [세무](TAX_DOMAIN_BRIDGE.md) |
+| 세무 | `tax_` | 30 | [세무](TAX_DOMAIN_BRIDGE.md) |
 | 보조금 | `subsidy_` | 19 | [보조금](SUBSIDY_DOMAIN_BRIDGE.md) |
 | 국가연구개발 | `rnd_` | 17 | [국가연구개발](RND_DOMAIN_BRIDGE.md) |
 | 인사노무 | `labor_` | 13 | [인사노무](LABOR_HR_DOMAIN_BRIDGE.md) |
@@ -69,8 +69,8 @@
 
 | `AGENTLINK_TOOLSET` | 도구 수 | 바이트 | 시험이 지키는 한도 |
 |---|---|---|---|
-| 없음 또는 `guide`(기본값) | 64 | 67,273 | 67,500 |
-| `all` | 98 | 150,867 | 151,000 |
+| 없음 또는 `guide`(기본값) | 65 | 67,458 | 67,500 |
+| `all` | 99 | 150,995 | 151,000 |
 
 기본 목록의 한도는 분야가 12개로 늘어도 135,000바이트 안에 들도록 정했습니다. 분야 하나가 평균 135,000 ÷ 12 = 11,250바이트까지 쓸 수 있고, 지금은 여섯 분야이므로 67,500바이트입니다. 2026-12-31에 부처별 규정 도구 6개를 더하면서 123,700에서 올렸습니다. 다음 도구는 한도를 또 올리기 전에 기본 목록에서 뺄 것이 있는지 먼저 봅니다.
 
@@ -78,7 +78,7 @@
 
 | 분야 | 안내 | 초안 | 초안 도구 |
 |---|---|---|---|
-| 세무 | 22 | 10 | `tax_plan_work`, `tax_create_draft_bundle`, `tax_build_tax_calendar`, `tax_prepare_vat_return_worksheet`, `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`, `tax_check_investment_credit`, `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff` |
+| 세무 | 23 | 10 | `tax_plan_work`, `tax_create_draft_bundle`, `tax_build_tax_calendar`, `tax_prepare_vat_return_worksheet`, `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`, `tax_check_investment_credit`, `tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff` |
 | 보조금 | 14 | 5 | `subsidy_check_workflow_readiness`, `subsidy_build_verification_report`, `subsidy_precheck_subsidy_expense`, `subsidy_reconcile_workflow_finances`, `subsidy_review_settlement_finances` |
 | 국가연구개발 | 13 | 4 | `rnd_review_settlement_finances`, `rnd_precheck_equipment_purchase`, `rnd_precheck_rnd_expense`, `rnd_review_researcher_payroll` |
 | 인사노무 | 5 | 8 | `labor_check_payroll_facts`, `labor_prepare_social_insurance_report`, `labor_review_pay_components`, `labor_prepare_severance_leave_workpaper`, `labor_prepare_labor_audit_workpaper`, `labor_draft_employment_contract`, `labor_build_onboarding_offboarding_checklist`, `labor_draft_pay_statements` |

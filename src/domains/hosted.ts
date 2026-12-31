@@ -30,6 +30,10 @@ const MIN_QUERY = 2;
 
 const QUERY_NEEDED = `찾을 낱말(query)을 ${MIN_QUERY}글자 이상 넣어 주세요. 이 서버에서는 전체 목록을 한 번에 볼 수 없습니다.`;
 
+/** Read from the tax office's own web page, which states no terms for passing its text on to others. */
+const NTS_SITE_SOURCES: ReadonlySet<string> = new Set(["nts_interpretation", "moef_interpretation"]);
+const NTS_SITE_ONLY = "국세청과 재정경제부 해석의 본문은 이 서버에서 보여 드리지 않습니다. 검색 결과의 링크를 열어 확인해 주세요. 해석이 없다는 뜻이 아닙니다.";
+
 const MAX_DEPTH = 64;
 const UNREADABLE = "깨진 글자가 있거나 묶음이 너무 여러 겹이라 읽을 수 없습니다. 입력을 고쳐 다시 불러 주세요. 조회한 결과가 없다는 뜻이 아닙니다.";
 
@@ -45,6 +49,7 @@ const refuse = (text: string): { refused: CallToolResult } => ({ refused: { isEr
 /** The arguments to forward, or the answer to give instead. */
 export function hostedArguments(publicName: string, args: Record<string, unknown>): { args: Record<string, unknown> } | { refused: CallToolResult } {
   if (unreadable(args)) return refuse(UNREADABLE);
+  if (publicName === "tax_get_interpretation" && NTS_SITE_SOURCES.has(String(args.source))) return refuse(NTS_SITE_ONLY);
   const most = SEARCHES.get(publicName);
   if (most === undefined) return { args };
   const query = typeof args.query === "string" ? args.query.replace(/[^\p{L}\p{N}]/gu, "") : "";

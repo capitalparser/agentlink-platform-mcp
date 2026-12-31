@@ -35,6 +35,19 @@ child가 `search_rules`를 같은 schema와 읽기 전용 annotation(`openWorldH
 
 `not_found`는 법에 정함이 없다는 뜻이 아닙니다. `applicability`는 항상 `not_determined`이며 우리 경우에 적용되는지는 판단하지 않습니다. 이월결손금처럼 업무를 알면 `workflow_id`도 넣으세요. 같은 낱말이라도 세금마다 규칙이 다릅니다.
 
+### 해석, 판례, 심판 결정 한 건 읽기
+
+child가 `get_tax_interpretation`을 같은 schema와 읽기 전용 annotation으로 노출하면 `tax_get_interpretation`도 표시됩니다. `tax_search_interpretations` 결과의 `source`와 `read_id`를 넣으면 그 한 건의 결론과 본문을 줍니다. 이 도구가 없는 child에서는 `read_id`가 없고 나머지 도구만 그대로 보입니다.
+
+| 칸 | 뜻 |
+|---|---|
+| `conclusion` | 결론으로 볼 부분. `name_ko`(판결요지, 주문, 회답, 요지, 회신 가운데 하나), `text`(1,500자까지), `truncated`. 결론만 따로 적힌 부분이 없으면 `null` |
+| `sections[]` | 부분별 글. `name_ko`, `text`(4,000자까지), `truncated`, `total_chars` |
+| `source_link` | 원문 주소 |
+| `code: body_not_provided` | 원천이 본문을 주지 않음. 결론이 없다는 뜻이 아니니 `source_link`로 안내합니다 |
+
+판례, 심판 결정, 행정안전부 해석은 국가법령정보센터 API로, 국세청과 재정경제부 해석은 국세법령정보시스템의 공개 화면이 쓰는 주소로 물을 때마다 읽고 저장하지 않습니다. 그 사이트에서 글을 옮겨 실어도 되는지 밝힌 조건을 찾지 못해, 여러 사람에게 여는 HTTP 서버에서는 국세청과 재정경제부 해석의 본문을 주지 않습니다.
+
 ### 국고보조금등 손금산입 점검
 
 child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`도 표시됩니다. 둘 다 초안 도구라 `AGENTLINK_TOOLSET=all`일 때만 보입니다. 법인세법 제36조의 요건을 하나씩 확인하며, **전문가 검토 전**입니다.
