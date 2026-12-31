@@ -152,7 +152,7 @@ domain-rnd `6106e77`(Core 0.11.6)부터 달라진 점은 다음과 같습니다.
 - 장비 사전점검의 코드 칸에 9자리 넘게 이어진 숫자를 담은 문자열(`DOC-2026-03-15-0007`)도 `LONG_DIGIT_RUN_PATTERN`으로 거부됩니다.
 - 장비 완료일이 일반 기한보다 앞서면 예외 근거가 `verified`든 아니든 '늘어난 완료 기한 … 기댐' 줄과 검토할 점이 붙지 않고, 근거 미확인으로 멈추지도 않습니다.
 
-domain-rnd `5027b28`(Core 0.11.10)는 앞 기준 `dd3b541`(Core 0.11.8)와 도구 이름, 도구 인자가 같습니다. `rnd_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)).
+domain-rnd `ff44dcf`(Core 0.11.11)는 앞 기준 `dd3b541`(Core 0.11.8)와 도구 이름, 도구 인자가 같습니다. `rnd_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `rnd_get_rule`에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다.
 
 domain-rnd `dd3b541`(Core 0.11.8)는 앞 기준 `29833aa`와 도구 이름, 도구 인자가 같습니다. `rnd_search_rules`는 카드의 점검 목록이나 칸 이름에만 있는 낱말로는 더는 찾지 않습니다. 예를 들어 "입찰"은 이제 0건이며, 규칙이 없다는 확인이 아닙니다.
 
@@ -169,4 +169,4 @@ domain-rnd `1f83dc0`(Core 0.11.6)부터 달라진 점은 다음과 같습니다.
 ## 시험
 
 - `tests/rnd/bridge.test.mjs`: 옵트인, 설정 파싱, 가짜 stdio 자식 발견·전달, 도구 누락 시 비활성, 자식 불가 시 세무 유지, 인수 거부, 오류 위치 전달(R10), 업무 안내가 없는 옛 자식(R11), 업무 안내 설명과 전달(R12), 설명과 문서에 남긴 ID 규칙(R13)
-- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(`1f83dc0` 이상)와 Core 0.11.10을 설치한 Python을 지정하면 실제 자식으로 14개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름·이름 + 숫자 ID(`HONG-GILDONG`, `GILDONG7`, `hongkd01`: `NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되고 낱말 접두어 ID(`researcher-001`)는 통과하는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지, 정산 문서번호(`EXP-2026-0001` 통과, `2026-0001`·`DOC-2026-03-15-0007` 거부)와 장비 사실의 전화번호가 값 없이 거부되고 모르는 키가 고정 코드로만 돌아오는지도 봅니다. 지정하지 않으면 건너뜁니다.
+- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(`1f83dc0` 이상)와 Core 0.11.11을 설치한 Python을 지정하면 실제 자식으로 14개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름·이름 + 숫자 ID(`HONG-GILDONG`, `GILDONG7`, `hongkd01`: `NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되고 낱말 접두어 ID(`researcher-001`)는 통과하는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지, 정산 문서번호(`EXP-2026-0001` 통과, `2026-0001`·`DOC-2026-03-15-0007` 거부)와 장비 사실의 전화번호가 값 없이 거부되고 모르는 키가 고정 코드로만 돌아오는지도 봅니다. 지정하지 않으면 건너뜁니다.
