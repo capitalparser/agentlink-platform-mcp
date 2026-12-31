@@ -12,6 +12,8 @@ export interface ToolContract {
   inputSchema: Record<string, unknown>;
   optional?: boolean;
   expectedAnnotations?: {
+    /** Display name, when the child gives one: the child's annotations are compared whole. */
+    title?: string;
     readOnlyHint: boolean;
     destructiveHint: boolean;
     idempotentHint: boolean;

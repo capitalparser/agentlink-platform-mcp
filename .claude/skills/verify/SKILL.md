@@ -43,7 +43,7 @@ ask; ask -H "Authorization: Bearer $K"; grep -c "$K" "$D/server.log" "$D/account
 
 ## 꼭 볼 답과 통과 기준
 
-1. `npm test`: `fail 0`. 건너뜀은 분야 프로그램이 없을 때 46개, 여섯 분야를 연결했을 때 9개였습니다. 더 늘었으면 까닭을 찾습니다.
+1. `npm test`: `fail 0`. 건너뜀은 분야 프로그램이 없을 때 46개, 앞의 여섯 분야를 연결했을 때 9개였습니다. 더 늘었으면 까닭을 찾습니다.
 2. 3번, 분야 없음: 도구는 `agentlink_bridge_status` 하나, 세무는 `unavailable`, 나머지는 `not_configured`.
 3. 3번, 분야 연결: 그 분야가 `ready`이고 바꾼 도구를 지어낸 값으로 불러 근거와 상태가 나옴.
 4. 4번: 키 없이 `401`, 키가 있으면 `200`, 기록과 계정 파일에서 키가 나온 횟수는 둘 다 `0`.

@@ -48,7 +48,10 @@
 | 국가연구개발 | `rnd_` | 17 | [국가연구개발](RND_DOMAIN_BRIDGE.md) |
 | 인사노무 | `labor_` | 13 | [인사노무](LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV | `pfv_` | 11 | [PFV·펀드](FUNDS_PFV_DOMAIN_BRIDGE.md) |
-| 펀드 | `funds_` | 8 | [PFV·펀드](FUNDS_PFV_DOMAIN_BRIDGE.md) |
+| 펀드 | `funds_` | 10 | [PFV·펀드](FUNDS_PFV_DOMAIN_BRIDGE.md) |
+| 회계·감사 | `accounting_` | 3 | [회계·감사, 공시, 법령](ACCOUNTING_DISCLOSURE_LAW_BRIDGE.md) |
+| 공시 | `disclosure_` | 7 | 위와 같음 |
+| 법령 | `law_` | 2 | 위와 같음 |
 
 세금계산서 준비 도구 3개(`tax_prepare_invoice`, `tax_get_invoice_status`, `tax_get_invoice_handoff`)는 검증한 세무 버전에 없어 위 개수에 넣지 않았습니다.
 
@@ -65,16 +68,18 @@
 
 **기본 목록이 줄어드는 변경입니다.** 예전 판은 모든 도구를 처음부터 보여 줬습니다. 전처럼 쓰려면 `AGENTLINK_TOOLSET=all`을 주면 되고, 그때는 예전 도구가 모두 보입니다.
 
-여섯 분야를 모두 연결했을 때의 크기입니다(검증한 도메인 버전이 주는 도구 기준, `tools/list` 결과를 JSON으로 잰 값).
+아홉 분야를 모두 연결했을 때의 크기입니다(검증한 도메인 버전이 주는 도구 기준, `tools/list` 결과를 JSON으로 잰 값).
 
 | `AGENTLINK_TOOLSET` | 도구 수 | 바이트 | 시험이 지키는 한도 |
 |---|---|---|---|
-| 없음 또는 `guide`(기본값) | 65 | 67,456 | 67,500 |
-| `all` | 99 | 150,993 | 151,000 |
+| 없음 또는 `guide`(기본값) | 77 | 73,694 | 101,250 |
+| `all` | 113 | 156,375 | 160,000 |
 
-기본 목록의 한도는 분야가 12개로 늘어도 135,000바이트 안에 들도록 정했습니다. 분야 하나가 평균 135,000 ÷ 12 = 11,250바이트까지 쓸 수 있고, 지금은 여섯 분야이므로 67,500바이트입니다. 2026-12-31에 부처별 규정 도구 6개를 더하면서 123,700에서 올렸습니다. 다음 도구는 한도를 또 올리기 전에 기본 목록에서 뺄 것이 있는지 먼저 봅니다.
+기본 목록의 한도는 분야가 12개로 늘어도 135,000바이트 안에 들도록 정했습니다. 분야 하나가 평균 135,000 ÷ 12 = 11,250바이트까지 쓸 수 있고, 지금은 아홉 분야이므로 101,250바이트입니다. 다음 도구는 한도를 올리기 전에 기본 목록에서 뺄 것이 있는지 먼저 봅니다.
 
-초안 도구는 다음 37개이고, 나머지는 모두 안내 도구입니다. 세금계산서 도구 3개는 검증한 세무 버전에 없어서 위 표에서 가려진 것은 34개입니다.
+2026-12-31에 도구마다 똑같이 되풀이되던 글(`$schema` 주소와 `execution`)을 목록에서 뺐습니다. 도구 하나에 약 90바이트이고, 도구를 부르는 방법과 입력 검사는 그대로입니다. 같은 날 회계·감사, 공시, 법령 도구 12개와 펀드 도구 2개를 더하면서 `all`의 한도를 151,000에서 160,000으로 올렸습니다.
+
+초안 도구는 다음 39개이고, 나머지는 모두 안내 도구입니다. 세금계산서 도구 3개는 검증한 세무 버전에 없어서 위 표에서 가려진 것은 36개입니다.
 
 | 분야 | 안내 | 초안 | 초안 도구 |
 |---|---|---|---|
@@ -83,7 +88,10 @@
 | 국가연구개발 | 13 | 4 | `rnd_review_settlement_finances`, `rnd_precheck_equipment_purchase`, `rnd_precheck_rnd_expense`, `rnd_review_researcher_payroll` |
 | 인사노무 | 5 | 8 | `labor_check_payroll_facts`, `labor_prepare_social_insurance_report`, `labor_review_pay_components`, `labor_prepare_severance_leave_workpaper`, `labor_prepare_labor_audit_workpaper`, `labor_draft_employment_contract`, `labor_build_onboarding_offboarding_checklist`, `labor_draft_pay_statements` |
 | PFV | 4 | 7 | `pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_build_repayment_waterfall`, `pfv_review_pf_structure`, `pfv_check_pfv_requirement_inputs`, `pfv_precheck_loan_drawdown`, `pfv_build_project_monitoring_pack` |
-| 펀드 | 5 | 3 | `funds_review_fund_consolidation_inputs`, `funds_reconcile_fund_valuation`, `funds_list_impairment_indicators` |
+| 펀드 | 7 | 3 | `funds_review_fund_consolidation_inputs`, `funds_reconcile_fund_valuation`, `funds_list_impairment_indicators` |
+| 회계·감사 | 3 | 0 | |
+| 공시 | 5 | 2 | `disclosure_calculate_inquiry_reply_deadline`, `disclosure_build_exchange_disclosure_calendar` |
+| 법령 | 2 | 0 | |
 
 가려진 도구에 대해 알아 둘 것:
 
@@ -96,7 +104,7 @@
 
 ## 도메인 도구 표시 규칙
 
-세무 도메인 도구는 설치된 도메인 MCP가 발견 및 계약 검증을 통과한 뒤에만 표시됩니다. 보조금 도구 19개(`subsidy_` 접두사)는 `AGENTLINK_SUBSIDY_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 기존 세무 도메인 계산 도구는 검토용 초안이며 적용 여부를 판단하지 않습니다. 보조금 도구도 검토 보조 자료이며 자격·비용 인정·적용 지침을 판단하지 않습니다. 국가연구개발 도구 13개(`rnd_` 접두사)와 선택 업무 안내 `rnd_get_workflow_guide`(domain-rnd `f4e3542` 이상)는 `AGENTLINK_RND_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 설정과 한계는 [세무 전용 설정 안내](TAX_ONLY_SETUP.md), [보조금 도메인 브리지 문서](SUBSIDY_DOMAIN_BRIDGE.md), [국가연구개발 도메인 브리지 문서](RND_DOMAIN_BRIDGE.md)를 참고하세요. PFV·PF 딜 도구(`pfv_`)와 펀드 회계·감사 도구(`funds_`)도 `AGENTLINK_PFV_MCP_*`·`AGENTLINK_FUNDS_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시됩니다([PFV·펀드 도메인 브리지 문서](FUNDS_PFV_DOMAIN_BRIDGE.md)). 인사노무 workpaper 도구 9개와 선택 도구 4개(`labor_`)는 `AGENTLINK_LABOR_HR_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시되며, 자식은 `--no-ledger-input`으로 실행되어 급여대장 원본 입력 도구는 노출되지 않습니다([인사노무 도메인 브리지 문서](LABOR_HR_DOMAIN_BRIDGE.md)). 데모 스텁 도구는 기본적으로 숨겨지며 `AGENTLINK_DEMO_TOOLS=1`로 명시적으로 켤 수 있습니다.
+세무 도메인 도구는 설치된 도메인 MCP가 발견 및 계약 검증을 통과한 뒤에만 표시됩니다. 보조금 도구 19개(`subsidy_` 접두사)는 `AGENTLINK_SUBSIDY_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 기존 세무 도메인 계산 도구는 검토용 초안이며 적용 여부를 판단하지 않습니다. 보조금 도구도 검토 보조 자료이며 자격·비용 인정·적용 지침을 판단하지 않습니다. 국가연구개발 도구 13개(`rnd_` 접두사)와 선택 업무 안내 `rnd_get_workflow_guide`(domain-rnd `f4e3542` 이상)는 `AGENTLINK_RND_MCP_*`를 설정한 경우에만 표시되며 같은 방식으로 검증됩니다. 설정과 한계는 [세무 전용 설정 안내](TAX_ONLY_SETUP.md), [보조금 도메인 브리지 문서](SUBSIDY_DOMAIN_BRIDGE.md), [국가연구개발 도메인 브리지 문서](RND_DOMAIN_BRIDGE.md)를 참고하세요. PFV·PF 딜 도구(`pfv_`)와 펀드 회계·감사 도구(`funds_`)도 `AGENTLINK_PFV_MCP_*`·`AGENTLINK_FUNDS_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시됩니다([PFV·펀드 도메인 브리지 문서](FUNDS_PFV_DOMAIN_BRIDGE.md)). 인사노무 workpaper 도구 9개와 선택 도구 4개(`labor_`)는 `AGENTLINK_LABOR_HR_MCP_*`를 설정한 경우에만 같은 방식으로 검증 후 표시되며, 자식은 `--no-ledger-input`으로 실행되어 급여대장 원본 입력 도구는 노출되지 않습니다([인사노무 도메인 브리지 문서](LABOR_HR_DOMAIN_BRIDGE.md)). 회계·감사(`accounting_`), 공시(`disclosure_`), 법령(`law_`) 도구도 각자의 변수를 설정한 경우에만 같은 방식으로 검증 후 표시됩니다([회계·감사, 공시, 법령 도메인 브리지 문서](ACCOUNTING_DISCLOSURE_LAW_BRIDGE.md)). 데모 스텁 도구는 기본적으로 숨겨지며 `AGENTLINK_DEMO_TOOLS=1`로 명시적으로 켤 수 있습니다.
 
 ## 구조
 

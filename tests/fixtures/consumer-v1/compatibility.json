@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "0786eb0f4b47f4eb110cd2145d2b5e2dbf9384c3",
+  "base_commit": "8417b980282d8b87f4c90a51aadbbb95c57e02f1",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -22,7 +22,6 @@
       "type": "boolean"
      }
     },
-    "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
    },
    "examples": [
@@ -40,12 +39,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 65,
-     "bytes": 67456
+     "tools": 77,
+     "bytes": 73694
     },
     "all": {
-     "tools": 99,
-     "bytes": 150993
+     "tools": 113,
+     "bytes": 156375
     }
    },
    "hidden_by_default": [
@@ -82,7 +81,9 @@
     "labor_prepare_labor_audit_workpaper",
     "labor_draft_employment_contract",
     "labor_build_onboarding_offboarding_checklist",
-    "labor_draft_pay_statements"
+    "labor_draft_pay_statements",
+    "disclosure_calculate_inquiry_reply_deadline",
+    "disclosure_build_exchange_disclosure_calendar"
    ]
   }
  },
@@ -129,6 +130,11 @@
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 30,
+   "not_provided_by_this_build": [
+    "tax_prepare_invoice",
+    "tax_get_invoice_status",
+    "tax_get_invoice_handoff"
+   ],
    "tools": [
     {
      "name": "tax_route_question",
@@ -160,7 +166,6 @@
       "required": [
        "question"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -189,7 +194,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -218,7 +222,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -254,7 +257,6 @@
       "required": [
        "workflow_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -288,7 +290,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -361,7 +362,6 @@
       "required": [
        "matter"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -428,7 +428,6 @@
        "matter",
        "draft"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -495,7 +494,6 @@
       "required": [
        "matter"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      }
     },
@@ -542,7 +540,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -578,7 +575,6 @@
       "required": [
        "workflow_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -633,7 +629,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -721,7 +716,6 @@
        "law_name",
        "article"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -764,7 +758,6 @@
       "required": [
        "b_nos"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -805,7 +798,6 @@
       "required": [
        "workflow_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -843,7 +835,6 @@
       "required": [
        "year"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -899,7 +890,6 @@
       "required": [
        "year"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -937,7 +927,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -998,7 +987,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1035,7 +1023,6 @@
       "required": [
        "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1084,7 +1071,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1118,7 +1104,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1173,7 +1158,6 @@
       "required": [
        "form_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1274,7 +1258,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1323,7 +1306,6 @@
        "source",
        "id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1387,7 +1369,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1439,7 +1420,6 @@
        "profile",
        "year"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1493,7 +1473,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -1841,7 +1820,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2037,7 +2015,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2452,18 +2429,12 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
      ]
     }
-   ],
-   "not_provided_by_this_build": [
-    "tax_prepare_invoice",
-    "tax_get_invoice_status",
-    "tax_get_invoice_handoff"
    ]
   },
   "rnd": {
@@ -2478,6 +2449,12 @@
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 17,
+   "core": {
+    "package_version": "0.11.15",
+    "commit": "e2e6687c701712362ada49f8999be31e74f54435",
+    "wheel_sha256": "ea283d1740b39fc649605c21fc1fb4ca51b219b30cd031ee75fe0850091458eb",
+    "wheel_rebuild_reproducible": true
+   },
    "tools": [
     {
      "name": "rnd_status",
@@ -2501,7 +2478,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2559,7 +2535,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2598,7 +2573,6 @@
       "required": [
        "source_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2635,7 +2609,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2677,7 +2650,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2713,7 +2685,6 @@
       "required": [
        "card_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2763,7 +2734,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2814,7 +2784,6 @@
       "required": [
        "source_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2870,7 +2839,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -2962,7 +2930,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3015,7 +2982,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3068,7 +3034,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3130,7 +3095,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3183,7 +3147,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3250,7 +3213,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3330,7 +3292,6 @@
       "required": [
        "topic"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3380,20 +3341,13 @@
       "required": [
        "article_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
      ]
     }
-   ],
-   "core": {
-    "package_version": "0.11.15",
-    "commit": "e2e6687c701712362ada49f8999be31e74f54435",
-    "wheel_sha256": "ea283d1740b39fc649605c21fc1fb4ca51b219b30cd031ee75fe0850091458eb",
-    "wheel_rebuild_reproducible": true
-   }
+   ]
   },
   "subsidy": {
    "command_env": "AGENTLINK_SUBSIDY_MCP_COMMAND",
@@ -3407,6 +3361,12 @@
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 19,
+   "core": {
+    "package_version": "0.11.15",
+    "commit": "e2e6687c701712362ada49f8999be31e74f54435",
+    "wheel_sha256": "ea283d1740b39fc649605c21fc1fb4ca51b219b30cd031ee75fe0850091458eb",
+    "wheel_rebuild_reproducible": true
+   },
    "tools": [
     {
      "name": "subsidy_status",
@@ -3430,7 +3390,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3488,7 +3447,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3527,7 +3485,6 @@
       "required": [
        "source_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3564,7 +3521,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3606,7 +3562,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3642,7 +3597,6 @@
       "required": [
        "card_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3686,7 +3640,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3733,7 +3686,6 @@
       "required": [
        "source_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3789,7 +3741,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3873,7 +3824,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3910,7 +3860,6 @@
       "required": [
        "workflow_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -3976,7 +3925,6 @@
        "workflow_id",
        "evidence"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4068,7 +4016,6 @@
        "as_of",
        "evidence"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4121,7 +4068,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4196,7 +4142,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4288,7 +4233,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4355,7 +4299,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4435,7 +4378,6 @@
       "required": [
        "topic"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4485,20 +4427,13 @@
       "required": [
        "article_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
      ]
     }
-   ],
-   "core": {
-    "package_version": "0.11.15",
-    "commit": "e2e6687c701712362ada49f8999be31e74f54435",
-    "wheel_sha256": "ea283d1740b39fc649605c21fc1fb4ca51b219b30cd031ee75fe0850091458eb",
-    "wheel_rebuild_reproducible": true
-   }
+   ]
   },
   "labor_hr": {
    "command_env": "AGENTLINK_LABOR_HR_MCP_COMMAND",
@@ -4536,7 +4471,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4565,7 +4499,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4603,7 +4536,6 @@
       "required": [
        "workflow_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4665,7 +4597,6 @@
       "required": [
        "document"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4770,7 +4701,6 @@
        "report_kind",
        "payment_facts"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4799,7 +4729,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4874,7 +4803,6 @@
        "workplace_size",
        "workers"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4939,7 +4867,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -4993,7 +4920,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5041,7 +4967,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5089,7 +5014,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5170,7 +5094,6 @@
       "required": [
        "payment_facts"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5237,7 +5160,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5252,9 +5174,9 @@
     "-m",
     "agentlink_domain_funds_pfv.pfv.server"
    ],
-   "commit": "a41aa3c62ba3b0c7365ed71d644f8fbe32623f36",
+   "commit": "7289abf6c86c21e001f3443aca1e21aaa4973477",
    "package_version": "0.1.0",
-   "wheel_sha256": "b528af5dcda886100717c3aadc82deb54edf344c08fae2cf7535171362ffb71a",
+   "wheel_sha256": "f8733cb7409f501cc4eab4f0a83d71f6a6d4fabf9774ae1425c57078fe3c04bb",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 11,
@@ -5281,7 +5203,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5317,7 +5238,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5364,7 +5284,6 @@
       "required": [
        "deal"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5443,7 +5362,6 @@
       "required": [
        "deal"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5497,7 +5415,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5544,7 +5461,6 @@
       "required": [
        "deal"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5584,7 +5500,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5637,7 +5552,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5722,7 +5636,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5764,7 +5677,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5800,7 +5712,6 @@
       "required": [
        "item_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5815,12 +5726,12 @@
     "-m",
     "agentlink_domain_funds_pfv.funds.server"
    ],
-   "commit": "a41aa3c62ba3b0c7365ed71d644f8fbe32623f36",
+   "commit": "7289abf6c86c21e001f3443aca1e21aaa4973477",
    "package_version": "0.1.0",
-   "wheel_sha256": "b528af5dcda886100717c3aadc82deb54edf344c08fae2cf7535171362ffb71a",
+   "wheel_sha256": "f8733cb7409f501cc4eab4f0a83d71f6a6d4fabf9774ae1425c57078fe3c04bb",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
-   "tool_count": 8,
+   "tool_count": 10,
    "tools": [
     {
      "name": "funds_status",
@@ -5844,7 +5755,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5880,7 +5790,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5929,7 +5838,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -5980,7 +5888,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -6031,7 +5938,6 @@
       "required": [
        "request"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -6076,7 +5982,6 @@
         ]
        }
       },
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -6118,7 +6023,6 @@
       "required": [
        "query"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
@@ -6154,12 +6058,764 @@
       "required": [
        "item_id"
       ],
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
      "optional_arguments": [
       "detail"
      ]
+    },
+    {
+     "name": "funds_search_fund_rules",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "질문이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "topic": {
+        "description": "평가, 기준가격, 보고서, 수시공시, 회계감사",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "valuation",
+           "nav",
+           "reporting",
+           "disclosure",
+           "audit"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "fund_type": {
+        "description": "공모, 일반 사모(전문투자자만), 일반 사모(일반투자자 대상), 기관전용 사모",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "public",
+           "general_private_professional",
+           "general_private_retail",
+           "institutional_private"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 5,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "funds_search_fund_standards",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "문서 이름이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "binding_force": {
+        "description": "법령, 위임 고시, 자율규정, 안내, 회계기준",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "statute",
+           "delegated_notice",
+           "self_regulation",
+           "guidance",
+           "accounting_standard"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "applies_to": {
+        "description": "지켜야 할 곳",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "asset_manager",
+           "trustee",
+           "fund_administrator",
+           "public_fund",
+           "general_private_fund",
+           "institutional_private_fund",
+           "real_estate_fund",
+           "infrastructure_fund",
+           "venture_fund",
+           "venture_manager",
+           "new_technology_manager",
+           "reit",
+           "reit_manager"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    }
+   ]
+  },
+  "accounting": {
+   "command_env": "AGENTLINK_ACCOUNTING_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_accounting.server"
+   ],
+   "commit": "5ba58eebf204a7b7000920af5391920056b06047",
+   "package_version": "0.1.0",
+   "wheel_sha256": "1154555a0af611ff7dd684f972a97b065c2b41160a1e8930d22c32dc29e66025",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 3,
+   "tools": [
+    {
+     "name": "accounting_search_accounting_standards",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "문서 이름, 기준서 번호나 제목. 비우면 전체",
+        "type": "string"
+       },
+       "binding_force": {
+        "description": "법령, 위임 고시, 자율규정, 안내",
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "statute",
+           "delegated_rule",
+           "self_regulation",
+           "guidance"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "accounting_search_external_audit_rules",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "질문이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "accounting_get_external_audit_rule",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "rule_id": {
+        "type": "string",
+        "description": "찾은 규칙의 rule_id"
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "rule_id"
+      ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    }
+   ]
+  },
+  "disclosure": {
+   "command_env": "AGENTLINK_DISCLOSURE_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_disclosure.server"
+   ],
+   "commit": "9a331bbf8904fba65b5cd18a70c85abd8dd3bb0f",
+   "package_version": "0.1.0",
+   "wheel_sha256": "61ce9891cfe45ea7ebfca8c95b63eef345379edf6339f51196534e6f08b031c2",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 7,
+   "core": {
+    "package_version": "0.11.20",
+    "commit": "d8b92be21e7cd5e584e8573376d21fb3eb2a3bb1",
+    "wheel_sha256": "5026a67baebe7094f326d3e5ca330a72ada3eaf0b6bf36db468256a3fb0828dc",
+    "wheel_rebuild_reproducible": true
+   },
+   "tools": [
+    {
+     "name": "disclosure_health",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "disclosure_search_disclosure_rules",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "질문이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "card_id": {
+        "description": "규칙 하나만 볼 때",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "disclosure_search_disclosure_standards",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "문서 이름이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "disclosure_list_disclosure_figures",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "disclosure_summarize_market_action_history",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "date_from": {
+        "type": "string",
+        "description": "시작일 YYYY-MM-DD"
+       },
+       "date_to": {
+        "type": "string",
+        "description": "끝일 YYYY-MM-DD"
+       },
+       "corp_code": {
+        "description": "DART 고유번호 8자리",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "stock_code": {
+        "description": "종목코드 6자리. 이것만 넣으면 92일까지",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "include_fair_disclosure": {
+        "default": false,
+        "description": "공정공시도 함께 볼지",
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "date_from",
+       "date_to"
+      ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "disclosure_calculate_inquiry_reply_deadline",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "received_at": {
+        "type": "string",
+        "description": "받은 일시(한국 시각) YYYY-MM-DDTHH:MM"
+       },
+       "market": {
+        "type": "string",
+        "enum": [
+         "kospi",
+         "kosdaq"
+        ]
+       },
+       "request_type": {
+        "type": "string",
+        "enum": [
+         "rumor_or_report",
+         "significant_price_movement"
+        ],
+        "description": "풍문이나 보도, 또는 주가 급변"
+       }
+      },
+      "required": [
+       "received_at",
+       "market",
+       "request_type"
+      ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "disclosure_build_exchange_disclosure_calendar",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "market": {
+        "type": "string",
+        "enum": [
+         "kospi",
+         "kosdaq"
+        ]
+       },
+       "fiscal_year_end_month": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "description": "결산월"
+       },
+       "governance_report_target": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unknown"
+        ],
+        "description": "지배구조보고서 대상인지"
+       },
+       "valueup_disclosure": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unknown"
+        ],
+        "description": "기업가치 제고 공시를 하는지"
+       },
+       "range_from": {
+        "type": "string",
+        "description": "시작일 YYYY-MM-DD"
+       },
+       "range_to": {
+        "type": "string",
+        "description": "끝일. 시작일부터 366일 이내 YYYY-MM-DD"
+       }
+      },
+      "required": [
+       "market",
+       "fiscal_year_end_month",
+       "governance_report_target",
+       "valueup_disclosure",
+       "range_from",
+       "range_to"
+      ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    }
+   ]
+  },
+  "law": {
+   "command_env": "AGENTLINK_LAW_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_law.server"
+   ],
+   "commit": "24333a501cf604437d7abff37587c9b0f5d728f4",
+   "package_version": "0.1.0",
+   "wheel_sha256": "a6fc82fb6b53166de121a1b0d880694bc8c2db831099d20c63dbf9a62553917f",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 2,
+   "core": {
+    "package_version": "0.11.20",
+    "commit": "d8b92be21e7cd5e584e8573376d21fb3eb2a3bb1",
+    "wheel_sha256": "5026a67baebe7094f326d3e5ca330a72ada3eaf0b6bf36db468256a3fb0828dc",
+    "wheel_rebuild_reproducible": true
+   },
+   "tools": [
+    {
+     "name": "law_get_article_relations",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "title": "조문 관계 조회",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "law_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "법령 이름. 예: 소득세법 시행령"
+       },
+       "article": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 20,
+        "description": "조문 번호. 예: 제19조의2"
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD. 비우면 오늘",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "direction": {
+        "default": "both",
+        "description": "이 조문이 가리키는 곳, 이 조문을 가리키는 곳, 둘 다",
+        "type": "string",
+        "enum": [
+         "outgoing",
+         "incoming",
+         "both"
+        ]
+       },
+       "limit": {
+        "default": 50,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000
+       }
+      },
+      "required": [
+       "law_name",
+       "article"
+      ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "law_get_article_later_editions",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "title": "조문의 이후 개정 요약",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "law_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "법령 이름. 예: 소득세법 시행령"
+       },
+       "article": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 20,
+        "description": "조문 번호. 예: 제19조의2"
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD. 비우면 오늘",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "description": "견줄 개정 수",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+       }
+      },
+      "required": [
+       "law_name",
+       "article"
+      ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
     }
    ]
   }

@@ -46,8 +46,10 @@ test('each account sees its tools: the local list without the withheld ones', as
 test('tools whose name says list, export, search or history were each decided on', async (t) => {
   const http = await startHttp(t, { drafts: { toolset: 'all' } }, replayEnv(t, every()).env);
   const { tools } = await (await http.connect('drafts')).listTools();
-  assert.deepEqual(names(tools).filter((name) => /_(list|export|search|queue|history)(_|$)/.test(name)), [
-    'funds_list_audit_points', 'funds_list_impairment_indicators', 'funds_search_sources', 'labor_list_external_labor_sources',
+  assert.deepEqual(names(tools).filter((name) => /_(list|export|search|queue|history)(_|$)/.test(name)).sort(), [
+    'accounting_search_accounting_standards', 'accounting_search_external_audit_rules', 'disclosure_search_disclosure_rules',
+    'disclosure_search_disclosure_standards', 'disclosure_summarize_market_action_history',
+    'funds_list_audit_points', 'funds_list_impairment_indicators', 'funds_search_fund_rules', 'funds_search_fund_standards', 'funds_search_sources', 'labor_list_external_labor_sources',
     'labor_list_labor_hr_workflows', 'labor_search_rules', 'pfv_search_sources', 'rnd_list_programs', 'rnd_search_agency_rules', 'rnd_search_rules', 'rnd_search_sources',
     'subsidy_list_programs', 'subsidy_query_edition_history', 'subsidy_search_agency_rules', 'subsidy_search_rules', 'subsidy_search_sources', 'tax_list_form_guides',
     'tax_list_holidays', 'tax_list_workflows', 'tax_search_forms', 'tax_search_interpretations', 'tax_search_law', 'tax_search_rules']);
@@ -69,6 +71,10 @@ test('a search needs words and gives a few results; other tools are passed on un
   assert.deepEqual(await sent('labor_search_rules', { query: '연차', limit: 10 }), { query: '연차', workplace_size: 'unknown', limit: 3 });
   assert.deepEqual(await sent('rnd_search_sources', { query: '정산', limit: 2 }), { query: '정산', limit: 2 });
   assert.deepEqual(await sent('subsidy_search_agency_rules', { query: '이월', limit: 30 }), { query: '이월', limit: 10 });
+  assert.deepEqual(await sent('disclosure_search_disclosure_rules', { query: '유상증자', limit: 50 }), { query: '유상증자', limit: 3, offset: 0 });
+  // One rule asked for by its number needs no words.
+  assert.deepEqual(await sent('disclosure_search_disclosure_rules', { card_id: 'rule.x' }), { query: '', card_id: 'rule.x', limit: 3, offset: 0 });
+  assert.equal((await ask('disclosure_search_disclosure_rules', { card_id: ' ' })).isError, true);
   assert.deepEqual(await sent('subsidy_get_rule', { card_id: 'x' }), { card_id: 'x' });
 });
 

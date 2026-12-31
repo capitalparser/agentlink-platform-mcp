@@ -1,10 +1,11 @@
 {
- "source": "agentlink-domain-funds-pfv @ 1766df0 (tools/list, Core 0.11.6; same tools/list as fbfc8b2)",
+ "source": "agentlink-domain-funds-pfv @ 7289abf (tools/list, Core 0.11.14)",
  "domains": {
   "pfv": [
    {
     "name": "status",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "detail": {
        "default": "full",
@@ -15,8 +16,7 @@
        "type": "string"
       }
      },
-     "title": "statusArguments",
-     "type": "object"
+     "title": "statusArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -28,6 +28,7 @@
    {
     "name": "get_workflow_guide",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "workflow_id": {
        "anyOf": [
@@ -38,8 +39,7 @@
          "type": "null"
         }
        ],
-       "default": null,
-       "title": "Workflow Id"
+       "default": null
       },
       "detail": {
        "default": "full",
@@ -50,8 +50,7 @@
        "type": "string"
       }
      },
-     "title": "get_workflow_guideArguments",
-     "type": "object"
+     "title": "get_workflow_guideArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -63,10 +62,10 @@
    {
     "name": "check_pf_deal_completeness",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "deal": {
        "additionalProperties": true,
-       "title": "Deal",
        "type": "object"
       },
       "detail": {
@@ -81,8 +80,7 @@
      "required": [
       "deal"
      ],
-     "title": "check_pf_deal_completenessArguments",
-     "type": "object"
+     "title": "check_pf_deal_completenessArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -94,10 +92,10 @@
    {
     "name": "compute_pf_deal_metrics",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "deal": {
        "additionalProperties": true,
-       "title": "Deal",
        "type": "object"
       },
       "presale_rate_scenarios_bp": {
@@ -112,8 +110,7 @@
          "type": "null"
         }
        ],
-       "default": null,
-       "title": "Presale Rate Scenarios Bp"
+       "default": null
       },
       "cash_flows": {
        "anyOf": [
@@ -125,8 +122,7 @@
          "type": "null"
         }
        ],
-       "default": null,
-       "title": "Cash Flows"
+       "default": null
       },
       "detail": {
        "default": "full",
@@ -140,8 +136,7 @@
      "required": [
       "deal"
      ],
-     "title": "compute_pf_deal_metricsArguments",
-     "type": "object"
+     "title": "compute_pf_deal_metricsArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -153,10 +148,10 @@
    {
     "name": "build_repayment_waterfall",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "request": {
        "additionalProperties": true,
-       "title": "Request",
        "type": "object"
       },
       "detail": {
@@ -171,8 +166,7 @@
      "required": [
       "request"
      ],
-     "title": "build_repayment_waterfallArguments",
-     "type": "object"
+     "title": "build_repayment_waterfallArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -184,10 +178,10 @@
    {
     "name": "review_pf_structure",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "deal": {
        "additionalProperties": true,
-       "title": "Deal",
        "type": "object"
       },
       "detail": {
@@ -202,8 +196,7 @@
      "required": [
       "deal"
      ],
-     "title": "review_pf_structureArguments",
-     "type": "object"
+     "title": "review_pf_structureArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -215,10 +208,10 @@
    {
     "name": "check_pfv_requirement_inputs",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "request": {
        "additionalProperties": true,
-       "title": "Request",
        "type": "object"
       },
       "detail": {
@@ -233,8 +226,7 @@
      "required": [
       "request"
      ],
-     "title": "check_pfv_requirement_inputsArguments",
-     "type": "object"
+     "title": "check_pfv_requirement_inputsArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -246,10 +238,10 @@
    {
     "name": "precheck_loan_drawdown",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "request": {
        "additionalProperties": true,
-       "title": "Request",
        "type": "object"
       },
       "detail": {
@@ -264,8 +256,7 @@
      "required": [
       "request"
      ],
-     "title": "precheck_loan_drawdownArguments",
-     "type": "object"
+     "title": "precheck_loan_drawdownArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -277,10 +268,10 @@
    {
     "name": "build_project_monitoring_pack",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "request": {
        "additionalProperties": true,
-       "title": "Request",
        "type": "object"
       },
       "deal": {
@@ -293,8 +284,7 @@
          "type": "null"
         }
        ],
-       "default": null,
-       "title": "Deal"
+       "default": null
       },
       "evidence": {
        "anyOf": [
@@ -306,8 +296,7 @@
          "type": "null"
         }
        ],
-       "default": null,
-       "title": "Evidence"
+       "default": null
       },
       "detail": {
        "default": "full",
@@ -321,8 +310,7 @@
      "required": [
       "request"
      ],
-     "title": "build_project_monitoring_packArguments",
-     "type": "object"
+     "title": "build_project_monitoring_packArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -334,14 +322,13 @@
    {
     "name": "search_sources",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "query": {
-       "title": "Query",
        "type": "string"
       },
       "limit": {
        "default": 10,
-       "title": "Limit",
        "type": "integer"
       },
       "detail": {
@@ -356,8 +343,7 @@
      "required": [
       "query"
      ],
-     "title": "search_sourcesArguments",
-     "type": "object"
+     "title": "search_sourcesArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -369,9 +355,9 @@
    {
     "name": "get_source_evidence",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "item_id": {
-       "title": "Item Id",
        "type": "string"
       },
       "detail": {
@@ -386,8 +372,7 @@
      "required": [
       "item_id"
      ],
-     "title": "get_source_evidenceArguments",
-     "type": "object"
+     "title": "get_source_evidenceArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -401,6 +386,7 @@
    {
     "name": "status",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "detail": {
        "default": "full",
@@ -411,8 +397,7 @@
        "type": "string"
       }
      },
-     "title": "statusArguments",
-     "type": "object"
+     "title": "statusArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -424,6 +409,7 @@
    {
     "name": "get_workflow_guide",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "workflow_id": {
        "anyOf": [
@@ -434,8 +420,7 @@
          "type": "null"
         }
        ],
-       "default": null,
-       "title": "Workflow Id"
+       "default": null
       },
       "detail": {
        "default": "full",
@@ -446,8 +431,7 @@
        "type": "string"
       }
      },
-     "title": "get_workflow_guideArguments",
-     "type": "object"
+     "title": "get_workflow_guideArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -459,10 +443,10 @@
    {
     "name": "review_fund_consolidation_inputs",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "request": {
        "additionalProperties": true,
-       "title": "Request",
        "type": "object"
       },
       "detail": {
@@ -477,8 +461,7 @@
      "required": [
       "request"
      ],
-     "title": "review_fund_consolidation_inputsArguments",
-     "type": "object"
+     "title": "review_fund_consolidation_inputsArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -490,10 +473,10 @@
    {
     "name": "reconcile_fund_valuation",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "request": {
        "additionalProperties": true,
-       "title": "Request",
        "type": "object"
       },
       "detail": {
@@ -508,8 +491,7 @@
      "required": [
       "request"
      ],
-     "title": "reconcile_fund_valuationArguments",
-     "type": "object"
+     "title": "reconcile_fund_valuationArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -521,10 +503,10 @@
    {
     "name": "list_impairment_indicators",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "request": {
        "additionalProperties": true,
-       "title": "Request",
        "type": "object"
       },
       "detail": {
@@ -539,8 +521,7 @@
      "required": [
       "request"
      ],
-     "title": "list_impairment_indicatorsArguments",
-     "type": "object"
+     "title": "list_impairment_indicatorsArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -552,6 +533,7 @@
    {
     "name": "list_audit_points",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "topics": {
        "anyOf": [
@@ -565,8 +547,7 @@
          "type": "null"
         }
        ],
-       "default": null,
-       "title": "Topics"
+       "default": null
       },
       "detail": {
        "default": "full",
@@ -577,8 +558,7 @@
        "type": "string"
       }
      },
-     "title": "list_audit_pointsArguments",
-     "type": "object"
+     "title": "list_audit_pointsArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -590,14 +570,13 @@
    {
     "name": "search_sources",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "query": {
-       "title": "Query",
        "type": "string"
       },
       "limit": {
        "default": 10,
-       "title": "Limit",
        "type": "integer"
       },
       "detail": {
@@ -612,8 +591,7 @@
      "required": [
       "query"
      ],
-     "title": "search_sourcesArguments",
-     "type": "object"
+     "title": "search_sourcesArguments"
     },
     "annotations": {
      "readOnlyHint": true,
@@ -625,9 +603,9 @@
    {
     "name": "get_source_evidence",
     "inputSchema": {
+     "type": "object",
      "properties": {
       "item_id": {
-       "title": "Item Id",
        "type": "string"
       },
       "detail": {
@@ -642,8 +620,132 @@
      "required": [
       "item_id"
      ],
-     "title": "get_source_evidenceArguments",
-     "type": "object"
+     "title": "get_source_evidenceArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "search_fund_rules",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "topic": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "fund_type": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 5,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
+      }
+     },
+     "title": "search_fund_rulesArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "search_fund_standards",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "binding_force": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "applies_to": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      },
+      "detail": {
+       "default": "full",
+       "enum": [
+        "full",
+        "summary"
+       ],
+       "type": "string"
+      }
+     },
+     "title": "search_fund_standardsArguments"
     },
     "annotations": {
      "readOnlyHint": true,

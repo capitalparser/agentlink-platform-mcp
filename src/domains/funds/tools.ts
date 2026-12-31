@@ -44,6 +44,21 @@ export const FUNDS_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     "펀드 관련 조문 하나의 실제 문장과 출처를 볼 때 씁니다. 예: '방금 찾은 자본시장법 조문을 그대로 보여 주세요.' 꼭 필요한 입력: item_id(funds_search_sources 결과에 나온 번호). 회계기준은 문단 번호만 나오고 문장은 나오지 않습니다. 지금 시행 중인 내용인지는 출처에서 확인하세요.", shape: {
     item_id: text(200, 1).describe("funds_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"),
   } },
+  { name: "search_fund_rules", kind: "guide", optional: true, description:
+    "펀드 평가, 기준가격, 보고서, 수시공시, 회계감사의 규칙을 요건, 예외, 기한, 한도로 나눠 조문 구절과 함께 찾을 때 씁니다. 예: '사모펀드도 회계감사를 받아야 하나요?' 꼭 필요한 입력은 없고, query에 질문을 넣습니다. 우리 펀드가 해당하는지는 정하지 않습니다. 0건은 의무가 없다는 뜻이 아닙니다.", shape: {
+    query: text(200).default("").describe("질문이나 낱말. 비우면 전체"),
+    topic: nullable(z.enum(["valuation", "nav", "reporting", "disclosure", "audit"])).describe("평가, 기준가격, 보고서, 수시공시, 회계감사"),
+    fund_type: nullable(z.enum(["public", "general_private_professional", "general_private_retail", "institutional_private"])).describe("공모, 일반 사모(전문투자자만), 일반 사모(일반투자자 대상), 기관전용 사모"),
+    as_of: nullable(text(10)).describe("기준일 YYYY-MM-DD"),
+    limit: z.number().int().min(1).max(50).default(5), offset: z.number().int().min(0).default(0),
+  } },
+  { name: "search_fund_standards", kind: "guide", optional: true, description:
+    "자산운용사, 신탁업자, 사무관리회사, 펀드가 지켜야 할 법령, 고시, 협회 규정의 이름과 공식 주소를 찾을 때 씁니다. 예: '리츠 자산관리회사가 따라야 할 규정은 무엇인가요?' 꼭 필요한 입력은 없고, query에 낱말을 넣습니다. 본문은 없으며 0건은 기준이 없다는 뜻이 아닙니다.", shape: {
+    query: text(200).default("").describe("문서 이름이나 낱말. 비우면 전체"),
+    binding_force: nullable(z.enum(["statute", "delegated_notice", "self_regulation", "guidance", "accounting_standard"])).describe("법령, 위임 고시, 자율규정, 안내, 회계기준"),
+    applies_to: nullable(z.enum(["asset_manager", "trustee", "fund_administrator", "public_fund", "general_private_fund", "institutional_private_fund", "real_estate_fund", "infrastructure_fund", "venture_fund", "venture_manager", "new_technology_manager", "reit", "reit_manager"])).describe("지켜야 할 곳"),
+    limit: z.number().int().min(1).max(50).default(10), offset: z.number().int().min(0).default(0),
+  } },
 ];
 
 export function registerFundsDomainTools(server: McpServer, client: FundsDomainClientLike): RegisteredStdioTools {

@@ -1,5 +1,5 @@
-// AGENTLINK_TOOLSET: by default (unset, empty or "guide") only guide tools are listed; "all" lists what was listed
-// before the switch existed, byte for byte; a hidden tool answers like a name that never existed; an unknown value is
+// AGENTLINK_TOOLSET: by default (unset, empty or "guide") only guide tools are listed; "all" lists every tool,
+// byte for byte what is recorded; a hidden tool answers like a name that never existed; an unknown value is
 // reported, not passed over.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,6 +28,7 @@ const DRAFT_TOOLS = [
   'labor_check_payroll_facts', 'labor_prepare_social_insurance_report', 'labor_review_pay_components',
   'labor_prepare_severance_leave_workpaper', 'labor_prepare_labor_audit_workpaper', 'labor_draft_employment_contract',
   'labor_build_onboarding_offboarding_checklist', 'labor_draft_pay_statements',
+  'disclosure_calculate_inquiry_reply_deadline', 'disclosure_build_exchange_disclosure_calendar',
 ];
 
 /** Contracts of every domain, read through the one registry the server walks. */
@@ -83,9 +84,12 @@ test('the draft tools are the ones written out here, and every tool that is not 
   for (const contract of contracts) {
     if (contract.expectedAnnotations?.readOnlyHint === false) assert.equal(contract.kind, 'draft', contract.publicName);
   }
-  // Each domain keeps its connection check and at least one rule or workflow guide.
+  // Each of the first domains keeps its connection check and at least one rule or workflow guide; the later ones start small.
   for (const prefix of ['tax_', 'subsidy_', 'rnd_', 'pfv_', 'funds_', 'labor_']) {
     assert.ok(contracts.filter((contract) => contract.publicName.startsWith(prefix) && contract.kind === 'guide').length >= 4, prefix);
+  }
+  for (const [prefix, count] of [['accounting_', 3], ['disclosure_', 5], ['law_', 2]]) {
+    assert.equal(contracts.filter((contract) => contract.publicName.startsWith(prefix) && contract.kind === 'guide').length, count, prefix);
   }
 });
 
@@ -99,14 +103,14 @@ test('only the exact names are toolsets; unset and empty mean the default, guide
   }
 });
 
-test('with all, tools/list is the list recorded before the switch existed, byte for byte, and the status answer gains nothing', async (t) => {
+test('with all, tools/list is the recorded list, byte for byte, and the status answer gains nothing', async (t) => {
   const upper = await start(t, 'all');
   const tools = await upper.tools();
   assert.deepEqual(measure(tools), RECORDED.all);
   assert.ok(!listJson(tools).includes('AGENTLINK_TOOLSET'));
   assert.equal(upper.stderr, '');
   const status = await upper.status();
-  assert.deepEqual(Object.keys(status), ['schema_version', 'tax', 'subsidy', 'rnd', 'pfv', 'funds', 'labor_hr']);
+  assert.deepEqual(Object.keys(status), ['schema_version', 'tax', 'subsidy', 'rnd', 'pfv', 'funds', 'labor_hr', 'accounting', 'disclosure', 'law']);
   assert.deepEqual(mismatchedDomains(status, tools), []);
 });
 

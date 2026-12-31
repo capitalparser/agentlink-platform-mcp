@@ -32,11 +32,11 @@
 
 서버는 도메인 확인을 모두 마친 뒤에 `initialize`에 답합니다. 응답 없는 도메인이 하나 있으면 서버 전체의 시작이 22초쯤까지 늦어지니, `initialize` 제한시간은 30초 이상으로 잡으세요.
 
-도메인마다 시작을 기다리는 시간을 따로 정할 수 있습니다. `AGENTLINK_<도메인>_MCP_CONNECT_TIMEOUT_MS`(예: `AGENTLINK_RND_MCP_CONNECT_TIMEOUT_MS=10000`)에 밀리초를 1부터 600000 사이의 정수로 적습니다. 정하지 않으면 20초입니다(예전 판은 30초). 실제 도메인 6개를 함께 띄우면 보통 1.5초, CPU 1개에서 설치 뒤 처음 띄울 때 9.1초였습니다(2026-12-26, Linux). 이보다 훨씬 느린 컴퓨터라면 늘려 잡으세요. 이 시간 안에 답하지 않은 도메인은 `unavailable` / `..._TIMEOUT`으로 보이고, 서버는 그만큼만 기다린 뒤 나머지 도메인의 도구를 가지고 시작합니다(멈춘 프로그램을 끝내는 데 2초쯤 더 걸릴 수 있습니다). 그 도메인의 실제 프로그램이 정상적으로 뜨는 시간보다 넉넉하게 잡으세요. 이 값은 시작과 `refresh`에만 쓰이고, 도구 호출 제한시간(30초)은 바뀌지 않습니다. 이 변수만으로는 도메인이 켜지지 않으며, 값이 틀리면 그 도메인은 `invalid` / `..._CONFIG_INVALID`입니다.
+도메인마다 시작을 기다리는 시간을 따로 정할 수 있습니다. `AGENTLINK_<도메인>_MCP_CONNECT_TIMEOUT_MS`(예: `AGENTLINK_RND_MCP_CONNECT_TIMEOUT_MS=10000`)에 밀리초를 1부터 600000 사이의 정수로 적습니다. 정하지 않으면 20초입니다(예전 판은 30초). 실제 도메인 6개를 함께 띄우면 보통 1.5초, CPU 1개에서 설치 뒤 처음 띄울 때 9.1초였습니다(2026-12-26, Linux). 이보다 훨씬 느린 컴퓨터라면 늘려 잡으세요. 이 시간 안에 답하지 않은 도메인은 `unavailable` / `..._TIMEOUT`으로 보이고, 서버는 그만큼만 기다린 뒤 나머지 도메인의 도구를 가지고 시작합니다(멈춘 프로그램을 끝내는 데 2초쯤 더 걸릴 수 있습니다). 그 도메인의 실제 프로그램이 정상적으로 뜨는 시간보다 넉넉하게 잡으세요. 이 값은 시작과 `refresh`에만 쓰이고, 도구 호출 제한시간(30초, 법령 도메인만 55초)은 바뀌지 않습니다. 이 변수만으로는 도메인이 켜지지 않으며, 값이 틀리면 그 도메인은 `invalid` / `..._CONFIG_INVALID`입니다.
 
 환경 변수는 서버를 시작할 때 한 번만 읽습니다. 명령 경로나 인자를 바꿨다면 `refresh`가 아니라 서버 재시작이 필요합니다.
 
-도메인이 죽으면 그 도메인의 도구가 목록에서 사라지고, 다른 도메인은 계속 쓸 수 있습니다. **다음 호출이 저절로 다시 연결하지는 않습니다.** 사라진 도구를 부르면 `structuredContent` 없이 `isError: true`가 옵니다. `agentlink_bridge_status`를 `{"refresh": true}`로 부른 다음 `tools/list`를 다시 읽으세요. 호출이 30초를 넘기면 `..._TIMEOUT`이 오지만 이때는 연결이 유지됩니다.
+도메인이 죽으면 그 도메인의 도구가 목록에서 사라지고, 다른 도메인은 계속 쓸 수 있습니다. **다음 호출이 저절로 다시 연결하지는 않습니다.** 사라진 도구를 부르면 `structuredContent` 없이 `isError: true`가 옵니다. `agentlink_bridge_status`를 `{"refresh": true}`로 부른 다음 `tools/list`를 다시 읽으세요. 호출이 제한시간(30초, 법령 도메인만 55초)을 넘기면 `..._TIMEOUT`이 오지만 이때는 연결이 유지됩니다.
 
 ### 기본은 안내 도구만(`AGENTLINK_TOOLSET`)
 
@@ -48,8 +48,8 @@
 "toolset": {
   "selected": "guide",
   "state": "ok",
-  "hidden_tool_count": 34,
-  "message": "안내 도구만 켜져 있습니다(기본값). 지금 연결된 분야의 작업표·계산·점검 초안 도구 34개는 가려져 있습니다. 초안 도구까지 쓰려면 AGENTLINK_TOOLSET=all로 서버를 다시 시작하세요."
+  "hidden_tool_count": 36,
+  "message": "안내 도구만 켜져 있습니다(기본값). 지금 연결된 분야의 작업표·계산·점검 초안 도구 36개는 가려져 있습니다. 초안 도구까지 쓰려면 AGENTLINK_TOOLSET=all로 서버를 다시 시작하세요."
 }
 ```
 
@@ -158,7 +158,7 @@
 - `answer` 안의 `failed`가 `true`이면 도메인이 결론 문장을 만들지 못한 것입니다. 이때는 나머지 자료를 직접 읽으세요. 오류 결과와 `tax_answer_practitioner_question`에는 `answer`가 없을 수 있습니다.
 - `detail`은 결과의 양을 고르는 선택 입력입니다. `full`(기본값)은 전체, `summary`는 결론과 상태, 경고, 질문, 핵심 값만 돌려줍니다. `summary`의 글(`content`)은 JSON이 아니라 읽는 문장이니, 값은 `structuredContent`에서 읽으세요.
 - `detail`이 없는 옛 도메인도 그대로 연결됩니다. 이때 `full`은 빼고 전달하고, `summary`는 무시하지 않고 `..._DOMAIN_OPTION_UNSUPPORTED`로 거부합니다.
-- `tax_answer_practitioner_question`과 세금계산서 준비 도구 세 개는 `detail`을 받지 않습니다.
+- `tax_answer_practitioner_question`과 세금계산서 준비 도구 세 개, 회계·감사, 공시, 법령 도구는 `detail`을 받지 않습니다. 이 세 도메인의 결과에는 `answer`도 없으니 규칙의 요약(`summary_ko`)과 상태 칸을 읽으세요.
 
 ### 설치된 도메인이 더 좁게 받는 값
 
@@ -190,10 +190,11 @@ Core와 도메인 패키지는 패키지 색인에 없습니다. 가상환경마
 `/path/to/agentlink`를 비어 있는 폴더 경로로 바꿔 실행하세요. Core는 한 번만 받고, 도메인은 쓸 것만 설치하면 됩니다.
 
 ```sh
-# Core 0.11.15 (국가연구개발, 보조금)와 0.11.14 (나머지 도메인)
-mkdir -p /path/to/agentlink/core-src /path/to/agentlink/core-0.11.15-src
+# Core 0.11.15 (국가연구개발, 보조금), 0.11.20 (공시, 법령)과 0.11.14 (나머지 도메인)
+mkdir -p /path/to/agentlink/core-src /path/to/agentlink/core-0.11.15-src /path/to/agentlink/core-0.11.20-src
 git clone https://github.com/capitalparser/agentlink-platform-core.git /path/to/agentlink/core
 git -C /path/to/agentlink/core archive e2e6687 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.15-src
+git -C /path/to/agentlink/core archive d8b92be packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.20-src
 git -C /path/to/agentlink/core archive fe40eee packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-src
 ```
 
@@ -231,10 +232,40 @@ python3.12 -m venv /path/to/agentlink/labor-venv
 # PFV와 펀드 (패키지 하나를 같이 씀)
 mkdir -p /path/to/agentlink/funds-src
 git clone https://github.com/capitalparser/agentlink-domain-funds-pfv.git /path/to/agentlink/funds
-git -C /path/to/agentlink/funds archive a41aa3c | tar -xf - -C /path/to/agentlink/funds-src
+git -C /path/to/agentlink/funds archive 7289abf | tar -xf - -C /path/to/agentlink/funds-src
 python3.12 -m venv /path/to/agentlink/funds-venv
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/funds-src
+```
+
+```sh
+# 회계·감사
+mkdir -p /path/to/agentlink/accounting-src
+git clone https://github.com/capitalparser/agentlink-domain-accounting-finance.git /path/to/agentlink/accounting
+git -C /path/to/agentlink/accounting archive 5ba58ee | tar -xf - -C /path/to/agentlink/accounting-src
+python3.12 -m venv /path/to/agentlink/accounting-venv
+/path/to/agentlink/accounting-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
+/path/to/agentlink/accounting-venv/bin/python -m pip install /path/to/agentlink/accounting-src/services/accounting-mcp
+```
+
+```sh
+# 공시
+mkdir -p /path/to/agentlink/disclosure-src
+git clone https://github.com/capitalparser/agentlink-domain-disclosure.git /path/to/agentlink/disclosure
+git -C /path/to/agentlink/disclosure archive 9a331bb | tar -xf - -C /path/to/agentlink/disclosure-src
+python3.12 -m venv /path/to/agentlink/disclosure-venv
+/path/to/agentlink/disclosure-venv/bin/python -m pip install /path/to/agentlink/core-0.11.20-src/packages/agentlink-processing
+/path/to/agentlink/disclosure-venv/bin/python -m pip install /path/to/agentlink/disclosure-src/services/disclosure-mcp
+```
+
+```sh
+# 법령
+mkdir -p /path/to/agentlink/law-src
+git clone https://github.com/capitalparser/agentlink-domain-regulation.git /path/to/agentlink/law
+git -C /path/to/agentlink/law archive 24333a5 | tar -xf - -C /path/to/agentlink/law-src
+python3.12 -m venv /path/to/agentlink/law-venv
+/path/to/agentlink/law-venv/bin/python -m pip install /path/to/agentlink/core-0.11.20-src/packages/agentlink-processing
+/path/to/agentlink/law-venv/bin/python -m pip install /path/to/agentlink/law-src/services/law-mcp
 ```
 
 세무는 소스가 아니라 **전달받은 휠**로 설치합니다. 휠에 맞는 레지스트리가 함께 들어 있습니다. 자세한 절차는 [세무 단독 설치 안내](TAX_ONLY_SETUP.md)에 있습니다.
@@ -246,7 +277,7 @@ python3.12 -m venv /path/to/agentlink/tax-venv
 /path/to/agentlink/tax-venv/bin/python -m pip install /path/to/authorized/tax-domain.whl
 ```
 
-받은 휠은 `compatibility.json`의 `wheel_sha256`과 대조할 수 있습니다. 다만 **세무와 인사노무는 같은 커밋이라도 다시 빌드할 때마다 해시가 달라집니다.** 이 두 곳은 해시가 다르다고 다른 코드라고 보지 말고 커밋으로 확인하세요(`wheel_rebuild_reproducible: false`). Core, 국가연구개발, 보조금, PFV·펀드는 두 번 빌드한 해시가 같았습니다.
+받은 휠은 `compatibility.json`의 `wheel_sha256`과 대조할 수 있습니다. 다만 **세무와 인사노무는 같은 커밋이라도 다시 빌드할 때마다 해시가 달라집니다.** 이 두 곳은 해시가 다르다고 다른 코드라고 보지 말고 커밋으로 확인하세요(`wheel_rebuild_reproducible: false`). Core, 국가연구개발, 보조금, PFV·펀드, 회계·감사, 공시, 법령은 두 번 빌드한 해시가 같았습니다.
 
 ### 실행
 
@@ -260,10 +291,13 @@ python3.12 -m venv /path/to/agentlink/tax-venv
 | 인사노무 | `AGENTLINK_LABOR_HR_MCP_COMMAND` | `-m agentlink_labor_hr.server --no-ledger-input` | `AGENTLINK_LABOR_HR_MCP_ARGS` |
 | PFV | `AGENTLINK_PFV_MCP_COMMAND` | `-m agentlink_domain_funds_pfv.pfv.server` | `AGENTLINK_PFV_MCP_ARGS` |
 | 펀드 | `AGENTLINK_FUNDS_MCP_COMMAND` | `-m agentlink_domain_funds_pfv.funds.server` | `AGENTLINK_FUNDS_MCP_ARGS` |
+| 회계·감사 | `AGENTLINK_ACCOUNTING_MCP_COMMAND` | `-m agentlink_accounting.server` | `AGENTLINK_ACCOUNTING_MCP_ARGS` |
+| 공시 | `AGENTLINK_DISCLOSURE_MCP_COMMAND` | `-m agentlink_disclosure.server` | `AGENTLINK_DISCLOSURE_MCP_ARGS`, `OPENDART_API_KEY` |
+| 법령 | `AGENTLINK_LAW_MCP_COMMAND` | `-m agentlink_law.server` | `AGENTLINK_LAW_MCP_ARGS`, `LAW_GO_KR_OC` 또는 `AGENTLINK_LAW_SOURCE` |
 
 `..._MCP_ARGS`는 JSON 문자열 배열입니다. 소스 폴더에서 돌릴 때만 `..._MCP_PYTHONPATH`를 씁니다.
 
-상위 서버는 이 저장소에서 `npm ci && npm run build`로 만듭니다. 아래는 여섯 도메인을 모두 켜는 예시입니다. 쓰지 않는 도메인의 줄은 빼세요.
+상위 서버는 이 저장소에서 `npm ci && npm run build`로 만듭니다. 아래는 아홉 도메인을 모두 켜는 예시입니다. 쓰지 않는 도메인의 줄은 빼세요.
 
 ```sh
 AGENTLINK_TAX_MCP_COMMAND=/path/to/agentlink/tax-venv/bin/python \
@@ -272,6 +306,9 @@ AGENTLINK_SUBSIDY_MCP_COMMAND=/path/to/agentlink/subsidy-venv/bin/python \
 AGENTLINK_LABOR_HR_MCP_COMMAND=/path/to/agentlink/labor-venv/bin/python \
 AGENTLINK_PFV_MCP_COMMAND=/path/to/agentlink/funds-venv/bin/python \
 AGENTLINK_FUNDS_MCP_COMMAND=/path/to/agentlink/funds-venv/bin/python \
+AGENTLINK_ACCOUNTING_MCP_COMMAND=/path/to/agentlink/accounting-venv/bin/python \
+AGENTLINK_DISCLOSURE_MCP_COMMAND=/path/to/agentlink/disclosure-venv/bin/python \
+AGENTLINK_LAW_MCP_COMMAND=/path/to/agentlink/law-venv/bin/python \
 node dist/index.js
 ```
 
@@ -284,7 +321,7 @@ node dist/index.js
 | 운영체제 | 상태 |
 |---|---|
 | macOS (arm64) | 확인함. 버전은 `compatibility.json`의 `runtime`. 세무의 지금 버전은 macOS에서 확인하지 않음 |
-| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked`. 여섯 분야의 지금 버전을 2026-12-31에 확인함 |
+| Linux (x86_64) | 확인함. 버전은 `compatibility.json`의 `runtime.linux_checked`. 아홉 분야의 지금 버전을 2026-12-31에 확인함 |
 | Windows | 확인하지 않음. Core가 Windows에 없는 Python 모듈 `fcntl`을 불러오므로 시작하지 못할 수 있습니다 |
 
 ## 바뀌거나 없어진 도구
@@ -303,7 +340,7 @@ Core 0.11.10 묶음부터 `tax_search_rules`, `labor_search_rules`, `subsidy_sea
 - 이름은 Core `accounting_topics`, `work_topics`의 닫힌 목록입니다. 목록에 없는 이름으로 찾으면 0건입니다.
 - 함께 볼 규칙이라는 뜻입니다. 회계처리, 감사 절차, 실사 결과, 세무 처리나 적용 여부를 말하지 않습니다. AI가 적었고 사람이 확인하기 전입니다.
 - 이 서버 도구의 `limit` 안에서만 돌려줍니다. 보조금의 `detail=summary`는 `works`를 뺍니다.
-- PFV·펀드에는 규칙 찾기 도구가 없어 이 칸이 없습니다.
+- PFV·펀드, 회계·감사, 공시의 규칙에는 아직 이 칸이 없습니다.
 
 ## 조문 사이의 관계
 
@@ -358,7 +395,7 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 
 ## 답이 어디서 온 자료인지
 
-세무, 인사노무, PFV·펀드는 Core 0.11.14 묶음부터, 보조금과 국가연구개발은 0.11.15 묶음부터 도구의 답마다 `data_basis`가 붙습니다. 도메인이 저장해 둔 자료인지, 물을 때마다 외부 API에 묻는 자료인지를 나눠 보여 줍니다. 도구 이름과 입력은 그대로입니다.
+세무, 인사노무, PFV·펀드, 회계·감사는 Core 0.11.14 묶음부터, 보조금과 국가연구개발은 0.11.15 묶음부터, 공시와 법령은 처음 연결한 판부터 도구의 답마다 `data_basis`가 붙습니다. 도메인이 저장해 둔 자료인지, 물을 때마다 외부 API에 묻는 자료인지를 나눠 보여 줍니다. 도구 이름과 입력은 그대로입니다.
 
 | 칸 | 뜻 |
 |---|---|
@@ -377,16 +414,19 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `0786eb0` 다음 판부터 | `0786eb0` |
-| Core | 보조금·국가연구개발 0.11.15 `e2e6687`, 나머지 0.11.14 `fe40eee` | 같음 |
-| 세무 | `abffb7e` | `c800191` |
+| 상위 서버 | `8417b98` 다음 판부터 | `8417b98` |
+| Core | 보조금·국가연구개발 0.11.15 `e2e6687`, 공시·법령 0.11.20 `d8b92be`, 나머지 0.11.14 `fe40eee` | 공시·법령을 빼고 같음 |
+| 세무 | `abffb7e` | 같음 |
 | 보조금 | `2707170` | 같음 |
 | 국가연구개발 | `0fa4dbf` | 같음 |
 | 인사노무 | `a64d60d` | 같음 |
-| PFV·펀드 | `a41aa3c` | 같음 |
+| PFV·펀드 | `7289abf` | `a41aa3c` |
+| 회계·감사 | `5ba58ee` | 없음 |
+| 공시 | `9a331bb` | 없음 |
+| 법령 | `24333a5` | 없음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `0786eb0`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `8417b98`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 

@@ -1,4 +1,4 @@
-// The written `answer` and the `detail` input, for all six domains with stand-in children.
+// The written `answer` and the `detail` input, for every domain with stand-in children.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -6,6 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
+
+// The accounting, disclosure and law tools have one result size, so they do not take `detail`.
+const WITH_DETAIL = DOMAINS.filter((domain) => domainContracts(domain, McpServer).contracts.some((contract) => contract.optionalInputSchemas?.detail));
 import { replayEnv, startUpper } from './fixtures/upper.mjs';
 
 const PRACTITIONER = 'tax_answer_practitioner_question';
@@ -69,13 +72,13 @@ test('an older domain without detail is used as before: full is left out, summar
 });
 
 test('detail is known per tool: one tool that takes it does not speak for the next one', async (t) => {
-  const configs = Object.fromEntries(DOMAINS.map((domain) => {
+  const configs = Object.fromEntries(WITH_DETAIL.map((domain) => {
     const takes = domainContracts(domain, McpServer).contracts.filter((contract) => contract.optionalInputSchemas?.detail);
     return [domain, { options_only: [takes[0].domainName] }];
   }));
   const upper = await startUpper(t, replayEnv(t, configs).env);
   const tools = new Map((await domainTools(upper)).map((tool) => [tool.name, tool]));
-  for (const domain of DOMAINS) {
+  for (const domain of WITH_DETAIL) {
     const [first, second] = domainContracts(domain, McpServer).contracts.filter((contract) => contract.optionalInputSchemas?.detail).map((contract) => contract.publicName);
     const ask = (name) => upper.call(name, { ...sample(tools.get(name).inputSchema), detail: 'summary' });
     assert.equal((await ask(first)).structuredContent.arguments.detail, 'summary', first);
@@ -86,7 +89,7 @@ test('detail is known per tool: one tool that takes it does not speak for the ne
 test('after a reconnect the new child decides: detail starts or stops being forwarded', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'answers-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  await Promise.all(DOMAINS.map(async (domain) => {
+  await Promise.all(WITH_DETAIL.map(async (domain) => {
     const flag = join(dir, domain);
     const [crash, used] = domainContracts(domain, McpServer).contracts.filter((contract) => contract.optionalInputSchemas?.detail);
     const upper = await startUpper(t, replayEnv(t, { [domain]: { options_file: flag, crash: crash.domainName } }).env);

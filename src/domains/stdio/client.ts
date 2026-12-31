@@ -92,6 +92,8 @@ export interface StdioDomainSpec<P extends string> {
   stateRootChildEnv?: string;
   /** Parent variables passed to the child in addition to the common allowlist. */
   extraInheritedEnv?: readonly string[];
+  /** Limit for one call when the caller sets none; unset: 30 s. For a domain that reads several pages of an outside site per call. */
+  callTimeoutMs?: number;
   /** Keep the SDK's default inherited variables instead of clearing those not on the allowlist. */
   keepSdkDefaultEnv?: true;
   /** A domain tool error is returned as the fixed bridge error only: no domain token, no locations. */
@@ -254,7 +256,7 @@ export class StdioDomainClient<P extends string> implements StdioDomainClientLik
     private readonly config: StdioDomainConfig = stdioConfigFromEnv(spec),
     private readonly env: NodeJS.ProcessEnv = process.env,
   ) {
-    this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.timeoutMs = config.timeoutMs ?? spec.callTimeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.connectTimeoutMs = startLimitMs(config);
     this.configInvalid = config.configInvalid === true || typeof config.command !== "string" || !config.command.trim() ||
       config.command.includes("\0") || !Array.isArray(config.args) || !config.args.every((arg) => typeof arg === "string") ||

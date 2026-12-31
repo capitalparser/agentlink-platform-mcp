@@ -1,0 +1,500 @@
+{
+ "source": "agentlink-domain-accounting-finance @ 5ba58ee (Core 0.11.14), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 24333a5 (Core 0.11.20): tools/list without descriptions",
+ "domains": {
+  "accounting": [
+   {
+    "name": "search_accounting_standards",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "binding_force": {
+       "anyOf": [
+        {
+         "enum": [
+          "statute",
+          "delegated_rule",
+          "self_regulation",
+          "guidance"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 20,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      }
+     },
+     "title": "search_accounting_standardsArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "search_external_audit_rules",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      }
+     },
+     "title": "search_external_audit_rulesArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "get_external_audit_rule",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "rule_id": {
+       "type": "string"
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "required": [
+      "rule_id"
+     ],
+     "title": "get_external_audit_ruleArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   }
+  ],
+  "disclosure": [
+   {
+    "name": "health",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "title": "healthArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "list_disclosure_figures",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "title": "list_disclosure_figuresArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "calculate_inquiry_reply_deadline",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "received_at": {
+       "type": "string"
+      },
+      "market": {
+       "enum": [
+        "kospi",
+        "kosdaq"
+       ],
+       "type": "string"
+      },
+      "request_type": {
+       "enum": [
+        "rumor_or_report",
+        "significant_price_movement"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "received_at",
+      "market",
+      "request_type"
+     ],
+     "title": "calculate_inquiry_reply_deadlineArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "build_exchange_disclosure_calendar",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "market": {
+       "enum": [
+        "kospi",
+        "kosdaq"
+       ],
+       "type": "string"
+      },
+      "fiscal_year_end_month": {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "governance_report_target": {
+       "enum": [
+        "yes",
+        "no",
+        "unknown"
+       ],
+       "type": "string"
+      },
+      "valueup_disclosure": {
+       "enum": [
+        "yes",
+        "no",
+        "unknown"
+       ],
+       "type": "string"
+      },
+      "range_from": {
+       "type": "string"
+      },
+      "range_to": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "market",
+      "fiscal_year_end_month",
+      "governance_report_target",
+      "valueup_disclosure",
+      "range_from",
+      "range_to"
+     ],
+     "title": "build_exchange_disclosure_calendarArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "summarize_market_action_history",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "date_from": {
+       "type": "string"
+      },
+      "date_to": {
+       "type": "string"
+      },
+      "corp_code": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "stock_code": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "include_fair_disclosure": {
+       "default": false,
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "date_from",
+      "date_to"
+     ],
+     "title": "summarize_market_action_historyArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "search_disclosure_rules",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "card_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "minimum": 0,
+       "type": "integer"
+      }
+     },
+     "title": "search_disclosure_rulesArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "search_disclosure_standards",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "limit": {
+       "default": 10,
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "minimum": 0,
+       "type": "integer"
+      }
+     },
+     "title": "search_disclosure_standardsArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   }
+  ],
+  "law": [
+   {
+    "name": "get_article_relations",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "law_name": {
+       "maxLength": 100,
+       "minLength": 1,
+       "type": "string"
+      },
+      "article": {
+       "maxLength": 20,
+       "minLength": 2,
+       "type": "string"
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "direction": {
+       "default": "both",
+       "enum": [
+        "outgoing",
+        "incoming",
+        "both"
+       ],
+       "type": "string"
+      },
+      "limit": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "maximum": 100000,
+       "minimum": 0,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "law_name",
+      "article"
+     ],
+     "title": "get_article_relationsArguments"
+    },
+    "annotations": {
+     "title": "조문 관계 조회",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_article_later_editions",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "law_name": {
+       "maxLength": 100,
+       "minLength": 1,
+       "type": "string"
+      },
+      "article": {
+       "maxLength": 20,
+       "minLength": 2,
+       "type": "string"
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "maximum": 20,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "law_name",
+      "article"
+     ],
+     "title": "get_article_later_editionsArguments"
+    },
+    "annotations": {
+     "title": "조문의 이후 개정 요약",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   }
+  ]
+ }
+}
