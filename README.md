@@ -132,8 +132,8 @@ claude mcp add agentlink-korea \
 
 | 값 | 보이는 도구 | 여섯 분야를 모두 연결했을 때 |
 |---|---|---|
-| 없음 또는 `guide` | 안내 도구만(기본값) | 64개, 67,273바이트 |
-| `all` | 초안 도구까지 모두 | 98개, 150,867바이트 |
+| 없음 또는 `guide` | 안내 도구만(기본값) | 65개, 67,456바이트 |
+| `all` | 초안 도구까지 모두 | 99개, 150,993바이트 |
 | 그 밖의 값 | 설정 오류로 보고 안내 도구만. `agentlink_bridge_status`가 값을 고치라고 알려 줍니다 | |
 
 > **예전 판에서 올라온다면**: 예전에는 모든 도구가 처음부터 보였습니다. 이번 판부터는 기본 목록이 줄어듭니다. `tax_plan_work`, `rnd_precheck_rnd_expense` 같은 작업표·계산·점검 도구를 쓰고 있었다면 `AGENTLINK_TOOLSET=all`을 주세요. 그러면 예전 도구가 모두 보입니다.
@@ -156,7 +156,7 @@ claude mcp add agentlink-korea \
 
 | 도메인 | 검증한 도메인 커밋 | Core |
 |---|---|---|
-| 세무 | `agentlink-domain-tax` `c800191` | 0.11.14 |
+| 세무 | `agentlink-domain-tax` `abffb7e` | 0.11.14 |
 | 보조금 | `agentlink-domain-subsidy` `2707170` | 0.11.15 |
 | 국가연구개발 | `agentlink-domain-rnd` `0fa4dbf` | 0.11.15 |
 | 인사노무 | `agentlink-domain-labor-hr` `a64d60d` | 0.11.14 |

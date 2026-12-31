@@ -102,7 +102,9 @@ function parseCsv(text) {
 
 // Newer tax servers put a written `answer` first. It must be there and be an object; the rest is compared as before.
 function withoutAnswer(result, context) {
-  const { answer, ...rest } = result;
+  // data_basis (which data was read, Core 0.11.14) is put on the reply together with the answer.
+  const { answer, data_basis: basis, ...rest } = result;
+  assert.ok(basis === undefined || Array.isArray(basis), `${context} data_basis must be a list`);
   assert.ok(answer && typeof answer === "object" && !Array.isArray(answer) && Object.keys(answer).length > 0,
     `${context} must carry the domain's written answer`);
   assert.equal(Object.keys(result)[0], "answer", `${context} must start with the answer`);
@@ -278,6 +280,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
       ["build_tax_calendar", "tax_build_tax_calendar"],
       ["prepare_vat_return_worksheet", "tax_prepare_vat_return_worksheet"],
       ["search_rules", "tax_search_rules"],
+      ["get_tax_interpretation", "tax_get_interpretation"],
       ["check_subsidy_deduction", "tax_check_subsidy_deduction"],
       ["check_subsidy_addback", "tax_check_subsidy_addback"],
       ["check_investment_credit", "tax_check_investment_credit"]]

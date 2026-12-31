@@ -36,6 +36,7 @@ const SAYS = {
   tax_verify_citations: ['gate가 pass가 아니면 통과가 아닙니다.'],
   tax_search_law: ['0건은 그런 법령이 없다는 뜻이 아닙니다.'],
   tax_search_interpretations: ['0건은 사례가 없다는 뜻이 아닙니다.'],
+  tax_get_interpretation: ['우리 경우에 맞는지는 판단하지 않습니다.'],
   tax_search_forms: ['0건은 그런 서식이 없다는 뜻이 아닙니다.'],
   tax_find_office: ['0건은 맡는 세무서가 없다는 뜻이 아닙니다.'],
   tax_list_holidays: ['조회하지 못한 것은 쉬는 날이 없다는 뜻이 아닙니다.'],
@@ -98,7 +99,7 @@ const INPUT_SAYS = {
 };
 /** Tools that need a key, and what the key is for. No other tool may say so. */
 const KEYS = {
-  '법령 조회 인증키가 필요합니다.': ['tax_search_law', 'tax_get_law_article', 'tax_search_interpretations', 'tax_get_tribunal_decision', 'tax_search_forms', 'tax_verify_citations'],
+  '법령 조회 인증키가 필요합니다.': ['tax_search_law', 'tax_get_law_article', 'tax_search_interpretations', 'tax_get_tribunal_decision', 'tax_get_interpretation', 'tax_search_forms', 'tax_verify_citations'],
   ' 조회 인증키가 필요합니다.': ['tax_check_business_status', 'tax_list_holidays', 'tax_get_schedule', 'tax_find_office'],
   '금액 계산에는 법령 조회 인증키가 필요합니다.': ['tax_plan_work'],
 };
@@ -116,6 +117,7 @@ const GUIDES = {
   tax_list_holidays: ['tax_build_tax_calendar'],
   tax_get_schedule: ['tax_build_tax_calendar'],
   tax_get_tribunal_decision: ['tax_search_interpretations'],
+  tax_get_interpretation: ['tax_search_interpretations'],
   tax_search_forms: ['tax_get_form_field_tips', 'tax_list_form_guides'],
   tax_list_form_guides: ['tax_get_form_field_tips'],
   tax_get_form_field_tips: ['tax_list_form_guides'],

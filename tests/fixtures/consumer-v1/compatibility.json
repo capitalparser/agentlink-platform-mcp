@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "d6283c6e49753544e8f08aae78c7c15944bd0d25",
+  "base_commit": "0786eb0f4b47f4eb110cd2145d2b5e2dbf9384c3",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -40,12 +40,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 64,
-     "bytes": 67273
+     "tools": 65,
+     "bytes": 67456
     },
     "all": {
-     "tools": 98,
-     "bytes": 150867
+     "tools": 99,
+     "bytes": 150993
     }
    },
    "hidden_by_default": [
@@ -123,12 +123,12 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-31",
-   "commit": "c800191cbf429af86a99b521afbcf8d219dbcd0f",
+   "commit": "abffb7e06d4101f6221cd173e50694d2146f3231",
    "package_version": "0.1.0",
-   "wheel_sha256": "8d0be959b9e909c4cd8f5a0a31ba643ed65bb0bba5aeb254a1bc5608da7abf34",
+   "wheel_sha256": "2fa6c30b211b0179109c48b478caa38f3870b976b8afa7f420ad405e0f1da8fa",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
-   "tool_count": 29,
+   "tool_count": 30,
    "tools": [
     {
      "name": "tax_route_question",
@@ -968,7 +968,7 @@
        },
        "source": {
         "default": "nts_interpretation",
-        "description": "nts_interpretation(국세청), moef_interpretation(재정경제부, 옛 기획재정부), mois_interpretation(행정안전부), tribunal_decision(조세심판), precedent(판례), admin_rule(행정규칙)",
+        "description": "차례로 국세청, 재정경제부, 행정안전부, 조세심판, 판례, 행정규칙",
         "type": "string",
         "enum": [
          "nts_interpretation",
@@ -1274,6 +1274,55 @@
         ]
        }
       },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "tax_get_interpretation",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "source": {
+        "type": "string",
+        "enum": [
+         "nts_interpretation",
+         "moef_interpretation",
+         "mois_interpretation",
+         "tribunal_decision",
+         "precedent"
+        ],
+        "description": "찾을 때 쓴 source"
+       },
+       "id": {
+        "type": "string",
+        "pattern": "^\\d{1,20}$",
+        "description": "결과의 read_id"
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "source",
+       "id"
+      ],
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false
      },
