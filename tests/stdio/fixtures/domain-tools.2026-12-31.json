@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-accounting-finance @ 5ba58ee (Core 0.11.14), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 24333a5 (Core 0.11.20): tools/list without descriptions",
+ "source": "agentlink-domain-accounting-finance @ 5ba58ee (Core 0.11.14), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 41bc386 (Core 0.11.20): tools/list without descriptions",
  "domains": {
   "accounting": [
    {

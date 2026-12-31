@@ -169,7 +169,7 @@ claude mcp add agentlink-korea \
 | PFV·펀드 | `agentlink-domain-funds-pfv` `7289abf` | 0.11.14 |
 | 회계·감사 | `agentlink-domain-accounting-finance` `5ba58ee` | 0.11.14 |
 | 공시 | `agentlink-domain-disclosure` `9a331bb` | 0.11.20 |
-| 법령 | `agentlink-domain-regulation` `24333a5` | 0.11.20 |
+| 법령 | `agentlink-domain-regulation` `41bc386` | 0.11.20 |
 
 0.11.8은 분야마다 따로 두던 한국어 결론 규칙을 한곳에 모은 판이고, 0.11.10은 규칙마다 닿는 [회계 주제와 업무 주제](docs/CONSUMER_CONTRACT.md#규칙이-닿는-주제)를 더한 판, 0.11.11은 [조문 사이의 관계](docs/CONSUMER_CONTRACT.md#조문-사이의-관계)를 더한 판이라 도구와 입력 형식은 그대로입니다. 0.11.12는 [부처마다 다른 규정](docs/CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구를 더한 판으로, 보조금과 국가연구개발에 도구가 3개씩 늘었습니다. 0.11.14와 0.11.15는 답마다 [어디서 온 자료인지](docs/CONSUMER_CONTRACT.md#답이-어디서-온-자료인지)를 붙인 판입니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
 
