@@ -399,7 +399,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
     assert.notEqual(draftBundleTool.inputSchema.properties.draft.additionalProperties, false,
       "the upper contract must pass through the versioned draft object intact");
     assert.deepEqual(draftBundleTool.annotations, {
-      readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+      readOnlyHint: true, destructiveHint: false, openWorldHint: false,
     });
     const nativeDraftBundleTool = nativeTools.find((tool) => tool.name === "create_tax_draft_bundle");
     assert.ok(nativeDraftBundleTool, "the native draft bundle tool must be advertised");

@@ -40,11 +40,11 @@ const records = (min: number, max: number, description: string) =>
 
 export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "health", kind: "guide", description:
-    "인사노무 도구가 연결됐는지, 최저임금 같은 법정 숫자 자료를 쓸 수 있는지 볼 때 씁니다. 예: '인사노무 도구가 지금 켜져 있나요?' 입력은 없습니다. 급여나 계약 내용은 점검하지 않습니다. 할 수 있는 업무는 labor_list_labor_hr_workflows에서 봅니다.", shape: {} },
+    "인사노무 도구가 연결됐는지, 최저임금 같은 법정 숫자 자료를 쓸 수 있는지 볼 때 씁니다. 예: '인사노무 도구가 지금 켜져 있나요?' 급여나 계약 내용은 점검하지 않습니다. 할 수 있는 업무는 labor_list_labor_hr_workflows에서 봅니다.", shape: {} },
   { name: "list_labor_hr_workflows", kind: "guide", description:
-    "인사노무 도구가 다루는 업무 목록과 각 업무가 어디까지 되는지 볼 때 씁니다. 예: '연차 관리도 도와줄 수 있나요?' 입력은 없습니다. labor_get_workflow_contract에 넣을 업무 번호도 여기서 찾습니다. 목록만 보여 주고 급여나 계약을 점검하지는 않습니다.", shape: {} },
+    "인사노무 도구가 다루는 업무 목록과 각 업무가 어디까지 되는지 볼 때 씁니다. 예: '연차 관리도 도와줄 수 있나요?' labor_get_workflow_contract에 넣을 업무 번호도 여기서 찾습니다. 목록만 보여 주고 급여나 계약을 점검하지는 않습니다.", shape: {} },
   { name: "get_workflow_contract", kind: "guide", description:
-    "인사노무 업무 하나를 시작하기 전에 어떤 사실을 모으고 무엇을 물어봐야 하는지 볼 때 씁니다. 예: '퇴직금을 계산하려면 어떤 자료가 필요한가요?' 꼭 필요한 입력: workflow_id(labor_list_labor_hr_workflows 결과에 나온 번호). 필요한 자료와 질문만 알려 주고 계산은 하지 않습니다.", shape: {
+    "인사노무 업무 하나를 시작하기 전에 어떤 사실을 모으고 무엇을 물어봐야 하는지 볼 때 씁니다. 예: '퇴직금을 계산하려면 어떤 자료가 필요한가요?' 꼭 필요한 입력: workflow_id(labor_list_labor_hr_workflows 결과). 필요한 자료와 질문만 알려 주고 계산은 하지 않습니다.", shape: {
     workflow_id: z.string().min(1).max(80).describe("labor_list_labor_hr_workflows 결과의 업무 번호"),
   } },
   { name: "check_payroll_facts", kind: "draft", description:
@@ -60,7 +60,7 @@ export const LABOR_HR_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     report_year: z.number().int().min(2000).max(2100).nullable().default(null).describe("보수총액 신고의 대상 연도"),
   } },
   { name: "list_external_labor_sources", kind: "guide", description:
-    "노동법 조문, 고용노동부 해석, 노동위원회 판정을 찾아볼 수 있는 바깥 서비스를 알고 싶을 때 씁니다. 예: '해고 관련 판정례는 어디서 찾나요?' 입력은 없습니다. 연결 방법만 알려 주고 직접 찾아 주지는 않습니다. 그 서비스에 급여 자료나 직원 정보를 보내지 마세요.", shape: {} },
+    "노동법 조문, 고용노동부 해석, 노동위원회 판정을 찾아볼 수 있는 바깥 서비스를 알고 싶을 때 씁니다. 예: '해고 관련 판정례는 어디서 찾나요?' 연결 방법만 알려 주고 직접 찾아 주지는 않습니다. 그 서비스에 급여 자료나 직원 정보를 보내지 마세요.", shape: {} },
   { name: "review_pay_components", kind: "draft", description:
     "직원별 한 달 급여가 최저임금에 못 미치는지, 연장·야간·휴일 수당이 덜 나갔는지 점검할 때 씁니다. 예: '3월 급여 2,156,879원이면 최저임금을 지킨 건가요?' 꼭 필요한 입력: 사업장 규모, 직원별 가명 번호, 월, 연장·야간·휴일 시간. 최저임금을 보려면 최저임금에 넣는 임금과 기준 시간, 수당을 보려면 통상시급과 지급한 수당도 넣습니다. 이름이나 주민등록번호는 넣지 마세요. 위반 여부는 판정하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 사람 검토용 초안입니다.", shape: {
     workplace_size: z.enum(["five_or_more", "under_five", "unknown"]).describe("five_or_more(5인 이상), under_five(5인 미만), unknown(모름)"),

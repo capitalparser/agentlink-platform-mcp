@@ -7,6 +7,7 @@
  * largest safe integer; the check on a call still refuses more); "선택. " before the description of an input, which
  * `required` already says; and
  * "this or null" is written as a pair of types, the way the SDK already writes it for plain text.
+ * A read-only tool loses `idempotentHint`: the protocol gives it a meaning only for tools that change something.
  * How a tool is called and how its input is checked do not change.
  */
 
@@ -54,11 +55,17 @@ export function compactSchema(schema: unknown): unknown {
   return orNull(out);
 }
 
+function compactAnnotations(annotations: NonNullable<Tool["annotations"]>): NonNullable<Tool["annotations"]> {
+  if (annotations.readOnlyHint !== true) return annotations;
+  const { idempotentHint: _idempotent, ...rest } = annotations;
+  return rest;
+}
+
 export function compactTool(tool: Tool): Tool {
-  const { execution, inputSchema, ...rest } = tool;
+  const { execution, inputSchema, annotations, ...rest } = tool;
   const { $schema: _schema, ...schema } = inputSchema as Tool["inputSchema"] & { $schema?: string };
   return {
-    ...rest, inputSchema: compactSchema(schema) as Tool["inputSchema"],
+    ...rest, inputSchema: compactSchema(schema) as Tool["inputSchema"], ...(annotations ? { annotations: compactAnnotations(annotations) } : {}),
     ...(execution?.taskSupport && execution.taskSupport !== "forbidden" ? { execution } : {}),
   };
 }

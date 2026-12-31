@@ -51,9 +51,9 @@ const searchShape = {
 
 export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "status", kind: "guide", description:
-    "부동산 PF와 프로젝트금융투자회사(PFV) 도구가 연결됐는지, 어떤 판인지 볼 때 씁니다. 예: 'PF 도구가 지금 켜져 있나요?' 입력은 없습니다. 판 번호와 도구 목록만 나오고 사업 내용은 점검하지 않습니다. 업무 순서는 pfv_get_workflow_guide에서 봅니다.", shape: {} },
+    "부동산 PF와 프로젝트금융투자회사(PFV) 도구가 연결됐는지, 어떤 판인지 볼 때 씁니다. 예: 'PF 도구가 지금 켜져 있나요?' 판 번호와 도구 목록만 나오고 사업 내용은 점검하지 않습니다. 업무 순서는 pfv_get_workflow_guide에서 봅니다.", shape: {} },
   { name: "get_workflow_guide", kind: "guide", description:
-    rewordedForGuide("부동산 PF 구조 검토, PFV 설립, 공사 기간 매월 업무, PFV 운영에서 무엇을 어떤 순서로 하는지 볼 때 씁니다. 예: 'PFV를 세우려면 무엇부터 준비하나요?' 꼭 필요한 입력은 없고, workflow_id를 넣으면 그 업무만 봅니다. 도구가 없다고 나온 단계는 사람이 직접 해야 합니다. 순서만 알려 주고 점검은 하지 않습니다.",
+    rewordedForGuide("부동산 PF 구조 검토, PFV 설립, 공사 기간 매월 업무, PFV 운영에서 무엇을 어떤 순서로 하는지 볼 때 씁니다. 예: 'PFV를 세우려면 무엇부터 준비하나요?' workflow_id를 넣으면 그 업무만 봅니다. 도구가 없다고 나온 단계는 사람이 직접 해야 합니다. 순서만 알려 주고 점검은 하지 않습니다.",
       "순서만 알려 주고 점검은 하지 않습니다.",
       `순서만 알려 주고 점검은 하지 않습니다. 결과에 나온 점검·계산 도구는 ${TURN_ON_DRAFT_TOOLS}로 켜야 부를 수 있습니다.`), shape: {
     workflow_id: nullable(text(80)).describe("업무 종류: pf.structure_review(구조 검토), pfv.establishment(설립), pf.construction_period(공사 기간 매월), pfv.operation(운영). 비우면 모두. 결과에 나온 도구 이름은 앞에 pfv_를 붙여 부릅니다."),
@@ -95,7 +95,7 @@ export const PFV_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "search_sources", kind: "guide", description:
     "프로젝트금융투자회사(PFV) 관련 법령 조문을 낱말로 찾을 때 씁니다. 예: 'PFV 최저 자본금을 정한 조문이 있나요?' 꼭 필요한 입력: 찾을 낱말(query). 조문 문장은 pfv_get_source_evidence로 읽습니다. 묶어 둔 자료만 찾으므로 0건은 그런 조문이 없다는 뜻이 아닙니다.", shape: searchShape },
   { name: "get_source_evidence", kind: "guide", description:
-    "프로젝트금융투자회사(PFV) 관련 조문 하나의 실제 문장과 시행일, 출처 주소를 볼 때 씁니다. 예: '방금 찾은 조문을 그대로 보여 주세요.' 꼭 필요한 입력: item_id(pfv_search_sources 결과에 나온 번호). 보관해 둔 판의 문장이므로 지금 시행 중인 내용인지는 출처에서 확인하세요.", shape: {
+    "프로젝트금융투자회사(PFV) 관련 조문 하나의 실제 문장과 시행일, 출처 주소를 볼 때 씁니다. 예: '방금 찾은 조문을 그대로 보여 주세요.' 꼭 필요한 입력: item_id(pfv_search_sources 결과). 보관해 둔 판의 문장이므로 지금 시행 중인 내용인지는 출처에서 확인하세요.", shape: {
     item_id: text(200, 1).describe("pfv_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"),
   } },
 ];

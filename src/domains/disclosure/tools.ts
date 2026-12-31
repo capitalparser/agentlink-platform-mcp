@@ -12,19 +12,19 @@ const answer = (what: string) => z.enum(["yes", "no", "unknown"]).describe(what)
 
 export const DISCLOSURE_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "health", kind: "guide", noDetail: true, description:
-    "공시 도구가 연결됐는지, 어디까지 만들어졌는지 볼 때 씁니다. 예: '공시 도구로 무엇을 할 수 있나요?' 입력은 없습니다. 판 번호와 다루는 범위만 나오고 공시 내용은 점검하지 않습니다.", shape: {} },
+    "공시 도구가 연결됐는지, 어디까지 만들어졌는지 볼 때 씁니다. 예: '공시 도구로 무엇을 할 수 있나요?' 판 번호와 다루는 범위만 나오고 공시 내용은 점검하지 않습니다.", shape: {} },
   { name: "search_disclosure_rules", kind: "guide", noDetail: true, description:
-    "사업보고서와 분기보고서, 주요사항보고서, 대량보유 보고(5%)의 요건, 예외, 기한, 한도를 조문 구절과 함께 찾을 때 씁니다. 예: '유상증자를 결정하면 언제까지 보고하나요?' 꼭 필요한 입력은 없고, query에 질문을 넣습니다. 거래소 규정은 없습니다. 0건은 의무가 없다는 뜻이 아닙니다.", shape: {
+    "사업보고서와 분기보고서, 주요사항보고서, 대량보유 보고(5%)의 요건, 예외, 기한, 한도를 조문 구절과 함께 찾을 때 씁니다. 예: '유상증자를 결정하면 언제까지 보고하나요?' query에 질문을 넣습니다. 거래소 규정은 없습니다. 0건은 의무가 없다는 뜻이 아닙니다.", shape: {
     query: text(200).default("").describe("질문이나 낱말. 비우면 전체"),
     card_id: nullable(text(200, 1)).describe("규칙 하나만 볼 때"),
     as_of: nullable(text(10)).describe("기준일 YYYY-MM-DD"), limit, offset,
   } },
   { name: "search_disclosure_standards", kind: "guide", noDetail: true, description:
-    "공시에서 지켜야 할 법령, 고시, 거래소 규정, 안내의 이름과 공식 주소를 찾을 때 씁니다. 예: '코스닥 공시 규정은 어디서 보나요?' 꼭 필요한 입력은 없고, query에 낱말을 넣습니다. 구속력과 확인 상태도 나옵니다. 본문은 없으며 0건은 기준이 없다는 뜻이 아닙니다.", shape: {
+    "공시에서 지켜야 할 법령, 고시, 거래소 규정, 안내의 이름과 공식 주소를 찾을 때 씁니다. 예: '코스닥 공시 규정은 어디서 보나요?' query에 낱말을 넣습니다. 구속력과 확인 상태도 나옵니다. 본문은 없으며 0건은 기준이 없다는 뜻이 아닙니다.", shape: {
     query: text(200).default("").describe("문서 이름이나 낱말. 비우면 전체"), limit, offset,
   } },
   { name: "list_disclosure_figures", kind: "guide", noDetail: true, description:
-    "공시 기한 계산에 쓰는 거래소 규정의 숫자와 기한, 휴장일이 무엇이고 사람이 확인했는지 볼 때 씁니다. 예: '조회공시 답변 기한은 어떤 근거로 계산하나요?' 입력은 없습니다. 거래소 원문이 아닌 2차 자료에서 옮긴 값이라 원문 확인이 필요합니다.", shape: {} },
+    "공시 기한 계산에 쓰는 거래소 규정의 숫자와 기한, 휴장일이 무엇이고 사람이 확인했는지 볼 때 씁니다. 예: '조회공시 답변 기한은 어떤 근거로 계산하나요?' 거래소 원문이 아닌 2차 자료에서 옮긴 값이라 원문 확인이 필요합니다.", shape: {} },
   { name: "summarize_market_action_history", kind: "guide", noDetail: true, live: { openWorldHint: true, idempotentHint: false }, description:
     "상장회사의 관리종목 지정, 매매거래정지, 투자유의, 실질심사 공시를 시간순으로 모아 볼 때 씁니다. 예: '이 회사가 작년에 거래정지된 적이 있나요?' 꼭 필요한 입력: 시작일과 끝일. 바로 물으므로 OpenDART 조회 인증키가 필요합니다. 0건은 이력이나 문제가 없다는 뜻이 아닙니다.", shape: {
     date_from: day("시작일"), date_to: day("끝일"),

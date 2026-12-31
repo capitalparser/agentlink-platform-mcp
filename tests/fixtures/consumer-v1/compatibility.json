@@ -4,14 +4,13 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "0d21efc73aee6358c2aa68936d9a93e87856fe2c",
+  "base_commit": "134ef601b0706ecfbe1546cd337a2887d3b30797",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
    "annotations": {
     "readOnlyHint": true,
     "destructiveHint": false,
-    "idempotentHint": true,
     "openWorldHint": false
    },
    "inputSchema": {
@@ -40,11 +39,11 @@
    "listed": {
     "guide": {
      "tools": 80,
-     "bytes": 72715
+     "bytes": 69369
     },
     "all": {
      "tools": 121,
-     "bytes": 159710
+     "bytes": 155284
     }
    },
    "hidden_by_default": [
@@ -154,7 +153,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -189,7 +187,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -216,7 +213,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -243,7 +239,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -277,7 +272,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -309,7 +303,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "note": "인증키가 없으면 원천징수 세액 계산이 멈춥니다(calculation_status: blocked). 2027-01-01 이후 지급하는 사업소득은 세율 구분이 없으면 금액 없이 질문합니다(calculation_status: not_determined).",
@@ -380,7 +373,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -442,7 +434,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -495,7 +486,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -539,7 +529,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -573,7 +562,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -625,7 +613,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "examples": [
@@ -705,7 +692,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -744,7 +730,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -783,7 +768,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -819,7 +803,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -872,7 +855,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -908,7 +890,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "examples": [
@@ -966,7 +947,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -1001,7 +981,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -1047,7 +1026,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -1079,7 +1057,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -1131,7 +1108,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -1214,7 +1190,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -1261,7 +1236,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -1334,7 +1308,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -1391,7 +1364,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -1440,7 +1412,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -1491,7 +1462,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -1756,7 +1726,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -1900,7 +1869,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2232,7 +2200,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2284,7 +2251,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2364,7 +2330,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2391,7 +2356,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -2443,7 +2407,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2477,7 +2440,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -2512,7 +2474,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -2551,7 +2512,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2585,7 +2545,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -2633,7 +2592,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -2682,7 +2640,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -2735,7 +2692,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2821,7 +2777,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2868,7 +2823,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2915,7 +2869,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -2971,7 +2924,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3014,7 +2966,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3071,7 +3022,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3140,7 +3090,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3205,7 +3154,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3232,7 +3180,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -3284,7 +3231,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3318,7 +3264,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -3353,7 +3298,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -3392,7 +3336,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3426,7 +3369,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -3468,7 +3410,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -3513,7 +3454,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "installed_domain_limits": {
@@ -3566,7 +3506,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3643,7 +3582,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3678,7 +3616,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3742,7 +3679,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3832,7 +3768,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -3879,7 +3814,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "examples": [
@@ -3948,7 +3882,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4034,7 +3967,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4091,7 +4023,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4160,7 +4091,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4220,7 +4150,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4247,7 +4176,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4274,7 +4202,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4310,7 +4237,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4370,7 +4296,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4461,7 +4386,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4488,7 +4412,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4557,7 +4480,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4616,7 +4538,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4664,7 +4585,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4706,7 +4626,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4748,7 +4667,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4819,7 +4737,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4895,7 +4812,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4922,7 +4838,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4956,7 +4871,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -4997,7 +4911,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5056,7 +4969,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5104,7 +5016,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5145,7 +5056,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5179,7 +5089,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5226,7 +5135,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5289,7 +5197,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5329,7 +5236,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5378,7 +5284,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5405,7 +5310,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5439,7 +5343,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5482,7 +5385,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5527,7 +5429,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5572,7 +5473,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5611,7 +5511,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5651,7 +5550,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5685,7 +5583,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5764,7 +5661,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5860,7 +5756,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5915,7 +5810,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -5956,7 +5850,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6009,7 +5902,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6026,7 +5918,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6074,7 +5965,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6108,7 +5998,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6125,7 +6014,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": false,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -6174,7 +6062,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6216,7 +6103,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6303,7 +6189,6 @@
       "title": "조문 관계 조회",
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -6367,7 +6252,6 @@
       "title": "조문의 이후 개정 요약",
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": true
      },
      "inputSchema": {
@@ -6436,7 +6320,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6484,7 +6367,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6535,7 +6417,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6584,7 +6465,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {
@@ -6614,7 +6494,6 @@
      "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
       "openWorldHint": false
      },
      "inputSchema": {

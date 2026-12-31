@@ -135,7 +135,7 @@ test('an unavailable optional subsidy domain does not hide verified tax tools', 
     assert.ok(draftTool, 'the verified draft bundle tool should be exposed');
     assert.equal(draftTool.annotations.readOnlyHint, true);
     assert.equal(draftTool.annotations.destructiveHint, false);
-    assert.equal(draftTool.annotations.idempotentHint, true);
+    assert.equal('idempotentHint' in draftTool.annotations, false);
     assert.equal(draftTool.annotations.openWorldHint, false);
     const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
     assert.equal(status.tax.state, 'ready');

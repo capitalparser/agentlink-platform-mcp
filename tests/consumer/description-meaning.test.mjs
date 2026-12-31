@@ -214,7 +214,7 @@ test('"꼭 필요한 입력" names what the input schema requires', async (t) =>
     const sentence = requiredSentence(tool.description);
     if (tool.name === 'tax_verify_citations') { assert.equal(sentence, 'text에 글 또는 citations에 번호 목록'); continue; } // one of the two
     if (tool.name === 'tax_search_tribunal_cases') { assert.equal(sentence, 'query, article, similar_to 가운데 하나'); continue; } // one of the three
-    if (required.length === 0) assert.match(tool.description, /입력은 없습니다|꼭 필요한 입력은 없/, tool.name);
+    if (required.length === 0) assert.equal(sentence, undefined, `${tool.name} needs nothing, which its schema already says`);
     else assert.ok(sentence, `${tool.name} must say what it needs`);
     const wording = REQUIRED_WORDING[tool.name];
     if (!wording) continue;

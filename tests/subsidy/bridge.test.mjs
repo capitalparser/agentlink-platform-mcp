@@ -22,6 +22,7 @@ process.env.AGENTLINK_TOOLSET = 'all';
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
 const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.efea471.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const { idempotentHint: _repeated, ...LISTED } = READ_ONLY; // what tools/list shows (src/domains/compact-list.ts)
 export const SUBSIDY = [...SUBSIDY_DOMAIN_TOOLS];
 const CATALOG = ['status', 'search_sources', 'get_source', 'list_programs', 'list_review_queue', 'get_rule', 'search_rules',
   'get_source_evidence', 'list_review_tasks'];
@@ -127,7 +128,7 @@ test('T1: exact tax and subsidy tools, notices, annotations and stdio structured
   assert.equal(tools.filter(x => x.name.startsWith('tax_')).length, 22);
   for (const name of SUBSIDY) {
     const tool = tools.find(x => x.name === `subsidy_${name}`);
-    assert.deepEqual(tool.annotations, READ_ONLY);
+    assert.deepEqual(tool.annotations, LISTED);
     assert.match(tool.description, /^[가-힣]/, name);
     assert.equal(tool.inputSchema.additionalProperties, false);
   }

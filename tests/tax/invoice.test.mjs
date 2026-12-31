@@ -181,7 +181,8 @@ test("enabled tools expose accurate annotations and pass the complete request un
     for (const [name, expected] of Object.entries(annotations)) {
       const tool = tools.find((candidate) => candidate.name === name);
       assert.ok(tool, `missing ${name}`);
-      assert.deepEqual(tool.annotations, expected);
+      const { idempotentHint, ...readOnly } = expected; // tools/list drops it for a read-only tool
+      assert.deepEqual(tool.annotations, expected.readOnlyHint ? readOnly : expected);
       assert.doesNotMatch(tool.description, /Results are review drafts|결과는 검토용 초안/);
     }
 

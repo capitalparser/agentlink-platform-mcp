@@ -20,6 +20,7 @@ process.env.AGENTLINK_TOOLSET = 'all';
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
 const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.7289abf.json', import.meta.url), 'utf8')).domains;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const { idempotentHint: _repeated, ...LISTED } = READ_ONLY; // what tools/list shows (src/domains/compact-list.ts)
 const PFV = ['status', 'get_workflow_guide', 'check_pf_deal_completeness', 'compute_pf_deal_metrics', 'build_repayment_waterfall',
   'review_pf_structure', 'check_pfv_requirement_inputs', 'precheck_loan_drawdown', 'build_project_monitoring_pack',
   'search_sources', 'get_source_evidence'];
@@ -125,7 +126,7 @@ test('both bridges verified over stdio: prefixed read-only tools, passthrough, s
     assert.deepEqual([...status[key].verified_tool_names].sort(), [...publicNames].sort());
     for (const name of publicNames) {
       const tool = tools.find((x) => x.name === name);
-      assert.deepEqual(tool.annotations, READ_ONLY);
+      assert.deepEqual(tool.annotations, LISTED);
       assert.match(tool.description, /^[가-힣]/, name);
       assert.equal(tool.inputSchema.additionalProperties, false);
     }

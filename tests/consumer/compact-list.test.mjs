@@ -1,7 +1,7 @@
 // What compact-list.ts may leave out of an input schema, and what it must not touch.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compactSchema } from '../../dist/domains/compact-list.js';
+import { compactSchema, compactTool } from '../../dist/domains/compact-list.js';
 
 const NULL = { type: 'null' };
 
@@ -35,4 +35,11 @@ test('an input named like a keyword, a default and an example are left alone', (
   const schema = { type: 'object', properties: { propertyNames: { type: 'string' }, additionalProperties: { type: 'string' }, maximum: { type: 'number' } },
     default: { propertyNames: { type: 'string' } }, examples: [{ additionalProperties: {} }] };
   assert.deepEqual(compactSchema(schema), schema);
+});
+
+test('only a read-only tool loses idempotentHint', () => {
+  const tool = (annotations) => compactTool({ name: 'a', inputSchema: { type: 'object' }, annotations }).annotations;
+  assert.deepEqual(tool({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }), { readOnlyHint: true, destructiveHint: false, openWorldHint: true });
+  for (const other of [{ readOnlyHint: false, idempotentHint: true }, { idempotentHint: true }]) assert.deepEqual(tool(other), other);
+  assert.equal('annotations' in compactTool({ name: 'a', inputSchema: { type: 'object' } }), false);
 });

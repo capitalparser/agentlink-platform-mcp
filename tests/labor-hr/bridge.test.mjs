@@ -20,6 +20,7 @@ process.env.AGENTLINK_TOOLSET = 'all';
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
 const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.6420525.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const { idempotentHint: _repeated, ...LISTED } = READ_ONLY; // what tools/list shows (src/domains/compact-list.ts)
 const NAMES = ['health', 'list_labor_hr_workflows', 'get_workflow_contract', 'check_payroll_facts', 'prepare_social_insurance_report',
   'list_external_labor_sources', 'review_pay_components', 'prepare_severance_leave_workpaper', 'prepare_labor_audit_workpaper'];
 const OPTIONAL = ['draft_employment_contract', 'build_onboarding_offboarding_checklist', 'draft_pay_statements'];
@@ -93,7 +94,7 @@ test('verified over stdio: labor_ read-only tools, passthrough, no ledger tool e
     assert.deepEqual([...status.labor_hr.verified_tool_names].sort(), [...publicNames].sort());
     for (const name of publicNames) {
       const tool = tools.find((x) => x.name === name);
-      assert.deepEqual(tool.annotations, READ_ONLY);
+      assert.deepEqual(tool.annotations, LISTED);
       assert.match(tool.description, /^[가-힣]/, name);
       assert.equal(tool.inputSchema.additionalProperties, false);
     }

@@ -293,17 +293,17 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     { question: z.string().max(500).describe("세무 질문 한 문장. 500자까지") });
 
   reg("tax_health", "health", "guide",
-    "세무 도구가 연결됐는지, 법령 조회 등에 쓰는 인증키가 있는지 볼 때 씁니다. 예: '세무 조회가 왜 안 되나요?' 입력은 없습니다. 인증키가 있다고 나와도 실제 조회가 된다는 뜻은 아닙니다.", {});
+    "세무 도구가 연결됐는지, 법령 조회 등에 쓰는 인증키가 있는지 볼 때 씁니다. 예: '세무 조회가 왜 안 되나요?' 인증키가 있다고 나와도 실제 조회가 된다는 뜻은 아닙니다.", {});
 
   reg("tax_list_workflows", "list_tax_workflows", "guide",
-    "세무 도구가 다루는 업무 목록과 각 업무가 어디까지 되는지 볼 때 씁니다. 예: '법인세 조정도 도와줄 수 있나요?' 입력은 없습니다. 업무 번호(workflow_id)도 여기서 찾습니다. 세액 계산은 원천징수 업무만 되고 나머지는 준비 안내입니다.", {});
+    "세무 도구가 다루는 업무 목록과 각 업무가 어디까지 되는지 볼 때 씁니다. 예: '법인세 조정도 도와줄 수 있나요?' 업무 번호(workflow_id)도 여기서 찾습니다. 세액 계산은 원천징수 업무만 되고 나머지는 준비 안내입니다.", {});
 
   reg("tax_get_workflow_contract", "get_workflow_contract", "guide",
     "세무 업무 하나에 어떤 사실을 모아야 하는지 볼 때 씁니다. 예: '종합소득세를 준비하려면 고객에게 무엇을 물어보나요?' 꼭 필요한 입력: 업무 번호(workflow_id). 필요한 사실과 담당 역할만 알려 주고 고객 자료를 점검하지는 않습니다.",
     { workflow_id: z.string().describe(WORKFLOW_ID) });
 
   reg("tax_get_automation_offer", "get_automation_offer", "guide",
-    "세무 업무를 자동으로 해 주는 서비스 안내가 있는지 볼 때 씁니다. 예: '이 일을 매달 자동으로 돌릴 수 있나요?' 꼭 필요한 입력은 없습니다. 안내만 보여 주며 세법 설명이나 세무 판단이 아닙니다.",
+    "세무 업무를 자동으로 해 주는 서비스 안내가 있는지 볼 때 씁니다. 예: '이 일을 매달 자동으로 돌릴 수 있나요?' 안내만 보여 주며 세법 설명이나 세무 판단이 아닙니다.",
     { workflow_id: z.string().max(80).optional().describe("선택. 업무 번호. 빼면 모두") });
 
   reg("tax_plan_work", "plan_tax_work", "draft",
@@ -344,7 +344,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     }, true);
 
   reg("tax_export_rule_cards", "export_rule_cards", "guide",
-    "세무 규칙이나 실무 요령 전체를 받을 때 씁니다. 예: '가지고 있는 세무 규칙을 모두 내려 주세요.' 꼭 필요한 입력은 없습니다. 한 업무의 규칙만 볼 때는 tax_list_rule_cards를 씁니다. 실무 요령은 검증되지 않은 참고 자료입니다.",
+    "세무 규칙이나 실무 요령 전체를 받을 때 씁니다. 예: '가지고 있는 세무 규칙을 모두 내려 주세요.' 한 업무의 규칙만 볼 때는 tax_list_rule_cards를 씁니다. 실무 요령은 검증되지 않은 참고 자료입니다.",
     {
       layer: z.enum(["rules", "practice"]).default("rules").describe("rules(규칙), practice(검증되지 않은 실무 요령)"),
       workflow_id: z.string().max(80).nullable().optional().describe("선택. 업무 번호. 빼면 모두"),
@@ -433,7 +433,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     }, true);
 
   reg("tax_list_form_guides", "list_form_guides", "guide",
-    "원천세 서식의 작성 방법과 예시 자료 주소를 볼 때 씁니다. 예: '원천징수 신고서 작성 예시가 있나요?' 꼭 필요한 입력은 없습니다. 서식 번호(form_id)도 나옵니다. 칸마다 무엇을 적는지는 tax_get_form_field_tips로 봅니다. 내용을 확인하지 않은 주소이며 법적 근거가 아닙니다.",
+    "원천세 서식의 작성 방법과 예시 자료 주소를 볼 때 씁니다. 예: '원천징수 신고서 작성 예시가 있나요?' 서식 번호(form_id)도 나옵니다. 칸마다 무엇을 적는지는 tax_get_form_field_tips로 봅니다. 내용을 확인하지 않은 주소이며 법적 근거가 아닙니다.",
     { form_id: z.string().max(60).optional().describe("선택. 서식 번호. 빼면 모두") });
 
   reg("tax_get_form_field_tips", "get_form_field_tips", "guide",
@@ -532,15 +532,15 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     });
 
   optionalTool("tax_check_subsidy_deduction", "check_subsidy_deduction", "draft",
-    "정부보조금(국고보조금등) 손금산입 요건을 하나씩 점검할 때 씁니다. 예: '보조금으로 산 기계를 손금산입할 수 있나요?' 꼭 필요한 입력은 없습니다. 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 회계처리와 기부금 한도는 다루지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    "정부보조금(국고보조금등) 손금산입 요건을 하나씩 점검할 때 씁니다. 예: '보조금으로 산 기계를 손금산입할 수 있나요?' 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 회계처리와 기부금 한도는 다루지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     SUBSIDY_DEDUCTION_SHAPE, SUBSIDY_DEDUCTION_SHAPE, false);
 
   optionalTool("tax_check_subsidy_addback", "check_subsidy_addback", "draft",
-    "정부보조금을 손금산입한 뒤 감가상각, 처분, 기한 안 미사용, 폐업 때 익금에 넣을 금액을 볼 때 씁니다. 예: '보조금으로 산 기계를 팔면 익금은 얼마인가요?' 꼭 필요한 입력은 없습니다. 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    "정부보조금을 손금산입한 뒤 감가상각, 처분, 기한 안 미사용, 폐업 때 익금에 넣을 금액을 볼 때 씁니다. 예: '보조금으로 산 기계를 팔면 익금은 얼마인가요?' 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     SUBSIDY_ADDBACK_SHAPE, SUBSIDY_ADDBACK_SHAPE, false);
 
   optionalTool("tax_check_investment_credit", "check_investment_credit", "draft",
-    "통합투자세액공제(조세특례제한법 제24조) 요건과 기본공제액을 하나씩 점검할 때 씁니다. 예: '새로 산 기계로 투자세액공제를 받을 수 있나요?' 꼭 필요한 입력은 없습니다. 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 추가공제와 사후관리 추징액은 계산하지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    "통합투자세액공제(조세특례제한법 제24조) 요건과 기본공제액을 하나씩 점검할 때 씁니다. 예: '새로 산 기계로 투자세액공제를 받을 수 있나요?' 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 추가공제와 사후관리 추징액은 계산하지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     INVESTMENT_CREDIT_SHAPE, INVESTMENT_CREDIT_SHAPE, false);
 
   // One tool per kind of answer; a new subject is a new `topic`, not a new tool. The domain says which facts a topic takes.
