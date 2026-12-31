@@ -9,6 +9,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../../dist/server.js';
 import { RndDomainClient, rndConfigFromEnv, rndDomainConfigured } from '../../dist/domains/rnd/bridge.js';
 import { RND_DOMAIN_TOOLS } from '../../dist/domains/rnd/tools.js';
+import { AGENCY_RULE_TOOLS } from '../../dist/domains/agency-rules.js';
 import { memoryDomainClient } from '../tax/fixtures/memory-domain-client.mjs';
 import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mjs';
 
@@ -68,7 +69,7 @@ test('R3: stdio child passes discovery; rnd_ tools are exposed with annotations 
   }
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.rnd.state, 'ready');
-  assert.equal(status.rnd.verified_tool_count, 14);
+  assert.equal(status.rnd.verified_tool_count, 17);
   const request = { schema_version: 'rnd-settlement-review-input.v1', workflow_id: 'rnd.recipient.settlement' };
   const result = await client.callTool({ name: 'rnd_review_settlement_finances', arguments: { request } });
   assert.notEqual(result.isError, true);
@@ -190,9 +191,9 @@ test('R10b: PR #49 review: location segments come from the closed rnd field list
     { path: '/current/scope/project_id', reason: 'INVALID_OPAQUE_ID' }]);
 });
 
-test('R11: rnd_get_workflow_guide is an optional relay; an older child without it keeps the other 13 tools', async (t) => {
+test('R11: the workflow guide and the ministry-rule tools are optional relays; an older child without them keeps the other 13 tools', async (t) => {
   const dir = scratch();
-  const older = new RndDomainClient({ command: process.execPath, args: [FAKE, join(dir, 'pids.log'), 'get_workflow_guide'] },
+  const older = new RndDomainClient({ command: process.execPath, args: [FAKE, join(dir, 'pids.log'), ['get_workflow_guide', ...AGENCY_RULE_TOOLS].join(',')] },
     { PATH: process.env.PATH });
   const client = await open(t, { rndDomainClient: older });
   const names = (await client.listTools()).tools.map((tool) => tool.name).filter((name) => name.startsWith('rnd_'));

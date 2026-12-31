@@ -132,8 +132,8 @@ claude mcp add agentlink-korea \
 
 | 값 | 보이는 도구 | 여섯 분야를 모두 연결했을 때 |
 |---|---|---|
-| 없음 또는 `guide` | 안내 도구만(기본값) | 58개, 60,319바이트 |
-| `all` | 초안 도구까지 모두 | 92개, 143,913바이트 |
+| 없음 또는 `guide` | 안내 도구만(기본값) | 64개, 67,273바이트 |
+| `all` | 초안 도구까지 모두 | 98개, 150,867바이트 |
 | 그 밖의 값 | 설정 오류로 보고 안내 도구만. `agentlink_bridge_status`가 값을 고치라고 알려 줍니다 | |
 
 > **예전 판에서 올라온다면**: 예전에는 모든 도구가 처음부터 보였습니다. 이번 판부터는 기본 목록이 줄어듭니다. `tax_plan_work`, `rnd_precheck_rnd_expense` 같은 작업표·계산·점검 도구를 쓰고 있었다면 `AGENTLINK_TOOLSET=all`을 주세요. 그러면 예전 도구가 모두 보입니다.
@@ -152,17 +152,17 @@ claude mcp add agentlink-korea \
 | 인사노무 | `AGENTLINK_LABOR_HR_MCP_*` | [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV·펀드 | `AGENTLINK_PFV_MCP_*`, `AGENTLINK_FUNDS_MCP_*` | [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md) |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 모든 도메인이 공용 처리 패키지 Core `agentlink-processing` 0.11.11([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) 커밋 `955abca`)을 씁니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.12(커밋 `6d09414`), 나머지는 0.11.11(`955abca`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
-| 도메인 | 검증한 도메인 커밋 |
-|---|---|
-| 세무 | `agentlink-domain-tax` `4a7df3b` |
-| 보조금 | `agentlink-domain-subsidy` `6534594` |
-| 국가연구개발 | `agentlink-domain-rnd` `ff44dcf` |
-| 인사노무 | `agentlink-domain-labor-hr` `1b0591a` |
-| PFV·펀드 | `agentlink-domain-funds-pfv` `762f654` |
+| 도메인 | 검증한 도메인 커밋 | Core |
+|---|---|---|
+| 세무 | `agentlink-domain-tax` `4a7df3b` | 0.11.11 |
+| 보조금 | `agentlink-domain-subsidy` `efea471` | 0.11.12 |
+| 국가연구개발 | `agentlink-domain-rnd` `6277ea8` | 0.11.12 |
+| 인사노무 | `agentlink-domain-labor-hr` `1b0591a` | 0.11.11 |
+| PFV·펀드 | `agentlink-domain-funds-pfv` `762f654` | 0.11.11 |
 
-공시 도메인(`agentlink-domain-disclosure`, `7b7e670`)은 아직 이 서버에 연결하지 않으므로 이 표에 없습니다. 0.11.8은 분야마다 따로 두던 한국어 결론 규칙을 한곳에 모은 판이고, 0.11.10은 규칙마다 닿는 [회계 주제와 업무 주제](docs/CONSUMER_CONTRACT.md#규칙이-닿는-주제)를 더한 판, 0.11.11은 [조문 사이의 관계](docs/CONSUMER_CONTRACT.md#조문-사이의-관계)를 더한 판이라 도구와 입력 형식은 그대로입니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
+공시 도메인(`agentlink-domain-disclosure`, `7b7e670`)은 아직 이 서버에 연결하지 않으므로 이 표에 없습니다. 0.11.8은 분야마다 따로 두던 한국어 결론 규칙을 한곳에 모은 판이고, 0.11.10은 규칙마다 닿는 [회계 주제와 업무 주제](docs/CONSUMER_CONTRACT.md#규칙이-닿는-주제)를 더한 판, 0.11.11은 [조문 사이의 관계](docs/CONSUMER_CONTRACT.md#조문-사이의-관계)를 더한 판이라 도구와 입력 형식은 그대로입니다. 0.11.12는 [부처마다 다른 규정](docs/CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구를 더한 판으로, 보조금과 국가연구개발에 도구가 3개씩 늘었습니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
 
 공통 흐름은 같습니다.
 

@@ -77,12 +77,12 @@ export const DOMAIN_REGISTRY: readonly DomainEntry[] = [
   }),
   domain<SubsidyDomainClientLike>({
     statusKey: "subsidy", optionKey: "subsidyDomainClient", spec: SUBSIDY_DOMAIN_SPEC,
-    guidance: "보조금: subsidy_search_rules로 규칙을, subsidy_get_workflow_guide로 업무 순서를 찾습니다.",
+    guidance: "보조금: subsidy_search_rules로 규칙을, subsidy_search_agency_rules로 부처별 지침을 찾습니다.",
     configured: () => subsidyDomainConfigured(), createClient: () => new SubsidyDomainClient(), registerTools: registerSubsidyDomainTools,
   }),
   domain<RndDomainClientLike>({
     statusKey: "rnd", optionKey: "rndDomainClient", spec: RND_DOMAIN_SPEC,
-    guidance: "국가연구개발: rnd_search_rules로 규칙을, rnd_get_workflow_guide로 업무 순서를 찾습니다.",
+    guidance: "국가연구개발: rnd_search_rules로 규칙을, rnd_search_agency_rules로 부처별 규정을 찾습니다.",
     configured: () => rndDomainConfigured(), createClient: () => new RndDomainClient(), registerTools: registerRndDomainTools,
   }),
   domain<PfvDomainClientLike>({

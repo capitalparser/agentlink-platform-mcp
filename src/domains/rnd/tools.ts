@@ -4,6 +4,7 @@ import type { RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { isBridgeError, type RndDomainClientLike } from "./bridge.js";
+import { AGENCY_RULE_TOOLS, registerAgencyRuleTools } from "../agency-rules.js";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { ARGUMENTS_LIMIT, BROKEN_TEXT, callerKeyedRecord, closedObject, NESTED_LIMIT, textLength } from "../input-errors.js";
@@ -68,15 +69,16 @@ export const RND_DOMAIN_TOOLS = [
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
   "get_source_evidence", "list_review_tasks", "review_settlement_finances", "precheck_equipment_purchase",
   "precheck_rnd_expense", "review_researcher_payroll", "get_workflow_guide",
+  ...AGENCY_RULE_TOOLS,
 ] as const;
 const CALCULATORS: ReadonlySet<string> = new Set([
   "review_settlement_finances", "precheck_equipment_purchase", "precheck_rnd_expense", "review_researcher_payroll",
 ]);
 /**
- * Optional relays (domain-rnd f4e3542 and later): shown only when the child lists them with a compatible schema and the
- * same read-only annotations. An older child without them keeps the other 13 tools.
+ * Optional relays (the guide from domain-rnd f4e3542, the ministry-rule tools from 6277ea8): shown only when the child
+ * lists them with a compatible schema and the same read-only annotations. An older child keeps the other 13 tools.
  */
-const OPTIONAL: ReadonlySet<string> = new Set(["get_workflow_guide"]);
+const OPTIONAL: ReadonlySet<string> = new Set(["get_workflow_guide", ...AGENCY_RULE_TOOLS]);
 
 const FACT = " 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다.";
 const NUMBERS = " 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다.";
@@ -181,6 +183,11 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
       workflow_id: nullable(z.string().max(80).refine(wellFormed, BROKEN_TEXT)).describe("업무 종류: rnd.practice.expense_precheck(지출), rnd.practice.researcher_payroll(인건비), rnd.practice.equipment_purchase(장비), rnd.practice.settlement_preparation(정산). 결과에 나온 도구 이름은 앞에 rnd_를 붙이고, 사실을 채운 뒤 부릅니다."),
       as_of_date: nullable(z.string().max(10).refine(wellFormed, BROKEN_TEXT)).describe("기준일(YYYY-MM-DD)"),
     });
+
+  registerAgencyRuleTools(reg, {
+    prefix: "rnd_", subject: "국가연구개발", topics: "협약 변경, 정산, 간접비, 이월, 제재",
+    examples: ["산업부 과제는 협약을 어떻게 바꾸나요?", "부처마다 연구비 정산 기한이 어떻게 다른가요?", "방금 찾은 운영규정 조문을 다 보여 주세요."],
+  });
 
   client.setStatusListener((status) => {
     const verified = new Set(status.verified_tool_names);

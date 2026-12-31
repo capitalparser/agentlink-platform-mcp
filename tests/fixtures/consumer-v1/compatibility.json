@@ -1,10 +1,10 @@
 {
  "schema_version": "agentlink-consumer-compatibility.v1",
  "verified_on": "2026-12-31",
- "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다.",
+ "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "606c2d17cbfda07dd712db1d8abbc4874e9c7123",
+  "base_commit": "a894bbcd263e28c545b7337ed7d9014def9215d7",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -40,12 +40,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 58,
-     "bytes": 60319
+     "tools": 64,
+     "bytes": 67273
     },
     "all": {
-     "tools": 92,
-     "bytes": 143913
+     "tools": 98,
+     "bytes": 150867
     }
    },
    "hidden_by_default": [
@@ -2423,12 +2423,12 @@
     "-m",
     "agentlink_domain_rnd"
    ],
-   "commit": "ff44dcfbeaf191d8a46fbe99c4fba09bfcff542c",
+   "commit": "6277ea8b1b0618ff92096b88a3481fe866a4819a",
    "package_version": "0.2.0",
-   "wheel_sha256": "cfd5ee460a18b7d8e9776c5bb220a23ebb857906b4f551d82ea11f01c885e19b",
+   "wheel_sha256": "b1be0401a87946ffbc29d9b1501f6e807328dfc171dd773809c31ef555d74401",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
-   "tool_count": 14,
+   "tool_count": 17,
    "tools": [
     {
      "name": "rnd_status",
@@ -3140,8 +3140,211 @@
      "optional_arguments": [
       "detail"
      ]
+    },
+    {
+     "name": "rnd_search_agency_rules",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "찾을 낱말"
+       },
+       "agency": {
+        "description": "부처. 줄임말도 됩니다.",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 40
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "as_of": {
+        "description": "기준일(YYYY-MM-DD). 빼면 오늘",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "rnd_compare_agency_rules",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "비교할 주제"
+       },
+       "agencies": {
+        "description": "빼면 모든 부처",
+        "anyOf": [
+         {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 40
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "include_programs": {
+        "description": "true면 개별 사업 규정도",
+        "type": "boolean"
+       },
+       "as_of": {
+        "description": "기준일(YYYY-MM-DD). 빼면 오늘",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "topic"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "rnd_get_agency_rule",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "article_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "조문 번호. 문서 번호만 넣으면 조문 목록"
+       },
+       "as_of": {
+        "description": "기준일(YYYY-MM-DD). 빼면 오늘",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "article_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     }
-   ]
+   ],
+   "core": {
+    "package_version": "0.11.12",
+    "commit": "6d0941435165196787953659a25a9a136355f48e",
+    "wheel_sha256": "f2243a8442b770efe8df22362abbff68bc20fa3b3327e9f6564d2bf375d99910",
+    "wheel_rebuild_reproducible": true
+   }
   },
   "subsidy": {
    "command_env": "AGENTLINK_SUBSIDY_MCP_COMMAND",
@@ -3149,12 +3352,12 @@
     "-m",
     "agentlink_domain_subsidy"
    ],
-   "commit": "6534594789ed659cf2cb9b57b41030c4fc2c6180",
+   "commit": "efea47168688991ff7e04e62afa898166090ab67",
    "package_version": "0.2.0",
-   "wheel_sha256": "b4e750cfc2c95f6dac47b745687470720851f3575b8a1d3facf6d3708c64bb57",
+   "wheel_sha256": "eed09a5f581378c9d52bf0f04f64311db351139306f16a040637155b8ed14207",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
-   "tool_count": 16,
+   "tool_count": 19,
    "tools": [
     {
      "name": "subsidy_status",
@@ -4042,8 +4245,211 @@
      "optional_arguments": [
       "detail"
      ]
+    },
+    {
+     "name": "subsidy_search_agency_rules",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "찾을 낱말"
+       },
+       "agency": {
+        "description": "부처. 줄임말도 됩니다.",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 40
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "as_of": {
+        "description": "기준일(YYYY-MM-DD). 빼면 오늘",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "subsidy_compare_agency_rules",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "비교할 주제"
+       },
+       "agencies": {
+        "description": "빼면 모든 부처",
+        "anyOf": [
+         {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 40
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "include_programs": {
+        "description": "true면 개별 사업 규정도",
+        "type": "boolean"
+       },
+       "as_of": {
+        "description": "기준일(YYYY-MM-DD). 빼면 오늘",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "topic"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "subsidy_get_agency_rule",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "article_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "조문 번호. 문서 번호만 넣으면 조문 목록"
+       },
+       "as_of": {
+        "description": "기준일(YYYY-MM-DD). 빼면 오늘",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "article_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
     }
-   ]
+   ],
+   "core": {
+    "package_version": "0.11.12",
+    "commit": "6d0941435165196787953659a25a9a136355f48e",
+    "wheel_sha256": "f2243a8442b770efe8df22362abbff68bc20fa3b3327e9f6564d2bf375d99910",
+    "wheel_rebuild_reproducible": true
+   }
   },
   "labor_hr": {
    "command_env": "AGENTLINK_LABOR_HR_MCP_COMMAND",

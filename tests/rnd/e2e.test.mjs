@@ -13,7 +13,7 @@ import { checkGuidance } from '../fixtures/location-cases.mjs';
 // These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
 process.env.AGENTLINK_TOOLSET = 'all';
 
-// Python environment with agentlink-domain-rnd (1f83dc0 or later) and Core agentlink-processing 0.11.11 installed.
+// Python environment with agentlink-domain-rnd (6277ea8 or later) and Core agentlink-processing 0.11.12 installed.
 const PY = process.env.AGENTLINK_RND_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_RND_E2E_PYTHON to a Python with agentlink-domain-rnd[mcp] installed.' : false;
 
@@ -28,7 +28,7 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   await Promise.all([server.connect(a), client.connect(b)]);
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.rnd.state, 'ready', JSON.stringify(status.rnd));
-  assert.equal(status.rnd.verified_tool_count, 14);
+  assert.equal(status.rnd.verified_tool_count, 17);
 
   const call = async (name, args) => {
     const result = await client.callTool({ name, arguments: args });
@@ -38,6 +38,15 @@ test('R7: real agentlink-domain-rnd child passes discovery and the four calculat
   const catalog = await call('rnd_status', {});
   assert.ok(catalog.available_tools.includes('precheck_equipment_purchase'));
   assert.ok(Array.isArray((await call('rnd_search_sources', { query: '연구개발', limit: 3 })).result));
+
+  // Rules that differ by ministry: search, open one article, compare; an unknown ministry is said, not passed over.
+  const agencyHits = await call('rnd_search_agency_rules', { query: '협약 변경', limit: 3 });
+  const [hit] = Object.values(agencyHits).find((value) => Array.isArray(value) && value[0]?.article_id);
+  const article = await call('rnd_get_agency_rule', { article_id: hit.article_id });
+  const compared = await call('rnd_compare_agency_rules', { topic: '간접비', limit: 3, detail: 'summary' });
+  const unknown = await call('rnd_search_agency_rules', { query: '협약 변경', agency: '없는부처' });
+  for (const answer of [agencyHits, article, compared, unknown]) assert.equal(answer.decision_use_allowed, false);
+  assert.ok(unknown.unmatched.known.length > 5);
 
   const precheck = await call('rnd_precheck_equipment_purchase', { request: {
     schema_version: 'rnd-equipment-precheck-input.v1', as_of_date: '2026-10-22',

@@ -21,6 +21,9 @@ const HALT = '멈춤이나 정보 부족은 정상이 아닙니다.';
 const TAX_DRAFT = '세무사 검토 전 초안입니다.';
 const LABOR_DRAFT = '사람 검토용 초안입니다.';
 const UNREVIEWED = '모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.';
+const AGENCY_SEARCH = ['0건은 규정이 없다는 뜻이 아닙니다.', '어느 규정이 적용되는지는 정하지 않습니다.'];
+const AGENCY_COMPARE = ['못 찾은 부처도 규정이 없다는 뜻이 아닙니다.'];
+const AGENCY_GET = ['사람이 확인하기 전 자료이니 원문과 대조하세요.'];
 /** Tool -> sentences its description must contain. */
 const SAYS = {
   tax_plan_work: [HALT, TAX_DRAFT, '세율 구분 general은 사용자가 확인한 때만 넣으세요.'],
@@ -40,6 +43,7 @@ const SAYS = {
   subsidy_list_review_queue: ['0건은 모든 자료가 확인됐다는 뜻이 아닙니다.'], subsidy_list_review_tasks: ['0건은 검토가 끝났다는 뜻이 아닙니다.'],
   subsidy_get_rule: [UNREVIEWED], subsidy_search_rules: [UNREVIEWED, '규칙이 없다는 뜻이 아닙니다.'],
   subsidy_get_source_evidence: ['0건은 그런 조문이 없다는 뜻이 아닙니다.'], subsidy_query_edition_history: ['0건은 없다는 뜻이 아니고'],
+  subsidy_search_agency_rules: AGENCY_SEARCH, subsidy_compare_agency_rules: AGENCY_COMPARE, subsidy_get_agency_rule: AGENCY_GET,
   subsidy_check_workflow_readiness: ['모두 있다고 나와도 제출해도 된다는 뜻은 아닙니다.'],
   subsidy_build_verification_report: ['빠진 항목이 있으면 정상이 아닙니다.'],
   subsidy_precheck_subsidy_expense: ['멈춤은 정상이 아니며, 비용 인정은 판단하지 않습니다.'],
@@ -49,6 +53,7 @@ const SAYS = {
   rnd_list_review_queue: ['0건은 모든 자료가 확인됐다는 뜻이 아닙니다.'], rnd_list_review_tasks: ['0건은 검토가 끝났다는 뜻이 아닙니다.'],
   rnd_get_rule: [UNREVIEWED], rnd_search_rules: [UNREVIEWED, '규칙이 없다는 뜻이 아닙니다.'],
   rnd_get_source_evidence: ['0건은 그런 내용이 없다는 뜻이 아닙니다.'],
+  rnd_search_agency_rules: AGENCY_SEARCH, rnd_compare_agency_rules: AGENCY_COMPARE, rnd_get_agency_rule: AGENCY_GET,
   rnd_review_settlement_finances: ['반납액을 확정하지 않습니다.', '지출 0건은 정상이 아닙니다.'],
   rnd_precheck_equipment_purchase: ['멈춤은 정상이 아니며, 사도 되는지는 판단하지 않습니다.'],
   rnd_precheck_rnd_expense: [HALT, '비용 인정 여부는 판단하지 않습니다.'],
@@ -125,6 +130,8 @@ const GUIDES = {
   subsidy_check_workflow_readiness: ['subsidy_get_workflow_guide'],
   subsidy_precheck_subsidy_expense: ['rnd_precheck_rnd_expense'],
   subsidy_reconcile_workflow_finances: ['subsidy_review_settlement_finances'],
+  subsidy_get_agency_rule: ['subsidy_search_agency_rules'],
+  rnd_get_agency_rule: ['rnd_search_agency_rules'],
   rnd_status: ['rnd_get_workflow_guide'],
   rnd_search_sources: ['rnd_search_rules'],
   rnd_get_source: ['rnd_search_sources'],

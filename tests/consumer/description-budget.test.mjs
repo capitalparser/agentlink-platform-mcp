@@ -7,12 +7,12 @@ import { replayEnv, startUpper } from './fixtures/upper.mjs';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
 const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
-const MAX_DESCRIPTION_CHARS = 18_100; // all tools together
-const MAX_LIST_BYTES = 144_000; // the whole tools/list result as JSON
-// The default list (guide tools only) has to stay under 123,700 bytes when there are twelve domains, so each
-// connected domain may add a twelfth of it on average: 61,850 bytes for the six domains of today.
+const MAX_DESCRIPTION_CHARS = 19_000; // all tools together
+const MAX_LIST_BYTES = 151_000; // the whole tools/list result as JSON
+// The default list (guide tools only) has to stay under 135,000 bytes when there are twelve domains, so each
+// connected domain may add a twelfth of it on average: 67,500 bytes for the six domains of today.
 const PLANNED_DOMAINS = 12;
-const MAX_TWELVE_DOMAIN_DEFAULT_BYTES = 123_700;
+const MAX_TWELVE_DOMAIN_DEFAULT_BYTES = 135_000;
 const MAX_DEFAULT_LIST_BYTES = Math.floor(MAX_TWELVE_DOMAIN_DEFAULT_BYTES * DOMAINS.length / PLANNED_DOMAINS);
 const PRIVACY = '이름이나 주민등록번호는 넣지 마세요';
 const EXAMPLE_NOTE = '예시는 지어낸 값이니 그대로 쓰지 마세요.';
@@ -71,7 +71,7 @@ test('the default list, guide tools only, leaves room for twelve domains', async
 
   const bytes = Buffer.byteLength(JSON.stringify({ tools }));
   const largest = [...tools].sort((a, b) => chars(b) - chars(a)).slice(0, 5).map((tool) => `${tool.name} ${chars(tool)}`).join(', ');
-  assert.equal(MAX_DEFAULT_LIST_BYTES, 61_850);
+  assert.equal(MAX_DEFAULT_LIST_BYTES, 67_500);
   assert.ok(bytes <= MAX_DEFAULT_LIST_BYTES, `default tools/list: ${bytes} bytes, limit ${MAX_DEFAULT_LIST_BYTES}; largest: ${largest}`);
   assert.ok(bytes / DOMAINS.length * PLANNED_DOMAINS <= MAX_TWELVE_DOMAIN_DEFAULT_BYTES);
 

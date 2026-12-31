@@ -4,6 +4,7 @@ import type { RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { isBridgeError, type SubsidyDomainClientLike } from "./bridge.js";
+import { AGENCY_RULE_TOOLS, registerAgencyRuleTools } from "../agency-rules.js";
 import type { ToolContract } from "../discovery.js";
 import { DETAIL_INPUT, optionalInputSchemas } from "../detail-option.js";
 import { ARGUMENTS_LIMIT, BROKEN_TEXT, callerKeyedRecord, closedObject, DATE_SHAPE, NESTED_LIMIT, textLength } from "../input-errors.js";
@@ -77,12 +78,18 @@ export interface RegisteredSubsidyTools {
   handles: RegisteredTool[];
 }
 
-/** agentlink-domain-subsidy a7d5627 (0.2.0, Core 0.11.6) stdio tools, all required. The list is that of 56284a3 plus the optional `detail` input; a server without that input still connects. */
+/**
+ * agentlink-domain-subsidy stdio tools: the 16 of a7d5627 (0.2.0, Core 0.11.6), all required, then the optional
+ * ministry-rule tools (efea471 and later). A server without the optional `detail` input still connects.
+ */
 export const SUBSIDY_DOMAIN_TOOLS = [
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
   "get_source_evidence", "list_review_tasks", "query_edition_history", "get_workflow_guide", "check_workflow_readiness",
   "build_verification_report", "precheck_subsidy_expense", "reconcile_workflow_finances", "review_settlement_finances",
+  ...AGENCY_RULE_TOOLS,
 ] as const;
+/** Shown only when the child lists them with a compatible schema and the same read-only annotations. */
+const OPTIONAL: ReadonlySet<string> = new Set(AGENCY_RULE_TOOLS);
 // Core catalog tools carry no annotations in the domain's tools/list; the domain's own tools must be exactly read-only.
 const CATALOG_TOOLS: ReadonlySet<string> = new Set([
   "status", "search_sources", "get_source", "list_programs", "list_review_queue", "get_rule", "search_rules",
@@ -120,6 +127,7 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
       publicName, domainName: name, kind, ...guideTextOf(description), inputSchema: toJsonSchemaCompat(z.object(shape), { pipeStrategy: "input" }),
       ...optionalInputSchemas(shape, DETAIL_INPUT),
       expectedAnnotations: CATALOG_TOOLS.has(name) ? undefined : ANNOTATIONS,
+      ...(OPTIONAL.has(name) ? { optional: true } : {}),
     });
   };
 
@@ -197,8 +205,17 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
       "정산 내용(subsidy-settlement-review-input.v1). award_terms는 교부 조건, budget_categories는 예산과 비목을 잇는 표입니다. " + SNAPSHOT +
       " 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs(allocation_method 등), include_report_draft." + NUMBERS) });
 
+  registerAgencyRuleTools(reg, {
+    prefix: "subsidy_", subject: "보조금과 정부지원사업", topics: "이월, 정산, 자부담, 인건비, 부정수급",
+    examples: ["산림청 보조금은 이월할 수 있나요?", "부처마다 보조금 정산 기한이 어떻게 다른가요?", "방금 찾은 지침 조문을 다 보여 주세요."],
+  });
+
   client.setStatusListener((status) => {
-    for (const handle of handles) status.state === "ready" ? handle.enable() : handle.disable();
+    const verified = new Set(status.verified_tool_names);
+    handles.forEach((handle, index) => {
+      const contract = contracts[index];
+      status.state === "ready" && (!contract.optional || verified.has(contract.publicName)) ? handle.enable() : handle.disable();
+    });
   });
   return { contracts, handles };
 }
