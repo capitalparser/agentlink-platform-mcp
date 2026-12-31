@@ -17,7 +17,7 @@ const STATUS_TOOL = 'agentlink_bridge_status';
 // Every draft tool, written out: moving a tool between the two kinds has to show up here as well.
 const DRAFT_TOOLS = [
   'tax_plan_work', 'tax_create_draft_bundle', 'tax_build_tax_calendar', 'tax_prepare_vat_return_worksheet',
-  'tax_check_subsidy_deduction', 'tax_check_subsidy_addback', 'tax_check_investment_credit',
+  'tax_check_subsidy_deduction', 'tax_check_subsidy_addback', 'tax_check_investment_credit', 'tax_calculate_tax', 'tax_check_tax_requirements',
   'tax_prepare_invoice', 'tax_get_invoice_status', 'tax_get_invoice_handoff',
   'subsidy_check_workflow_readiness', 'subsidy_build_verification_report', 'subsidy_precheck_subsidy_expense',
   'subsidy_reconcile_workflow_finances', 'subsidy_review_settlement_finances',

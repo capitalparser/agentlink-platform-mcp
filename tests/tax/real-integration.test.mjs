@@ -283,7 +283,9 @@ test("installed tax child matches the native and upper review matrix over MCP st
       ["get_tax_interpretation", "tax_get_interpretation"],
       ["check_subsidy_deduction", "tax_check_subsidy_deduction"],
       ["check_subsidy_addback", "tax_check_subsidy_addback"],
-      ["check_investment_credit", "tax_check_investment_credit"]]
+      ["check_investment_credit", "tax_check_investment_credit"],
+      ["calculate_tax", "tax_calculate_tax"],
+      ["check_tax_requirements", "tax_check_tax_requirements"]]
       .filter(([nativeName]) => nativeNames.includes(nativeName));
     assert.equal(taxNames.length, 22 + optionalPractitioner.length,
       `all mapped tax tools should be exposed after real child discovery; status=${JSON.stringify(bridgeStatus)}; tools=${names.join(",")}`);

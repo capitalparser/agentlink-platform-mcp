@@ -78,6 +78,19 @@ child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 
 
 회계처리(이연법인세 포함)와 기부금 손금 한도는 다루지 않습니다. 2019-01-01 전에 시작한 사업연도는 확인하지 않습니다.
 
+### 주제를 골라 계산하고 확인하기
+
+child가 `calculate_tax`와 `check_tax_requirements`를 노출하면(domain-tax `d3e3466`부터) `tax_calculate_tax`와 `tax_check_tax_requirements`도 표시됩니다. 초안 도구라 `AGENTLINK_TOOLSET=all`일 때만 보이며, **전문가 검토 전**입니다. 새 세목은 도구를 늘리지 않고 `topic`의 값으로 더합니다.
+
+| 도구 | `topic` | 물을 값이 나오는 칸 |
+|---|---|---|
+| `tax_calculate_tax` | `entertainment`(접대비), `depreciation`(감가상각), `bad_debt_allowance`(대손충당금), `donation`(기부금), `retirement`(퇴직급여), `loss_carryforward`(이월결손금) | `questions`, `next_question` |
+| `tax_check_tax_requirements` | `bad_debt_write_off`(대손금 손금산입) | `ask`. 결론은 `conclusion.answer`이고, 모르는 요건이 있으면 `unknown` |
+
+- 처음에는 `topic`만 넣어 부르고, 나온 칸 이름 그대로 `facts`에 채워 다시 부릅니다. 주제에 없는 칸을 넣으면 `status: invalid_input`과 쓸 수 있는 칸이 나옵니다.
+- `needs_information`은 정상이 아닙니다. 모르는 값을 지어내거나 0으로 채우지 마세요.
+- 넣은 사실이 맞는지, 다른 세무조정과 이연법인세가 어떻게 되는지는 정하지 않습니다. 정하지 않는 것은 결과의 `not_decided`에 나옵니다.
+
 ### 통합투자세액공제 점검
 
 child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_check_investment_credit`도 표시됩니다. 초안 도구라 `AGENTLINK_TOOLSET=all`일 때만 보입니다. 조세특례제한법 제24조의 요건 11가지와 기본공제액을 확인하며, **전문가 검토 전**입니다.
@@ -177,7 +190,7 @@ child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `abffb7e`(Core `agentlink-processing` 0.11.14, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `fe40eee`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 30개 도구). 바로 앞 기준 `c800191`에 `get_tax_interpretation`이 더해졌고 나머지 도구의 이름과 인자는 같습니다. `c800191`은 `59ce409`(Core 0.11.8)과 도구 이름, 인자, 설명이 같습니다. `tax_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `tax_check_subsidy_deduction` 결과에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `64632e3`(Core 0.11.6)과도 도구 이름과 인자가 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+도구 정의는 세무 도메인 `d3e3466`(Core `agentlink-processing` 0.11.21, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `0e36064`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 32개 도구). 바로 앞 기준 `abffb7e`에 [주제를 골라 계산하고 확인하는 도구](#주제를-골라-계산하고-확인하기) 2개가 더해졌고 나머지 도구의 이름과 인자는 같습니다. `abffb7e`는 `c800191`에 `get_tax_interpretation`이 더해졌고 나머지 도구의 이름과 인자는 같습니다. `c800191`은 `59ce409`(Core 0.11.8)과 도구 이름, 인자, 설명이 같습니다. `tax_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `tax_check_subsidy_deduction` 결과에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `64632e3`(Core 0.11.6)과도 도구 이름과 인자가 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
 
 `33cc7d5`를 연결해도 나머지 28개 도구가 그대로 동작하지만, 통합투자세액공제 점검 도구는 보이지 않습니다.
 
@@ -313,7 +326,7 @@ child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(
 ## 오프라인 검사와 필수 라이브 검사
 
 `npm test`와 `npm run test:integration`은 오프라인 회귀 검사입니다. 두 번째 명령은 설치된 wheel을 실제 upper MCP stdio 경로로 실행하지만 외부 법령 조회를 끄고 존재하지 않는 자격증명 경로를 사용합니다. 라이브 승인에 쓸 새 wheel은 세무 도메인 저장소에서 외부 scratch에 빌드하고 새 Python 환경에 비편집 설치합니다.
-`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다. 세무 wheel은 Core `agentlink-processing==0.11.14`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `fe40eee`의 `packages/agentlink-processing`)에 의존합니다. Core는 패키지 색인에 없으므로 아래처럼 세무 wheel보다 먼저 설치해야 합니다. 순서를 바꾸면 `pip`가 `No matching distribution found for agentlink-processing==0.11.14`로 실패합니다.
+`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다. 세무 wheel은 Core `agentlink-processing==0.11.21`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `0e36064`의 `packages/agentlink-processing`)에 의존합니다. Core는 패키지 색인에 없으므로 아래처럼 세무 wheel보다 먼저 설치해야 합니다. 순서를 바꾸면 `pip`가 `No matching distribution found for agentlink-processing==0.11.14`로 실패합니다.
 
 ```sh
 TASK_SCRATCH=/path/to/external-scratch
@@ -324,9 +337,9 @@ python3.12 setup.py egg_info --egg-base "$TASK_SCRATCH/egg-info" \
   build --build-base "$TASK_SCRATCH/build/tax" \
   bdist_wheel --bdist-dir "$TASK_SCRATCH/build/bdist" --dist-dir "$TASK_SCRATCH/wheels"
 python3.12 -m venv "$TASK_SCRATCH/installed"
-# Core 0.11.14를 먼저 설치합니다. 세무 wheel은 agentlink-processing==0.11.14를 요구하는데, Core는 패키지 색인에 없습니다.
+# Core 0.11.21을 먼저 설치합니다. 세무 wheel은 agentlink-processing==0.11.21을 요구하는데, Core는 패키지 색인에 없습니다.
 mkdir -p "$TASK_SCRATCH/core-src"
-git -C /path/to/agentlink-platform-core archive fe40eee packages/agentlink-processing | tar -xf - -C "$TASK_SCRATCH/core-src"
+git -C /path/to/agentlink-platform-core archive 0e36064 packages/agentlink-processing | tar -xf - -C "$TASK_SCRATCH/core-src"
 "$TASK_SCRATCH/installed/bin/python" -m pip install "$TASK_SCRATCH/core-src/packages/agentlink-processing"
 # 그다음 세무 wheel을 설치합니다.
 "$TASK_SCRATCH/installed/bin/python" -m pip install \

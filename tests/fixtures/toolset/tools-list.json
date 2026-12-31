@@ -1,5 +1,5 @@
 {
   "note": "tools/list with every domain connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). Both rows were re-recorded on 2026-12-31, when the accounting, disclosure and law domains and two funds tools were added and what every tool repeated ($schema and execution) was taken out of the list; 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
-  "all": { "tools": 113, "bytes": 156375, "sha256": "dfd652ddb43e850e992ac444d828789e9e48395f7280bf76e093820445110123" },
+  "all": { "tools": 115, "bytes": 158778, "sha256": "55b2ea18869bc1c11e75709c284df293a635b98f20c3c2ae49f0009f68ced51d" },
   "guide": { "tools": 77, "bytes": 73694, "sha256": "560099d727c2d8fd11851f9ccac5c6f556fc4e9bb45639ccdfed9263df4a0226" }
 }

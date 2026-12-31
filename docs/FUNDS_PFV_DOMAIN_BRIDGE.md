@@ -145,7 +145,7 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 - `JSON.stringify` 결과 UTF-8 262,144바이트 이하
 - 객체가 enumerable own `__proto__` 키를 갖지 않을 것
 
-계약은 [`tests/funds-pfv/fixtures/domain-tools.7289abf.json`](../tests/funds-pfv/fixtures/domain-tools.7289abf.json)에 기록한 funds-pfv `1766df0`(Core 0.11.6)의 실제 `tools/list`와 호환되는지 테스트합니다. 지금 확인한 버전은 `a41aa3c`(Core 0.11.14)이고 도구 목록은 이 기록과 같습니다. `tools/list`는 `fbfc8b2`와 같습니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `1766df0`에서 달라진 점은 위 '오류의 위치'와 '도구 설명에서 옮긴 입력 규칙'에 적었습니다. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
+계약은 [`tests/funds-pfv/fixtures/domain-tools.7289abf.json`](../tests/funds-pfv/fixtures/domain-tools.7289abf.json)에 기록한 funds-pfv `7289abf`(Core 0.11.14)의 실제 `tools/list`와 호환되는지 테스트합니다. 앞 버전 `a41aa3c`와 비교하면 펀드 도구 2개(`search_fund_rules`, `search_fund_standards`)가 더해졌고 나머지는 같습니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `1766df0`에서 달라진 점은 위 '오류의 위치'와 '도구 설명에서 옮긴 입력 규칙'에 적었습니다. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
 
 - 펀드 평가 대사에서 기말 공정가치를 비워 두면 0원으로 보지 않습니다. 순자산을 계산하지 않고(`null`) 빠진 입력으로 묻습니다. 기말 잔액이 정말 없으면 0을 적으세요.
 - PF 구조 점검에서 책임준공의 불가항력 연장 여부를 비워 두면 "없음"으로 보지 않고 빠진 입력으로 묻습니다.

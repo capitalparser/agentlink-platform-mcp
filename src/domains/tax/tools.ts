@@ -532,6 +532,22 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     "통합투자세액공제(조세특례제한법 제24조) 요건과 기본공제액을 하나씩 점검할 때 씁니다. 예: '새로 산 기계로 투자세액공제를 받을 수 있나요?' 꼭 필요한 입력은 없습니다. 모르는 값은 비우고, 답에 있는 다음 물음을 사용자에게 물어 다시 부릅니다. 추가공제와 사후관리 추징액은 계산하지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     INVESTMENT_CREDIT_SHAPE, INVESTMENT_CREDIT_SHAPE, false);
 
+  // One tool per kind of answer; a new subject is a new `topic`, not a new tool. The domain says which facts a topic takes.
+  const facts = z.record(z.string(), z.unknown()).nullable().optional()
+    .describe("칸 이름과 값. 비우면 물을 칸이 나옵니다. 고르는 값, 날짜(YYYY-MM-DD), 원 단위 금액만 넣습니다.");
+  const calculateShape = {
+    topic: z.enum(["entertainment", "depreciation", "bad_debt_allowance", "donation", "retirement", "loss_carryforward"])
+      .describe("접대비, 감가상각, 대손충당금, 기부금, 퇴직급여, 이월결손금"),
+    facts,
+  };
+  optionalTool("tax_calculate_tax", "calculate_tax", "draft",
+    "법인세 세무조정의 한도나 금액을 조문의 산식대로 계산해 볼 때 씁니다. 예: '중소기업의 올해 접대비 한도는 얼마인가요?' 꼭 필요한 입력: 주제(topic). 처음에는 주제만 넣어 물을 값을 받고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모르는 값은 지어내지 말고 비우세요. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    calculateShape, calculateShape, false);
+  const requirementsShape = { topic: z.enum(["bad_debt_write_off"]).describe("대손금 손금산입"), facts };
+  optionalTool("tax_check_tax_requirements", "check_tax_requirements", "draft",
+    "세법 요건을 하나씩 충족, 미충족, 모름으로 점검할 때 씁니다. 예: '받지 못한 외상값을 대손금으로 넣을 수 있나요?' 꼭 필요한 입력: 주제(topic). 처음에는 주제만 넣어 물을 값을 받고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모름이 있으면 결론을 내지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    requirementsShape, requirementsShape, false);
+
   const invoiceTools = registerInvoiceTools(server, client);
   optionalContracts.push(...invoiceTools.contracts);
   optionalHandles.push(...invoiceTools.handles);

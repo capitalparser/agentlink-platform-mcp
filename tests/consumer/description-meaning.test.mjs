@@ -31,6 +31,8 @@ const SAYS = {
   tax_create_draft_bundle: [TAX_DRAFT, '세액 계산, 저장, 신고는 하지 않습니다.'],
   tax_build_tax_calendar: [HALT, TAX_DRAFT, '휴업이나 폐업을 모르면 비워 두세요.'],
   tax_prepare_vat_return_worksheet: [HALT, TAX_DRAFT, '낼 세액은 초안일 뿐이며 제출하지 않습니다.'],
+  tax_calculate_tax: ['모르는 값은 지어내지 말고 비우세요.', '전문가 검토 전입니다.'],
+  tax_check_tax_requirements: ['모름이 있으면 결론을 내지 않습니다.', '전문가 검토 전입니다.'],
   tax_list_workflows: ['세액 계산은 원천징수 업무만 되고 나머지는 준비 안내입니다.'],
   tax_get_law_article: ['as_of를 빼면 오늘 시행 중인 문장이고, 다른 날 기준이면 as_of에 그날을 넣으세요. 결과의 시행일을 확인하세요.'],
   tax_verify_citations: ['gate가 pass가 아니면 통과가 아닙니다.'],
