@@ -1,4 +1,4 @@
-/** accounting_* tools: read-only searches forwarded to the accounting and audit domain server. */
+/** accounting_* tools: searches and requirement checks forwarded to the accounting and audit domain server. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { nullable, registerStdioDomainTools, text, type RegisteredStdioTools, type StdioToolDefinition } from "../stdio/tools.js";
@@ -24,6 +24,17 @@ export const ACCOUNTING_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
     "외부감사 규칙 하나를 요건, 효과, 예외, 기한, 한도로 나누어 조문 구절과 함께 볼 때 씁니다. 예: '감사인 선임 기한의 근거 조문을 보여 주세요.' 꼭 필요한 입력: rule_id(accounting_search_external_audit_rules 결과). 회사가 대상인지는 정하지 않습니다.", shape: {
     rule_id: text(200, 1).describe("찾은 규칙의 rule_id"),
     as_of: asOf,
+  } },
+  { name: "find_audit_compliance_rules", kind: "guide", noDetail: true, optional: true, description:
+    "내부회계관리제도(대상, 보고, 평가, 감사와 검토, 연결)와 감사인 독립성(직무제한, 비감사업무, 담당이사 교체) 규칙을 찾을 때 씁니다. 예: '감사하는 회사의 세무조정을 해도 되나요?' 0건은 의무가 없다는 뜻이 아닙니다.", shape: {
+    query: text(200).default("").describe("질문이나 낱말. 비우면 전체"),
+    card_id: nullable(text(200)).describe("규칙 하나만 볼 때"),
+    as_of: asOf, limit, offset,
+  } },
+  { name: "check_audit_requirement", kind: "draft", noDetail: true, optional: true, description:
+    "내부회계관리제도 대상인지, 감사인지 검토인지, 감사인 독립성에 걸리지 않는지 점검할 때 씁니다. 예: '우리 회사도 내부회계관리제도를 갖추나요?' 비우면 확인 목록이, check_id만 넣으면 물을 사실이 나옵니다. 모름은 문제가 없다는 뜻이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    check_id: text(100).default("").describe("확인 이름. 비우면 목록"),
+    facts: z.record(z.string(), z.unknown()).nullable().optional().describe("확인한 사실만"),
   } },
 ];
 

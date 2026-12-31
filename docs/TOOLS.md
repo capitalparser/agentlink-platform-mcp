@@ -49,7 +49,7 @@
 | 인사노무 | `labor_` | 13 | [인사노무](LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV | `pfv_` | 11 | [PFV·펀드](FUNDS_PFV_DOMAIN_BRIDGE.md) |
 | 펀드 | `funds_` | 10 | [PFV·펀드](FUNDS_PFV_DOMAIN_BRIDGE.md) |
-| 회계·감사 | `accounting_` | 3 | [회계·감사, 공시, 법령](ACCOUNTING_DISCLOSURE_LAW_BRIDGE.md) |
+| 회계·감사 | `accounting_` | 5 | [회계·감사, 공시, 법령](ACCOUNTING_DISCLOSURE_LAW_BRIDGE.md) |
 | 공시 | `disclosure_` | 7 | 위와 같음 |
 | 법령 | `law_` | 2 | 위와 같음 |
 | 딜·기업법 | `deal_` | 2 | [딜·기업법, 비영리·공공 감사](DEAL_NONPROFIT_BRIDGE.md) |
@@ -74,16 +74,16 @@
 
 | `AGENTLINK_TOOLSET` | 도구 수 | 바이트 | 시험이 지키는 한도 |
 |---|---|---|---|
-| 없음 또는 `guide`(기본값) | 80 | 69,369 | 123,750 |
-| `all` | 121 | 155,284 | 160,000 |
+| 없음 또는 `guide`(기본값) | 81 | 70,248 | 123,750 |
+| `all` | 123 | 156,929 | 160,000 |
 
 기본 목록의 한도는 분야가 12개로 늘어도 135,000바이트 안에 들도록 정했습니다. 분야 하나가 평균 135,000 ÷ 12 = 11,250바이트까지 쓸 수 있고, 지금은 열한 분야이므로 123,750바이트입니다. 다음 도구는 한도를 올리기 전에 기본 목록에서 뺄 것이 있는지 먼저 봅니다.
 
 2026-12-31에 도구마다 똑같이 되풀이되던 글(`$schema` 주소와 `execution`)을 목록에서 뺐습니다. 도구 하나에 약 90바이트이고, 도구를 부르는 방법과 입력 검사는 그대로입니다. 같은 날 회계·감사, 공시, 법령 도구 12개와 펀드 도구 2개를 더하면서 `all`의 한도를 151,000에서 160,000으로 올렸습니다.
 
-그 뒤 딜·기업법과 비영리·공공 감사 도구 5개를 더할 때는 한도를 올리지 않고, 아무것도 막지 않는 글을 입력 형식에서 뺐습니다(`src/domains/compact-list.ts`). 문자열이라고만 적힌 `propertyNames`, 빈 `additionalProperties`, 가장 큰 안전 정수로 적힌 한도가 그것이고, "이 형식 또는 null"은 `type: ["string", "null"]`처럼 짧게 적습니다. `detail` 입력의 설명("summary는 짧게")도 뺐습니다. 받는 값과 입력 검사는 그대로입니다. 조세심판 사례 도구를 더할 때도 한도를 그대로 두고 되풀이되는 글을 뺐습니다. 빼도 되는 입력의 설명 앞에 붙던 "선택.", 1,000조 원을 넘지 말라는 한도(넘으면 부를 때 거절하는 것은 같습니다), 세무 도구의 `limit` 설명이 그것입니다. 다음 도메인의 자리를 만들려고 두 가지를 더 뺐습니다. 하나는 읽기만 하는 도구의 `idempotentHint`로, 규약에서 무언가를 바꾸는 도구에만 뜻이 있는 표시입니다. 도메인을 연결할 때의 표시 확인은 그대로 네 가지를 모두 봅니다. 다른 하나는 설명 속의 "꼭 필요한 입력은 없습니다"로, 입력 형식의 `required`가 이미 알려 줍니다. `all`의 남은 자리는 4,716바이트입니다.
+그 뒤 딜·기업법과 비영리·공공 감사 도구 5개를 더할 때는 한도를 올리지 않고, 아무것도 막지 않는 글을 입력 형식에서 뺐습니다(`src/domains/compact-list.ts`). 문자열이라고만 적힌 `propertyNames`, 빈 `additionalProperties`, 가장 큰 안전 정수로 적힌 한도가 그것이고, "이 형식 또는 null"은 `type: ["string", "null"]`처럼 짧게 적습니다. `detail` 입력의 설명("summary는 짧게")도 뺐습니다. 받는 값과 입력 검사는 그대로입니다. 조세심판 사례 도구를 더할 때도 한도를 그대로 두고 되풀이되는 글을 뺐습니다. 빼도 되는 입력의 설명 앞에 붙던 "선택.", 1,000조 원을 넘지 말라는 한도(넘으면 부를 때 거절하는 것은 같습니다), 세무 도구의 `limit` 설명이 그것입니다. 다음 도메인의 자리를 만들려고 두 가지를 더 뺐습니다. 하나는 읽기만 하는 도구의 `idempotentHint`로, 규약에서 무언가를 바꾸는 도구에만 뜻이 있는 표시입니다. 도메인을 연결할 때의 표시 확인은 그대로 네 가지를 모두 봅니다. 다른 하나는 설명 속의 "꼭 필요한 입력은 없습니다"로, 입력 형식의 `required`가 이미 알려 줍니다. `all`의 남은 자리는 내부회계와 감사인 독립성 도구 2개를 더한 뒤 3,071바이트입니다.
 
-초안 도구는 다음 41개이고, 나머지는 모두 안내 도구입니다. 세금계산서 도구 3개는 검증한 세무 버전에 없어서 위 표에서 가려진 것은 38개입니다.
+초안 도구는 다음 45개이고, 나머지는 모두 안내 도구입니다. 세금계산서 도구 3개는 검증한 세무 버전에 없어서 위 표에서 가려진 것은 42개입니다.
 
 | 분야 | 안내 | 초안 | 초안 도구 |
 |---|---|---|---|
@@ -93,9 +93,11 @@
 | 인사노무 | 5 | 8 | `labor_check_payroll_facts`, `labor_prepare_social_insurance_report`, `labor_review_pay_components`, `labor_prepare_severance_leave_workpaper`, `labor_prepare_labor_audit_workpaper`, `labor_draft_employment_contract`, `labor_build_onboarding_offboarding_checklist`, `labor_draft_pay_statements` |
 | PFV | 4 | 7 | `pfv_check_pf_deal_completeness`, `pfv_compute_pf_deal_metrics`, `pfv_build_repayment_waterfall`, `pfv_review_pf_structure`, `pfv_check_pfv_requirement_inputs`, `pfv_precheck_loan_drawdown`, `pfv_build_project_monitoring_pack` |
 | 펀드 | 7 | 3 | `funds_review_fund_consolidation_inputs`, `funds_reconcile_fund_valuation`, `funds_list_impairment_indicators` |
-| 회계·감사 | 3 | 0 | |
+| 회계·감사 | 4 | 1 | `accounting_check_audit_requirement` |
 | 공시 | 5 | 2 | `disclosure_calculate_inquiry_reply_deadline`, `disclosure_build_exchange_disclosure_calendar` |
 | 법령 | 2 | 0 | |
+| 딜·기업법 | 1 | 1 | `deal_check_deal_requirement` |
+| 비영리·공공 감사 | 1 | 2 | `nonprofit_check_audit_duty`, `nonprofit_calculate_diagnosed_capital` |
 
 가려진 도구에 대해 알아 둘 것:
 

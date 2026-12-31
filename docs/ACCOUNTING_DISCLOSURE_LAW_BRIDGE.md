@@ -4,7 +4,7 @@
 
 | 도메인 | 켜는 변수 | 저장소와 확인한 커밋 | 외부에 묻나 |
 |---|---|---|---|
-| 회계·감사 | `AGENTLINK_ACCOUNTING_MCP_*` | `agentlink-domain-accounting-finance` `5ba58ee` | 아니요 |
+| 회계·감사 | `AGENTLINK_ACCOUNTING_MCP_*` | `agentlink-domain-accounting-finance` `bb38e69` | 아니요 |
 | 공시 | `AGENTLINK_DISCLOSURE_MCP_*` | `agentlink-domain-disclosure` `9a331bb` | 거래소 조치 이력 도구만 OpenDART에 물음 |
 | 법령 | `AGENTLINK_LAW_MCP_*` | `agentlink-domain-regulation` `41bc386` | 두 도구 모두 국가법령정보센터에 물음 |
 
@@ -27,6 +27,8 @@
 | `accounting_search_accounting_standards` | 안내 | 따라야 할 법령, 고시, 기준서 찾기. 본문은 없음 | 선택 `query`, `binding_force`(`statute` / `delegated_rule` / `self_regulation` / `guidance`), `as_of`, `limit`(1~50), `offset` |
 | `accounting_search_external_audit_rules` | 안내 | 외부감사 대상, 감사인 선임·보고·지정 규칙 찾기 | 선택 `query`, `as_of`, `limit`, `offset` |
 | `accounting_get_external_audit_rule` | 안내 | 규칙 하나를 요건, 효과, 예외, 기한, 한도와 조문 구절로 보기 | `rule_id`, 선택 `as_of` |
+| `accounting_find_audit_compliance_rules` | 안내 | 내부회계관리제도와 감사인 독립성 규칙 찾기. `cards`는 찾은 규칙, `card`는 가장 가까운 규칙의 전체 | 선택 `query`, `card_id`, `as_of`, `limit`, `offset` |
+| `accounting_check_audit_requirement` | 초안 | 내부회계관리제도 대상과 운영, 감사와 검토, 연결 시작 연도, 감사인 독립성, 비감사업무, 담당이사 교체를 8가지로 점검 | 선택 `check_id`, `facts` |
 | `disclosure_health` | 안내 | 연결 상태와 다루는 범위 | 없음 |
 | `disclosure_search_disclosure_rules` | 안내 | 정기보고서, 주요사항보고서, 대량보유 보고 규칙 찾기. `cards`는 찾은 규칙, `card`는 가장 가까운 규칙의 전체 | 선택 `query`, `card_id`, `as_of`, `limit`, `offset` |
 | `disclosure_search_disclosure_standards` | 안내 | 공시에서 지킬 법령, 고시, 거래소 규정 찾기. 본문은 없음 | 선택 `query`, `limit`, `offset` |
@@ -39,6 +41,7 @@
 
 ## 알아 둘 것
 
+- 내부회계와 감사인 독립성 도구 두 개는 회계·감사 도메인 `bb38e69`부터 있는 선택 도구입니다. 앞 버전을 연결하면 이 두 도구만 보이지 않습니다. 점검은 `check_id`를 비우면 목록이, `check_id`만 넣으면 물어볼 사실(`ask`)이 나옵니다. 공인회계사 윤리기준은 글을 확인하지 못해 들어 있지 않으므로, 법령으로 허용되어도 윤리기준은 따로 보아야 합니다.
 - 규칙은 조문 구절과 대조했지만 전문가가 확인하기 전입니다("검토 전"). 회사가 외부감사 대상인지, 보고 의무가 있는지는 정하지 않습니다.
 - 0건과 `needs_information`, `unknown`은 "없다"는 뜻이 아닙니다.
 - 거래소 규정의 숫자는 거래소 원문이 아닌 2차 자료에서 옮긴 것이 있습니다. 규칙 줄이 없는 시장이나 유형은 계산하지 않고 멈춥니다.

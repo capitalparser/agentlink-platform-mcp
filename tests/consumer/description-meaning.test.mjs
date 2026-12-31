@@ -89,6 +89,7 @@ const SAYS = {
   disclosure_calculate_inquiry_reply_deadline: ['확정 전에 거래소 규정을 확인하세요.'],
   disclosure_build_exchange_disclosure_calendar: ['해당하는지는 정하지 않고 넣은 대로 씁니다.'],
   law_get_article_relations: ['확인 못 함은 없다는 뜻이 아닙니다.'], law_get_article_later_editions: ['확인 못 함은 바뀌지 않는다는 뜻이 아닙니다.'],
+  accounting_find_audit_compliance_rules: ['0건은 의무가 없다는 뜻이 아닙니다.'], accounting_check_audit_requirement: ['모름은 문제가 없다는 뜻이 아닙니다.'],
   deal_find_deal_rules: ['0건은 의무가 없다는 뜻이 아닙니다.'], deal_check_deal_requirement: ['모름은 충족이 아닙니다.'],
   nonprofit_find_audit_duty_rule: ['0건은 의무가 없다는 뜻이 아닙니다.'], nonprofit_check_audit_duty: ['모름은 대상이 아니라는 뜻이 아닙니다.'],
   nonprofit_calculate_diagnosed_capital: ['분류와 증빙은 판단하지 않습니다.'],

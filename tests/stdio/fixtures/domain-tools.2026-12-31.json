@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-accounting-finance @ 5ba58ee (Core 0.11.14), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 41bc386 (Core 0.11.20), agentlink-domain-deal-corporate @ 7e426ca and agentlink-domain-nonprofit-public-audit @ 40e00ce (Core 0.11.21): tools/list without descriptions",
+ "source": "agentlink-domain-accounting-finance @ bb38e69 (Core 0.11.26), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 41bc386 (Core 0.11.20), agentlink-domain-deal-corporate @ 7e426ca and agentlink-domain-nonprofit-public-audit @ 40e00ce (Core 0.11.21): tools/list without descriptions",
  "domains": {
   "accounting": [
    {
@@ -119,6 +119,86 @@
       "rule_id"
      ],
      "title": "get_external_audit_ruleArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "find_audit_compliance_rules",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "card_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      }
+     },
+     "title": "find_audit_compliance_rulesArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "check_audit_requirement",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "check_id": {
+       "default": "",
+       "type": "string"
+      },
+      "facts": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "title": "check_audit_requirementArguments"
     },
     "annotations": {
      "readOnlyHint": true,
