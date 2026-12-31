@@ -149,8 +149,8 @@
 | `exposures`의 `kind`(자산 종류) | `funds_list_impairment_indicators` | `pf_loan`, `equity_method_investment`, `fvpl_units`, `guarantee_commitment` |
 | `plan_type`(퇴직급여 제도) | `labor_prepare_labor_audit_workpaper` | `severance_pay`, `defined_benefit`, `defined_contribution`, `mixed`, `unknown` |
 | `period_unit`(기간 단위) | `pfv_compute_pf_deal_metrics`의 `cash_flows` | `month`, `quarter`, `year` |
-| `topic`(주제) | `tax_calculate_tax` | `entertainment`, `depreciation`, `bad_debt_allowance`, `donation`, `retirement`, `loss_carryforward` |
-| `topic`(주제) | `tax_check_tax_requirements` | `bad_debt_write_off` |
+| `topic`(주제) | `tax_calculate_tax` | `entertainment`, `depreciation`, `bad_debt_allowance`, `donation`, `retirement`, `loss_carryforward`, `tax_deadline`, `unlisted_stock_value`, `estate_gift_filing` |
+| `topic`(주제) | `tax_check_tax_requirements` | `bad_debt_write_off`, `rnd_credit`, `employment_credit`, `employment_credit_followup`, `startup_reduction`, `credit_asset_disposal`, `amended_claim`, `tax_appeal`, `pre_assessment_review`, `tax_audit_procedure`, `stock_valuation_method`, `business_succession_deduction`, `business_succession_followup`, `business_succession_gift`, `business_succession_gift_followup`, `public_interest_corporation` |
 | `schema_version`(입력 형식 버전) | `request`나 `deal`을 받는 도구 | 각 도구의 입력 설명에 적힌 `.v1`로 끝나는 이름(예: `pf-deal-input.v1`) |
 
 ### 결론(`answer`)과 짧은 결과(`detail`)
@@ -417,9 +417,9 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `72590a9` 다음 판부터 | `72590a9` |
-| Core | 보조금·국가연구개발 0.11.15 `e2e6687`, 공시·법령 0.11.20 `d8b92be`, 세무 0.11.21 `0e36064`, 나머지 0.11.14 `fe40eee` | 세무 0.11.14 `fe40eee`, 나머지 같음 |
-| 세무 | `d3e3466` | `abffb7e` |
+| 상위 서버 | `9aa15d2` 다음 판부터 | `9aa15d2` |
+| Core | 보조금·국가연구개발 0.11.15 `e2e6687`, 공시·법령 0.11.20 `d8b92be`, 세무 0.11.21 `0e36064`, 나머지 0.11.14 `fe40eee` | 같음 |
+| 세무 | `806ae27` | `d3e3466` |
 | 보조금 | `2707170` | 같음 |
 | 국가연구개발 | `0fa4dbf` | 같음 |
 | 인사노무 | `a64d60d` | 같음 |
@@ -429,7 +429,7 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 | 법령 | `41bc386` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `72590a9`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `9aa15d2`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 
