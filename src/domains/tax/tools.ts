@@ -48,12 +48,12 @@ const SUBSIDY_DEDUCTION_SHAPE = {
     "subsidy_management_act", "local_finance_act", "local_subsidy_act", "rural_electricity_act", "electricity_business_act",
     "private_investment_act", "korail_act", "rural_improvement_act", "urban_renewal_act", "industrial_accident_act",
     "environment_policy_act", "industrial_technology_act", "other",
-  ], "지급 근거 법률. subsidy_management_act(보조금 관리에 관한 법률), local_finance_act(지방재정법), local_subsidy_act(지방자치단체 보조금 관리에 관한 법률), rural_electricity_act(농어촌 전기공급사업 촉진법), electricity_business_act(전기사업법), private_investment_act(사회기반시설에 대한 민간투자법), korail_act(한국철도공사법), rural_improvement_act(농어촌정비법), urban_renewal_act(도시 및 주거환경정비법), industrial_accident_act(산업재해보상보험법), environment_policy_act(환경정책기본법), industrial_technology_act(산업기술혁신 촉진법), other(그 밖)"),
+  ], "지급 근거 법률. subsidy_management_act(보조금법), local_finance_act(지방재정법), local_subsidy_act(지방보조금법), rural_electricity_act(농어촌 전기공급사업 촉진법), electricity_business_act(전기사업법), private_investment_act(민간투자법), korail_act(한국철도공사법), rural_improvement_act(농어촌정비법), urban_renewal_act(도시정비법), industrial_accident_act(산재보험법), environment_policy_act(환경정책기본법), industrial_technology_act(산업기술혁신 촉진법), other(그 밖)"),
   asset_type: choice(["tangible", "intangible", "petroleum", "not_business_asset"],
     "마련하는 자산. tangible(사업용 유형자산, 토지 포함), intangible(사업용 무형자산), petroleum(석유류), not_business_asset(그 밖: 재고자산, 비용 지출 등)"),
   local_subsidy: choice(YES_NO, "지방자치단체의 지방보조금이면 yes. 출연금, 위탁비 등이면 no"),
   used_year_start: day("취득·개량한(할) 날이 속하는 사업연도의 개시일. 받은 사업연도와 같으면 business_year_start와 같은 날"),
-  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes, 토지처럼 아니면 no"),
+  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes(토지는 no)"),
   receipt_form: choice(["money", "asset"], "보조금을 받은 형태. money(금전), asset(금전이 아닌 자산)"),
   received_date: day("보조금을 받은 날. 자산을 취득한 날이 아닙니다."),
   acquisition_status: choice(["done", "not_yet"], "done(이미 취득·개량함. 자산으로 받았으면 사업에 사용함), not_yet(아직 아님)"),
@@ -79,7 +79,7 @@ const SUBSIDY_ADDBACK_SHAPE = {
   ], "손금산입한 뒤의 일. depreciation(감가상각), disposal(전부 처분), partial_disposal(일부 처분), unused_by_deadline(기한 안에 안 씀), closure_before_use(쓰기 전 폐업), dissolution_before_use(쓰기 전 해산), succeeded_in_merger_or_split(쓰기 전 합병·분할로 승계)"),
   event_date: day("감가상각, 처분, 폐업, 해산이 있었던 날"),
   use_deadline: day("사용 기한이 끝나는 날. 실제 쓴 날이 아닙니다. 늘어난 기한이면 늘어난 끝 날"),
-  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes, 아니면 no"),
+  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes"),
   deducted_under_plan: choice(YES_NO, "쓰기 전에 사용계획서로 손금산입(법 제36조 제2항)했으면 yes, 이미 쓴 금액이면 no"),
   delay_reason: choice(["exists", "none"], "기한을 늘리는 사유(허가·인가 지연 등)가 exists(있음), none(없음)"),
   deducted_amount: won("당초 손금에 넣은 금액(원)"),
@@ -104,21 +104,21 @@ const INVESTMENT_CREDIT_SHAPE = {
     "시행규칙 제12조가 정한 시설. facility(제2항: 연구·시험·직업훈련, 에너지절약, 환경보전, 근로자복지, 안전), transport_fishery(제3항 제1호·제2호: 운수업의 차량·운반구·선박, 어업의 선박. 자가용 승용차 제외), other_industry(제3항 제3호~제6호: 건설업 기계장비, 도소매·물류업, 관광숙박·국제회의·휴양업의 시설), none(해당 없음)"),
   ip_origin: choice(["bought_unrelated", "bought_related", "own", "not_domestic_first"],
     "ip를 얻은 방법. bought_unrelated(국내에서 연구·개발해 최초로 설정등록된 권리를 특수관계 없는 자에게서 취득), bought_related(특수관계인에게서 취득), own(스스로 개발해 등록), not_domestic_first(국내 연구·개발이나 최초 등록이 아님)"),
-  used_asset: choice(YES_NO, "중고품이면 yes, 새것이면 no"),
-  lease_out: choice(YES_NO, "남에게 빌려주려고 취득했으면 yes, 아니면 no"),
+  used_asset: choice(YES_NO, "중고품이면 yes"),
+  lease_out: choice(YES_NO, "남에게 빌려주려고 취득했으면 yes"),
   financing: choice(["purchase", "finance_lease", "operating_lease"],
     "purchase(직접 취득. 할부·대출 포함), finance_lease(시행규칙 제3조의2의 금융리스), operating_lease(그 밖의 리스나 빌려 씀)"),
-  invested_in_year: choice(YES_NO, "그 과세연도에 투자했거나 투자할 예정이면 yes, 다른 과세연도면 no"),
-  in_metro: choice(YES_NO, "자산을 쓰는 사업장이 수도권정비계획법의 과밀억제권역 안이면 yes, 밖이면 no"),
-  metro_exempt: choice(YES_NO, "과밀억제권역에서도 허용되는 자산(방송장비, 전기통신·정보처리설비, 시행규칙 별표 7·7의2·11의 시설)이면 yes, 아니면 no"),
+  invested_in_year: choice(YES_NO, "그 과세연도에 투자했거나 투자할 예정이면 yes"),
+  in_metro: choice(YES_NO, "자산을 쓰는 사업장이 수도권정비계획법의 과밀억제권역 안이면 yes"),
+  metro_exempt: choice(YES_NO, "과밀억제권역에서도 허용되는 자산(방송장비, 전기통신·정보처리설비, 시행규칙 별표 7·7의2·11의 시설)이면 yes"),
   expansion: choice(YES_NO, "증설투자(공장은 연면적, 그 밖의 사업장은 고정자산 수량이나 연면적이 늘어남)면 yes, 낡은 설비 교체 등이면 no"),
-  industrial_zone: choice(YES_NO, "사업장이 산업단지나 공업지역이면 yes, 아니면 no"),
+  industrial_zone: choice(YES_NO, "사업장이 산업단지나 공업지역이면 yes"),
   site_start: choice(["before_1990", "after_as_sme", "after_not_sme"],
     "과밀억제권역 사업장을 새로 설치하거나 이전해 온 때. before_1990(1989-12-31 이전부터), after_as_sme(1990-01-01 이후, 그때 중소기업), after_not_sme(1990-01-01 이후, 그때 중소기업이 아님)"),
   other_benefit: choice(["none", "both", "separate_accounting", "foreign_investment"],
     "이 자산의 다른 투자세액공제나 같은 과세연도의 세액감면(제7조 등). none(받지 않음), both(함께 받으려 함), separate_accounting(감면 사업을 구분경리하고 이 자산은 그 밖의 사업에 씀), foreign_investment(외국인투자 감면을 받음)"),
   filing_basis: choice(["books", "estimated"], "소득금액 신고. books(장부), estimated(추계)"),
-  investment_proof: choice(YES_NO, "투자 증거서류를 냈거나 낼 예정이면 yes, 아니면 no"),
+  investment_proof: choice(YES_NO, "투자 증거서류를 냈거나 낼 예정이면 yes"),
   application: choice(["submitted", "with_return", "missed", "no"],
     "공제신청서. submitted(신고서와 함께 냈음), with_return(함께 낼 예정), missed(신고하면서 빠뜨림), no(신청하지 않음)"),
   company_size: choice(["sme", "graduated", "mid", "large"],
@@ -126,7 +126,7 @@ const INVESTMENT_CREDIT_SHAPE = {
   facility_class: choice(["general", "tech"], "general(일반 자산), tech(신성장·원천기술이나 국가전략기술 시설로 공제받으려 함)"),
   invested_amount: won("그 과세연도에 이 자산에 투자한(할) 금액(원). 여러 해에 걸치면 시행령 제21조 제7항으로 계산한 그해 몫"),
   grant_used: won("그중 국가·지방자치단체·공공기관·지방공기업의 출연금 등으로 쓴 금액(원). 없으면 0"),
-  other_support: choice(YES_NO, "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes, 아니면 no"),
+  other_support: choice(YES_NO, "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes"),
 };
 
 /** One citation: a statute article or a document number, never both. Empty text and null count as left out. */
@@ -299,7 +299,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     "세무 도구가 다루는 업무 목록과 각 업무가 어디까지 되는지 볼 때 씁니다. 예: '법인세 조정도 도와줄 수 있나요?' 입력은 없습니다. 업무 번호(workflow_id)도 여기서 찾습니다. 세액 계산은 원천징수 업무만 되고 나머지는 준비 안내입니다.", {});
 
   reg("tax_get_workflow_contract", "get_workflow_contract", "guide",
-    "세무 업무 하나에 어떤 사실을 모아야 하는지 볼 때 씁니다. 예: '종합소득세를 준비하려면 고객에게 무엇을 물어보나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 필요한 사실과 담당 역할만 알려 주고 고객 자료를 점검하지는 않습니다.",
+    "세무 업무 하나에 어떤 사실을 모아야 하는지 볼 때 씁니다. 예: '종합소득세를 준비하려면 고객에게 무엇을 물어보나요?' 꼭 필요한 입력: 업무 번호(workflow_id). 필요한 사실과 담당 역할만 알려 주고 고객 자료를 점검하지는 않습니다.",
     { workflow_id: z.string().describe(WORKFLOW_ID) });
 
   reg("tax_get_automation_offer", "get_automation_offer", "guide",
@@ -338,7 +338,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     {
       matter: matterFor("tax_answer_practitioner_question",
         "세무 업무 내용. matter_id, workflow_id, as_of(기준일), facts를 넣습니다. facts는 비워도 되며 부족한 사실을 되묻습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다."),
-      question: z.string().max(500).nullable().optional().describe("사용자의 질문. 500자까지"),
+      question: z.string().max(500).nullable().optional().describe("사용자의 질문"),
       conversation_state: z.object({}).passthrough().nullable().optional().describe("앞 답변에서 받은 대화 상태. 이어서 물을 때만 넣습니다."),
       include_evidence: z.boolean().optional().describe("현행 법령 문장과 해석 후보를 함께 가져올지(기본 false). 세액을 계산하려면 true여야 합니다."),
     }, true);
@@ -351,7 +351,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     });
 
   reg("tax_list_rule_cards", "list_rule_cards", "guide",
-    "세무 업무 하나의 규칙과, 법령 원문과 맞춰 봤는지 볼 때 씁니다. 예: '부가세 업무에는 어떤 규칙이 들어 있나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 원문과 맞춰 보지 않은 규칙은 그대로 판단에 쓰지 마세요. 실무 요령은 tax_list_practice_cards로 봅니다.",
+    "세무 업무 하나의 규칙과, 법령 원문과 맞춰 봤는지 볼 때 씁니다. 예: '부가세 업무에는 어떤 규칙이 들어 있나요?' 꼭 필요한 입력: 업무 번호(workflow_id). 원문과 맞춰 보지 않은 규칙은 그대로 판단에 쓰지 마세요. 실무 요령은 tax_list_practice_cards로 봅니다.",
     { workflow_id: z.string().describe(WORKFLOW_ID) });
 
   reg("tax_search_law", "search_tax_law", "guide",
@@ -359,7 +359,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     {
       query: z.string().min(1).max(200).describe("찾을 낱말"),
       target: z.enum(["law", "admrul", "expc"]).default("law").describe("law(법령), admrul(행정규칙), expc(법령 해석)"),
-      limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
+      limit: z.number().int().min(1).max(20).default(10),
     }, true);
 
   reg("tax_get_law_article", "get_law_article", "guide",
@@ -382,15 +382,15 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     { b_nos: z.array(z.string()).min(1).max(100).describe("사업자등록번호 목록") }, true);
 
   reg("tax_list_practice_cards", "list_practice_cards", "guide",
-    "세무 업무 하나의 실무 요령과 주의점을 볼 때 씁니다. 예: '원천세 신고할 때 흔히 하는 실수가 있나요?' 꼭 필요한 입력: workflow_id(tax_list_workflows에서 확인). 검증되지 않은 참고 자료이며 법적 근거가 아닙니다. 규칙은 tax_list_rule_cards로 봅니다.",
+    "세무 업무 하나의 실무 요령과 주의점을 볼 때 씁니다. 예: '원천세 신고할 때 흔히 하는 실수가 있나요?' 꼭 필요한 입력: 업무 번호(workflow_id). 검증되지 않은 참고 자료이며 법적 근거가 아닙니다. 규칙은 tax_list_rule_cards로 봅니다.",
     {
       workflow_id: z.string().describe(WORKFLOW_ID),
       topic_query: z.string().max(100).optional().describe("선택. 주제에 들어 있는 낱말"),
     });
 
   reg("tax_list_holidays", "list_holidays", "guide",
-    rewordedForGuide("한 해의 공휴일과 대체공휴일을 볼 때 씁니다. 예: '2027년 5월에 쉬는 날이 언제인가요?' 꼭 필요한 입력: 연도(year). 신고 기한을 계산하지는 않으므로 회사 일정은 tax_build_tax_calendar를 씁니다. 조회하지 못한 것은 쉬는 날이 없다는 뜻이 아닙니다. 조회 인증키가 필요합니다.",
-      "신고 기한을 계산하지는 않으므로 회사 일정은 tax_build_tax_calendar를 씁니다.",
+    rewordedForGuide("한 해의 공휴일과 대체공휴일을 볼 때 씁니다. 예: '2027년 5월에 쉬는 날이 언제인가요?' 꼭 필요한 입력: 연도(year). 회사 일정은 tax_build_tax_calendar를 씁니다. 조회하지 못한 것은 쉬는 날이 없다는 뜻이 아닙니다. 조회 인증키가 필요합니다.",
+      "회사 일정은 tax_build_tax_calendar를 씁니다.",
       `신고 기한은 계산하지 않습니다. 회사 일정을 만드는 tax_build_tax_calendar는 ${TURN_ON_DRAFT_TOOLS}로 켜야 보입니다.`),
     { year: z.number().int().min(1900).max(2100).describe("연도") }, true);
 
@@ -402,7 +402,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       year: z.number().int().min(2000).max(2100).describe("연도"),
       query: z.string().max(100).optional().describe("선택. 일정 이름에 들어 있는 낱말"),
       month: z.number().int().min(1).max(12).optional().describe("선택. 달"),
-      limit: z.number().int().min(1).max(300).default(100).describe("받을 건수"),
+      limit: z.number().int().min(1).max(300).default(100),
     }, true);
 
   reg("tax_find_office", "find_tax_office", "guide",
@@ -417,7 +417,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
         "nts_interpretation", "moef_interpretation", "mois_interpretation",
         "tribunal_decision", "precedent", "admin_rule",
       ]).default("nts_interpretation").describe("차례로 국세청, 재정경제부, 행정안전부, 조세심판, 판례, 행정규칙"),
-      limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
+      limit: z.number().int().min(1).max(20).default(10),
     }, true);
 
   reg("tax_get_tribunal_decision", "get_tribunal_decision", "guide",
@@ -429,7 +429,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     {
       query: z.string().min(1).max(100).describe("서식 이름에 들어 있는 낱말"),
       law_name: z.string().optional().describe("선택. 서식이 붙은 법령의 정확한 이름. 예: 소득세법 시행규칙"),
-      limit: z.number().int().min(1).max(20).default(10).describe("받을 건수"),
+      limit: z.number().int().min(1).max(20).default(10),
     }, true);
 
   reg("tax_list_form_guides", "list_form_guides", "guide",
@@ -437,12 +437,12 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     { form_id: z.string().max(60).optional().describe("선택. 서식 번호. 빼면 모두") });
 
   reg("tax_get_form_field_tips", "get_form_field_tips", "guide",
-    "서식의 어느 칸에 무엇을 적는지 볼 때 씁니다. 원천징수 신고서, 반기별 납부 승인 신청서, 간이지급명세서만 됩니다. 예: '간이지급명세서의 귀속연도 칸에는 무엇을 적나요?' 꼭 필요한 입력: 서식 번호(form_id). 원천징수 신고서는 wh-payment-report이고, 나머지는 tax_list_form_guides에 나옵니다. 공식 작성 방법과 실무 요령을 섞지 마세요. 신고 전에 서식 원본을 확인하세요.",
+    "서식의 어느 칸에 무엇을 적는지 볼 때 씁니다. 원천징수 신고서, 반기별 납부 승인 신청서, 간이지급명세서만 됩니다. 예: '간이지급명세서의 귀속연도 칸에는 무엇을 적나요?' 꼭 필요한 입력: 서식 번호(form_id). 공식 작성 방법과 실무 요령을 섞지 마세요. 신고 전에 서식 원본을 확인하세요.",
     {
       form_id: z.string().min(1).max(60).describe("tax_list_form_guides 결과에 나온 서식 번호. 예: wh-payment-report"),
       code: z.string().max(80).optional().describe("선택. 서식에 적힌 칸 번호나 기호"),
       query: z.string().max(100).optional().describe("선택. 칸 이름이나 설명에 들어 있는 낱말"),
-      limit: z.number().int().min(1).max(50).default(20).describe("받을 건수"),
+      limit: z.number().int().min(1).max(50).default(20),
     });
 
   // Optional tools: each is enabled only when the connected tax domain server advertises it with a
@@ -473,7 +473,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
 
   // Some children drop an unknown field of an item, and others answer it without a place: checked here, with the place.
   const citationsShape = (item: z.ZodType) => ({
-    text: z.string().max(20000).nullable().optional().describe("확인할 글. 20000자까지"),
+    text: z.string().max(20000).nullable().optional().describe("확인할 글"),
     citations: z.array(item).max(20).nullable().optional()
       .describe("확인할 조문이나 번호 목록. [{law_name, article}] 또는 [{number}], 20개까지"),
     as_of: z.string().regex(DATE, DATE_SHAPE).nullable().optional().describe("그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)"),
@@ -506,7 +506,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     query: z.string().min(1).max(200).describe("주제어. 예: 접대비 한도"),
     workflow_id: z.string().nullable().optional().describe("선택. 업무 번호. 넣으면 그 업무의 규칙만 봅니다."),
     as_of: z.string().regex(DATE, DATE_SHAPE).nullable().optional().describe("선택. 기준일(YYYY-MM-DD). 확인한 조문의 시행일보다 앞이면 알려 줍니다."),
-    limit: z.number().int().min(1).max(10).default(4).describe("받을 건수"),
+    limit: z.number().int().min(1).max(10).default(4),
   };
   optionalTool("tax_search_rules", "search_rules", "guide",
     "주제어 하나로 세무 규칙만 짧게 찾을 때 씁니다. 예: '접대비 한도 규칙을 찾아 주세요.' 꼭 필요한 입력: 주제어(query). 조건, 예외, 근거 조문, 시행일을 나눠 줍니다. 못 찾아도 법에 정함이 없다는 뜻이 아닙니다. 우리 경우에 적용되는지는 판단하지 않습니다. 회사 이름이나 금액은 넣지 마세요.",
@@ -523,7 +523,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     });
 
   optionalTool("tax_prepare_vat_return_worksheet", "prepare_vat_return_worksheet", "draft",
-    "부가세 예정신고나 확정신고 전에 매출과 매입을 신고서 칸별로 나눠 정리할 때 씁니다. 예: '카드로 산 비용은 신고서 어느 칸에 넣나요?' 꼭 필요한 입력: request에 기준일, 신고 기간, 사업자 구분, 매출·매입 내역. 공제받지 못할 수 있는 매입과 빠진 자료도 알려 줍니다. 낼 세액은 초안일 뿐이며 제출하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
+    "부가세 예정신고나 확정신고 전에 매출과 매입을 신고서 칸별로 나눠 정리할 때 씁니다. 예: '카드로 산 비용은 신고서 어느 칸에 넣나요?' 꼭 필요한 입력: request에 기준일, 신고 기간, 사업자 구분, 매출·매입 내역. 낼 세액은 초안일 뿐이며 제출하지 않습니다. 멈춤이나 정보 부족은 정상이 아닙니다. 이름이나 주민등록번호는 넣지 마세요. 세무사 검토 전 초안입니다.",
     {
       request: z.object({}).passthrough().meta(inputMeta("tax_prepare_vat_return_worksheet", "request",
         "신고서 정리 내용(tax-vat-return-worksheet-input.v1). rows의 줄과 거래처는 row_ref, counterparty_ref에 이름 대신 내부 번호로 적습니다." +
@@ -547,16 +547,24 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
   const facts = z.record(z.string(), z.unknown()).nullable().optional()
     .describe("칸 이름과 값. 비우면 물을 칸이 나옵니다. 고르는 값, 날짜(YYYY-MM-DD), 원 단위 금액만 넣습니다.");
   const calculateShape = {
-    topic: z.enum(["entertainment", "depreciation", "bad_debt_allowance", "donation", "retirement", "loss_carryforward"])
-      .describe("접대비, 감가상각, 대손충당금, 기부금, 퇴직급여, 이월결손금"),
+    topic: z.enum(["entertainment", "depreciation", "bad_debt_allowance", "donation", "retirement", "loss_carryforward",
+      "tax_deadline", "unlisted_stock_value", "estate_gift_filing"])
+      .describe("접대비, 감가상각, 대손충당금, 기부금, 퇴직급여, 이월결손금, 불복·경정청구 기한, 비상장주식 평가, 상속·증여세 신고기한"),
     facts,
   };
   optionalTool("tax_calculate_tax", "calculate_tax", "draft",
-    "법인세 세무조정의 한도나 금액을 조문의 산식대로 계산해 볼 때 씁니다. 예: '중소기업의 올해 접대비 한도는 얼마인가요?' 꼭 필요한 입력: 주제(topic). 처음에는 주제만 넣어 물을 값을 받고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모르는 값은 지어내지 말고 비우세요. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    "법인세 세무조정 한도, 불복 기한, 비상장주식 가액을 조문의 산식대로 계산할 때 씁니다. 예: '중소기업의 올해 접대비 한도는 얼마인가요?' 꼭 필요한 입력: 주제(topic). 주제만 넣으면 물을 값이 나오고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모르는 값은 지어내지 말고 비우세요. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     calculateShape, calculateShape, false);
-  const requirementsShape = { topic: z.enum(["bad_debt_write_off"]).describe("대손금 손금산입"), facts };
+  const requirementsShape = {
+    topic: z.enum(["bad_debt_write_off", "rnd_credit", "employment_credit", "employment_credit_followup", "startup_reduction",
+      "credit_asset_disposal", "amended_claim", "tax_appeal", "pre_assessment_review", "tax_audit_procedure",
+      "stock_valuation_method", "business_succession_deduction", "business_succession_followup",
+      "business_succession_gift", "business_succession_gift_followup", "public_interest_corporation"])
+      .describe("대손금, 연구개발 공제, 고용 공제(followup=사후관리), 창업 감면, 공제자산 처분, 경정청구, 불복, 과세전적부심사, 세무조사, 주식 평가방법, 가업상속공제, 가업승계 증여특례, 공익법인"),
+    facts,
+  };
   optionalTool("tax_check_tax_requirements", "check_tax_requirements", "draft",
-    "세법 요건을 하나씩 충족, 미충족, 모름으로 점검할 때 씁니다. 예: '받지 못한 외상값을 대손금으로 넣을 수 있나요?' 꼭 필요한 입력: 주제(topic). 처음에는 주제만 넣어 물을 값을 받고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모름이 있으면 결론을 내지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    "세법 요건을 하나씩 충족, 미충족, 모름으로 점검할 때 씁니다. 예: '받지 못한 외상값을 대손금으로 넣을 수 있나요?' 꼭 필요한 입력: 주제(topic). 주제만 넣으면 물을 값이 나오고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모름이 있으면 결론을 내지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     requirementsShape, requirementsShape, false);
 
   const invoiceTools = registerInvoiceTools(server, client);

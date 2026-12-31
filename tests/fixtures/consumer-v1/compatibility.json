@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "72590a948e1c320f18811200eb6b5df4ea74c84f",
+  "base_commit": "34ce5db7d464e92d8f331c36816188a5774df066",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -39,12 +39,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 78,
-     "bytes": 74882
+     "tools": 80,
+     "bytes": 72715
     },
     "all": {
-     "tools": 116,
-     "bytes": 159966
+     "tools": 121,
+     "bytes": 159710
     }
    },
    "hidden_by_default": [
@@ -85,7 +85,10 @@
     "labor_build_onboarding_offboarding_checklist",
     "labor_draft_pay_statements",
     "disclosure_calculate_inquiry_reply_deadline",
-    "disclosure_build_exchange_disclosure_calendar"
+    "disclosure_build_exchange_disclosure_calendar",
+    "deal_check_deal_requirement",
+    "nonprofit_check_audit_duty",
+    "nonprofit_calculate_diagnosed_capital"
    ]
   }
  },
@@ -126,9 +129,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-31",
-   "commit": "d3e3466737a2a1fd31ac8194c1e8cc44c2a3ab5e",
+   "commit": "41f640420b5ac9e6b13f80571a7a4853556e8c07",
    "package_version": "0.1.0",
-   "wheel_sha256": "01f3c3537377cf5f3621b129bede17e6b1e37021e135a4ebbcbc393cd84fe046",
+   "wheel_sha256": "93b88aa7e443f970c9178cb9e7d317369a1aa0847346db2bb4c9f6241198e800",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 33,
@@ -163,7 +166,6 @@
         "description": "세무 질문 한 문장. 500자까지"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -194,7 +196,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -222,7 +223,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -254,7 +254,6 @@
         "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -285,12 +284,11 @@
       "type": "object",
       "properties": {
        "workflow_id": {
-        "description": "선택. 업무 번호. 빼면 모두",
+        "description": "업무 번호. 빼면 모두",
         "type": "string",
         "maxLength": 80
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -325,7 +323,6 @@
        "matter": {
         "type": "object",
         "properties": {},
-        "additionalProperties": {},
         "description": "세무 업무 내용. matter_id, workflow_id, as_of(기준일), taxpayer, facts를 넣습니다. facts.payments에는 지급 건마다 income_type, payee_type, payment_date, gross_amount를 넣고, 금액을 계산하려면 withholding_profile도 넣습니다: business_lecture(계속하는 강의), other_lecture(일시적 강의), business_personal_service(계속하는 번역 등 인적용역), other_personal_service(일시적 원고료, 자문료, 방송 해설). 짐작하지 말고 사용자가 확인한 것만 넣고, 모르는 값은 비워 두면 되묻습니다. 2027년부터 주는 사업소득은 business_rate_category도 필요합니다. 실제 쓴 경비는 actual_expense_amount와 actual_expense_scope_confirmed를 함께 넣습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -359,7 +356,6 @@
         "type": "boolean"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -393,7 +389,6 @@
        "matter": {
         "type": "object",
         "properties": {},
-        "additionalProperties": {},
         "description": "세무 업무 내용. matter_id, workflow_id, as_of, facts, evidence를 넣습니다. 업무 종류는 draft의 kind와 맞아야 합니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -408,7 +403,6 @@
        "draft": {
         "type": "object",
         "properties": {},
-        "additionalProperties": {},
         "description": "정리할 내역(tax-draft-input.v1). rows에 줄을 직접 적습니다. 원천징수는 rows를 비우고 matter의 지급 내역을 씁니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -424,7 +418,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -458,7 +451,6 @@
        "matter": {
         "type": "object",
         "properties": {},
-        "additionalProperties": {},
         "description": "세무 업무 내용. matter_id, workflow_id, as_of(기준일), facts를 넣습니다. facts는 비워도 되며 부족한 사실을 되묻습니다. payee_id와 recipient_id는 이름 대신 r-001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -470,29 +462,20 @@
         ]
        },
        "question": {
-        "description": "사용자의 질문. 500자까지",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 500
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "description": "사용자의 질문",
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 500
        },
        "conversation_state": {
         "description": "앞 답변에서 받은 대화 상태. 이어서 물을 때만 넣습니다.",
-        "anyOf": [
-         {
-          "type": "object",
-          "properties": {},
-          "additionalProperties": {}
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "object",
+         "null"
+        ],
+        "properties": {}
        },
        "include_evidence": {
         "description": "현행 법령 문장과 해석 후보를 함께 가져올지(기본 false). 세액을 계산하려면 true여야 합니다.",
@@ -528,19 +511,14 @@
         ]
        },
        "workflow_id": {
-        "description": "선택. 업무 번호. 빼면 모두",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 80
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "description": "업무 번호. 빼면 모두",
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 80
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -572,7 +550,6 @@
         "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -620,13 +597,11 @@
        },
        "limit": {
         "default": 10,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -676,16 +651,12 @@
         "description": "조 번호. 예: 제127조"
        },
        "law_id": {
-        "description": "선택. tax_search_law 결과의 법령 번호",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 10
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "description": "tax_search_law 결과의 법령 번호",
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 10
        },
        "lookup_basis": {
         "description": "빼면 시행 중인 문장. promulgation(공포된 문장. 시행 전이거나 옛 문장일 수 있음), effective(law_id도 필요)",
@@ -697,22 +668,17 @@
        },
        "as_of": {
         "description": "그날 시행되던 문장을 볼 날짜(YYYY-MM-DD). 넣으면 lookup_basis보다 먼저 봅니다. 지원하지 않는 서버는 오류를 냅니다.",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "include_addenda": {
         "description": "이 조문을 말하는 부칙도 붙일지(기본 false). 부칙 0건은 partial, 조회 실패는 stopped이며 부칙이 없다는 뜻이 아닙니다.",
         "type": "boolean"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -755,7 +721,6 @@
         "description": "사업자등록번호 목록"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -790,12 +755,11 @@
         "description": "업무 번호. tax_list_workflows에서 확인합니다. 예: withholding-payment(원천징수), vat-return(부가가치세)"
        },
        "topic_query": {
-        "description": "선택. 주제에 들어 있는 낱말",
+        "description": "주제에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -832,7 +796,6 @@
         "description": "연도"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -869,25 +832,23 @@
         "description": "연도"
        },
        "query": {
-        "description": "선택. 일정 이름에 들어 있는 낱말",
+        "description": "일정 이름에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        },
        "month": {
-        "description": "선택. 달",
+        "description": "달",
         "type": "integer",
         "minimum": 1,
         "maximum": 12
        },
        "limit": {
         "default": 100,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 300
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -924,7 +885,6 @@
         "description": "세무서 이름이나 구·동 이름 하나. 예: 역삼동"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -978,13 +938,11 @@
        },
        "limit": {
         "default": 10,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1020,7 +978,6 @@
         "description": "검색 결과의 결정 번호(숫자)"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1057,18 +1014,16 @@
         "description": "서식 이름에 들어 있는 낱말"
        },
        "law_name": {
-        "description": "선택. 서식이 붙은 법령의 정확한 이름. 예: 소득세법 시행규칙",
+        "description": "서식이 붙은 법령의 정확한 이름. 예: 소득세법 시행규칙",
         "type": "string"
        },
        "limit": {
         "default": 10,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 20
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1099,12 +1054,11 @@
       "type": "object",
       "properties": {
        "form_id": {
-        "description": "선택. 서식 번호. 빼면 모두",
+        "description": "서식 번호. 빼면 모두",
         "type": "string",
         "maxLength": 60
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1138,24 +1092,22 @@
         "description": "tax_list_form_guides 결과에 나온 서식 번호. 예: wh-payment-report"
        },
        "code": {
-        "description": "선택. 서식에 적힌 칸 번호나 기호",
+        "description": "서식에 적힌 칸 번호나 기호",
         "type": "string",
         "maxLength": 80
        },
        "query": {
-        "description": "선택. 칸 이름이나 설명에 들어 있는 낱말",
+        "description": "칸 이름이나 설명에 들어 있는 낱말",
         "type": "string",
         "maxLength": 100
        },
        "limit": {
         "default": 20,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 50
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1186,79 +1138,62 @@
       "type": "object",
       "properties": {
        "text": {
-        "description": "확인할 글. 20000자까지",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 20000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "description": "확인할 글",
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 20000
        },
        "citations": {
         "description": "확인할 조문이나 번호 목록. [{law_name, article}] 또는 [{number}], 20개까지",
-        "anyOf": [
-         {
-          "maxItems": 20,
-          "type": "array",
-          "items": {
-           "type": "object",
-           "properties": {
-            "law_name": {
-             "type": [
-              "string",
-              "null"
-             ]
-            },
-            "article": {
-             "type": [
-              "string",
-              "null"
-             ]
-            },
-            "number": {
-             "type": [
-              "string",
-              "null"
-             ]
-            }
-           },
-           "additionalProperties": false
+        "maxItems": 20,
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "object",
+         "properties": {
+          "law_name": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "article": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "number": {
+           "type": [
+            "string",
+            "null"
+           ]
           }
          },
-         {
-          "type": "null"
-         }
-        ]
+         "additionalProperties": false
+        }
        },
        "as_of": {
         "description": "그날 시행되던 조문으로 확인할 날짜(YYYY-MM-DD)",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "default_law_name": {
         "description": "글에 법령 이름 없이 조 번호만 있을 때 쓸 법령 이름",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 100
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 100
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1302,7 +1237,6 @@
         "description": "결과의 read_id"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1335,71 +1269,51 @@
       "properties": {
        "query": {
         "description": "쟁점의 낱말",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 100
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 100
        },
        "article": {
         "description": "예: 법인세법 제52조",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 60
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 60
        },
        "similar_to": {
         "description": "결과의 id",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{1,12}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{1,12}$"
        },
        "result": {
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "취소",
-           "경정",
-           "재조사",
-           "기각",
-           "각하"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "취소",
+         "경정",
+         "재조사",
+         "기각",
+         "각하",
+         null
         ]
        },
        "from_year": {
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 1970,
-          "maximum": 2100
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 1970,
+        "maximum": 2100
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1433,33 +1347,27 @@
         "description": "주제어. 예: 접대비 한도"
        },
        "workflow_id": {
-        "description": "선택. 업무 번호. 넣으면 그 업무의 규칙만 봅니다.",
+        "description": "업무 번호. 넣으면 그 업무의 규칙만 봅니다.",
         "type": [
          "string",
          "null"
         ]
        },
        "as_of": {
-        "description": "선택. 기준일(YYYY-MM-DD). 확인한 조문의 시행일보다 앞이면 알려 줍니다.",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "description": "기준일(YYYY-MM-DD). 확인한 조문의 시행일보다 앞이면 알려 줍니다.",
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "limit": {
         "default": 4,
-        "description": "받을 건수",
         "type": "integer",
         "minimum": 1,
         "maximum": 10
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1492,7 +1400,6 @@
        "profile": {
         "type": "object",
         "properties": {},
-        "additionalProperties": {},
         "description": "회사 조건. entity_type (corporation | individual), vat_type (general | simplified | exempt), withholding_cycle (none | monthly | semiannual). 더 넣을 수 있는 칸: has_employees, has_daily_workers, pays_business_income, fiscal_year_end_month, vat_preliminary_notice, sincerity_confirmation, company_ref(내부 번호). has_closure_or_change_in_year는 그해 휴업, 폐업, 사업 변경이 있으면 true, 없다고 확인했으면 false이고, 모르면 뺍니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -1509,7 +1416,6 @@
         "description": "연도. 규칙이 없는 해는 멈춥니다."
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1543,7 +1449,6 @@
        "request": {
         "type": "object",
         "properties": {},
-        "additionalProperties": {},
         "description": "신고서 정리 내용(tax-vat-return-worksheet-input.v1). rows의 줄과 거래처는 row_ref, counterparty_ref에 이름 대신 내부 번호로 적습니다. evidence는 항목마다 true, false 또는 상태(provided, verified, missing, unverified, conflict, unknown, not_applicable)를 적고, 숫자는 받지 않습니다. true, provided, verified만 가진 자료로 봅니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -1563,7 +1468,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1594,326 +1498,244 @@
       "type": "object",
       "properties": {
        "business_year_start": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "보조금을 받은 사업연도의 개시일"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "보조금을 받은 사업연도의 개시일"
        },
        "business_year_end": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "보조금을 받은 사업연도의 종료일"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "보조금을 받은 사업연도의 종료일"
        },
        "grant_law": {
-        "description": "지급 근거 법률. subsidy_management_act(보조금 관리에 관한 법률), local_finance_act(지방재정법), local_subsidy_act(지방자치단체 보조금 관리에 관한 법률), rural_electricity_act(농어촌 전기공급사업 촉진법), electricity_business_act(전기사업법), private_investment_act(사회기반시설에 대한 민간투자법), korail_act(한국철도공사법), rural_improvement_act(농어촌정비법), urban_renewal_act(도시 및 주거환경정비법), industrial_accident_act(산업재해보상보험법), environment_policy_act(환경정책기본법), industrial_technology_act(산업기술혁신 촉진법), other(그 밖)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "subsidy_management_act",
-           "local_finance_act",
-           "local_subsidy_act",
-           "rural_electricity_act",
-           "electricity_business_act",
-           "private_investment_act",
-           "korail_act",
-           "rural_improvement_act",
-           "urban_renewal_act",
-           "industrial_accident_act",
-           "environment_policy_act",
-           "industrial_technology_act",
-           "other"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "지급 근거 법률. subsidy_management_act(보조금법), local_finance_act(지방재정법), local_subsidy_act(지방보조금법), rural_electricity_act(농어촌 전기공급사업 촉진법), electricity_business_act(전기사업법), private_investment_act(민간투자법), korail_act(한국철도공사법), rural_improvement_act(농어촌정비법), urban_renewal_act(도시정비법), industrial_accident_act(산재보험법), environment_policy_act(환경정책기본법), industrial_technology_act(산업기술혁신 촉진법), other(그 밖)",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "subsidy_management_act",
+         "local_finance_act",
+         "local_subsidy_act",
+         "rural_electricity_act",
+         "electricity_business_act",
+         "private_investment_act",
+         "korail_act",
+         "rural_improvement_act",
+         "urban_renewal_act",
+         "industrial_accident_act",
+         "environment_policy_act",
+         "industrial_technology_act",
+         "other",
+         null
         ]
        },
        "asset_type": {
         "description": "마련하는 자산. tangible(사업용 유형자산, 토지 포함), intangible(사업용 무형자산), petroleum(석유류), not_business_asset(그 밖: 재고자산, 비용 지출 등)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "tangible",
-           "intangible",
-           "petroleum",
-           "not_business_asset"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "tangible",
+         "intangible",
+         "petroleum",
+         "not_business_asset",
+         null
         ]
        },
        "local_subsidy": {
         "description": "지방자치단체의 지방보조금이면 yes. 출연금, 위탁비 등이면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "used_year_start": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "취득·개량한(할) 날이 속하는 사업연도의 개시일. 받은 사업연도와 같으면 business_year_start와 같은 날"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "취득·개량한(할) 날이 속하는 사업연도의 개시일. 받은 사업연도와 같으면 business_year_start와 같은 날"
        },
        "depreciable": {
-        "description": "감가상각하는 자산이면 yes, 토지처럼 아니면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "감가상각하는 자산이면 yes(토지는 no)",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "receipt_form": {
         "description": "보조금을 받은 형태. money(금전), asset(금전이 아닌 자산)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "money",
-           "asset"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "money",
+         "asset",
+         null
         ]
        },
        "received_date": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "보조금을 받은 날. 자산을 취득한 날이 아닙니다."
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "보조금을 받은 날. 자산을 취득한 날이 아닙니다."
        },
        "acquisition_status": {
         "description": "done(이미 취득·개량함. 자산으로 받았으면 사업에 사용함), not_yet(아직 아님)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "done",
-           "not_yet"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "done",
+         "not_yet",
+         null
         ]
        },
        "used_date": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "자산을 취득·개량한 날(자산으로 받았으면 사업에 사용한 날). 이미 한 일만 넣고 예정일은 넣지 않습니다."
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "자산을 취득·개량한 날(자산으로 받았으면 사업에 사용한 날). 이미 한 일만 넣고 예정일은 넣지 않습니다."
        },
        "plan_within_deadline": {
         "description": "아직이면, 기한 안에 취득·개량(자산으로 받았으면 사용)할 계획이 있는지",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "delay_reason": {
         "description": "기한을 못 지키는 사유. permit_delay(공사 허가·인가 지연), site_undetermined(공사 장소 미확정 등으로 공사기간 연장), compensation_suit(용지 보상 소송 등), similar(이에 준함), none(없음)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "permit_delay",
-           "site_undetermined",
-           "compensation_suit",
-           "similar",
-           "none"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "permit_delay",
+         "site_undetermined",
+         "compensation_suit",
+         "similar",
+         "none",
+         null
         ]
        },
        "delay_reason_state": {
         "description": "그 사유가 ended(끝남), ongoing(계속 중)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "ended",
-           "ongoing"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "ended",
+         "ongoing",
+         null
         ]
        },
        "delay_end_year_end": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "사유가 끝난 날이 아니라, 그날이 속하는 사업연도의 종료일"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "사유가 끝난 날이 아니라, 그날이 속하는 사업연도의 종료일"
        },
        "elects_deduction": {
         "description": "손금산입을 신고에 넣었거나 넣을 예정(yes), 하지 않기로 함(no), 신고에서 빠뜨림(missed)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no",
-           "missed"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         "missed",
+         null
         ]
        },
        "statement": {
         "description": "명세서(아직 안 썼으면 사용계획서)를 submitted(냈음), with_return(법인세 신고와 함께 낼 예정), not_submitted(신고하면서 안 냄)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "submitted",
-           "with_return",
-           "not_submitted"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "submitted",
+         "with_return",
+         "not_submitted",
+         null
         ]
        },
        "grant_amount": {
         "description": "받은 보조금 전체 금액(원). 자산으로 받았으면 그 자산의 가액",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "used_amount": {
         "description": "받은 보조금 가운데 이 자산의 취득·개량에 쓴(쓸) 금액(원). 자산값 전체가 아닙니다.",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "asset_cost": {
         "description": "이 자산의 가액(원). 보조금이 아닌 돈까지 포함한 취득·개량 금액",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "prior_depreciation": {
         "description": "보조금을 받은 사업연도 전에 이 자산에 이미 손금에 넣은 감가상각비(원). 없으면 0",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "as_of": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "기준일. 빼면 오늘"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "기준일. 빼면 오늘"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -1942,173 +1764,122 @@
       "properties": {
        "event": {
         "description": "손금산입한 뒤의 일. depreciation(감가상각), disposal(전부 처분), partial_disposal(일부 처분), unused_by_deadline(기한 안에 안 씀), closure_before_use(쓰기 전 폐업), dissolution_before_use(쓰기 전 해산), succeeded_in_merger_or_split(쓰기 전 합병·분할로 승계)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "depreciation",
-           "disposal",
-           "partial_disposal",
-           "unused_by_deadline",
-           "closure_before_use",
-           "dissolution_before_use",
-           "succeeded_in_merger_or_split"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "depreciation",
+         "disposal",
+         "partial_disposal",
+         "unused_by_deadline",
+         "closure_before_use",
+         "dissolution_before_use",
+         "succeeded_in_merger_or_split",
+         null
         ]
        },
        "event_date": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "감가상각, 처분, 폐업, 해산이 있었던 날"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "감가상각, 처분, 폐업, 해산이 있었던 날"
        },
        "use_deadline": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "사용 기한이 끝나는 날. 실제 쓴 날이 아닙니다. 늘어난 기한이면 늘어난 끝 날"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "사용 기한이 끝나는 날. 실제 쓴 날이 아닙니다. 늘어난 기한이면 늘어난 끝 날"
        },
        "depreciable": {
-        "description": "감가상각하는 자산이면 yes, 아니면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "감가상각하는 자산이면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "deducted_under_plan": {
         "description": "쓰기 전에 사용계획서로 손금산입(법 제36조 제2항)했으면 yes, 이미 쓴 금액이면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "delay_reason": {
         "description": "기한을 늘리는 사유(허가·인가 지연 등)가 exists(있음), none(없음)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "exists",
-           "none"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "exists",
+         "none",
+         null
         ]
        },
        "deducted_amount": {
         "description": "당초 손금에 넣은 금액(원)",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "reserve_balance": {
         "description": "그 일이 생기기 직전의 충당금 잔액(원). 당초 손금산입액과 다를 수 있습니다.",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "asset_cost": {
         "description": "자산 전체의 취득가액(원)",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "depreciation_amount": {
         "description": "그 사업연도에 이 자산에서 손금에 넣은 감가상각비(원)",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "disposed_cost": {
         "description": "처분한 부분의 취득가액(원). 판 값이 아닙니다.",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "unused_amount": {
         "description": "손금에 넣고 아직 쓰지 않은 금액(원)",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2136,393 +1907,311 @@
       "type": "object",
       "properties": {
        "year_start": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "투자한(할) 날이 속하는 과세연도의 개시일"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "투자한(할) 날이 속하는 과세연도의 개시일"
        },
        "year_end": {
-        "anyOf": [
-         {
-          "type": "string",
-          "format": "date",
-          "description": "그 과세연도의 종료일"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date",
+        "description": "그 과세연도의 종료일"
        },
        "taxpayer": {
         "description": "공제받을 사람. domestic_corp(내국법인), resident(거주자인 개인사업자), foreign(외국법인·비거주자)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "domestic_corp",
-           "resident",
-           "foreign"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "domestic_corp",
+         "resident",
+         "foreign",
+         null
         ]
        },
        "business": {
         "description": "자산을 쓰는 사업. consumer_service(소비성서비스업: 관광숙박업이 아닌 호텔·여관업, 유흥주점업, 단란주점, 무도장, 사행시설, 안마·마사지업), real_estate(부동산임대 및 공급업), mixed(그 업종과 다른 사업에 함께 씀), eligible(그 밖의 사업)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "eligible",
-           "consumer_service",
-           "real_estate",
-           "mixed"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "eligible",
+         "consumer_service",
+         "real_estate",
+         "mixed",
+         null
         ]
        },
        "asset_type": {
         "description": "투자 자산. machinery(기계장치 등 시행규칙 별표 1에 없는 사업용 유형자산), annex1(별표 1의 자산: 차량·운반구, 공구, 기구, 비품, 선박, 항공기, 건물과 부속설비, 구축물), land(토지), software(업종의 사업에 직접 쓰는 소프트웨어), office_software(인사·급여·회계·일반 사무·운영체제 소프트웨어), ip(특허권·실용신안권·디자인권), other_intangible(그 밖의 무형자산), not_business_asset(사업용 자산이 아님: 재고자산 등)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "machinery",
-           "annex1",
-           "land",
-           "software",
-           "office_software",
-           "ip",
-           "other_intangible",
-           "not_business_asset"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "machinery",
+         "annex1",
+         "land",
+         "software",
+         "office_software",
+         "ip",
+         "other_intangible",
+         "not_business_asset",
+         null
         ]
        },
        "special_use": {
         "description": "시행규칙 제12조가 정한 시설. facility(제2항: 연구·시험·직업훈련, 에너지절약, 환경보전, 근로자복지, 안전), transport_fishery(제3항 제1호·제2호: 운수업의 차량·운반구·선박, 어업의 선박. 자가용 승용차 제외), other_industry(제3항 제3호~제6호: 건설업 기계장비, 도소매·물류업, 관광숙박·국제회의·휴양업의 시설), none(해당 없음)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "facility",
-           "transport_fishery",
-           "other_industry",
-           "none"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "facility",
+         "transport_fishery",
+         "other_industry",
+         "none",
+         null
         ]
        },
        "ip_origin": {
         "description": "ip를 얻은 방법. bought_unrelated(국내에서 연구·개발해 최초로 설정등록된 권리를 특수관계 없는 자에게서 취득), bought_related(특수관계인에게서 취득), own(스스로 개발해 등록), not_domestic_first(국내 연구·개발이나 최초 등록이 아님)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "bought_unrelated",
-           "bought_related",
-           "own",
-           "not_domestic_first"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "bought_unrelated",
+         "bought_related",
+         "own",
+         "not_domestic_first",
+         null
         ]
        },
        "used_asset": {
-        "description": "중고품이면 yes, 새것이면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "중고품이면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "lease_out": {
-        "description": "남에게 빌려주려고 취득했으면 yes, 아니면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "남에게 빌려주려고 취득했으면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "financing": {
         "description": "purchase(직접 취득. 할부·대출 포함), finance_lease(시행규칙 제3조의2의 금융리스), operating_lease(그 밖의 리스나 빌려 씀)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "purchase",
-           "finance_lease",
-           "operating_lease"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "purchase",
+         "finance_lease",
+         "operating_lease",
+         null
         ]
        },
        "invested_in_year": {
-        "description": "그 과세연도에 투자했거나 투자할 예정이면 yes, 다른 과세연도면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "그 과세연도에 투자했거나 투자할 예정이면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "in_metro": {
-        "description": "자산을 쓰는 사업장이 수도권정비계획법의 과밀억제권역 안이면 yes, 밖이면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "자산을 쓰는 사업장이 수도권정비계획법의 과밀억제권역 안이면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "metro_exempt": {
-        "description": "과밀억제권역에서도 허용되는 자산(방송장비, 전기통신·정보처리설비, 시행규칙 별표 7·7의2·11의 시설)이면 yes, 아니면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "과밀억제권역에서도 허용되는 자산(방송장비, 전기통신·정보처리설비, 시행규칙 별표 7·7의2·11의 시설)이면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "expansion": {
         "description": "증설투자(공장은 연면적, 그 밖의 사업장은 고정자산 수량이나 연면적이 늘어남)면 yes, 낡은 설비 교체 등이면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "industrial_zone": {
-        "description": "사업장이 산업단지나 공업지역이면 yes, 아니면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "사업장이 산업단지나 공업지역이면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "site_start": {
         "description": "과밀억제권역 사업장을 새로 설치하거나 이전해 온 때. before_1990(1989-12-31 이전부터), after_as_sme(1990-01-01 이후, 그때 중소기업), after_not_sme(1990-01-01 이후, 그때 중소기업이 아님)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "before_1990",
-           "after_as_sme",
-           "after_not_sme"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "before_1990",
+         "after_as_sme",
+         "after_not_sme",
+         null
         ]
        },
        "other_benefit": {
         "description": "이 자산의 다른 투자세액공제나 같은 과세연도의 세액감면(제7조 등). none(받지 않음), both(함께 받으려 함), separate_accounting(감면 사업을 구분경리하고 이 자산은 그 밖의 사업에 씀), foreign_investment(외국인투자 감면을 받음)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "none",
-           "both",
-           "separate_accounting",
-           "foreign_investment"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "none",
+         "both",
+         "separate_accounting",
+         "foreign_investment",
+         null
         ]
        },
        "filing_basis": {
         "description": "소득금액 신고. books(장부), estimated(추계)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "books",
-           "estimated"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "books",
+         "estimated",
+         null
         ]
        },
        "investment_proof": {
-        "description": "투자 증거서류를 냈거나 낼 예정이면 yes, 아니면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "투자 증거서류를 냈거나 낼 예정이면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "application": {
         "description": "공제신청서. submitted(신고서와 함께 냈음), with_return(함께 낼 예정), missed(신고하면서 빠뜨림), no(신청하지 않음)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "submitted",
-           "with_return",
-           "missed",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "submitted",
+         "with_return",
+         "missed",
+         "no",
+         null
         ]
        },
        "company_size": {
         "description": "그 과세연도의 기업 규모. sme(중소기업, 유예기간 포함), graduated(2025-01-01 이후 개시한 과세연도에 유예기간까지 지나 처음 중소기업이 아니게 되고 그 개시일부터 3년 안), mid(그 밖의 중견기업), large(그 밖의 기업)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "sme",
-           "graduated",
-           "mid",
-           "large"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "sme",
+         "graduated",
+         "mid",
+         "large",
+         null
         ]
        },
        "facility_class": {
         "description": "general(일반 자산), tech(신성장·원천기술이나 국가전략기술 시설로 공제받으려 함)",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "general",
-           "tech"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "general",
+         "tech",
+         null
         ]
        },
        "invested_amount": {
         "description": "그 과세연도에 이 자산에 투자한(할) 금액(원). 여러 해에 걸치면 시행령 제21조 제7항으로 계산한 그해 몫",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "grant_used": {
         "description": "그중 국가·지방자치단체·공공기관·지방공기업의 출연금 등으로 쓴 금액(원). 없으면 0",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1000000000000000
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
        },
        "other_support": {
-        "description": "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes, 아니면 no",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "yes",
-           "no"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "description": "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes",
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "yes",
+         "no",
+         null
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2557,27 +2246,21 @@
          "bad_debt_allowance",
          "donation",
          "retirement",
-         "loss_carryforward"
+         "loss_carryforward",
+         "tax_deadline",
+         "unlisted_stock_value",
+         "estate_gift_filing"
         ],
-        "description": "접대비, 감가상각, 대손충당금, 기부금, 퇴직급여, 이월결손금"
+        "description": "접대비, 감가상각, 대손충당금, 기부금, 퇴직급여, 이월결손금, 불복·경정청구 기한, 비상장주식 평가, 상속·증여세 신고기한"
        },
        "facts": {
         "description": "칸 이름과 값. 비우면 물을 칸이 나옵니다. 고르는 값, 날짜(YYYY-MM-DD), 원 단위 금액만 넣습니다.",
-        "anyOf": [
-         {
-          "type": "object",
-          "propertyNames": {
-           "type": "string"
-          },
-          "additionalProperties": {}
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "object",
+         "null"
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2610,27 +2293,33 @@
        "topic": {
         "type": "string",
         "enum": [
-         "bad_debt_write_off"
+         "bad_debt_write_off",
+         "rnd_credit",
+         "employment_credit",
+         "employment_credit_followup",
+         "startup_reduction",
+         "credit_asset_disposal",
+         "amended_claim",
+         "tax_appeal",
+         "pre_assessment_review",
+         "tax_audit_procedure",
+         "stock_valuation_method",
+         "business_succession_deduction",
+         "business_succession_followup",
+         "business_succession_gift",
+         "business_succession_gift_followup",
+         "public_interest_corporation"
         ],
-        "description": "대손금 손금산입"
+        "description": "대손금, 연구개발 공제, 고용 공제(followup=사후관리), 창업 감면, 공제자산 처분, 경정청구, 불복, 과세전적부심사, 세무조사, 주식 평가방법, 가업상속공제, 가업승계 증여특례, 공익법인"
        },
        "facts": {
         "description": "칸 이름과 값. 비우면 물을 칸이 나옵니다. 고르는 값, 날짜(YYYY-MM-DD), 원 단위 금액만 넣습니다.",
-        "anyOf": [
-         {
-          "type": "object",
-          "propertyNames": {
-           "type": "string"
-          },
-          "additionalProperties": {}
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "object",
+         "null"
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2682,7 +2371,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2717,21 +2405,14 @@
         "type": "string"
        },
        "filters": {
-        "description": "선택. 분류로 좁히는 조건",
-        "anyOf": [
-         {
-          "type": "object",
-          "propertyNames": {
-           "type": "string"
-          },
-          "additionalProperties": {
-           "type": "string"
-          }
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "description": "분류로 좁히는 조건",
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": {
+         "type": "string"
+        }
        },
        "limit": {
         "type": "integer",
@@ -2739,7 +2420,6 @@
         "maximum": 100
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2774,7 +2454,6 @@
         "description": "rnd_search_sources 결과의 자료 번호(id)"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2813,7 +2492,6 @@
         "maximum": 500
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2850,11 +2528,9 @@
        },
        "offset": {
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2886,7 +2562,6 @@
         "description": "rnd_search_rules 결과의 규칙 번호"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2938,7 +2613,6 @@
         "maximum": 100
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -2985,7 +2659,6 @@
         "maximum": 200
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3019,14 +2692,14 @@
       "type": "object",
       "properties": {
        "status": {
-        "description": "선택. 검토 상태로 좁히기",
+        "description": "검토 상태로 좁히기",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
-        "description": "선택. 검토 종류로 좁히기",
+        "description": "검토 종류로 좁히기",
         "type": [
          "string",
          "null"
@@ -3039,11 +2712,9 @@
        },
        "offset": {
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3072,10 +2743,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "정산 내용(rnd-settlement-review-input.v1). workflow_id는 rnd.recipient.execution(집행 점검), rnd.recipient.settlement(정산), rnd.agency.settlement_review(전문기관 검토) 중 하나. category_code는 PERSONNEL(인건비), STUDENT_PERSONNEL(학생인건비), EQUIPMENT(연구시설·장비비), RESEARCH_MATERIAL(연구재료비), COMMISSIONED_RND(위탁연구개발비), INTERNATIONAL_JOINT_RND(국제공동연구개발비), RND_BURDEN(연구개발부담비), RESEARCH_ACTIVITY(연구활동비), RESEARCH_ALLOWANCE(연구수당), SECURITY_ALLOWANCE(보안수당), RESEARCH_INNOVATION(연구혁신비), INDIRECT(간접비) 중 하나. 여러 해 과제는 한 해씩 나눠 넣고, 금액은 원 단위 정수입니다. 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs, include_report_draft. 문서 번호는 영문으로 시작하고 이어진 숫자를 8자리까지만 씁니다(예: EXP-2026-0001). 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -3131,7 +2798,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3163,10 +2829,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "장비 점검 내용(rnd-equipment-precheck-input.v1). prior_approval_facts는 사전 승인 사실, completion_facts는 검수 완료 사실입니다. 아직 일어나지 않은 납품 예정일이나 계약일은 완료 사실로 넣지 않습니다. 비워 두면 물어볼 항목이 나옵니다. 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -3183,7 +2845,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3215,10 +2876,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "지출 점검 내용(rnd-expense-precheck-input.v1). category_id는 research_material(연구재료비), research_activity(연구활동비), commissioned_rnd(위탁), international_joint_rnd(국제공동), rnd_burden(부담비), research_allowance(연구수당), security_allowance(보안수당), research_innovation(연구혁신비), indirect(간접비) 중 하나. 더 넣을 수 있는 칸: agreement_facts {period_start, period_end, category_budget_krw, category_spent_krw, institution_act_art2_item3_letter, simplified_inspection_rule_adopted, simplified_inspection_used_this_project_year_krw}; payment_facts {payment_method (research_card | corporate_card_before_research_card | bank_transfer | cash), cash_reason_code, post_period_cost_kind, activity_kind (meeting | travel | service | other), material_purchase}; evidence_facts {purchase_request_or_quote, tax_invoice_or_card_slip, transaction_statement, inspection_record, meeting_minutes_with_attendee_refs, travel_order_and_report, contract_or_agreement, post_period_basis_document}. 확인한 사실은 값만 적거나 {status: verified | unverified | conflict, value}로 적습니다. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -3235,7 +2892,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3267,10 +2923,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "인건비 점검 내용(rnd-researcher-payroll-input.v1). researchers의 role은 pi(책임자), participant(참여연구원), student(학생), support(지원인력). 연구원마다 과제별 role_in_project (pi | participant), starts_on, ends_on과 계획 금액 planned_cash_krw, planned_in_kind_krw를 넣어야 계획과 지급액을 끝까지 비교합니다. 더 넣을 수 있는 칸: institution_kind (for_profit | university | government_funded_institute | other); personnel_budget {cash_budget_krw, cash_spent_before_month_krw, in_kind_budget_krw, in_kind_spent_before_month_krw, planned_cash_total_krw}; researchers의 employment (existing | new_hire), paid_in_kind_krw; researchers.assignments의 national_rnd; evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document, other_project_participation_list, plan_change_approval}. 사람과 거래처는 이름 대신 R-001, V-0007 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -3296,7 +2948,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3328,30 +2979,21 @@
       "properties": {
        "workflow_id": {
         "description": "업무 종류: rnd.practice.expense_precheck(지출), rnd.practice.researcher_payroll(인건비), rnd.practice.equipment_purchase(장비), rnd.practice.settlement_preparation(정산). 결과에 나온 도구 이름은 앞에 rnd_를 붙이고, 사실을 채운 뒤 부릅니다.",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 80
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 80
        },
        "as_of_date": {
         "description": "기준일(YYYY-MM-DD)",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 10
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 10
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3386,27 +3028,19 @@
        },
        "agency": {
         "description": "부처. 줄임말도 됩니다.",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 40
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 40
        },
        "as_of": {
         "description": "기준일(YYYY-MM-DD). 빼면 오늘",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "limit": {
         "type": "integer",
@@ -3414,7 +3048,6 @@
         "maximum": 30
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3452,19 +3085,15 @@
        },
        "agencies": {
         "description": "빼면 모든 부처",
-        "anyOf": [
-         {
-          "maxItems": 20,
-          "type": "array",
-          "items": {
-           "type": "string",
-           "maxLength": 40
-          }
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "maxItems": 20,
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "string",
+         "maxLength": 40
+        }
        },
        "include_programs": {
         "description": "true면 개별 사업 규정도",
@@ -3472,15 +3101,11 @@
        },
        "as_of": {
         "description": "기준일(YYYY-MM-DD). 빼면 오늘",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "limit": {
         "type": "integer",
@@ -3489,11 +3114,9 @@
        },
        "offset": {
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3531,18 +3154,13 @@
        },
        "as_of": {
         "description": "기준일(YYYY-MM-DD). 빼면 오늘",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3594,7 +3212,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3629,21 +3246,14 @@
         "type": "string"
        },
        "filters": {
-        "description": "선택. 분류로 좁히는 조건",
-        "anyOf": [
-         {
-          "type": "object",
-          "propertyNames": {
-           "type": "string"
-          },
-          "additionalProperties": {
-           "type": "string"
-          }
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "description": "분류로 좁히는 조건",
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": {
+         "type": "string"
+        }
        },
        "limit": {
         "type": "integer",
@@ -3651,7 +3261,6 @@
         "maximum": 100
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3686,7 +3295,6 @@
         "description": "subsidy_search_sources 결과의 자료 번호(id)"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3725,7 +3333,6 @@
         "maximum": 500
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3762,11 +3369,9 @@
        },
        "offset": {
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3798,7 +3403,6 @@
         "description": "subsidy_search_rules 결과의 규칙 번호"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3844,7 +3448,6 @@
         "maximum": 100
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3887,7 +3490,6 @@
         "maximum": 200
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3921,14 +3523,14 @@
       "type": "object",
       "properties": {
        "status": {
-        "description": "선택. 검토 상태로 좁히기",
+        "description": "검토 상태로 좁히기",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
-        "description": "선택. 검토 종류로 좁히기",
+        "description": "검토 종류로 좁히기",
         "type": [
          "string",
          "null"
@@ -3941,11 +3543,9 @@
        },
        "offset": {
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -3973,21 +3573,21 @@
       "type": "object",
       "properties": {
        "family_id": {
-        "description": "선택. 한 문서 묶음의 번호",
+        "description": "한 문서 묶음의 번호",
         "type": [
          "string",
          "null"
         ]
        },
        "kind": {
-        "description": "선택. 문서 종류",
+        "description": "문서 종류",
         "type": [
          "string",
          "null"
         ]
        },
        "edition_id": {
-        "description": "선택. 판 하나를 자세히 볼 때 그 번호",
+        "description": "판 하나를 자세히 볼 때 그 번호",
         "type": [
          "string",
          "null"
@@ -4003,22 +3603,17 @@
        },
        "limit": {
         "description": "summary에서 한 쪽에 볼 건수",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 50
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 1,
+        "maximum": 50
        },
        "offset": {
         "description": "다음 쪽은 앞 결과의 next_offset을 넣습니다.",
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "snapshot_id": {
         "description": "다음 쪽을 볼 때 앞 결과의 snapshot_id를 그대로 넣습니다.",
@@ -4028,7 +3623,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4061,7 +3655,6 @@
         "description": "업무 종류: recipient.application(신청 준비), recipient.execution(집행 중), recipient.settlement(정산), grantor.application_review(교부기관 신청 검토), grantor.settlement_review(교부기관 정산 검토), rnd.application_preparation(국가연구개발 신청 준비)"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4125,7 +3718,6 @@
         "description": "항목 번호(item_id)와 상태(state): provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음). 적지 않은 항목은 모름으로 봅니다."
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4213,7 +3805,6 @@
         "description": "항목 번호(item_id)와 상태(state): provided(있음), missing(없음), unknown(모름), not_applicable(해당 없음). 확인한 날(observed_on)과 내부 마감일(due_on)도 적을 수 있습니다."
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4249,10 +3840,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "지출 점검 내용(subsidy-expense-precheck-input.v1). category_id는 personnel(인건비), travel(여비), meeting(회의), event(행사), outsourcing(용역), materials(재료), asset_acquisition(자산 취득), other(기타) 중 하나. 더 넣을 수 있는 칸: award_terms(교부 조건), award_category_code, execution_facts, evidence_held, held_evidence_kinds. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -4269,7 +3856,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4304,10 +3890,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "대조할 내용. workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다. population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다. 지난번과 비교하려면 previous에 같은 모양으로 넣습니다. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -4343,7 +3925,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4375,10 +3956,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "정산 내용(subsidy-settlement-review-input.v1). award_terms는 교부 조건, budget_categories는 예산과 비목을 잇는 표입니다. workflow_id는 recipient.execution(집행 중), recipient.settlement(정산), grantor.settlement_review(교부기관 정산 검토) 중 하나. current에는 scope(과제와 기간), as_of, population_state, budgets, expenses, supporting_amounts를 넣습니다. population_state는 complete_reported(전부), partial(일부), unknown(모름) 중 하나. 목록마다 200줄, 기간은 366일까지, 금액은 원 단위 정수입니다. 더 넣을 수 있는 칸: evidence_kinds, settlement_inputs(allocation_method 등), include_report_draft. 거래처와 문서는 이름 대신 V-017, CP-0001 같은 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -4434,7 +4011,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4472,27 +4048,19 @@
        },
        "agency": {
         "description": "부처. 줄임말도 됩니다.",
-        "anyOf": [
-         {
-          "type": "string",
-          "maxLength": 40
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 40
        },
        "as_of": {
         "description": "기준일(YYYY-MM-DD). 빼면 오늘",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "limit": {
         "type": "integer",
@@ -4500,7 +4068,6 @@
         "maximum": 30
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4538,19 +4105,15 @@
        },
        "agencies": {
         "description": "빼면 모든 부처",
-        "anyOf": [
-         {
-          "maxItems": 20,
-          "type": "array",
-          "items": {
-           "type": "string",
-           "maxLength": 40
-          }
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "maxItems": 20,
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "string",
+         "maxLength": 40
+        }
        },
        "include_programs": {
         "description": "true면 개별 사업 규정도",
@@ -4558,15 +4121,11 @@
        },
        "as_of": {
         "description": "기준일(YYYY-MM-DD). 빼면 오늘",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "limit": {
         "type": "integer",
@@ -4575,11 +4134,9 @@
        },
        "offset": {
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4617,18 +4174,13 @@
        },
        "as_of": {
         "description": "기준일(YYYY-MM-DD). 빼면 오늘",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4675,7 +4227,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4703,7 +4254,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4737,7 +4287,6 @@
         "description": "labor_list_labor_hr_workflows 결과의 업무 번호"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4798,7 +4347,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4839,10 +4387,6 @@
        },
        "payment_facts": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -4878,30 +4422,21 @@
         "maxItems": 5000,
         "type": "array",
         "items": {
-         "type": "object",
-         "propertyNames": {
-          "type": "string"
-         },
-         "additionalProperties": {}
+         "type": "object"
         },
         "description": "취득과 상실 날짜 목록. payee_ref, event_kind, event_date만 넣습니다."
        },
        "report_year": {
         "default": null,
         "description": "보수총액 신고의 대상 연도",
-        "anyOf": [
-         {
-          "type": "integer",
-          "minimum": 2000,
-          "maximum": 2100
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 2000,
+        "maximum": 2100
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4933,7 +4468,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -4974,11 +4508,7 @@
         "maxItems": 5000,
         "type": "array",
         "items": {
-         "type": "object",
-         "propertyNames": {
-          "type": "string"
-         },
-         "additionalProperties": {}
+         "type": "object"
         },
         "description": "직원 한 명의 한 달이 한 줄입니다. 꼭 필요한 칸: payee_ref, month, overtime_hours, night_hours, holiday_hours_within_8, holiday_hours_over_8(휴일 8시간 초과). 최저임금을 보려면 minimum_wage_included_pay_krw(최저임금에 넣는 임금)와 minimum_wage_hours_basis(월 기준시간)도 넣습니다. 숫자는 문자로 적고, 0은 정말 없을 때만 적습니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
@@ -5003,7 +4533,6 @@
         "pattern": "^(0|[1-9][0-9]{0,4})$"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5036,10 +4565,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "퇴직금과 연차 계산 내용. last_working_day는 마지막으로 일한 날이고, 퇴직일은 그다음 날로 봅니다. 금액은 문자로 적습니다. weekly_hours_15_or_more(주 15시간 이상)와 attendance_80_percent_each_year(해마다 출근율 80% 이상)는 그렇다고 확인했으면 yes, 확인하지 않았으면 unknown입니다. 상여와 연차수당의 0은 정말 없을 때만 적습니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5068,7 +4593,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5100,10 +4624,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "결산 점검 내용. 꼭 필요한 칸: as_of_date, plan_type, employees {payee_ref, start_date}, ledger. plan_type(퇴직급여 제도)은 severance_pay(퇴직금), defined_benefit(확정급여형), defined_contribution(확정기여형), mixed(섞임), unknown(모름) 중 하나. 직원의 basis_daily_wage_krw(하루 기준임금)는 문자로 적습니다. 모르면 빼세요. 그 직원은 추계에서 빠집니다. ledger(장부 잔액)는 모르면 {}로 둡니다. 모두 지금 퇴직한다고 보고 어림하며 보험수리 평가가 아닙니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5121,7 +4641,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5153,10 +4672,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "계약 내용. workplace_size는 five_or_more(5인 이상), under_five(5인 미만), unknown(모름) 중 하나. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 입사일(start_date)을 모르면 작성일(drafting_date)을 YYYY-MM-DD로 적습니다. 자유롭게 적는 칸(calculation_method, other_terms)의 날짜는 2026-12-22, 금액은 1,200,000처럼 적습니다. 연락처와 계좌번호는 넣지 않습니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5168,7 +4683,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5200,10 +4714,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "입퇴사 내용. kind는 onboarding(입사) 또는 offboarding(퇴사). 날짜(event_date)는 입사일 또는 마지막 근무일입니다. 고용 형태(employment_type)는 사용자가 말한 것만 적습니다. regular는 기간을 정하지 않은 고용입니다. 다른 형태이거나 모르면 regular로 적지 말고, 값을 지어내지 말고 사용자에게 알리세요. 끝낸 일(completed_steps), 받은 서류(documents), 기준일(as_of_date)도 넣을 수 있습니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5215,7 +4725,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5247,10 +4756,6 @@
       "properties": {
        "payment_facts": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "검토를 마친 급여 지급 자료(payroll-payment-facts.v2). review_basis는 사람이 확인한 자료일 때만 예시처럼 적고, 확인 전이면 이 도구를 부르지 마세요. lines에 직원별 지급 내역이 들어갑니다. 직원은 이름 대신 py-나 ee- 뒤에 a-f와 숫자로 16자를 붙인 가명 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5286,16 +4791,11 @@
         "maxItems": 5000,
         "type": "array",
         "items": {
-         "type": "object",
-         "propertyNames": {
-          "type": "string"
-         },
-         "additionalProperties": {}
+         "type": "object"
         },
         "description": "직원별 한 달 명세. payee_ref와 임금 항목(components), 공제(deductions)를 넣습니다. 계산 방법(calculation_method)의 금액은 1,200,000처럼 적습니다."
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5342,16 +4842,12 @@
         ]
        },
        "as_of": {
-        "description": "선택. 기준일(YYYY-MM-DD)",
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "description": "기준일(YYYY-MM-DD)",
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
        },
        "limit": {
         "default": 4,
@@ -5361,7 +4857,6 @@
         "maximum": 10
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5407,7 +4902,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5442,7 +4936,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5471,10 +4964,6 @@
       "properties": {
        "deal": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "PF 사업 내용(pf-deal-input.v1). 꼭 필요한 칸: schema_version, deal_id, vehicle_type. vehicle_type(사업 주체)은 pfv, developer_corporation(시행법인), land_trust_project(토지신탁), other_spc, unknown 중 하나. 더 넣을 수 있는 칸: parties {party_id, roles}, cost_budget, tranches {tranche_id, repayment_rank, tranche_class, commitment_krw, lender_party_ids}. roles 목록에 쓸 값은 developer, contractor, lender, lender_agent, trustee, asset_manager, fund_administrator, guarantor, equity_investor, arranger, other이고, tranche_class는 senior, mezzanine, subordinated 중 하나. 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 번호는 PF-001, DEV-01 같은 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5485,7 +4974,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5517,10 +5005,6 @@
       "properties": {
        "deal": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "PF 사업 내용(pf-deal-input.v1). 꼭 필요한 칸: schema_version, deal_id, vehicle_type. vehicle_type(사업 주체)은 pfv, developer_corporation(시행법인), land_trust_project(토지신탁), other_spc, unknown 중 하나. 더 넣을 수 있는 칸: parties {party_id, roles}, cost_budget, tranches {tranche_id, repayment_rank, tranche_class, commitment_krw, lender_party_ids}. roles 목록에 쓸 값은 developer, contractor, lender, lender_agent, trustee, asset_manager, fund_administrator, guarantor, equity_investor, arranger, other이고, tranche_class는 senior, mezzanine, subordinated 중 하나. 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 번호는 PF-001, DEV-01 같은 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5531,39 +5015,24 @@
         ]
        },
        "presale_rate_scenarios_bp": {
-        "anyOf": [
-         {
-          "maxItems": 50,
-          "type": "array",
-          "items": {
-           "type": "integer",
-           "minimum": -9007199254740991,
-           "maximum": 9007199254740991
-          },
-          "description": "따져 볼 분양률 목록. 10000이 100%입니다."
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "maxItems": 50,
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "integer"
+        },
+        "description": "따져 볼 분양률 목록. 10000이 100%입니다."
        },
        "cash_flows": {
-        "anyOf": [
-         {
-          "type": "object",
-          "propertyNames": {
-           "type": "string"
-          },
-          "additionalProperties": {},
-          "description": "기간별 현금 흐름 {period_unit: month | quarter | year, amounts_krw: [금액]}"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "object",
+         "null"
+        ],
+        "description": "기간별 현금 흐름 {period_unit: month | quarter | year, amounts_krw: [금액]}"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5595,10 +5064,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "상환 내용(pf-repayment-waterfall-input.v1). 대출마다 interest_due_krw와 principal_due_krw를 모두 적습니다. 원금을 갚지 않는 달은 principal_due_krw에 0을 적습니다. 나누는 방식은 by_rank(순위대로) 또는 interest_first(이자 먼저). 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5616,7 +5081,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5648,10 +5112,6 @@
       "properties": {
        "deal": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "PF 사업 내용(pf-deal-input.v1). 꼭 필요한 칸: schema_version, deal_id, vehicle_type. vehicle_type(사업 주체)은 pfv, developer_corporation(시행법인), land_trust_project(토지신탁), other_spc, unknown 중 하나. 더 넣을 수 있는 칸: parties {party_id, roles}, cost_budget, tranches {tranche_id, repayment_rank, tranche_class, commitment_krw, lender_party_ids}. roles 목록에 쓸 값은 developer, contractor, lender, lender_agent, trustee, asset_manager, fund_administrator, guarantor, equity_investor, arranger, other이고, tranche_class는 senior, mezzanine, subordinated 중 하나. 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 번호는 PF-001, DEV-01 같은 내부 번호만 씁니다. 금액은 원 단위 숫자이고, 0은 정말 없을 때만 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5662,7 +5122,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5694,14 +5153,9 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "요건 점검 내용(pfv-requirement-input.v1). 꼭 필요한 칸이 더 있으니, 칸이 빠졌다는 오류가 나오면 값을 지어내지 말고 사용자에게 알리세요. 조세특례제한법 제104조의31과 시행령 제104조의28 기준입니다."
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5733,10 +5187,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "인출 점검 내용(pfv-loan-drawdown-precheck-input.v1). case.category_id는 construction, land, interest, fees, mixed, other 중 하나. 비율은 10000이 100%입니다. 더 넣을 수 있는 칸: facility {commitment_krw, drawn_to_date_krw, availability_start_on, availability_end_on, drawdown_seq, min_drawdown_krw, draw_progress_tolerance_bp, construction_commitment_krw, construction_drawn_to_date_krw, notice_business_days}; progress {certified_progress_bp, planned_progress_bp, this_period_certified_krw, equity_required_krw, equity_paid_krw}; uses {use_construction_krw, use_land_krw, use_interest_krw, use_fees_krw, use_other_krw}; conditions {no_default_confirmed, representations_repeated, insurance_in_force, drawdown_notice_delivered, equity_injection_evidenced, trust_registration_done, building_permit_obtained, security_documents_executed, construction_commenced, completion_undertaking_in_force, progress_confirmed_by_supervisor, proceeds_to_controlled_account, construction_paid_to_contractor_directly}; evidence {doc_drawdown_request, doc_progress_certificate, doc_contractor_invoice, doc_payment_schedule, doc_previous_usage_report, doc_controlled_account_statement, doc_insurance_certificate, doc_equity_evidence, doc_officer_certificate}. conditions와 evidence의 값은 true, false 또는 {status: verified | unverified | conflict, value}. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5753,7 +5203,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5785,10 +5234,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "월간 보고 내용(pfv-project-monitoring-input.v1). 비율은 10000이 100%이고, 공정과 분양은 누적, 현금은 그달 금액입니다. 더 넣을 수 있는 칸: total_sales_krw, total_units, opening_cash_balance_krw; periods의 planned_presale_contracted_krw, presale_contracted_krw, presale_collected_krw, presale_units, inflow_equity_krw, inflow_loan_krw, inflow_presale_krw, inflow_other_krw, outflow_land_krw, outflow_construction_krw, outflow_interest_krw, outflow_fees_krw, outflow_other_krw, planned_inflow_krw, planned_outflow_krw; covenants [{covenant_ref, metric (presale_rate_bp | collection_rate_bp | progress_bp | progress_gap_bp | cash_balance_krw), bound (min | max), threshold_bp 또는 threshold_krw, test_month, clause_ref}]; deadlines {completion_due_on, completion_grace_days, completion_clause_ref, maturity_on, maturity_clause_ref, lender_report_day, lender_report_months_after, lender_report_clause_ref, last_report_submitted_month}; presale {regime (building_sale_act | housing_supply_rules | other | not_applicable | unknown), presale_started_on, protection, frame_progress_bp_at_start, construction_reported_before_start}; not_applicable에는 해당 없는 묶음(covenants | completion_due_on | maturity_on | lender_report_day). 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -5807,37 +5252,20 @@
         ]
        },
        "deal": {
-        "anyOf": [
-         {
-          "type": "object",
-          "propertyNames": {
-           "type": "string"
-          },
-          "additionalProperties": {},
-          "description": "선택. PF 사업 내용(pf-deal-input.v1). 분양 총액, 준공 기한, 만기를 여기서 가져옵니다."
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "object",
+         "null"
+        ],
+        "description": "PF 사업 내용(pf-deal-input.v1). 분양 총액, 준공 기한, 만기를 여기서 가져옵니다."
        },
        "evidence": {
-        "anyOf": [
-         {
-          "type": "object",
-          "propertyNames": {
-           "type": "string"
-          },
-          "additionalProperties": {},
-          "description": "선택. 가진 자료 표시: doc_progress_report, doc_sales_status, doc_controlled_account_statement, doc_payment_ledger, doc_loan_agreement_covenants"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "type": [
+         "object",
+         "null"
+        ],
+        "description": "가진 자료 표시: doc_progress_report, doc_sales_status, doc_controlled_account_statement, doc_payment_ledger, doc_loan_agreement_covenants"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5878,7 +5306,6 @@
         "maximum": 50
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5913,7 +5340,6 @@
         "description": "pfv_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5959,7 +5385,6 @@
       "type": "object",
       "properties": {
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -5994,7 +5419,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6023,10 +5447,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "연결 검토 내용(fund-consolidation-input.v1). 꼭 필요한 칸: schema_version, fund_id, facts {reporting_entity_role}. reporting_entity_role(우리 회사의 역할)은 investor(투자자), asset_manager(운용사), investor_and_asset_manager(둘 다) 중 하나. 더 넣을 칸은 결과의 missing_inputs에 나옵니다. 기업회계기준서 제1110호 기준입니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -6039,7 +5459,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6071,10 +5490,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "평가 대조 내용(fund-valuation-input.v1). 꼭 필요한 칸: schema_version, fund_id, assets {asset_id}. 더 넣을 칸은 결과의 missing_inputs에 나옵니다. 0이 아닌 공정가치는 그 수준(1, 2, 3)과 함께 넣습니다: 기초 opening_fair_value_krw와 opening_level, 기말 closing_fair_value_krw와 closing_level. 수준별로도 대조합니다. 금액은 원 단위 숫자입니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -6089,7 +5504,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6121,10 +5535,6 @@
       "properties": {
        "request": {
         "type": "object",
-        "propertyNames": {
-         "type": "string"
-        },
-        "additionalProperties": {},
         "description": "손상 신호 점검 내용(fund-impairment-input.v1). 꼭 필요한 칸: schema_version, exposures {exposure_id, kind}. kind는 pf_loan(PF 대출), equity_method_investment(관계기업 투자), fvpl_units(공정가치로 재는 지분), guarantee_commitment(보증) 중 하나. 더 넣을 칸은 결과의 missing_inputs에 나옵니다. 사람과 회사는 이름 대신 내부 번호로 적습니다. 예시는 지어낸 값이니 그대로 쓰지 마세요.",
         "examples": [
          {
@@ -6139,7 +5549,6 @@
         ]
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6171,22 +5580,17 @@
       "properties": {
        "topics": {
         "description": "주제: reporting(보고), valuation(평가), consolidation(연결), impairment(손상), contingencies(우발부채), presentation(표시). 전부 보려면 빼세요. 빈 목록은 받지 않습니다.",
-        "anyOf": [
-         {
-          "minItems": 1,
-          "maxItems": 20,
-          "type": "array",
-          "items": {
-           "type": "string"
-          }
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "minItems": 1,
+        "maxItems": 20,
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "string"
+        }
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6224,7 +5628,6 @@
         "maximum": 50
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6259,7 +5662,6 @@
         "description": "funds_search_sources 결과의 자료 번호(source_id)나 발췌 번호(excerpt_id)"
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6296,37 +5698,31 @@
        },
        "topic": {
         "description": "평가, 기준가격, 보고서, 수시공시, 회계감사",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "valuation",
-           "nav",
-           "reporting",
-           "disclosure",
-           "audit"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "valuation",
+         "nav",
+         "reporting",
+         "disclosure",
+         "audit",
+         null
         ]
        },
        "fund_type": {
         "description": "공모, 일반 사모(전문투자자만), 일반 사모(일반투자자 대상), 기관전용 사모",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "public",
-           "general_private_professional",
-           "general_private_retail",
-           "institutional_private"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "public",
+         "general_private_professional",
+         "general_private_retail",
+         "institutional_private",
+         null
         ]
        },
        "as_of": {
@@ -6345,11 +5741,9 @@
        "offset": {
         "default": 0,
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6383,46 +5777,40 @@
        },
        "binding_force": {
         "description": "법령, 위임 고시, 자율규정, 안내, 회계기준",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "statute",
-           "delegated_notice",
-           "self_regulation",
-           "guidance",
-           "accounting_standard"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "statute",
+         "delegated_notice",
+         "self_regulation",
+         "guidance",
+         "accounting_standard",
+         null
         ]
        },
        "applies_to": {
         "description": "지켜야 할 곳",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "asset_manager",
-           "trustee",
-           "fund_administrator",
-           "public_fund",
-           "general_private_fund",
-           "institutional_private_fund",
-           "real_estate_fund",
-           "infrastructure_fund",
-           "venture_fund",
-           "venture_manager",
-           "new_technology_manager",
-           "reit",
-           "reit_manager"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "asset_manager",
+         "trustee",
+         "fund_administrator",
+         "public_fund",
+         "general_private_fund",
+         "institutional_private_fund",
+         "real_estate_fund",
+         "infrastructure_fund",
+         "venture_fund",
+         "venture_manager",
+         "new_technology_manager",
+         "reit",
+         "reit_manager",
+         null
         ]
        },
        "limit": {
@@ -6434,11 +5822,9 @@
        "offset": {
         "default": 0,
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        },
        "detail": {
-        "description": "summary는 짧게",
         "type": "string",
         "enum": [
          "full",
@@ -6487,19 +5873,16 @@
        },
        "binding_force": {
         "description": "법령, 위임 고시, 자율규정, 안내",
-        "anyOf": [
-         {
-          "type": "string",
-          "enum": [
-           "statute",
-           "delegated_rule",
-           "self_regulation",
-           "guidance"
-          ]
-         },
-         {
-          "type": "null"
-         }
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "statute",
+         "delegated_rule",
+         "self_regulation",
+         "guidance",
+         null
         ]
        },
        "as_of": {
@@ -6518,8 +5901,7 @@
        "offset": {
         "default": 0,
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        }
       },
       "additionalProperties": false
@@ -6560,8 +5942,7 @@
        "offset": {
         "default": 0,
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        }
       },
       "additionalProperties": false
@@ -6679,8 +6060,7 @@
        "offset": {
         "default": 0,
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        }
       },
       "additionalProperties": false
@@ -6714,8 +6094,7 @@
        "offset": {
         "default": 0,
         "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
+        "minimum": 0
        }
       },
       "additionalProperties": false
@@ -7024,6 +6403,389 @@
       "required": [
        "law_name",
        "article"
+      ],
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    }
+   ]
+  },
+  "deal": {
+   "command_env": "AGENTLINK_DEAL_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_deal_corporate.server"
+   ],
+   "commit": "7e426ca1b25af4478ca28587e77865d5aaf74189",
+   "package_version": "0.1.0",
+   "wheel_sha256": "ddaddfb506d9e8c067b0b382e057cb791f689cd16373d830bdd76ade7f578a73",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 2,
+   "core": {
+    "package_version": "0.11.21",
+    "commit": "0e3606431819dab9dc76c96ee05ff32c19c329c1",
+    "wheel_sha256": "189bbc987e233ec7036045eb43a2d80ac0032870a55a3ddde493fbeda5faf2d7",
+    "wheel_rebuild_reproducible": true
+   },
+   "tools": [
+    {
+     "name": "deal_find_deal_rules",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "질문이나 낱말. 비우면 전체",
+        "type": "string"
+       },
+       "card_id": {
+        "description": "규칙 하나만 볼 때",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "deal_check_deal_requirement",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "check_id": {
+        "default": "",
+        "description": "확인 이름. 비우면 목록",
+        "type": "string"
+       },
+       "facts": {
+        "description": "확인한 사실만",
+        "type": [
+         "object",
+         "null"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    }
+   ]
+  },
+  "nonprofit": {
+   "command_env": "AGENTLINK_NONPROFIT_MCP_COMMAND",
+   "default_args": [
+    "-m",
+    "agentlink_nonprofit_audit.server"
+   ],
+   "commit": "40e00ceb930d5553dd640a71f52e4384c8d319bb",
+   "package_version": "0.1.0",
+   "wheel_sha256": "e59515a42e4c2b157c3ac17082d2237948024bac5d1fd7dbdf2fe362cc7a6456",
+   "wheel_rebuild_reproducible": true,
+   "verified_state": "ready",
+   "tool_count": 3,
+   "core": {
+    "package_version": "0.11.21",
+    "commit": "0e3606431819dab9dc76c96ee05ff32c19c329c1",
+    "wheel_sha256": "189bbc987e233ec7036045eb43a2d80ac0032870a55a3ddde493fbeda5faf2d7",
+    "wheel_rebuild_reproducible": true
+   },
+   "tools": [
+    {
+     "name": "nonprofit_find_audit_duty_rule",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "default": "",
+        "description": "질문이나 낱말. 비우면 전체",
+        "type": "string",
+        "maxLength": 200
+       },
+       "card_id": {
+        "description": "규칙 하나만 볼 때",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "as_of": {
+        "description": "기준일 YYYY-MM-DD",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+       },
+       "offset": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "nonprofit_check_audit_duty",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "check_id": {
+        "default": "",
+        "description": "확인 이름. 비우면 목록",
+        "type": "string"
+       },
+       "facts": {
+        "description": "확인한 사실만",
+        "type": [
+         "object",
+         "null"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "optional_arguments": []
+    },
+    {
+     "name": "nonprofit_calculate_diagnosed_capital",
+     "required": true,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "total_assets": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "자산총계(원)"
+       },
+       "total_liabilities": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "부채총계(원)"
+       },
+       "items": {
+        "description": "자산 항목별 금액. 적지 않은 자산은 되묻습니다",
+        "maxItems": 200,
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "object",
+         "properties": {
+          "category": {
+           "type": "string",
+           "description": "cash=현금, deposits=예금, deposits_unproven=증명 없는 예금, deposits_restricted=질권 등으로 묶인 예금, mutual_aid_shares=공제조합 출자금, securities_with_statement=잔고증명 있는 유가증권, project_company_shares=건설사업용 특수목적법인 지분, other_securities=그 밖의 유가증권, receivables_recent=2년 안 된 공사채권, receivables_old=2년 지난 채권, receivables_public=국가ㆍ공공기관 채권, receivables_disputed=소송ㆍ판결 채권, receivables_side=공사와 무관한 채권, tax_refund_unsettled=미결정 환급세금ㆍ선납세금, materials_confirmed=1년 안에 산 공사용 원자재, materials_other=그 밖의 원자재, housing_or_trees=조경수ㆍ판매용 주택, inventory_side=공사와 무관한 재고, loans_related=특수관계자 대여금, loans_other=그 밖의 대여금, loans_employees=종업원 주택자금 등, advances_confirmed=확인한 선급금, advances_other=확인 못 한 선급금ㆍ선급비용ㆍ미수수익, dishonored_notes=부도어음, lease_deposits=공사용 사무실 임차보증금, lease_deposits_unaccepted=인정 안 되는 임차보증금(허위, 임직원 주택 등), lease_deposits_side=공사에 안 쓰는 임차보증금, work_guarantees=공사 보증금ㆍ공탁금, investments=그 밖의 투자자산, tangible_used=공사용 유형자산, tangible_not_owned=소유권 없는 유형자산, tangible_side=임대ㆍ유휴 유형자산, intangible_accepted=지침 제24조 예외 무형자산, intangible_other=그 밖의 무형자산, unsupported=출처 불명 자산"
+          },
+          "amount": {
+           "type": "integer",
+           "minimum": 0,
+           "description": "장부금액(원)"
+          },
+          "evaluated_amount": {
+           "description": "평가액. 예금은 30일 평균잔액, 출자금은 시가",
+           "type": [
+            "integer",
+            "null"
+           ],
+           "minimum": 0
+          },
+          "related_debt": {
+           "default": 0,
+           "description": "겸업자산에 딸린 차입금",
+           "type": "integer",
+           "minimum": 0
+          },
+          "name": {
+           "description": "계정 이름",
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 80
+          }
+         },
+         "required": [
+          "category",
+          "amount"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "hidden_liabilities": {
+        "default": 0,
+        "description": "빠뜨린 부채",
+        "type": "integer",
+        "minimum": 0
+       },
+       "deferred_tax_liabilities": {
+        "default": 0,
+        "description": "부채총계에 든 이연법인세부채",
+        "type": "integer",
+        "minimum": 0
+       },
+       "undeclared_equity": {
+        "default": 0,
+        "description": "세무신고 없이 늘린 이익잉여금 등",
+        "type": "integer",
+        "minimum": 0
+       },
+       "side_business": {
+        "description": "건설업이 아닌 사업도 하면",
+        "type": [
+         "object",
+         "null"
+        ],
+        "properties": {
+         "direct_assets": {
+          "default": 0,
+          "description": "겸업에 바로 속하는 자산. items에 겸업자산으로 적은 것은 뺍니다",
+          "type": "integer",
+          "minimum": 0
+         },
+         "direct_liabilities": {
+          "default": 0,
+          "description": "겸업에 바로 속하는 부채",
+          "type": "integer",
+          "minimum": 0
+         },
+         "common_assets": {
+          "description": "나눌 수 없는 자산. 비우면 남은 전부",
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "common_liabilities": {
+          "description": "나눌 수 없는 부채. 비우면 남은 전부",
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "side_measure": {
+          "description": "겸업 수입금액. 없으면 면적이나 종업원 수",
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "total_measure": {
+          "description": "전체 사업의 같은 값",
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "minimum_capital": {
+          "default": 0,
+          "description": "겸업의 법정 자본금",
+          "type": "integer",
+          "minimum": 0
+         }
+        },
+        "additionalProperties": false
+       },
+       "trades": {
+        "description": "견줄 업종. 예: 건축공사업. 틀리면 쓸 수 있는 이름이 나옵니다",
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "string"
+        }
+       },
+       "is_company": {
+        "description": "법인이면 true, 개인이면 false",
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "required_capital": {
+        "description": "등록기준 자본금을 알 때만",
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
+       }
+      },
+      "required": [
+       "total_assets",
+       "total_liabilities"
       ],
       "additionalProperties": false
      },

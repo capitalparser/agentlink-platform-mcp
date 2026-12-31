@@ -3,9 +3,9 @@ import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-sc
 import { z } from "zod";
 import type { ListedTool, ToolContract } from "./discovery.js";
 
-/** Size of the result. `full` is what every domain server already does without it. */
+/** Size of the result; no description, because about a hundred tools would repeat it and the two names say it. `full` is what every domain server already does without it. */
 export const DETAIL_INPUT: z.ZodRawShape = {
-  detail: z.enum(["full", "summary"]).optional().describe("summary는 짧게"),
+  detail: z.enum(["full", "summary"]).optional(),
 };
 
 /** One schema per optional input: the base contract extended with only that property (see ToolContract). */

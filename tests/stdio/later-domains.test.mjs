@@ -1,4 +1,4 @@
-// The accounting, disclosure and law domains: their contracts against the recorded tools/list of the checked versions,
+// The domains after the first six: their contracts against the recorded tools/list of the checked versions,
 // how they are turned on, what their children may read from the environment, and the call limit.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +11,7 @@ import { stdioConfigFromEnv, stdioDomainConfigured } from '../../dist/domains/st
 const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.2026-12-31.json', import.meta.url), 'utf8')).domains;
 const entry = (key) => DOMAIN_REGISTRY.find((one) => one.statusKey === key);
 const contractsOf = (key) => entry(key).registerTools(new McpServer({ name: 'contract-source', version: '0' }), { setStatusListener() {} }).contracts;
+const MODULES = { deal: 'agentlink_deal_corporate', nonprofit: 'agentlink_nonprofit_audit' }; // the others are agentlink_<key>
 const discover = (key, tools) => discoverAndVerifyTools({ async listTools() { return { tools }; } }, contractsOf(key), 1000);
 
 for (const key of Object.keys(RECORDED)) {
@@ -29,7 +30,7 @@ for (const key of Object.keys(RECORDED)) {
     assert.equal(stdioDomainConfigured(spec, {}), false);
     assert.equal(stdioDomainConfigured(spec, { AGENTLINK_FUNDS_MCP_COMMAND: 'python3' }), false);
     assert.equal(stdioDomainConfigured(spec, { [`AGENTLINK_${key.toUpperCase()}_MCP_COMMAND`]: 'python3' }), true);
-    assert.deepEqual(stdioConfigFromEnv(spec, {}).args, ['-m', `agentlink_${key}.server`]);
+    assert.deepEqual(stdioConfigFromEnv(spec, {}).args, ['-m', `${MODULES[key] ?? `agentlink_${key}`}.server`]);
   });
 }
 
@@ -37,7 +38,7 @@ test('only a tool that asks an outside service says so, and only its domain gets
   const live = Object.keys(RECORDED).flatMap(contractsOf).filter((contract) => contract.expectedAnnotations.openWorldHint).map((contract) => contract.publicName);
   assert.deepEqual(live, ['disclosure_summarize_market_action_history', 'law_get_article_relations', 'law_get_article_later_editions']);
   const keys = (key) => (entry(key).spec.extraInheritedEnv ?? []).filter((name) => /KEY|_OC$|SOURCE/.test(name));
-  assert.deepEqual([keys('accounting'), keys('disclosure'), keys('law')], [[], ['OPENDART_API_KEY'], ['LAW_GO_KR_OC', 'AGENTLINK_LAW_SOURCE']]);
+  assert.deepEqual([keys('accounting'), keys('disclosure'), keys('law'), keys('deal'), keys('nonprofit')], [[], ['OPENDART_API_KEY'], ['LAW_GO_KR_OC', 'AGENTLINK_LAW_SOURCE'], [], []]);
 });
 
 test('a law call may take longer than the usual 30 s, but less than the 60 s a client waits', () => {
