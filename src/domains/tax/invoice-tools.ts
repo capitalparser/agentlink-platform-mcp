@@ -87,7 +87,7 @@ export function registerInvoiceTools(server: McpServer, client: TaxDomainClientL
     "tax_get_invoice_status",
     "get_invoice_status",
     "draft",
-    "준비해 둔 세금계산서 요청이 어디까지 됐는지 볼 때 씁니다. 예: '어제 만든 세금계산서 요청은 어떤 상태인가요?' 꼭 필요한 입력: request_id(tax_prepare_invoice 결과에 나온 번호). 이 컴퓨터에 저장된 내용만 읽고, 홈택스에서 실제로 발급됐는지는 조회하지 않습니다.",
+    "준비해 둔 세금계산서 요청이 어디까지 됐는지 볼 때 씁니다. 예: '어제 만든 세금계산서 요청은 어떤 상태인가요?' 꼭 필요한 입력: request_id(tax_prepare_invoice 결과). 이 컴퓨터에 저장된 내용만 읽고, 홈택스에서 실제로 발급됐는지는 조회하지 않습니다.",
     requestIdShape,
     LOOKUP_ANNOTATIONS,
   );
@@ -97,7 +97,7 @@ export function registerInvoiceTools(server: McpServer, client: TaxDomainClientL
     "tax_get_invoice_handoff",
     "get_invoice_handoff",
     "draft",
-    "준비해 둔 세금계산서 요청을 사람이 홈택스에 옮겨 적을 수 있게 칸별 값으로 볼 때 씁니다. 예: '홈택스에 넣을 값을 칸 순서로 보여 주세요.' 꼭 필요한 입력: request_id(tax_prepare_invoice 결과에 나온 번호). 홈택스를 대신 조작하거나 제출하지 않습니다.",
+    "준비해 둔 세금계산서 요청을 사람이 홈택스에 옮겨 적을 수 있게 칸별 값으로 볼 때 씁니다. 예: '홈택스에 넣을 값을 칸 순서로 보여 주세요.' 꼭 필요한 입력: request_id(tax_prepare_invoice 결과). 홈택스를 대신 조작하거나 제출하지 않습니다.",
     requestIdShape,
     LOOKUP_ANNOTATIONS,
   );

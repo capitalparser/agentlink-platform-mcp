@@ -132,40 +132,40 @@ export function registerSubsidyDomainTools(server: McpServer, client: SubsidyDom
   };
 
   reg("status", "guide",
-    rewordedForGuide("보조금 도구가 연결됐는지, 어떤 도구가 있는지 볼 때 씁니다. 예: '보조금 일은 어떤 도구부터 쓰면 되나요?' 입력은 없습니다. 돈을 쓰기 전에는 subsidy_precheck_subsidy_expense, 매월에는 subsidy_reconcile_workflow_finances, 사업이 끝나면 subsidy_review_settlement_finances를 씁니다.",
+    rewordedForGuide("보조금 도구가 연결됐는지, 어떤 도구가 있는지 볼 때 씁니다. 예: '보조금 일은 어떤 도구부터 쓰면 되나요?' 돈을 쓰기 전에는 subsidy_precheck_subsidy_expense, 매월에는 subsidy_reconcile_workflow_finances, 사업이 끝나면 subsidy_review_settlement_finances를 씁니다.",
       "돈을 쓰기 전에는 subsidy_precheck_subsidy_expense, 매월에는 subsidy_reconcile_workflow_finances, 사업이 끝나면 subsidy_review_settlement_finances를 씁니다.",
       `규칙은 subsidy_search_rules, 준비할 자료는 subsidy_get_workflow_guide에서 봅니다. 지출 점검, 매월 대조, 정산 같은 초안 도구는 ${TURN_ON_DRAFT_TOOLS}로 켜야 보입니다.`), {});
   reg("search_sources", "guide",
-    "묶어 둔 보조금 지침, 공고, 정산 매뉴얼을 제목으로 찾을 때 씁니다. 예: '보조금 집행 지침 문서를 찾아 주세요.' 꼭 필요한 입력은 없고, 찾을 낱말(query)을 넣으면 좁혀집니다. 규칙은 subsidy_search_rules, 조문 문장은 subsidy_get_source_evidence, 개정 이력은 subsidy_query_edition_history로 봅니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 없다는 뜻이 아닙니다.", {
+    "묶어 둔 보조금 지침, 공고, 정산 매뉴얼을 제목으로 찾을 때 씁니다. 예: '보조금 집행 지침 문서를 찾아 주세요.' 찾을 낱말(query)을 넣으면 좁혀집니다. 규칙은 subsidy_search_rules, 조문 문장은 subsidy_get_source_evidence, 개정 이력은 subsidy_query_edition_history로 봅니다. 0건은 없다는 뜻이 아닙니다.", {
     query: text(500).optional().describe("찾을 낱말"),
     filters: nullable(callerKeyedRecord(z.record(recordKey, text(200)))).describe("선택. 분류로 좁히는 조건"), limit: limit(100),
   });
   reg("get_source", "guide",
-    "보조금 지침이나 공고 하나의 제목, 발행 기관, 출처 주소를 볼 때 씁니다. 예: '방금 찾은 지침은 어디서 나온 문서인가요?' 꼭 필요한 입력: source_id(subsidy_search_sources 결과에 나온 번호). 조문 문장은 나오지 않으므로 subsidy_get_source_evidence로 읽습니다.", {
+    "보조금 지침이나 공고 하나의 제목, 발행 기관, 출처 주소를 볼 때 씁니다. 예: '방금 찾은 지침은 어디서 나온 문서인가요?' 꼭 필요한 입력: source_id(subsidy_search_sources 결과). 조문 문장은 나오지 않으므로 subsidy_get_source_evidence로 읽습니다.", {
     source_id: text(200, 1).describe("subsidy_search_sources 결과의 자료 번호(id)"),
   });
   reg("list_programs", "guide",
-    "이 서버의 보조금 자료가 어떤 사업별로 묶여 있는지 볼 때 씁니다. 예: '어느 보조사업 자료가 들어 있나요?' 꼭 필요한 입력은 없습니다. 예전 번호로 묶은 것이라 아직 확인되지 않았습니다. 지금 신청할 수 있는 지원사업을 찾는 도구가 아닙니다. 0건은 그런 사업이 없다는 뜻이 아닙니다.", { limit: limit(500) });
+    "이 서버의 보조금 자료가 어떤 사업별로 묶여 있는지 볼 때 씁니다. 예: '어느 보조사업 자료가 들어 있나요?' 예전 번호로 묶은 것이라 아직 확인되지 않았습니다. 지금 신청할 수 있는 지원사업을 찾는 도구가 아닙니다. 0건은 그런 사업이 없다는 뜻이 아닙니다.", { limit: limit(500) });
   reg("list_review_queue", "guide",
-    "보조금 자료 가운데 어떤 문서인지, 누가 관리하는지 아직 확인하지 못한 것을 볼 때 씁니다. 예: '출처가 확인되지 않은 보조금 자료가 있나요?' 꼭 필요한 입력은 없습니다. 법률 검토가 남은 일은 subsidy_list_review_tasks로 봅니다. 0건은 모든 자료가 확인됐다는 뜻이 아닙니다.", { limit: limit(500), offset });
+    "보조금 자료 가운데 어떤 문서인지, 누가 관리하는지 아직 확인하지 못한 것을 볼 때 씁니다. 예: '출처가 확인되지 않은 보조금 자료가 있나요?' 법률 검토가 남은 일은 subsidy_list_review_tasks로 봅니다. 0건은 모든 자료가 확인됐다는 뜻이 아닙니다.", { limit: limit(500), offset });
   reg("get_rule", "guide",
-    "보조금 규칙 하나의 내용과 근거 조문을 자세히 볼 때 씁니다. 예: '방금 찾은 규칙의 근거가 무엇인가요?' 꼭 필요한 입력: card_id(subsidy_search_rules 결과에 나온 번호). 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
+    "보조금 규칙 하나의 내용과 근거 조문을 자세히 볼 때 씁니다. 예: '방금 찾은 규칙의 근거가 무엇인가요?' 꼭 필요한 입력: card_id(subsidy_search_rules 결과). 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
     card_id: text(200, 1).describe("subsidy_search_rules 결과의 규칙 번호"),
   });
   reg("search_rules", "guide",
-    "보조금 집행·정산 규칙을 낱말로 찾아 제목과 근거 조문 목록을 받을 때 씁니다. 예: '정산할 때 감사보고서를 내야 하는 금액 기준이 있나요?' 꼭 필요한 입력은 없고, query를 빼면 전체 목록이 나옵니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 규칙이 없다는 뜻이 아닙니다. 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
+    "보조금 집행·정산 규칙을 낱말로 찾아 제목과 근거 조문 목록을 받을 때 씁니다. 예: '정산할 때 감사보고서를 내야 하는 금액 기준이 있나요?' query를 빼면 전체 목록이 나옵니다. 0건은 규칙이 없다는 뜻이 아닙니다. 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
     query: text(500).optional().describe("찾을 낱말. 문장보다 짧은 낱말이 잘 찾습니다."), limit: limit(100),
   });
   reg("get_source_evidence", "guide",
-    "보조금 지침 하나에서 뽑아 둔 조문 문장을 그대로 읽을 때 씁니다. 예: '그 지침에 적힌 문장을 보여 주세요.' 꼭 필요한 입력: source_id(subsidy_search_sources 결과에 나온 번호). 보관해 둔 판이라 지금 내용과 다를 수 있습니다. 문장을 뽑아 두지 않은 자료가 많아 0건이 자주 나오며, 0건은 그런 조문이 없다는 뜻이 아닙니다.", {
+    "보조금 지침 하나에서 뽑아 둔 조문 문장을 그대로 읽을 때 씁니다. 예: '그 지침에 적힌 문장을 보여 주세요.' 꼭 필요한 입력: source_id(subsidy_search_sources 결과). 보관해 둔 판이라 지금 내용과 다를 수 있습니다. 문장을 뽑아 두지 않은 자료가 많아 0건이 자주 나오며, 0건은 그런 조문이 없다는 뜻이 아닙니다.", {
     source_id: text(200, 1).describe("subsidy_search_sources 결과의 자료 번호(id)"), limit: limit(200),
   });
   reg("list_review_tasks", "guide",
-    "보조금 자료에 법률 검토, 이용 권리, 적용 범위 확인이 남아 있는 일을 볼 때 씁니다. 예: '보조금 규칙 가운데 검토가 덜 끝난 것은 무엇인가요?' 꼭 필요한 입력은 없습니다. 문서의 정체나 관리 기관 확인은 subsidy_list_review_queue로 봅니다. 0건은 검토가 끝났다는 뜻이 아닙니다.", {
+    "보조금 자료에 법률 검토, 이용 권리, 적용 범위 확인이 남아 있는 일을 볼 때 씁니다. 예: '보조금 규칙 가운데 검토가 덜 끝난 것은 무엇인가요?' 문서의 정체나 관리 기관 확인은 subsidy_list_review_queue로 봅니다. 0건은 검토가 끝났다는 뜻이 아닙니다.", {
     status: nullable(text(80)).describe("선택. 검토 상태로 좁히기"), kind: nullable(text(80)).describe("선택. 검토 종류로 좁히기"), limit: limit(500), offset,
   });
   reg("query_edition_history", "guide",
-    "보조금 법령과 지침의 개정 이력, 곧 언제 어떤 판으로 바뀌었는지를 볼 때 씁니다. 문서를 먼저 찾지 않고 바로 부르면 됩니다. 예: '보조금법은 몇 번 개정됐나요?' 꼭 필요한 입력은 없습니다. 짧게 보려면 response_mode를 summary로 하세요. 어느 판을 적용할지는 고르지 않습니다. 0건은 없다는 뜻이 아니고, 다음 쪽이 남으면 아직 다 본 것이 아닙니다.",
+    "보조금 법령과 지침의 개정 이력, 곧 언제 어떤 판으로 바뀌었는지를 볼 때 씁니다. 문서를 먼저 찾지 않고 바로 부르면 됩니다. 예: '보조금법은 몇 번 개정됐나요?' 짧게 보려면 response_mode를 summary로 하세요. 어느 판을 적용할지는 고르지 않습니다. 0건은 없다는 뜻이 아니고, 다음 쪽이 남으면 아직 다 본 것이 아닙니다.",
     {
       family_id: nullable(text(200)).describe("선택. 한 문서 묶음의 번호"), kind: nullable(text(80)).describe("선택. 문서 종류"),
       edition_id: nullable(text(200)).describe("선택. 판 하나를 자세히 볼 때 그 번호"),

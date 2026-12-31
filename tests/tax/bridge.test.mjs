@@ -103,7 +103,7 @@ test("tool list has 22 read-only tax tools; signed calculation content passes th
   assert.notEqual(draftBundleTool.inputSchema.properties.draft.additionalProperties, false);
   assert.equal(draftBundleTool.annotations.readOnlyHint, true);
   assert.equal(draftBundleTool.annotations.destructiveHint, false);
-  assert.equal(draftBundleTool.annotations.idempotentHint, true);
+  assert.equal('idempotentHint' in draftBundleTool.annotations, false);
   assert.equal(draftBundleTool.annotations.openWorldHint, false);
   const searchSchema = tools.find((tool) => tool.name === "tax_search_law")?.inputSchema;
   assert.equal(searchSchema?.properties?.target?.default, "law");

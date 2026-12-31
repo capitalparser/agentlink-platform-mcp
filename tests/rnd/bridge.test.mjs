@@ -130,7 +130,7 @@ test('R8: daily expense and monthly payroll tools are listed with their work flo
   const expense = tools.find((tool) => tool.name === 'rnd_precheck_rnd_expense');
   const payroll = tools.find((tool) => tool.name === 'rnd_review_researcher_payroll');
   const status = tools.find((tool) => tool.name === 'rnd_status');
-  assert.deepEqual(expense.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+  assert.deepEqual(expense.annotations, { readOnlyHint: true, destructiveHint: false, openWorldHint: false });
   assert.match(expense.description, /비용 인정 여부는 판단하지 않습니다/);
   assert.match(payroll.description, /멈춤이나 연구원 0명은 정상이 아닙니다/);
   for (const tool of [expense, payroll]) assert.match(tool.description, /이름이나 주민등록번호는 넣지 마세요/);
@@ -208,7 +208,7 @@ test('R12: the workflow guide says its answer format, the rnd_ prefix and that i
   const rnd = new RndDomainClient({ command: process.execPath, args: [FAKE] }, { PATH: process.env.PATH });
   const client = await open(t, { rndDomainClient: rnd });
   const guide = (await client.listTools()).tools.find((tool) => tool.name === 'rnd_get_workflow_guide');
-  assert.deepEqual(guide.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+  assert.deepEqual(guide.annotations, { readOnlyHint: true, destructiveHint: false, openWorldHint: false });
   assert.match(guide.description, /점검은 하지 않습니다/);
   assert.match(guide.inputSchema.properties.workflow_id.description, /앞에 rnd_를 붙이고/);
   const doc = readFileSync(new URL('../../docs/RND_DOMAIN_BRIDGE.md', import.meta.url), 'utf8');

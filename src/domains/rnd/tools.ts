@@ -107,34 +107,34 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
     });
   };
   reg("status", "guide",
-    "국가 연구개발비 도구가 연결됐는지, 어떤 도구가 있는지 볼 때 씁니다. 예: '연구비 일은 어떤 도구부터 쓰면 되나요?' 입력은 없습니다. 판 번호와 도구 목록만 나오고 연구비를 점검하지는 않습니다. 업무 순서는 rnd_get_workflow_guide에서 봅니다.", {});
+    "국가 연구개발비 도구가 연결됐는지, 어떤 도구가 있는지 볼 때 씁니다. 예: '연구비 일은 어떤 도구부터 쓰면 되나요?' 판 번호와 도구 목록만 나오고 연구비를 점검하지는 않습니다. 업무 순서는 rnd_get_workflow_guide에서 봅니다.", {});
   reg("search_sources", "guide",
-    "묶어 둔 국가 연구개발 공고와 정산 매뉴얼을 제목으로 찾을 때 씁니다. 예: '연구비 정산 매뉴얼이 있나요?' 꼭 필요한 입력은 없고, 찾을 낱말(query)을 넣으면 좁혀집니다. 법령에서 온 규칙은 rnd_search_rules로 찾습니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 없다는 뜻이 아닙니다.", {
+    "묶어 둔 국가 연구개발 공고와 정산 매뉴얼을 제목으로 찾을 때 씁니다. 예: '연구비 정산 매뉴얼이 있나요?' 찾을 낱말(query)을 넣으면 좁혀집니다. 법령에서 온 규칙은 rnd_search_rules로 찾습니다. 0건은 없다는 뜻이 아닙니다.", {
     query: text(500).optional().describe("찾을 낱말"),
     filters: nullable(callerKeyedRecord(z.record(recordKey, text(200)))).describe("선택. 분류로 좁히는 조건"), limit: limit(100),
   });
   reg("get_source", "guide",
-    "국가 연구개발 공고나 매뉴얼 하나의 제목, 발행 기관, 출처 주소를 볼 때 씁니다. 예: '방금 찾은 매뉴얼은 어느 기관이 낸 것인가요?' 꼭 필요한 입력: source_id(rnd_search_sources 결과에 나온 번호). 문서의 본문은 나오지 않으니 출처 주소에서 읽으세요.", {
+    "국가 연구개발 공고나 매뉴얼 하나의 제목, 발행 기관, 출처 주소를 볼 때 씁니다. 예: '방금 찾은 매뉴얼은 어느 기관이 낸 것인가요?' 꼭 필요한 입력: source_id(rnd_search_sources 결과). 문서의 본문은 나오지 않으니 출처 주소에서 읽으세요.", {
     source_id: text(200, 1).describe("rnd_search_sources 결과의 자료 번호(id)"),
   });
   reg("list_programs", "guide",
-    "이 서버의 국가 연구개발 자료가 어떤 사업별로 묶여 있는지 볼 때 씁니다. 예: '어느 연구개발사업 자료가 들어 있나요?' 꼭 필요한 입력은 없습니다. 예전 번호로 묶은 것이라 아직 확인되지 않았습니다. 지금 신청할 수 있는 과제를 찾는 도구가 아닙니다. 0건은 그런 사업이 없다는 뜻이 아닙니다.", { limit: limit(500) });
+    "이 서버의 국가 연구개발 자료가 어떤 사업별로 묶여 있는지 볼 때 씁니다. 예: '어느 연구개발사업 자료가 들어 있나요?' 예전 번호로 묶은 것이라 아직 확인되지 않았습니다. 지금 신청할 수 있는 과제를 찾는 도구가 아닙니다. 0건은 그런 사업이 없다는 뜻이 아닙니다.", { limit: limit(500) });
   reg("list_review_queue", "guide",
-    "국가 연구개발 자료 가운데 어떤 문서인지, 누가 관리하는지 아직 확인하지 못한 것을 볼 때 씁니다. 예: '출처가 확인되지 않은 연구개발 자료가 있나요?' 꼭 필요한 입력은 없습니다. 법률 검토가 남은 일은 rnd_list_review_tasks로 봅니다. 0건은 모든 자료가 확인됐다는 뜻이 아닙니다.", { limit: limit(500), offset });
+    "국가 연구개발 자료 가운데 어떤 문서인지, 누가 관리하는지 아직 확인하지 못한 것을 볼 때 씁니다. 예: '출처가 확인되지 않은 연구개발 자료가 있나요?' 법률 검토가 남은 일은 rnd_list_review_tasks로 봅니다. 0건은 모든 자료가 확인됐다는 뜻이 아닙니다.", { limit: limit(500), offset });
   reg("get_rule", "guide",
-    "국가 연구개발비 규칙 하나의 내용과 근거 조문을 자세히 볼 때 씁니다. 예: '방금 찾은 연구비 규칙의 근거가 무엇인가요?' 꼭 필요한 입력: card_id(rnd_search_rules 결과에 나온 번호). 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
+    "국가 연구개발비 규칙 하나의 내용과 근거 조문을 자세히 볼 때 씁니다. 예: '방금 찾은 연구비 규칙의 근거가 무엇인가요?' 꼭 필요한 입력: card_id(rnd_search_rules 결과). 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
     card_id: text(200, 1).describe("rnd_search_rules 결과의 규칙 번호"),
   });
   reg("search_rules", "guide",
-    "국가 연구개발비를 쓰고 정산하는 규칙을 낱말로 찾아 제목과 근거 조문 목록을 받을 때 씁니다. 예: '학생인건비를 정한 규칙이 있나요?' 꼭 필요한 입력은 없고, query를 빼면 전체 목록이 나옵니다. 0건은 묶어 둔 자료에서 못 찾았다는 뜻이며 규칙이 없다는 뜻이 아닙니다. 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
+    "국가 연구개발비를 쓰고 정산하는 규칙을 낱말로 찾아 제목과 근거 조문 목록을 받을 때 씁니다. 예: '학생인건비를 정한 규칙이 있나요?' query를 빼면 전체 목록이 나옵니다. 0건은 규칙이 없다는 뜻이 아닙니다. 모든 규칙은 사람 확인 전이라 그대로 판단에 쓰면 안 됩니다.", {
     query: text(500).optional().describe("찾을 낱말. 문장보다 짧은 낱말이 잘 찾습니다."), limit: limit(100),
   });
   reg("get_source_evidence", "guide",
-    "국가 연구개발 공고나 매뉴얼 하나에서 뽑아 둔 문장이 있는지 볼 때 씁니다. 예: '그 매뉴얼에 적힌 문장을 보여 주세요.' 꼭 필요한 입력: source_id(rnd_search_sources 결과에 나온 번호). 문장을 뽑아 두지 않은 자료가 많아 0건이 자주 나오며, 0건은 그런 내용이 없다는 뜻이 아닙니다. 규칙의 근거 문장은 rnd_get_rule에서 봅니다.", {
+    "국가 연구개발 공고나 매뉴얼 하나에서 뽑아 둔 문장이 있는지 볼 때 씁니다. 예: '그 매뉴얼에 적힌 문장을 보여 주세요.' 꼭 필요한 입력: source_id(rnd_search_sources 결과). 문장을 뽑아 두지 않은 자료가 많아 0건이 자주 나오며, 0건은 그런 내용이 없다는 뜻이 아닙니다. 규칙의 근거 문장은 rnd_get_rule에서 봅니다.", {
     source_id: text(200, 1).describe("rnd_search_sources 결과의 자료 번호(id)"), limit: limit(200),
   });
   reg("list_review_tasks", "guide",
-    "국가 연구개발 자료에 법률 검토, 이용 권리, 적용 범위 확인이 남아 있는 일을 볼 때 씁니다. 예: '연구비 규칙 가운데 검토가 덜 끝난 것은 무엇인가요?' 꼭 필요한 입력은 없습니다. 문서의 정체나 관리 기관 확인은 rnd_list_review_queue로 봅니다. 0건은 검토가 끝났다는 뜻이 아닙니다.", {
+    "국가 연구개발 자료에 법률 검토, 이용 권리, 적용 범위 확인이 남아 있는 일을 볼 때 씁니다. 예: '연구비 규칙 가운데 검토가 덜 끝난 것은 무엇인가요?' 문서의 정체나 관리 기관 확인은 rnd_list_review_queue로 봅니다. 0건은 검토가 끝났다는 뜻이 아닙니다.", {
     status: nullable(text(80)).describe("선택. 검토 상태로 좁히기"), kind: nullable(text(80)).describe("선택. 검토 종류로 좁히기"), limit: limit(500), offset,
   });
   reg("review_settlement_finances", "draft",
@@ -175,7 +175,7 @@ export function registerRndDomainTools(server: McpServer, client: RndDomainClien
       " evidence_facts {participation_registration_record, payroll_ledger, payment_transfer_record, in_kind_basis_document," +
       " other_project_participation_list, plan_change_approval}." + NUMBERS) });
   reg("get_workflow_guide", "guide",
-    rewordedForGuide("연구비 지출, 연구원 인건비, 장비 구매, 정산을 할 때 어떤 자료를 어떤 순서로 모으는지 볼 때 씁니다. 예: '연구비 정산은 무엇부터 하면 되나요?' 꼭 필요한 입력은 없습니다. workflow_id를 빼면 업무 네 가지가 나오고, 넣으면 순서와 다음에 쓸 도구가 나옵니다. 안내만 하고 점검은 하지 않습니다.",
+    rewordedForGuide("연구비 지출, 연구원 인건비, 장비 구매, 정산을 할 때 어떤 자료를 어떤 순서로 모으는지 볼 때 씁니다. 예: '연구비 정산은 무엇부터 하면 되나요?' workflow_id를 빼면 업무 네 가지가 나오고, 넣으면 순서와 다음에 쓸 도구가 나옵니다. 안내만 하고 점검은 하지 않습니다.",
       "안내만 하고 점검은 하지 않습니다.",
       `안내만 하고 점검은 하지 않습니다. 결과에 나온 점검 도구는 ${TURN_ON_DRAFT_TOOLS}로 켜야 부를 수 있습니다.`),
     // maxLength mirrors the domain schema (discovery requires it); IDs and dates are ASCII, so UTF-16 length is code points.

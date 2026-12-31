@@ -21,14 +21,14 @@ const CATEGORIES = [
 
 export const NONPROFIT_TOOL_DEFINITIONS: readonly StdioToolDefinition[] = [
   { name: "find_audit_duty_rule", kind: "guide", noDetail: true, description:
-    "아파트, 집합건물, 정비사업, 공익법인, 학교, 공공기관의 회계감사와 보조금 정산 검증, 기업진단 규칙을 찾을 때 씁니다. 꼭 필요한 입력은 없습니다. 예: '아파트도 회계감사를 받나요?' 0건은 의무가 없다는 뜻이 아닙니다.", shape: {
+    "아파트, 집합건물, 정비사업, 공익법인, 학교, 공공기관의 회계감사와 보조금 정산 검증, 기업진단 규칙을 찾을 때 씁니다. 예: '아파트도 회계감사를 받나요?' 0건은 의무가 없다는 뜻이 아닙니다.", shape: {
     query: z.string().max(200).default("").describe("질문이나 낱말. 비우면 전체"),
     card_id: nullable(text(200)).describe("규칙 하나만 볼 때"),
     as_of: nullable(text(10)).describe("기준일 YYYY-MM-DD"),
     limit: z.number().int().min(1).max(50).default(10), offset: z.number().int().min(0).default(0),
   } },
   { name: "check_audit_duty", kind: "draft", noDetail: true, description:
-    "아파트, 공익법인, 보조사업자 등이 회계감사나 정산 검증 대상인지 점검할 때 씁니다. 예: '우리 재단은 회계감사 대상인가요?' 꼭 필요한 입력은 없고, 비우면 확인 목록이, check_id만 넣으면 물을 사실이 나옵니다. 모름은 대상이 아니라는 뜻이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
+    "아파트, 공익법인, 보조사업자 등이 회계감사나 정산 검증 대상인지 점검할 때 씁니다. 예: '우리 재단은 회계감사 대상인가요?' 비우면 확인 목록이, check_id만 넣으면 물을 사실이 나옵니다. 모름은 대상이 아니라는 뜻이 아닙니다. 이름이나 주민등록번호는 넣지 마세요.", shape: {
     check_id: text(100).default("").describe("확인 이름. 비우면 목록"),
     facts: z.record(z.string(), z.unknown()).nullable().optional().describe("확인한 사실만"),
   } },
