@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "c79c604b8886d4757578d26969783f41f1cbc259",
+  "base_commit": "047b0903d89192f192a76f2cd63ccf64d26420a3",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -88,9 +88,9 @@
  },
  "core": {
   "package": "agentlink-processing",
-  "package_version": "0.11.8",
-  "commit": "34f1bcc3e018d8fb992def1f22272e090dddbeae",
-  "wheel_sha256": "b134b08600b84eee2fdaed91d7c41cf58ce1da05a5bb299307c4a639c876bd6a",
+  "package_version": "0.11.10",
+  "commit": "f3c6ddf74201460a6b649bb19b790b42fda03202",
+  "wheel_sha256": "562803a549c73e84b359ab001b89f98ee844a6fe66dcc074c0feb59ff5b52bde",
   "wheel_rebuild_reproducible": true
  },
  "runtime": {
@@ -123,9 +123,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-31",
-   "commit": "59ce409e0c28aee719994f2022bc5d859b8b64e7",
+   "commit": "c616815c276a28aa8f776f433973eb44fc3cbea0",
    "package_version": "0.1.0",
-   "wheel_sha256": "93c5c6907ae60d2e1cab51256506a6d56a426735bd7c3c94cae96ba02e59609c",
+   "wheel_sha256": "7cc15ee9b3e3fe3546784461c029b9be922fd5180490e665808ccfc039f64520",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 29,
@@ -2423,9 +2423,9 @@
     "-m",
     "agentlink_domain_rnd"
    ],
-   "commit": "dd3b5410b43c15783aada5ad0c1e1c624172212b",
+   "commit": "5027b2880486ed93218be72305926e1720f27c09",
    "package_version": "0.2.0",
-   "wheel_sha256": "d37e7fbbb8761960417c4f026717a9256b3b708c28515b7ab15bb9aad25e4d56",
+   "wheel_sha256": "fc4ec9d4cc0c27c7d51e226148b094e021d13171fe1f9e8a536375a910d43ece",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 14,
@@ -3149,9 +3149,9 @@
     "-m",
     "agentlink_domain_subsidy"
    ],
-   "commit": "3cf8a26cde07b6e80693ec4b50878128d9296405",
+   "commit": "2dc77256229023d9c37760f8e35a1d3c0d8f38f1",
    "package_version": "0.2.0",
-   "wheel_sha256": "f3406228f20fa2b794fd322f5ad16ea66474d3fffe473a60ed375c19015b1c3a",
+   "wheel_sha256": "c66d2c8ee0f647025d6fff8d7c0d7cfdf93dac38206366aa553a9c9872e2f6de",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 16,
@@ -4052,9 +4052,9 @@
     "agentlink_labor_hr.server",
     "--no-ledger-input"
    ],
-   "commit": "abc067c441225386afcecb5c8da39d422da9745a",
+   "commit": "f9e1aa4cee1bf0b524f75e844c24a5b24a91165d",
    "package_version": "0.1.0",
-   "wheel_sha256": "55253c6e7c89baceb52ee2e336641a07b8420f3cfd9138c2b3089ead4bc5e5d0",
+   "wheel_sha256": "9f0262c2bce86ed09c0cc73a4cdcaa8499d831b9136155138a23afe76bebe2af",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 13,
@@ -4797,9 +4797,9 @@
     "-m",
     "agentlink_domain_funds_pfv.pfv.server"
    ],
-   "commit": "21ce26429506d2033dfdee5f7ded4caadf0d4893",
+   "commit": "5364f363b97760d8387c632d381d5fcf98e9fd8a",
    "package_version": "0.1.0",
-   "wheel_sha256": "bcc1166feacb707e32b2b956fe0349bbc2612d1662c104b988c2a1de181b41c9",
+   "wheel_sha256": "7f77f301cb7bce52e1857f57bf2956fe538a1c9f597b41d0da78b1b2cab20af0",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 11,
@@ -5360,9 +5360,9 @@
     "-m",
     "agentlink_domain_funds_pfv.funds.server"
    ],
-   "commit": "21ce26429506d2033dfdee5f7ded4caadf0d4893",
+   "commit": "5364f363b97760d8387c632d381d5fcf98e9fd8a",
    "package_version": "0.1.0",
-   "wheel_sha256": "bcc1166feacb707e32b2b956fe0349bbc2612d1662c104b988c2a1de181b41c9",
+   "wheel_sha256": "7f77f301cb7bce52e1857f57bf2956fe538a1c9f597b41d0da78b1b2cab20af0",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 8,
