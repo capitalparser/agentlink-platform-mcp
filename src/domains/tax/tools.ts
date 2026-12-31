@@ -53,7 +53,7 @@ const SUBSIDY_DEDUCTION_SHAPE = {
     "마련하는 자산. tangible(사업용 유형자산, 토지 포함), intangible(사업용 무형자산), petroleum(석유류), not_business_asset(그 밖: 재고자산, 비용 지출 등)"),
   local_subsidy: choice(YES_NO, "지방자치단체의 지방보조금이면 yes. 출연금, 위탁비 등이면 no"),
   used_year_start: day("취득·개량한(할) 날이 속하는 사업연도의 개시일. 받은 사업연도와 같으면 business_year_start와 같은 날"),
-  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes, 토지처럼 아니면 no"),
+  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes(토지는 no)"),
   receipt_form: choice(["money", "asset"], "보조금을 받은 형태. money(금전), asset(금전이 아닌 자산)"),
   received_date: day("보조금을 받은 날. 자산을 취득한 날이 아닙니다."),
   acquisition_status: choice(["done", "not_yet"], "done(이미 취득·개량함. 자산으로 받았으면 사업에 사용함), not_yet(아직 아님)"),
@@ -79,7 +79,7 @@ const SUBSIDY_ADDBACK_SHAPE = {
   ], "손금산입한 뒤의 일. depreciation(감가상각), disposal(전부 처분), partial_disposal(일부 처분), unused_by_deadline(기한 안에 안 씀), closure_before_use(쓰기 전 폐업), dissolution_before_use(쓰기 전 해산), succeeded_in_merger_or_split(쓰기 전 합병·분할로 승계)"),
   event_date: day("감가상각, 처분, 폐업, 해산이 있었던 날"),
   use_deadline: day("사용 기한이 끝나는 날. 실제 쓴 날이 아닙니다. 늘어난 기한이면 늘어난 끝 날"),
-  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes, 아니면 no"),
+  depreciable: choice(YES_NO, "감가상각하는 자산이면 yes"),
   deducted_under_plan: choice(YES_NO, "쓰기 전에 사용계획서로 손금산입(법 제36조 제2항)했으면 yes, 이미 쓴 금액이면 no"),
   delay_reason: choice(["exists", "none"], "기한을 늘리는 사유(허가·인가 지연 등)가 exists(있음), none(없음)"),
   deducted_amount: won("당초 손금에 넣은 금액(원)"),
@@ -104,21 +104,21 @@ const INVESTMENT_CREDIT_SHAPE = {
     "시행규칙 제12조가 정한 시설. facility(제2항: 연구·시험·직업훈련, 에너지절약, 환경보전, 근로자복지, 안전), transport_fishery(제3항 제1호·제2호: 운수업의 차량·운반구·선박, 어업의 선박. 자가용 승용차 제외), other_industry(제3항 제3호~제6호: 건설업 기계장비, 도소매·물류업, 관광숙박·국제회의·휴양업의 시설), none(해당 없음)"),
   ip_origin: choice(["bought_unrelated", "bought_related", "own", "not_domestic_first"],
     "ip를 얻은 방법. bought_unrelated(국내에서 연구·개발해 최초로 설정등록된 권리를 특수관계 없는 자에게서 취득), bought_related(특수관계인에게서 취득), own(스스로 개발해 등록), not_domestic_first(국내 연구·개발이나 최초 등록이 아님)"),
-  used_asset: choice(YES_NO, "중고품이면 yes, 새것이면 no"),
-  lease_out: choice(YES_NO, "남에게 빌려주려고 취득했으면 yes, 아니면 no"),
+  used_asset: choice(YES_NO, "중고품이면 yes"),
+  lease_out: choice(YES_NO, "남에게 빌려주려고 취득했으면 yes"),
   financing: choice(["purchase", "finance_lease", "operating_lease"],
     "purchase(직접 취득. 할부·대출 포함), finance_lease(시행규칙 제3조의2의 금융리스), operating_lease(그 밖의 리스나 빌려 씀)"),
-  invested_in_year: choice(YES_NO, "그 과세연도에 투자했거나 투자할 예정이면 yes, 다른 과세연도면 no"),
-  in_metro: choice(YES_NO, "자산을 쓰는 사업장이 수도권정비계획법의 과밀억제권역 안이면 yes, 밖이면 no"),
-  metro_exempt: choice(YES_NO, "과밀억제권역에서도 허용되는 자산(방송장비, 전기통신·정보처리설비, 시행규칙 별표 7·7의2·11의 시설)이면 yes, 아니면 no"),
+  invested_in_year: choice(YES_NO, "그 과세연도에 투자했거나 투자할 예정이면 yes"),
+  in_metro: choice(YES_NO, "자산을 쓰는 사업장이 수도권정비계획법의 과밀억제권역 안이면 yes"),
+  metro_exempt: choice(YES_NO, "과밀억제권역에서도 허용되는 자산(방송장비, 전기통신·정보처리설비, 시행규칙 별표 7·7의2·11의 시설)이면 yes"),
   expansion: choice(YES_NO, "증설투자(공장은 연면적, 그 밖의 사업장은 고정자산 수량이나 연면적이 늘어남)면 yes, 낡은 설비 교체 등이면 no"),
-  industrial_zone: choice(YES_NO, "사업장이 산업단지나 공업지역이면 yes, 아니면 no"),
+  industrial_zone: choice(YES_NO, "사업장이 산업단지나 공업지역이면 yes"),
   site_start: choice(["before_1990", "after_as_sme", "after_not_sme"],
     "과밀억제권역 사업장을 새로 설치하거나 이전해 온 때. before_1990(1989-12-31 이전부터), after_as_sme(1990-01-01 이후, 그때 중소기업), after_not_sme(1990-01-01 이후, 그때 중소기업이 아님)"),
   other_benefit: choice(["none", "both", "separate_accounting", "foreign_investment"],
     "이 자산의 다른 투자세액공제나 같은 과세연도의 세액감면(제7조 등). none(받지 않음), both(함께 받으려 함), separate_accounting(감면 사업을 구분경리하고 이 자산은 그 밖의 사업에 씀), foreign_investment(외국인투자 감면을 받음)"),
   filing_basis: choice(["books", "estimated"], "소득금액 신고. books(장부), estimated(추계)"),
-  investment_proof: choice(YES_NO, "투자 증거서류를 냈거나 낼 예정이면 yes, 아니면 no"),
+  investment_proof: choice(YES_NO, "투자 증거서류를 냈거나 낼 예정이면 yes"),
   application: choice(["submitted", "with_return", "missed", "no"],
     "공제신청서. submitted(신고서와 함께 냈음), with_return(함께 낼 예정), missed(신고하면서 빠뜨림), no(신청하지 않음)"),
   company_size: choice(["sme", "graduated", "mid", "large"],
@@ -126,7 +126,7 @@ const INVESTMENT_CREDIT_SHAPE = {
   facility_class: choice(["general", "tech"], "general(일반 자산), tech(신성장·원천기술이나 국가전략기술 시설로 공제받으려 함)"),
   invested_amount: won("그 과세연도에 이 자산에 투자한(할) 금액(원). 여러 해에 걸치면 시행령 제21조 제7항으로 계산한 그해 몫"),
   grant_used: won("그중 국가·지방자치단체·공공기관·지방공기업의 출연금 등으로 쓴 금액(원). 없으면 0"),
-  other_support: choice(YES_NO, "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes, 아니면 no"),
+  other_support: choice(YES_NO, "이 투자에 국가 등의 이자 지원(저리 융자 포함)이나 공사부담금을 받았으면 yes"),
 };
 
 /** One citation: a statute article or a document number, never both. Empty text and null count as left out. */
@@ -542,7 +542,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     facts,
   };
   optionalTool("tax_calculate_tax", "calculate_tax", "draft",
-    "법인세 세무조정 한도, 불복 기한, 비상장주식 가액을 조문의 산식대로 계산할 때 씁니다. 예: '중소기업의 올해 접대비 한도는 얼마인가요?' 꼭 필요한 입력: 주제(topic). 처음에는 주제만 넣어 물을 값을 받고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모르는 값은 지어내지 말고 비우세요. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    "법인세 세무조정 한도, 불복 기한, 비상장주식 가액을 조문의 산식대로 계산할 때 씁니다. 예: '중소기업의 올해 접대비 한도는 얼마인가요?' 꼭 필요한 입력: 주제(topic). 주제만 넣으면 물을 값이 나오고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모르는 값은 지어내지 말고 비우세요. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     calculateShape, calculateShape, false);
   const requirementsShape = {
     topic: z.enum(["bad_debt_write_off", "rnd_credit", "employment_credit", "employment_credit_followup", "startup_reduction",
@@ -553,7 +553,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     facts,
   };
   optionalTool("tax_check_tax_requirements", "check_tax_requirements", "draft",
-    "세법 요건을 하나씩 충족, 미충족, 모름으로 점검할 때 씁니다. 예: '받지 못한 외상값을 대손금으로 넣을 수 있나요?' 꼭 필요한 입력: 주제(topic). 처음에는 주제만 넣어 물을 값을 받고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모름이 있으면 결론을 내지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    "세법 요건을 하나씩 충족, 미충족, 모름으로 점검할 때 씁니다. 예: '받지 못한 외상값을 대손금으로 넣을 수 있나요?' 꼭 필요한 입력: 주제(topic). 주제만 넣으면 물을 값이 나오고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모름이 있으면 결론을 내지 않습니다. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     requirementsShape, requirementsShape, false);
 
   const invoiceTools = registerInvoiceTools(server, client);

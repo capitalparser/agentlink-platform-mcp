@@ -26,6 +26,7 @@ const SEARCHES: ReadonlyMap<string, number> = new Map([
   ["subsidy_search_agency_rules", 10], ["rnd_search_agency_rules", 10],
   ["pfv_search_sources", 10], ["funds_search_sources", 10],
   ["funds_search_fund_rules", 3], ["disclosure_search_disclosure_rules", 3],
+  ["deal_find_deal_rules", 3], ["nonprofit_find_audit_duty_rule", 3],
   ["funds_search_fund_standards", 10], ["accounting_search_accounting_standards", 10],
   ["accounting_search_external_audit_rules", 10], ["disclosure_search_disclosure_standards", 10],
 ]);

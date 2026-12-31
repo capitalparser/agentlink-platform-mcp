@@ -1,6 +1,6 @@
 // Stdio stand-in for any of every domain. tools/list comes from the public registrations in dist/;
 // tools/call replays results given in a JSON config, so a test sees what the upper server does with them.
-// argv: <tax|rnd|subsidy|labor_hr|pfv|funds|accounting|disclosure|law> [config.json]
+// argv: <tax|rnd|subsidy|labor_hr|pfv|funds|accounting|disclosure|law|deal|nonprofit> [config.json]
 // config: omit [tool], no_options (leave out optional arguments), options_only [tool] (only these tools keep them),
 //         options_file path (leave them out unless that file exists at start), break_schema tool, results {tool: CallToolResult}, any_result (for every other tool), crash tool, hang tool,
 //         freeze tool (the whole program stops answering), busy {tool: ms} (stops answering for that long, then answers), reject tool (answer with a protocol error),

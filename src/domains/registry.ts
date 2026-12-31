@@ -25,6 +25,10 @@ import { DISCLOSURE_DOMAIN_SPEC, DisclosureDomainClient, disclosureDomainConfigu
 import { registerDisclosureDomainTools } from "./disclosure/tools.js";
 import { LAW_DOMAIN_SPEC, LawDomainClient, lawDomainConfigured, type LawDomainClientLike } from "./law/bridge.js";
 import { registerLawDomainTools } from "./law/tools.js";
+import { DEAL_DOMAIN_SPEC, DealDomainClient, dealDomainConfigured, type DealDomainClientLike } from "./deal/bridge.js";
+import { registerDealDomainTools } from "./deal/tools.js";
+import { NONPROFIT_DOMAIN_SPEC, NonprofitDomainClient, nonprofitDomainConfigured, type NonprofitDomainClientLike } from "./nonprofit/bridge.js";
+import { registerNonprofitDomainTools } from "./nonprofit/tools.js";
 
 /** Clients a caller of createServer may inject, one per domain. */
 export interface DomainClientOptions {
@@ -44,6 +48,10 @@ export interface DomainClientOptions {
   disclosureDomainClient?: DisclosureDomainClientLike;
   /** Optional law domain; otherwise created only when AGENTLINK_LAW_MCP_* is set. */
   lawDomainClient?: LawDomainClientLike;
+  /** Optional deal and corporate law domain; otherwise created only when AGENTLINK_DEAL_MCP_* is set. */
+  dealDomainClient?: DealDomainClientLike;
+  /** Optional nonprofit and public audit domain; otherwise created only when AGENTLINK_NONPROFIT_MCP_* is set. */
+  nonprofitDomainClient?: NonprofitDomainClientLike;
 }
 
 export type AnyDomainClient = StdioDomainClientLike<string>;
@@ -126,5 +134,15 @@ export const DOMAIN_REGISTRY: readonly DomainEntry[] = [
     statusKey: "law", optionKey: "lawDomainClient", spec: LAW_DOMAIN_SPEC,
     guidance: "법 조문: law_get_article_relations로 이어진 조문을, law_get_article_later_editions로 개정을 봅니다.",
     configured: () => lawDomainConfigured(), createClient: () => new LawDomainClient(), registerTools: registerLawDomainTools,
+  }),
+  domain<DealDomainClientLike>({
+    statusKey: "deal", optionKey: "dealDomainClient", spec: DEAL_DOMAIN_SPEC,
+    guidance: "딜과 기업법: deal_find_deal_rules로 합병, 분할, 영업양수도, 기업결합 신고 규칙을 찾습니다.",
+    configured: () => dealDomainConfigured(), createClient: () => new DealDomainClient(), registerTools: registerDealDomainTools,
+  }),
+  domain<NonprofitDomainClientLike>({
+    statusKey: "nonprofit", optionKey: "nonprofitDomainClient", spec: NONPROFIT_DOMAIN_SPEC,
+    guidance: "비영리와 공공 감사: nonprofit_find_audit_duty_rule로 외부감사법 밖의 감사 의무를 찾습니다.",
+    configured: () => nonprofitDomainConfigured(), createClient: () => new NonprofitDomainClient(), registerTools: registerNonprofitDomainTools,
   }),
 ];

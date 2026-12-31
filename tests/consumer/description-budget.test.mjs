@@ -11,7 +11,7 @@ const MAX_TOOL_CHARS = 300; // one tool description, Unicode characters
 const MAX_DESCRIPTION_CHARS = 22_000; // all tools together
 const MAX_LIST_BYTES = 160_000; // the whole tools/list result as JSON
 // The default list (guide tools only) has to stay under 135,000 bytes when there are twelve domains, so each
-// connected domain may add a twelfth of it on average: 101,250 bytes for the nine domains of today.
+// connected domain may add a twelfth of it on average: 123,750 bytes for the eleven domains of today.
 const PLANNED_DOMAINS = 12;
 const MAX_TWELVE_DOMAIN_DEFAULT_BYTES = 135_000;
 const MAX_DEFAULT_LIST_BYTES = Math.floor(MAX_TWELVE_DOMAIN_DEFAULT_BYTES * DOMAINS.length / PLANNED_DOMAINS);
@@ -30,6 +30,7 @@ const PERSON_INPUT = [
   'labor_prepare_social_insurance_report', 'labor_review_pay_components', 'labor_prepare_severance_leave_workpaper',
   'labor_prepare_labor_audit_workpaper', 'labor_draft_employment_contract',
   'labor_build_onboarding_offboarding_checklist', 'labor_draft_pay_statements',
+  'deal_check_deal_requirement', 'nonprofit_check_audit_duty', 'nonprofit_calculate_diagnosed_capital',
 ];
 const COMPATIBILITY = JSON.parse(readFileSync(new URL('../fixtures/consumer-v1/compatibility.json', import.meta.url), 'utf8'));
 
@@ -72,7 +73,7 @@ test('the default list, guide tools only, leaves room for twelve domains', async
 
   const bytes = Buffer.byteLength(JSON.stringify({ tools }));
   const largest = [...tools].sort((a, b) => chars(b) - chars(a)).slice(0, 5).map((tool) => `${tool.name} ${chars(tool)}`).join(', ');
-  assert.equal(MAX_DEFAULT_LIST_BYTES, 101_250);
+  assert.equal(MAX_DEFAULT_LIST_BYTES, 123_750);
   assert.ok(bytes <= MAX_DEFAULT_LIST_BYTES, `default tools/list: ${bytes} bytes, limit ${MAX_DEFAULT_LIST_BYTES}; largest: ${largest}`);
   assert.ok(bytes / DOMAINS.length * PLANNED_DOMAINS <= MAX_TWELVE_DOMAIN_DEFAULT_BYTES);
 

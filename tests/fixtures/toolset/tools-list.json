@@ -1,5 +1,5 @@
 {
-  "note": "tools/list with every domain connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). Both rows were re-recorded on 2026-12-31, when the accounting, disclosure and law domains and two funds tools were added and what every tool repeated ($schema and execution) was taken out of the list; 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
-  "all": { "tools": 115, "bytes": 159529, "sha256": "78f8d2719e7b1cb5e3aa8b2f2264b22899def96b14215012e750218d60594bc8" },
-  "guide": { "tools": 77, "bytes": 73694, "sha256": "560099d727c2d8fd11851f9ccac5c6f556fc4e9bb45639ccdfed9263df4a0226" }
+  "note": "tools/list with every domain connected (replay children, the tools the checked domain packages provide), as JSON.stringify({ tools }). Both rows were last re-recorded on 2026-12-31, when the accounting, disclosure and law domains and two funds tools were added and what every tool repeated ($schema and execution) was taken out of the list, and again when the deal and nonprofit domains came in and schemas lost the keywords that rule nothing out (compact-list.ts); 'guide' is the default list. When a description or schema changes on purpose, record both rows again.",
+  "all": { "tools": 120, "bytes": 159763, "sha256": "c4cfe341088b7dbf3b7759525ca1ff180cfb21143edd4244ef98a148fa2a3ee5" },
+  "guide": { "tools": 79, "bytes": 72193, "sha256": "615d210a86a2793c076639fbbb1767426aa280c9215e41f6e6f8e3c9835a7876" }
 }

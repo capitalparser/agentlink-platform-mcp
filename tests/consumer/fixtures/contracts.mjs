@@ -8,11 +8,14 @@ import { registerFundsDomainTools } from '../../../dist/domains/funds/tools.js';
 import { registerAccountingDomainTools } from '../../../dist/domains/accounting/tools.js';
 import { registerDisclosureDomainTools } from '../../../dist/domains/disclosure/tools.js';
 import { registerLawDomainTools } from '../../../dist/domains/law/tools.js';
+import { registerDealDomainTools } from '../../../dist/domains/deal/tools.js';
+import { registerNonprofitDomainTools } from '../../../dist/domains/nonprofit/tools.js';
 
 const REGISTER = {
   tax: registerTaxDomainTools, rnd: registerRndDomainTools, subsidy: registerSubsidyDomainTools,
   labor_hr: registerLaborHrDomainTools, pfv: registerPfvDomainTools, funds: registerFundsDomainTools,
   accounting: registerAccountingDomainTools, disclosure: registerDisclosureDomainTools, law: registerLawDomainTools,
+  deal: registerDealDomainTools, nonprofit: registerNonprofitDomainTools,
 };
 export const DOMAINS = Object.keys(REGISTER);
 

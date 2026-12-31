@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { DOMAINS, domainContracts } from './fixtures/contracts.mjs';
 
-// The accounting, disclosure and law tools have one result size, so they do not take `detail`.
+// The accounting, disclosure, law, deal and nonprofit tools have one result size, so they do not take `detail`.
 const WITH_DETAIL = DOMAINS.filter((domain) => domainContracts(domain, McpServer).contracts.some((contract) => contract.optionalInputSchemas?.detail));
 import { replayEnv, startUpper } from './fixtures/upper.mjs';
 

@@ -91,7 +91,7 @@ test('a wrong value in any argument is refused by the name of the argument, with
         refused += 1;
         for (const line of lines) {
           if (line.includes('#key')) { hidden += 1; assert.ok(new RegExp(`(at ${input}\\.#key|"#key") \\((\\d+곳, )?${HIDDEN}[.)]`).test(line), at); }
-          if (schema.enum) assert.ok(schema.enum.every((allowed) => line.includes(`"${allowed}"`)), at);
+          if (schema.enum) assert.ok(schema.enum.every((allowed) => allowed === null || line.includes(`"${allowed}"`)), at);
         }
       }
       if (!refused) quiet.push(`${tool} ${input}`);
