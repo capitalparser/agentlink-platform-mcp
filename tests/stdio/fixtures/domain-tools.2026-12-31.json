@@ -1,5 +1,5 @@
 {
- "source": "agentlink-domain-accounting-finance @ 5ba58ee (Core 0.11.14), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 41bc386 (Core 0.11.20): tools/list without descriptions",
+ "source": "agentlink-domain-accounting-finance @ 5ba58ee (Core 0.11.14), agentlink-domain-disclosure @ 9a331bb and agentlink-domain-regulation @ 41bc386 (Core 0.11.20), agentlink-domain-deal-corporate @ 7e426ca and agentlink-domain-nonprofit-public-audit @ 40e00ce (Core 0.11.21): tools/list without descriptions",
  "domains": {
   "accounting": [
    {
@@ -493,6 +493,409 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true
+    }
+   }
+  ],
+  "deal": [
+   {
+    "name": "find_deal_rules",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "type": "string"
+      },
+      "card_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      }
+     },
+     "title": "find_deal_rulesArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "check_deal_requirement",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "check_id": {
+       "default": "",
+       "type": "string"
+      },
+      "facts": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "title": "check_deal_requirementArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   }
+  ],
+  "nonprofit": [
+   {
+    "name": "find_audit_duty_rule",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "default": "",
+       "maxLength": 200,
+       "type": "string"
+      },
+      "card_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "as_of": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "limit": {
+       "default": 10,
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "type": "integer"
+      }
+     },
+     "title": "find_audit_duty_ruleArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "check_audit_duty",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "check_id": {
+       "default": "",
+       "type": "string"
+      },
+      "facts": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "title": "check_audit_dutyArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    }
+   },
+   {
+    "name": "calculate_diagnosed_capital",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "total_assets": {
+       "maximum": 10000000000000000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "total_liabilities": {
+       "maximum": 10000000000000000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "items": {
+       "anyOf": [
+        {
+         "items": {
+          "$ref": "#/$defs/AssetItem"
+         },
+         "maxItems": 200,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "hidden_liabilities": {
+       "default": 0,
+       "maximum": 10000000000000000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "deferred_tax_liabilities": {
+       "default": 0,
+       "maximum": 10000000000000000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "undeclared_equity": {
+       "default": 0,
+       "maximum": 10000000000000000,
+       "minimum": 0,
+       "type": "integer"
+      },
+      "side_business": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/SideBusiness"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "trades": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "is_company": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "required_capital": {
+       "anyOf": [
+        {
+         "maximum": 10000000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "required": [
+      "total_assets",
+      "total_liabilities"
+     ],
+     "$defs": {
+      "AssetItem": {
+       "additionalProperties": false,
+       "properties": {
+        "category": {
+         "type": "string"
+        },
+        "amount": {
+         "maximum": 10000000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "evaluated_amount": {
+         "anyOf": [
+          {
+           "maximum": 10000000000000000,
+           "minimum": 0,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        },
+        "related_debt": {
+         "default": 0,
+         "maximum": 10000000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "name": {
+         "anyOf": [
+          {
+           "maxLength": 80,
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        }
+       },
+       "required": [
+        "category",
+        "amount"
+       ],
+       "type": "object"
+      },
+      "SideBusiness": {
+       "additionalProperties": false,
+       "properties": {
+        "direct_assets": {
+         "default": 0,
+         "maximum": 10000000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "direct_liabilities": {
+         "default": 0,
+         "maximum": 10000000000000000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "common_assets": {
+         "anyOf": [
+          {
+           "maximum": 10000000000000000,
+           "minimum": 0,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        },
+        "common_liabilities": {
+         "anyOf": [
+          {
+           "maximum": 10000000000000000,
+           "minimum": 0,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        },
+        "side_measure": {
+         "anyOf": [
+          {
+           "maximum": 10000000000000000,
+           "minimum": 0,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        },
+        "total_measure": {
+         "anyOf": [
+          {
+           "maximum": 10000000000000000,
+           "minimum": 0,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        },
+        "minimum_capital": {
+         "default": 0,
+         "maximum": 10000000000000000,
+         "minimum": 0,
+         "type": "integer"
+        }
+       },
+       "type": "object"
+      }
+     },
+     "title": "calculate_diagnosed_capitalArguments"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
     }
    }
   ]

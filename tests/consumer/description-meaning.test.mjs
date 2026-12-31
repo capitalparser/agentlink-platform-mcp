@@ -88,6 +88,9 @@ const SAYS = {
   disclosure_calculate_inquiry_reply_deadline: ['확정 전에 거래소 규정을 확인하세요.'],
   disclosure_build_exchange_disclosure_calendar: ['해당하는지는 정하지 않고 넣은 대로 씁니다.'],
   law_get_article_relations: ['확인 못 함은 없다는 뜻이 아닙니다.'], law_get_article_later_editions: ['확인 못 함은 바뀌지 않는다는 뜻이 아닙니다.'],
+  deal_find_deal_rules: ['0건은 의무가 없다는 뜻이 아닙니다.'], deal_check_deal_requirement: ['모름은 충족이 아닙니다.'],
+  nonprofit_find_audit_duty_rule: ['0건은 의무가 없다는 뜻이 아닙니다.'], nonprofit_check_audit_duty: ['모름은 대상이 아니라는 뜻이 아닙니다.'],
+  nonprofit_calculate_diagnosed_capital: ['분류와 증빙은 판단하지 않습니다.'],
   agentlink_bridge_status: ['점검 결과가 정상이라는 뜻이 아닙니다.'],
 };
 // The example says regular, so the wording must stop a client from copying it for someone else.
@@ -117,7 +120,7 @@ const KEYS = {
   '금액 계산에는 법령 조회 인증키가 필요합니다.': ['tax_plan_work'],
 };
 // Input names and choices that begin like a tool name.
-const FIELDS = new Set(['rnd_burden', 'tax_invoice_or_card_slip', 'subsidy_management_act', 'law_name', 'law_id']);
+const FIELDS = new Set(['rnd_burden', 'tax_invoice_or_card_slip', 'subsidy_management_act', 'law_name', 'law_id', 'deal_id', 'deal_type']);
 /** Tool -> the other tools its description sends the reader to. */
 const GUIDES = {
   tax_get_workflow_contract: ['tax_list_workflows'],
@@ -197,7 +200,7 @@ test('descriptions guide to the intended tools, and every tool they name exists'
   const guides = {};
   for (const tool of all.values()) {
     const text = [tool.description, ...Object.values(tool.inputSchema.properties ?? {}).map((schema) => schema.description ?? '')].join('\n');
-    const named = [...new Set(text.match(/(?<![\w.])(?:tax|subsidy|rnd|pfv|funds|labor|accounting|disclosure|law)_[a-z0-9_]+[a-z0-9]/g) ?? [])].filter((name) => !FIELDS.has(name) && name !== tool.name);
+    const named = [...new Set(text.match(/(?<![\w.])(?:tax|subsidy|rnd|pfv|funds|labor|accounting|disclosure|law|deal|nonprofit)_[a-z0-9_]+[a-z0-9]/g) ?? [])].filter((name) => !FIELDS.has(name) && name !== tool.name);
     for (const name of named) assert.ok(all.has(name), `${tool.name} names ${name}, which does not exist`);
     if (named.length) guides[tool.name] = named.sort();
   }
