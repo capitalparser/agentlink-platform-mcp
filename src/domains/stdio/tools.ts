@@ -1,4 +1,4 @@
-/** Shared read-only tool registration for optional stdio domains (PFV, funds, labor-hr, accounting, disclosure, law, deal, nonprofit). */
+/** Shared read-only tool registration for optional stdio domains (PFV, funds, labor-hr, accounting, disclosure, law, deal, nonprofit, finance, trade). */
 import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import { z } from "zod";

@@ -36,8 +36,10 @@ AgentLink Korea MCP 서버는 Claude 같은 AI 도구가 한국 세무·보조�
 | 회계·감사 | `accounting_` | 외부감사 대상과 감사인 선임·지정 규칙 찾기, 내부회계관리제도와 감사인 독립성 규칙 찾기와 요건 점검 초안, 따라야 할 회계·감사 기준서와 규정 찾기 |
 | 공시 | `disclosure_` | 정기보고서·주요사항보고서·대량보유 보고 규칙 찾기, 거래소 조치 공시 이력 모으기, 조회공시 답변 기한과 거래소 공시 일정 초안 |
 | 법령 | `law_` | 조문 하나와 이어진 시행령·예외·벌칙·서식 찾기, 앞으로 시행될 개정에서 그 조문이 바뀌는지 보기 |
-| 딜·기업법 | `deal_` | 합병·분할·영업양수도·상장사 합병 가액·회생·기업결합 신고 규칙 찾기, 딜 요건을 충족·미충족·모름으로 점검한 초안 |
+| 딜·기업법 | `deal_` | 합병·분할·영업양수도·상장사 합병 가액·회생·기업결합 신고 규칙 찾기, 딜 요건을 충족·미충족·모름으로 점검한 초안, 재무·세무·노무·법무 실사 점검표 초안 |
 | 비영리·공공 감사 | `nonprofit_` | 아파트·집합건물·정비사업·공익법인·학교·공공기관의 회계감사와 보조금 정산 검증 규칙 찾기, 감사 대상 점검과 건설업 실질자본 계산 초안 |
+| 외국환 | `finance_` | 해외송금 증빙, 외화차입, 대여, 상계, 해외직접투자 등 외국환거래 신고와 보고 규칙 찾기 |
+| 거래 규제 | `trade_` | 하도급법, 약관법, 전자상거래법 규칙 찾기 |
 
 도메인을 하나도 연결하지 않으면 연결 상태를 보여 주는 `agentlink_bridge_status` 도구 하나만 보입니다. 전체 도구 표와 표시 규칙은 [도구 목록](docs/TOOLS.md)에 있습니다.
 
@@ -137,8 +139,8 @@ claude mcp add agentlink-korea \
 
 | 값 | 보이는 도구 | 모든 분야를 연결했을 때 |
 |---|---|---|
-| 없음 또는 `guide` | 안내 도구만(기본값) | 81개, 70,248바이트 |
-| `all` | 초안 도구까지 모두 | 123개, 156,929바이트 |
+| 없음 또는 `guide` | 안내 도구만(기본값) | 83개, 71,831바이트 |
+| `all` | 초안 도구까지 모두 | 126개, 159,408바이트 |
 | 그 밖의 값 | 설정 오류로 보고 안내 도구만. `agentlink_bridge_status`가 값을 고치라고 알려 줍니다 | |
 
 > **예전 판에서 올라온다면**: 예전에는 모든 도구가 처음부터 보였습니다. 이번 판부터는 기본 목록이 줄어듭니다. `tax_plan_work`, `rnd_precheck_rnd_expense` 같은 작업표·계산·점검 도구를 쓰고 있었다면 `AGENTLINK_TOOLSET=all`을 주세요. 그러면 예전 도구가 모두 보입니다.
@@ -161,21 +163,25 @@ claude mcp add agentlink-korea \
 | 법령 | `AGENTLINK_LAW_MCP_*` | 위와 같음 |
 | 딜·기업법 | `AGENTLINK_DEAL_MCP_*` | [딜·기업법, 비영리·공공 감사 도메인 브리지](docs/DEAL_NONPROFIT_BRIDGE.md) |
 | 비영리·공공 감사 | `AGENTLINK_NONPROFIT_MCP_*` | 위와 같음 |
+| 외국환 | `AGENTLINK_FINANCE_MCP_*` | [외국환, 거래 규제 도메인 브리지](docs/FINANCE_TRADE_BRIDGE.md) |
+| 거래 규제 | `AGENTLINK_TRADE_MCP_*` | 위와 같음 |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.15(커밋 `e2e6687`), 공시와 법령은 0.11.20(`d8b92be`), 딜·기업법과 비영리·공공 감사는 0.11.21(`0e36064`), 세무는 0.11.24(`8596d6f`), 회계·감사는 0.11.26(`0dad761`), 나머지는 0.11.14(`fe40eee`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.15(커밋 `e2e6687`), 공시와 법령은 0.11.20(`d8b92be`), 비영리·공공 감사는 0.11.21(`0e36064`), 세무는 0.11.24(`8596d6f`), 외국환은 0.11.25(`981ee64`), 회계·감사와 딜·기업법, 거래 규제는 0.11.26(`0dad761`), 나머지는 0.11.14(`fe40eee`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
 | 도메인 | 검증한 도메인 커밋 | Core |
 |---|---|---|
-| 세무 | `agentlink-domain-tax` `071c021` | 0.11.24 |
-| 보조금 | `agentlink-domain-subsidy` `2707170` | 0.11.15 |
+| 세무 | `agentlink-domain-tax` `af7721c` | 0.11.24 |
+| 보조금 | `agentlink-domain-subsidy` `2ac8a14` | 0.11.15 |
 | 국가연구개발 | `agentlink-domain-rnd` `0fa4dbf` | 0.11.15 |
 | 인사노무 | `agentlink-domain-labor-hr` `a64d60d` | 0.11.14 |
 | PFV·펀드 | `agentlink-domain-funds-pfv` `7289abf` | 0.11.14 |
 | 회계·감사 | `agentlink-domain-accounting-finance` `bb38e69` | 0.11.26 |
 | 공시 | `agentlink-domain-disclosure` `9a331bb` | 0.11.20 |
 | 법령 | `agentlink-domain-regulation` `41bc386` | 0.11.20 |
-| 딜·기업법 | `agentlink-domain-deal-corporate` `7e426ca` | 0.11.21 |
+| 딜·기업법 | `agentlink-domain-deal-corporate` `96e93f7` | 0.11.26 |
 | 비영리·공공 감사 | `agentlink-domain-nonprofit-public-audit` `40e00ce` | 0.11.21 |
+| 외국환 | `agentlink-domain-accounting-finance` `290fc2b` | 0.11.25 |
+| 거래 규제 | `agentlink-domain-regulation` `5e48065` | 0.11.26 |
 
 0.11.8은 분야마다 따로 두던 한국어 결론 규칙을 한곳에 모은 판이고, 0.11.10은 규칙마다 닿는 [회계 주제와 업무 주제](docs/CONSUMER_CONTRACT.md#규칙이-닿는-주제)를 더한 판, 0.11.11은 [조문 사이의 관계](docs/CONSUMER_CONTRACT.md#조문-사이의-관계)를 더한 판이라 도구와 입력 형식은 그대로입니다. 0.11.12는 [부처마다 다른 규정](docs/CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구를 더한 판으로, 보조금과 국가연구개발에 도구가 3개씩 늘었습니다. 0.11.14와 0.11.15는 답마다 [어디서 온 자료인지](docs/CONSUMER_CONTRACT.md#답이-어디서-온-자료인지)를 붙인 판입니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
 

@@ -10,12 +10,14 @@ import { registerDisclosureDomainTools } from '../../../dist/domains/disclosure/
 import { registerLawDomainTools } from '../../../dist/domains/law/tools.js';
 import { registerDealDomainTools } from '../../../dist/domains/deal/tools.js';
 import { registerNonprofitDomainTools } from '../../../dist/domains/nonprofit/tools.js';
+import { registerFinanceDomainTools } from '../../../dist/domains/finance/tools.js';
+import { registerTradeDomainTools } from '../../../dist/domains/trade/tools.js';
 
 const REGISTER = {
   tax: registerTaxDomainTools, rnd: registerRndDomainTools, subsidy: registerSubsidyDomainTools,
   labor_hr: registerLaborHrDomainTools, pfv: registerPfvDomainTools, funds: registerFundsDomainTools,
   accounting: registerAccountingDomainTools, disclosure: registerDisclosureDomainTools, law: registerLawDomainTools,
-  deal: registerDealDomainTools, nonprofit: registerNonprofitDomainTools,
+  deal: registerDealDomainTools, nonprofit: registerNonprofitDomainTools, finance: registerFinanceDomainTools, trade: registerTradeDomainTools,
 };
 export const DOMAINS = Object.keys(REGISTER);
 
