@@ -50,6 +50,21 @@ child가 `get_tax_interpretation`을 같은 schema와 읽기 전용 annotation�
 
 판례, 심판 결정, 행정안전부 해석은 국가법령정보센터 API로, 국세청과 재정경제부 해석은 국세법령정보시스템의 공개 화면이 쓰는 주소로 물을 때마다 읽고 저장하지 않습니다. 그 사이트에서 글을 옮겨 실어도 되는지 밝힌 조건을 찾지 못해, 여러 사람에게 여는 HTTP 서버에서는 국세청과 재정경제부 해석의 본문을 주지 않습니다.
 
+### 조세심판에서 비슷한 사례 찾기
+
+child가 `search_tribunal_cases`를 노출하면 `tax_search_tribunal_cases`도 표시됩니다. 도메인이 저장해 둔 법인세 조세심판 결정례에서 찾으므로 인증키가 필요 없습니다.
+
+| 입력 | 뜻 |
+|---|---|
+| `query` | 쟁점의 낱말. 띄어 쓰면 모두 들어 있는 결정만 |
+| `article` | 법령과 조문. 예: `법인세법 제52조` |
+| `similar_to` | 결과에 있는 `id`. 같은 조문을 다룬 결정을 말이 많이 겹치는 순서로 |
+| `result`, `from_year` | 결과(취소, 경정, 재조사, 기각, 각하)와 의결한 해로 좁히기 |
+
+- `results`와 `by_year`는 조건에 맞는 모든 결정을 센 것입니다. `result`로 좁혀도 바뀌지 않습니다.
+- 공개된 결정만 센 것이라 **이길 가능성이 아닙니다**. `about.complete_from`은 결정을 담기 시작한 해, `about.checked_on`은 마지막으로 확인한 날입니다.
+- `rest`가 있으면 나머지 청구는 기각되거나 각하된 것입니다. 이유 전문은 `tax_get_interpretation`에 `source: tribunal_decision`과 `id`를 넣어 읽습니다.
+
 ### 국고보조금등 손금산입 점검
 
 child가 `check_subsidy_deduction`, `check_subsidy_addback`을 같은 schema와 읽기 전용 annotation(`openWorldHint:false`)으로 노출하면 `tax_check_subsidy_deduction`, `tax_check_subsidy_addback`도 표시됩니다. 둘 다 초안 도구라 `AGENTLINK_TOOLSET=all`일 때만 보입니다. 법인세법 제36조의 요건을 하나씩 확인하며, **전문가 검토 전**입니다.

@@ -52,7 +52,8 @@ test('tools whose name says list, export, search or history were each decided on
     'funds_list_audit_points', 'funds_list_impairment_indicators', 'funds_search_fund_rules', 'funds_search_fund_standards', 'funds_search_sources', 'labor_list_external_labor_sources',
     'labor_list_labor_hr_workflows', 'labor_search_rules', 'pfv_search_sources', 'rnd_list_programs', 'rnd_search_agency_rules', 'rnd_search_rules', 'rnd_search_sources',
     'subsidy_list_programs', 'subsidy_query_edition_history', 'subsidy_search_agency_rules', 'subsidy_search_rules', 'subsidy_search_sources', 'tax_list_form_guides',
-    'tax_list_holidays', 'tax_list_workflows', 'tax_search_forms', 'tax_search_interpretations', 'tax_search_law', 'tax_search_rules']);
+    'tax_list_holidays', 'tax_list_workflows', 'tax_search_forms', 'tax_search_interpretations', 'tax_search_law', 'tax_search_rules',
+    'tax_search_tribunal_cases']); // public decisions that may be passed on with their source, so not narrowed
 });
 
 test('a search needs words and gives a few results; other tools are passed on unchanged', async (t) => {

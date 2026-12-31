@@ -491,6 +491,17 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
       id: z.string().regex(/^\d{1,20}$/, "숫자만 1자리에서 20자리까지 글로 넣으세요.").describe("결과의 read_id"),
     });
 
+  const casesShape = {
+    query: z.string().max(100).nullable().optional().describe("쟁점의 낱말"),
+    article: z.string().max(60).nullable().optional().describe("예: 법인세법 제52조"),
+    similar_to: z.string().regex(/^\d{1,12}$/, "찾은 결정의 번호를 숫자로 넣으세요.").nullable().optional().describe("결과의 id"),
+    result: z.enum(["취소", "경정", "재조사", "기각", "각하"]).nullable().optional(),
+    from_year: z.number().int().min(1970).max(2100).nullable().optional(),
+  };
+  optionalTool("tax_search_tribunal_cases", "search_tribunal_cases", "guide",
+    "법인세 조세심판에서 비슷한 사례와 결과별 건수를 볼 때 씁니다. 예: '부당행위계산을 다툰 심판은 어떻게 끝났나요?' 꼭 필요한 입력: query, article, similar_to 가운데 하나. 공개된 결정만 센 것이라 이길 가능성을 뜻하지 않습니다. 회사 이름은 넣지 마세요.",
+    casesShape, casesShape, false);
+
   const searchRulesShape = {
     query: z.string().min(1).max(200).describe("주제어. 예: 접대비 한도"),
     workflow_id: z.string().nullable().optional().describe("선택. 업무 번호. 넣으면 그 업무의 규칙만 봅니다."),

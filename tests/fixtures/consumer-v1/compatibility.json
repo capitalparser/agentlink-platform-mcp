@@ -39,12 +39,12 @@
    "note": "기본 목록이 줄어드는 변경입니다. 전처럼 모든 도구를 쓰려면 서버를 AGENTLINK_TOOLSET=all로 시작하세요. 아래 도구는 필수·선택과 상관없이 기본 목록에서 빠지며, 도메인을 연결할 때의 계약 확인은 그대로 거칩니다.",
    "listed": {
     "guide": {
-     "tools": 77,
-     "bytes": 73694
+     "tools": 78,
+     "bytes": 74882
     },
     "all": {
-     "tools": 115,
-     "bytes": 158778
+     "tools": 116,
+     "bytes": 159966
     }
    },
    "hidden_by_default": [
@@ -131,7 +131,7 @@
    "wheel_sha256": "01f3c3537377cf5f3621b129bede17e6b1e37021e135a4ebbcbc393cd84fe046",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
-   "tool_count": 32,
+   "tool_count": 33,
    "not_provided_by_this_build": [
     "tax_prepare_invoice",
     "tax_get_invoice_status",
@@ -1314,6 +1314,99 @@
        "source",
        "id"
       ],
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "tax_search_tribunal_cases",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "description": "쟁점의 낱말",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 100
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "article": {
+        "description": "예: 법인세법 제52조",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 60
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "similar_to": {
+        "description": "결과의 id",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{1,12}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "result": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "취소",
+           "경정",
+           "재조사",
+           "기각",
+           "각하"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "from_year": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 1970,
+          "maximum": 2100
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
       "additionalProperties": false
      },
      "optional_arguments": [
