@@ -102,7 +102,9 @@ function parseCsv(text) {
 
 // Newer tax servers put a written `answer` first. It must be there and be an object; the rest is compared as before.
 function withoutAnswer(result, context) {
-  const { answer, ...rest } = result;
+  // data_basis (which data was read, Core 0.11.14) is put on the reply together with the answer.
+  const { answer, data_basis: basis, ...rest } = result;
+  assert.ok(basis === undefined || Array.isArray(basis), `${context} data_basis must be a list`);
   assert.ok(answer && typeof answer === "object" && !Array.isArray(answer) && Object.keys(answer).length > 0,
     `${context} must carry the domain's written answer`);
   assert.equal(Object.keys(result)[0], "answer", `${context} must start with the answer`);
@@ -745,8 +747,7 @@ test("installed tax child matches the native and upper review matrix over MCP st
           const jsonExport = upperResult.exports.find((item) => item.filename === "draft.json");
           const jsonBundle = JSON.parse(jsonExport.text);
           assert.ok(!Object.hasOwn(jsonBundle, "exports"), "draft.json must omit the transport exports key");
-          // data_basis (Core 0.11.14) is put on the reply after the file is written, like the answer.
-          const { exports: transportExports, data_basis: _basis, ...expectedJsonBundle } = withoutAnswer(upperResult, "income draft");
+          const { exports: transportExports, ...expectedJsonBundle } = withoutAnswer(upperResult, "income draft");
           assert.equal(transportExports.length, 2);
           assert.deepEqual(jsonBundle, expectedJsonBundle,
             "draft.json must preserve the complete result except for its transport exports and the written answer");
