@@ -488,7 +488,7 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     {
       source: z.enum(["nts_interpretation", "moef_interpretation", "mois_interpretation", "tribunal_decision", "precedent"])
         .describe("찾을 때 쓴 source"),
-      id: z.string().regex(/^[0-9]{1,20}$/, "숫자만 1자리에서 20자리까지 글로 넣으세요.").describe("결과의 read_id"),
+      id: z.string().regex(/^\d{1,20}$/, "숫자만 1자리에서 20자리까지 글로 넣으세요.").describe("결과의 read_id"),
     });
 
   const searchRulesShape = {

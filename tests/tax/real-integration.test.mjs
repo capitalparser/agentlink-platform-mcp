@@ -745,7 +745,8 @@ test("installed tax child matches the native and upper review matrix over MCP st
           const jsonExport = upperResult.exports.find((item) => item.filename === "draft.json");
           const jsonBundle = JSON.parse(jsonExport.text);
           assert.ok(!Object.hasOwn(jsonBundle, "exports"), "draft.json must omit the transport exports key");
-          const { exports: transportExports, ...expectedJsonBundle } = withoutAnswer(upperResult, "income draft");
+          // data_basis (Core 0.11.14) is put on the reply after the file is written, like the answer.
+          const { exports: transportExports, data_basis: _basis, ...expectedJsonBundle } = withoutAnswer(upperResult, "income draft");
           assert.equal(transportExports.length, 2);
           assert.deepEqual(jsonBundle, expectedJsonBundle,
             "draft.json must preserve the complete result except for its transport exports and the written answer");
