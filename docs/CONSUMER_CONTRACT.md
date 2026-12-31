@@ -162,7 +162,7 @@
 
 ### 설치된 도메인이 더 좁게 받는 값
 
-공개 입력 형식은 아래 값을 허용하지만, Core 0.11.10을 쓰는 도메인은 거부하고 `..._DOMAIN_TOOL_ERROR`를 돌려줍니다. v1 입력 형식은 바꾸지 않았으니 부르는 쪽에서 지켜 주세요.
+공개 입력 형식은 아래 값을 허용하지만, Core 0.11.11을 쓰는 도메인은 거부하고 `..._DOMAIN_TOOL_ERROR`를 돌려줍니다. v1 입력 형식은 바꾸지 않았으니 부르는 쪽에서 지켜 주세요.
 
 | 도구(`rnd_`, `subsidy_` 공통) | 공개 형식 | 실제로 되는 값 |
 |---|---|---|
@@ -190,17 +190,17 @@ Core와 도메인 패키지는 패키지 색인에 없습니다. 가상환경마
 `/path/to/agentlink`를 비어 있는 폴더 경로로 바꿔 실행하세요. Core는 한 번만 받고, 도메인은 쓸 것만 설치하면 됩니다.
 
 ```sh
-# Core 0.11.10 (모든 도메인에 필요)
+# Core 0.11.11 (모든 도메인에 필요)
 mkdir -p /path/to/agentlink/core-src
 git clone https://github.com/capitalparser/agentlink-platform-core.git /path/to/agentlink/core
-git -C /path/to/agentlink/core archive f3c6ddf packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-src
+git -C /path/to/agentlink/core archive 955abca packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-src
 ```
 
 ```sh
 # 국가연구개발
 mkdir -p /path/to/agentlink/rnd-src
 git clone https://github.com/capitalparser/agentlink-domain-rnd.git /path/to/agentlink/rnd
-git -C /path/to/agentlink/rnd archive 5027b28 | tar -xf - -C /path/to/agentlink/rnd-src
+git -C /path/to/agentlink/rnd archive ff44dcf | tar -xf - -C /path/to/agentlink/rnd-src
 python3.12 -m venv /path/to/agentlink/rnd-venv
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/rnd-src[mcp]"
@@ -210,7 +210,7 @@ python3.12 -m venv /path/to/agentlink/rnd-venv
 # 보조금
 mkdir -p /path/to/agentlink/subsidy-src
 git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink/subsidy
-git -C /path/to/agentlink/subsidy archive 2dc7725 | tar -xf - -C /path/to/agentlink/subsidy-src
+git -C /path/to/agentlink/subsidy archive 6534594 | tar -xf - -C /path/to/agentlink/subsidy-src
 python3.12 -m venv /path/to/agentlink/subsidy-venv
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/subsidy-src[mcp]"
@@ -220,7 +220,7 @@ python3.12 -m venv /path/to/agentlink/subsidy-venv
 # 인사노무
 mkdir -p /path/to/agentlink/labor-src
 git clone https://github.com/capitalparser/agentlink-domain-labor-hr.git /path/to/agentlink/labor
-git -C /path/to/agentlink/labor archive f9e1aa4 | tar -xf - -C /path/to/agentlink/labor-src
+git -C /path/to/agentlink/labor archive 1b0591a | tar -xf - -C /path/to/agentlink/labor-src
 python3.12 -m venv /path/to/agentlink/labor-venv
 /path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
 /path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/labor-src/services/labor-hr-mcp
@@ -230,7 +230,7 @@ python3.12 -m venv /path/to/agentlink/labor-venv
 # PFV와 펀드 (패키지 하나를 같이 씀)
 mkdir -p /path/to/agentlink/funds-src
 git clone https://github.com/capitalparser/agentlink-domain-funds-pfv.git /path/to/agentlink/funds
-git -C /path/to/agentlink/funds archive 5364f36 | tar -xf - -C /path/to/agentlink/funds-src
+git -C /path/to/agentlink/funds archive 762f654 | tar -xf - -C /path/to/agentlink/funds-src
 python3.12 -m venv /path/to/agentlink/funds-venv
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/funds-src
@@ -304,22 +304,38 @@ Core 0.11.10 묶음부터 `tax_search_rules`, `labor_search_rules`, `subsidy_sea
 - 이 서버 도구의 `limit` 안에서만 돌려줍니다. 보조금의 `detail=summary`는 `works`를 뺍니다.
 - PFV·펀드에는 규칙 찾기 도구가 없어 이 칸이 없습니다.
 
+## 조문 사이의 관계
+
+Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rules`의 규칙과 `tax_check_subsidy_deduction` 결과에 `knowledge_links`가 붙을 수 있습니다. 이어진 것이 없으면 칸이 없습니다. 입력 형식은 그대로입니다.
+
+| 칸 | 뜻 |
+|---|---|
+| `relation`, `relation_ko` | 관계의 이름. 위임(`delegates_to`), 예외(`exception_to`), 적용 조건(`applies_when`), 다룸(`about`), 대응(`corresponds_to`) 등 |
+| `from`, `to` | 잇는 두 항목(`id`, `name_ko`) |
+| `quotes` | 관계를 말하는 조문의 문구. 인사노무의 `detail=summary`는 뺍니다 |
+| `state`, `state_ko` | `confirmed_in_text`(문구가 조문에 있음), `attached`(붙인 관계), `candidate`(후보) |
+| `supports_conclusion` | 결론의 근거로 써도 되는 관계인지. 회계와의 연결은 늘 `false`입니다 |
+| `human_checked` | 사람이 확인했는지. 지금은 모두 `false`입니다 |
+
+- 이름은 Core `knowledge_links`의 닫힌 목록입니다. `supports_conclusion`이 `false`인 것은 함께 볼 자리로만 보여 주세요.
+- 문구가 조문에 있다는 것까지만 확인했습니다. 그 문구가 관계의 뜻과 맞는지는 사람이 봐야 합니다.
+
 ## 되돌리기
 
 상위 서버, Core, 도메인은 **한 묶음으로** 되돌립니다. 도메인마다 Core 버전을 정확히 고정하므로 하나만 되돌리면 시작하지 못하거나 점검이 멈춥니다.
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `047b090` 다음 판부터 | `047b090` |
-| Core | 0.11.10 `f3c6ddf` | 0.11.8 `34f1bcc` |
-| 세무 | `c616815` | `59ce409` |
-| 보조금 | `2dc7725` | `3cf8a26` |
-| 국가연구개발 | `5027b28` | `dd3b541` |
-| 인사노무 | `f9e1aa4` | `abc067c` |
-| PFV·펀드 | `5364f36` | `21ce264` |
+| 상위 서버 | `606c2d1` 다음 판부터 | `606c2d1` |
+| Core | 0.11.11 `955abca` | 0.11.10 `f3c6ddf` |
+| 세무 | `4a7df3b` | `c616815` |
+| 보조금 | `6534594` | `2dc7725` |
+| 국가연구개발 | `ff44dcf` | `5027b28` |
+| 인사노무 | `1b0591a` | `f9e1aa4` |
+| PFV·펀드 | `762f654` | `5364f36` |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `047b090`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `606c2d1`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 
