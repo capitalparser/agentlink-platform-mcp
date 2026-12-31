@@ -265,7 +265,7 @@ python3.12 -m venv /path/to/agentlink/disclosure-venv
 # 법령
 mkdir -p /path/to/agentlink/law-src
 git clone https://github.com/capitalparser/agentlink-domain-regulation.git /path/to/agentlink/law
-git -C /path/to/agentlink/law archive 24333a5 | tar -xf - -C /path/to/agentlink/law-src
+git -C /path/to/agentlink/law archive 41bc386 | tar -xf - -C /path/to/agentlink/law-src
 python3.12 -m venv /path/to/agentlink/law-venv
 /path/to/agentlink/law-venv/bin/python -m pip install /path/to/agentlink/core-0.11.20-src/packages/agentlink-processing
 /path/to/agentlink/law-venv/bin/python -m pip install /path/to/agentlink/law-src/services/law-mcp
@@ -426,7 +426,7 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 | PFV·펀드 | `7289abf` | 같음 |
 | 회계·감사 | `5ba58ee` | 같음 |
 | 공시 | `9a331bb` | 같음 |
-| 법령 | `24333a5` | 같음 |
+| 법령 | `41bc386` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
 2. 상위 서버를 `72590a9`에서 `npm ci && npm run build`로 만듭니다.

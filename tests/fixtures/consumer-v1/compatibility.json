@@ -6810,9 +6810,9 @@
     "-m",
     "agentlink_law.server"
    ],
-   "commit": "24333a501cf604437d7abff37587c9b0f5d728f4",
-   "package_version": "0.1.0",
-   "wheel_sha256": "a6fc82fb6b53166de121a1b0d880694bc8c2db831099d20c63dbf9a62553917f",
+   "commit": "41bc386f238f0a62ee326961cc13603929274d40",
+   "package_version": "0.1.1",
+   "wheel_sha256": "412a69c6cdb40b3df47188b3bd4398e7468a02be169d292115b877322c88e97c",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 2,
