@@ -41,7 +41,7 @@ const NOT_INPUT = {
     reconcile_fund_valuation review_fund_consolidation_inputs search_sources source_id workflow_id
   `,
   rnd: `
-    bank_transfer card_id commissioned_rnd corporate_card_before_research_card for_profit get_rule
+    article_id bank_transfer card_id commissioned_rnd corporate_card_before_research_card for_profit get_rule
     get_source get_source_evidence get_workflow_guide government_funded_institute international_joint_rnd
     list_programs list_review_queue list_review_tasks new_hire precheck_equipment_purchase
     precheck_rnd_expense research_activity research_allowance research_card research_innovation
@@ -51,7 +51,7 @@ const NOT_INPUT = {
     rnd_search_sources search_rules search_sources security_allowance source_id vendor_name
   `,
   subsidy: `
-    asset_acquisition build_verification_report card_id check_workflow_readiness complete_reported family_id
+    article_id asset_acquisition build_verification_report card_id check_workflow_readiness complete_reported family_id
     get_rule get_source get_source_evidence get_workflow_guide hong_gildong list_programs list_review_queue
     list_review_tasks next_offset not_applicable precheck_subsidy_expense query_edition_history
     reconcile_workflow_finances response_mode review_settlement_finances rnd_precheck_rnd_expense

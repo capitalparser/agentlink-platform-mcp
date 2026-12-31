@@ -14,7 +14,7 @@ import { checkGuidance } from '../fixtures/location-cases.mjs';
 // These tests cover every tool, draft tools included, so they run with the full list (the default lists guide tools only).
 process.env.AGENTLINK_TOOLSET = 'all';
 
-// Python with agentlink-domain-subsidy[mcp] (a7d5627 or later) and Core agentlink-processing 0.11.11 installed.
+// Python with agentlink-domain-subsidy[mcp] (efea471 or later) and Core agentlink-processing 0.11.12 installed.
 const PY = process.env.AGENTLINK_SUBSIDY_E2E_PYTHON;
 const skip = !PY || !existsSync(PY) ? 'Set AGENTLINK_SUBSIDY_E2E_PYTHON to a Python with agentlink-domain-subsidy[mcp] installed.' : false;
 
@@ -40,7 +40,7 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
 
   const status = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
   assert.equal(status.subsidy.state, 'ready', JSON.stringify(status.subsidy));
-  assert.equal(status.subsidy.verified_tool_count, 16);
+  assert.equal(status.subsidy.verified_tool_count, 19);
   const names = (await client.listTools()).tools.map((tool) => tool.name).filter((name) => name.startsWith('subsidy_'));
   assert.deepEqual(names.sort(), SUBSIDY_DOMAIN_TOOLS.map((name) => `subsidy_${name}`).sort());
 
@@ -52,6 +52,15 @@ test('T6: real agentlink-domain-subsidy child passes discovery and the daily sub
   const catalog = await call('status', {});
   assert.ok(catalog.available_tools.includes('precheck_subsidy_expense'));
   assert.ok(Array.isArray((await call('search_sources', { query: '보조금', limit: 3 })).result));
+
+  // Rules that differ by ministry: search, open one article, compare; an unknown ministry is said, not passed over.
+  const agencyHits = await call('search_agency_rules', { query: '이월', limit: 3 });
+  const [hit] = Object.values(agencyHits).find((value) => Array.isArray(value) && value[0]?.article_id);
+  const article = await call('get_agency_rule', { article_id: hit.article_id });
+  const compared = await call('compare_agency_rules', { topic: '정산', limit: 3, detail: 'summary' });
+  const unknown = await call('search_agency_rules', { query: '이월', agency: '없는부처' });
+  for (const answer of [agencyHits, article, compared, unknown]) assert.equal(answer.decision_use_allowed, false);
+  assert.ok(unknown.unmatched.known.length > 5);
 
   // Execution stage: the guide lists items; reporting none leaves every item unknown, never ready.
   const guide = await call('get_workflow_guide', { workflow_id: 'recipient.execution' });

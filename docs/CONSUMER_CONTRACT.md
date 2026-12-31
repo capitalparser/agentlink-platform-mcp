@@ -162,7 +162,7 @@
 
 ### 설치된 도메인이 더 좁게 받는 값
 
-공개 입력 형식은 아래 값을 허용하지만, Core 0.11.11을 쓰는 도메인은 거부하고 `..._DOMAIN_TOOL_ERROR`를 돌려줍니다. v1 입력 형식은 바꾸지 않았으니 부르는 쪽에서 지켜 주세요.
+공개 입력 형식은 아래 값을 허용하지만, 지금 Core(0.11.11, 0.11.12)를 쓰는 도메인은 거부하고 `..._DOMAIN_TOOL_ERROR`를 돌려줍니다. v1 입력 형식은 바꾸지 않았으니 부르는 쪽에서 지켜 주세요.
 
 | 도구(`rnd_`, `subsidy_` 공통) | 공개 형식 | 실제로 되는 값 |
 |---|---|---|
@@ -190,9 +190,10 @@ Core와 도메인 패키지는 패키지 색인에 없습니다. 가상환경마
 `/path/to/agentlink`를 비어 있는 폴더 경로로 바꿔 실행하세요. Core는 한 번만 받고, 도메인은 쓸 것만 설치하면 됩니다.
 
 ```sh
-# Core 0.11.11 (모든 도메인에 필요)
-mkdir -p /path/to/agentlink/core-src
+# Core 0.11.12 (국가연구개발, 보조금)와 0.11.11 (나머지 도메인)
+mkdir -p /path/to/agentlink/core-src /path/to/agentlink/core-0.11.12-src
 git clone https://github.com/capitalparser/agentlink-platform-core.git /path/to/agentlink/core
+git -C /path/to/agentlink/core archive 6d09414 packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-0.11.12-src
 git -C /path/to/agentlink/core archive 955abca packages/agentlink-processing | tar -xf - -C /path/to/agentlink/core-src
 ```
 
@@ -200,9 +201,9 @@ git -C /path/to/agentlink/core archive 955abca packages/agentlink-processing | t
 # 국가연구개발
 mkdir -p /path/to/agentlink/rnd-src
 git clone https://github.com/capitalparser/agentlink-domain-rnd.git /path/to/agentlink/rnd
-git -C /path/to/agentlink/rnd archive ff44dcf | tar -xf - -C /path/to/agentlink/rnd-src
+git -C /path/to/agentlink/rnd archive 6277ea8 | tar -xf - -C /path/to/agentlink/rnd-src
 python3.12 -m venv /path/to/agentlink/rnd-venv
-/path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
+/path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-0.11.12-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/rnd-src[mcp]"
 ```
 
@@ -210,9 +211,9 @@ python3.12 -m venv /path/to/agentlink/rnd-venv
 # 보조금
 mkdir -p /path/to/agentlink/subsidy-src
 git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink/subsidy
-git -C /path/to/agentlink/subsidy archive 6534594 | tar -xf - -C /path/to/agentlink/subsidy-src
+git -C /path/to/agentlink/subsidy archive efea471 | tar -xf - -C /path/to/agentlink/subsidy-src
 python3.12 -m venv /path/to/agentlink/subsidy-venv
-/path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
+/path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/core-0.11.12-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/subsidy-src[mcp]"
 ```
 
@@ -320,22 +321,46 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 - 이름은 Core `knowledge_links`의 닫힌 목록입니다. `supports_conclusion`이 `false`인 것은 함께 볼 자리로만 보여 주세요.
 - 문구가 조문에 있다는 것까지만 확인했습니다. 그 문구가 관계의 뜻과 맞는지는 사람이 봐야 합니다.
 
+## 부처마다 다른 규정
+
+보조금 `efea471`과 국가연구개발 `6277ea8`(둘 다 Core 0.11.12)부터 부처와 전문기관의 지침, 규정, 훈령, 고시를 조문 단위로 찾고 견줄 수 있습니다. 세 도구는 두 분야에 같은 입력으로 있으며 선택 도구입니다. 앞 버전 도메인을 연결하면 이 도구만 보이지 않습니다.
+
+| 도구(`subsidy_`, `rnd_`) | 하는 일 | 입력 |
+|---|---|---|
+| `search_agency_rules` | 낱말로 조문 찾기 | `query`(1~200자), 선택 `agency`(40자까지), `as_of`, `limit`(1~30) |
+| `compare_agency_rules` | 한 주제를 부처별로 견주기 | `topic`(1~200자), 선택 `agencies`(20곳까지), `include_programs`, `as_of`, `limit`(1~30), `offset` |
+| `get_agency_rule` | 조문 하나의 전문과 예외, 위임 관계 | `article_id`(1~80자), 선택 `as_of` |
+
+세 도구 모두 `detail`(`full`, `summary`)도 받습니다.
+
+| | 보조금·정부지원사업 | 국가연구개발 |
+|---|---:|---:|
+| 문서 | 98 | 78 |
+| 조문 | 3,158 | 3,282 |
+| 기관 | 29 | 28 |
+| 조문 사이의 관계(예외, 위임, 적용) | 192 | 164 |
+
+- 모르는 부처나 주제를 넣으면 `needs_information`과 함께 아는 이름을 `unmatched.known`으로 돌려줍니다.
+- 0건이나 "조문을 찾지 못한 규정"은 규정이 없다는 뜻이 아닙니다. 별표와 서식의 내용, 해마다 나오는 공고, 전문기관이 안에서만 쓰는 지침은 담지 않았습니다.
+- 어느 규정이 그 사업에 적용되는지는 정하지 않습니다. `decision_use_allowed`는 늘 `false`이고 사람이 확인하기 전입니다.
+- 원문은 국가법령정보센터에서 받아 묶어 둔 것입니다. `as_of`를 빼면 오늘을 기준으로 시행 여부를 가리지만, 묶은 뒤에 바뀐 내용은 들어 있지 않으니 원문 링크로 확인하세요.
+
 ## 되돌리기
 
 상위 서버, Core, 도메인은 **한 묶음으로** 되돌립니다. 도메인마다 Core 버전을 정확히 고정하므로 하나만 되돌리면 시작하지 못하거나 점검이 멈춥니다.
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `606c2d1` 다음 판부터 | `606c2d1` |
-| Core | 0.11.11 `955abca` | 0.11.10 `f3c6ddf` |
-| 세무 | `4a7df3b` | `c616815` |
-| 보조금 | `6534594` | `2dc7725` |
-| 국가연구개발 | `ff44dcf` | `5027b28` |
-| 인사노무 | `1b0591a` | `f9e1aa4` |
-| PFV·펀드 | `762f654` | `5364f36` |
+| 상위 서버 | `a894bbc` 다음 판부터 | `a894bbc` |
+| Core | 보조금·국가연구개발 0.11.12 `6d09414`, 나머지 0.11.11 `955abca` | 0.11.11 `955abca` |
+| 세무 | `4a7df3b` | `4a7df3b` |
+| 보조금 | `efea471` | `6534594` |
+| 국가연구개발 | `6277ea8` | `ff44dcf` |
+| 인사노무 | `1b0591a` | `1b0591a` |
+| PFV·펀드 | `762f654` | `762f654` |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `606c2d1`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `a894bbc`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 

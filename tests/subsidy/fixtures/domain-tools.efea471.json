@@ -1,27 +1,30 @@
 {
- "source": "agentlink-domain-subsidy 0.2.0 @ a7d5627 (tools/list, Core 0.11.6; 56284a3 plus the optional detail input, other schema titles)",
+ "source": "agentlink-domain-subsidy 0.2.0 @ efea471 (tools/list, Core 0.11.12; the list of a7d5627 plus the three ministry-rule tools)",
  "tools": [
   {
    "name": "status",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
-    "title": "statusArguments",
-    "type": "object"
+    "title": "statusArguments"
    },
    "annotations": null
   },
   {
    "name": "search_sources",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "query": {
       "default": "",
@@ -50,21 +53,23 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
-    "title": "search_sourcesArguments",
-    "type": "object"
+    "title": "search_sourcesArguments"
    },
    "annotations": null
   },
   {
    "name": "get_source",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "source_id": {
       "title": "Source Id",
@@ -72,24 +77,26 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
     "required": [
      "source_id"
     ],
-    "title": "get_sourceArguments",
-    "type": "object"
+    "title": "get_sourceArguments"
    },
    "annotations": null
   },
   {
    "name": "list_programs",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "limit": {
       "default": 100,
@@ -98,21 +105,23 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
-    "title": "list_programsArguments",
-    "type": "object"
+    "title": "list_programsArguments"
    },
    "annotations": null
   },
   {
    "name": "list_review_queue",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "limit": {
       "default": 100,
@@ -126,21 +135,23 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
-    "title": "list_review_queueArguments",
-    "type": "object"
+    "title": "list_review_queueArguments"
    },
    "annotations": null
   },
   {
    "name": "get_rule",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "card_id": {
       "title": "Card Id",
@@ -148,24 +159,26 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
     "required": [
      "card_id"
     ],
-    "title": "get_ruleArguments",
-    "type": "object"
+    "title": "get_ruleArguments"
    },
    "annotations": null
   },
   {
    "name": "search_rules",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "query": {
       "default": "",
@@ -179,21 +192,23 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
-    "title": "search_rulesArguments",
-    "type": "object"
+    "title": "search_rulesArguments"
    },
    "annotations": null
   },
   {
    "name": "get_source_evidence",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "source_id": {
       "title": "Source Id",
@@ -206,24 +221,26 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
     "required": [
      "source_id"
     ],
-    "title": "get_source_evidenceArguments",
-    "type": "object"
+    "title": "get_source_evidenceArguments"
    },
    "annotations": null
   },
   {
    "name": "list_review_tasks",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "status": {
       "anyOf": [
@@ -261,21 +278,23 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
-    "title": "list_review_tasksArguments",
-    "type": "object"
+    "title": "list_review_tasksArguments"
    },
    "annotations": null
   },
   {
    "name": "query_edition_history",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "family_id": {
       "anyOf": [
@@ -349,15 +368,16 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
-    "title": "query_edition_historyArguments",
-    "type": "object"
+    "title": "query_edition_historyArguments"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -369,6 +389,7 @@
   {
    "name": "get_workflow_guide",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "workflow_id": {
       "minLength": 1,
@@ -377,18 +398,19 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
     "required": [
      "workflow_id"
     ],
-    "title": "get_workflow_guideArguments",
-    "type": "object"
+    "title": "get_workflow_guideArguments"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -400,6 +422,7 @@
   {
    "name": "check_workflow_readiness",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "workflow_id": {
       "minLength": 1,
@@ -436,10 +459,12 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
@@ -447,8 +472,7 @@
      "workflow_id",
      "evidence"
     ],
-    "title": "check_workflow_readinessArguments",
-    "type": "object"
+    "title": "check_workflow_readinessArguments"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -460,6 +484,7 @@
   {
    "name": "build_verification_report",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "workflow_id": {
       "minLength": 1,
@@ -519,10 +544,12 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
@@ -533,8 +560,7 @@
      "as_of",
      "evidence"
     ],
-    "title": "build_verification_reportArguments",
-    "type": "object"
+    "title": "build_verification_reportArguments"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -546,6 +572,7 @@
   {
    "name": "reconcile_workflow_finances",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "request": {
       "additionalProperties": true,
@@ -554,18 +581,19 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "reconcile_workflow_financesArguments",
-    "type": "object"
+    "title": "reconcile_workflow_financesArguments"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -577,6 +605,7 @@
   {
    "name": "review_settlement_finances",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "request": {
       "additionalProperties": true,
@@ -585,18 +614,19 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "review_settlement_financesArguments",
-    "type": "object"
+    "title": "review_settlement_financesArguments"
    },
    "annotations": {
     "readOnlyHint": true,
@@ -608,6 +638,7 @@
   {
    "name": "precheck_subsidy_expense",
    "inputSchema": {
+    "type": "object",
     "properties": {
      "request": {
       "additionalProperties": true,
@@ -616,18 +647,218 @@
      },
      "detail": {
       "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
       "enum": [
        "full",
        "summary"
       ],
+      "title": "Detail",
       "type": "string"
      }
     },
     "required": [
      "request"
     ],
-    "title": "precheck_subsidy_expenseArguments",
-    "type": "object"
+    "title": "precheck_subsidy_expenseArguments"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "search_agency_rules",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Query",
+      "type": "string"
+     },
+     "agency": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Agency"
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "기준일. 없으면 오늘",
+      "title": "As Of"
+     },
+     "limit": {
+      "default": 10,
+      "maximum": 30,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "detail": {
+      "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "title": "Detail",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "title": "search_agency_rulesArguments"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "compare_agency_rules",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "topic": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Topic",
+      "type": "string"
+     },
+     "agencies": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 40,
+         "type": "string"
+        },
+        "maxItems": 20,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Agencies"
+     },
+     "include_programs": {
+      "default": false,
+      "title": "Include Programs",
+      "type": "boolean"
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "기준일. 없으면 오늘",
+      "title": "As Of"
+     },
+     "limit": {
+      "default": 12,
+      "maximum": 30,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "offset": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Offset",
+      "type": "integer"
+     },
+     "detail": {
+      "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "title": "Detail",
+      "type": "string"
+     }
+    },
+    "required": [
+     "topic"
+    ],
+    "title": "compare_agency_rulesArguments"
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_agency_rule",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "article_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Article Id",
+      "type": "string"
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "기준일. 없으면 오늘",
+      "title": "As Of"
+     },
+     "detail": {
+      "default": "full",
+      "description": "full(기본값)은 전체 결과, summary는 결론·상태·경고·질문·핵심 값만 남긴 결과",
+      "enum": [
+       "full",
+       "summary"
+      ],
+      "title": "Detail",
+      "type": "string"
+     }
+    },
+    "required": [
+     "article_id"
+    ],
+    "title": "get_agency_ruleArguments"
    },
    "annotations": {
     "readOnlyHint": true,

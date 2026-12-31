@@ -12,6 +12,7 @@ import { createServer } from '../../dist/server.js';
 import { discoverAndVerifyTools, inputSchemasCompatible } from '../../dist/domains/discovery.js';
 import { SubsidyDomainClient, subsidyConfigFromEnv, subsidyDomainConfigured } from '../../dist/domains/subsidy/bridge.js';
 import { registerSubsidyDomainTools, SUBSIDY_DOMAIN_TOOLS } from '../../dist/domains/subsidy/tools.js';
+import { AGENCY_RULE_TOOLS } from '../../dist/domains/agency-rules.js';
 import { memoryDomainClient, genericContracts } from '../tax/fixtures/memory-domain-client.mjs';
 import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mjs';
 
@@ -19,7 +20,7 @@ import { checkGuidance, checkLocationCases } from '../fixtures/location-cases.mj
 process.env.AGENTLINK_TOOLSET = 'all';
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-child.mjs', import.meta.url));
-const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.a7d5627.json', import.meta.url), 'utf8')).tools;
+const RECORDED = JSON.parse(readFileSync(new URL('./fixtures/domain-tools.efea471.json', import.meta.url), 'utf8')).tools;
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const SUBSIDY = [...SUBSIDY_DOMAIN_TOOLS];
 const CATALOG = ['status', 'search_sources', 'get_source', 'list_programs', 'list_review_queue', 'get_rule', 'search_rules',
@@ -37,7 +38,7 @@ const BASELINE = [
   'tax_plan_work', 'tax_route_question', 'tax_health', 'tax_search_forms', 'tax_search_interpretations', 'tax_search_law', 'verify_business_registration',
 ];
 const schemaSource = new McpServer({ name: 'subsidy-contract-source', version: '0' });
-const DOMAIN_CONTRACTS = registerSubsidyDomainTools(schemaSource, memoryDomainClient()).contracts;
+const { contracts: DOMAIN_CONTRACTS, handles: DOMAIN_HANDLES } = registerSubsidyDomainTools(schemaSource, memoryDomainClient());
 const FAKE_TOOL_NAMES = ['ping', 'crash', 'sleep', 'env_check', 'fail', 'missing_structured', 'array_structured'];
 const FAKE_CONTRACTS = [...DOMAIN_CONTRACTS, ...genericContracts(FAKE_TOOL_NAMES)];
 const fake = async (config = {}, env = { PATH: process.env.PATH }) => {
@@ -99,7 +100,7 @@ const recorder = () => {
   return { calls, callTool: async (name, args) => { calls.push([name, args]); return {}; } };
 };
 
-test('C1: contracts match the recorded agentlink-domain-subsidy a7d5627 tools/list', () => {
+test('C1: contracts match the recorded agentlink-domain-subsidy efea471 tools/list', () => {
   assert.deepEqual(DOMAIN_CONTRACTS.map((c) => c.domainName), SUBSIDY);
   assert.deepEqual(RECORDED.map((tool) => tool.name).sort(), [...SUBSIDY].sort());
   for (const contract of DOMAIN_CONTRACTS) {
@@ -487,5 +488,27 @@ test('SDK eager close and subsidy shutdown share one awaited transport close', {
     StdioClientTransport.prototype.close = originalClose;
     releaseGate();
     await Promise.allSettled([initializing, closing].filter(Boolean));
+  }
+});
+
+test('C2: the ministry-rule tools are optional; an older child without them keeps the 16 required tools', async t => {
+  const older = await fake({ args: [FAKE, spawnLog(), AGENCY_RULE_TOOLS.join(',')] });
+  const client = await connect(t, older);
+  const names = (await client.listTools()).tools.map(tool => tool.name).filter(name => name.startsWith('subsidy_'));
+  assert.deepEqual(names.sort(), SUBSIDY.filter(name => !AGENCY_RULE_TOOLS.includes(name)).map(name => `subsidy_${name}`).sort());
+  assert.equal(names.length, 16);
+  const { subsidy } = (await client.callTool({ name: 'agentlink_bridge_status', arguments: {} })).structuredContent;
+  assert.equal(subsidy.state, 'ready');
+  for (const name of AGENCY_RULE_TOOLS) assert.equal(subsidy.verified_tool_names.includes(`subsidy_${name}`), false, name);
+});
+
+test('C3: ministry-rule inputs are checked before the domain is asked', () => {
+  for (const [name, bad] of [
+    ['search_agency_rules', { query: '' }], ['search_agency_rules', { query: '이월', limit: 31 }],
+    ['search_agency_rules', { query: '이월', as_of: '2026.12.31' }], ['compare_agency_rules', { topic: '정산', agencies: Array(21).fill('산림청') }],
+    ['compare_agency_rules', { topic: '정산', offset: -1 }], ['get_agency_rule', { article_id: 'x'.repeat(81) }], ['get_agency_rule', {}],
+  ]) {
+    const index = SUBSIDY.indexOf(name);
+    assert.equal(DOMAIN_HANDLES[index].inputSchema.safeParse(bad).success, false, `${name} ${JSON.stringify(bad).slice(0, 60)}`);
   }
 });

@@ -23,6 +23,7 @@ export const HOSTED_WITHHELD: ReadonlySet<string> = new Set([
 const SEARCHES: ReadonlyMap<string, number> = new Map([
   ["subsidy_search_rules", 3], ["rnd_search_rules", 3], ["tax_search_rules", 3], ["labor_search_rules", 3],
   ["subsidy_search_sources", 10], ["rnd_search_sources", 10],
+  ["subsidy_search_agency_rules", 10], ["rnd_search_agency_rules", 10],
   ["pfv_search_sources", 10], ["funds_search_sources", 10],
 ]);
 const MIN_QUERY = 2;
