@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "a894bbcd263e28c545b7337ed7d9014def9215d7",
+  "base_commit": "d6283c6e49753544e8f08aae78c7c15944bd0d25",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -88,9 +88,9 @@
  },
  "core": {
   "package": "agentlink-processing",
-  "package_version": "0.11.11",
-  "commit": "955abcab1c070c808e4cf1cf4d90d5f09043df45",
-  "wheel_sha256": "a0e9873f79de6b70c4510bb9d9d5af9c4923f9b4955d73d35b3b17c15753b6d1",
+  "package_version": "0.11.14",
+  "commit": "fe40eee0f442ea3138cbb6ebbca36e02a2813f56",
+  "wheel_sha256": "d447594f6c2af331cb52df235d7967eab45b3e3f3ad14e9121bfab21b4393147",
   "wheel_rebuild_reproducible": true
  },
  "runtime": {
@@ -123,9 +123,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-31",
-   "commit": "4a7df3b813b41d3722e6d538cf318d39972019a8",
+   "commit": "c800191cbf429af86a99b521afbcf8d219dbcd0f",
    "package_version": "0.1.0",
-   "wheel_sha256": "a8b010dd55654e8c210b965630cf4e92631385eb1d2b8014f8f2fe554e9695e9",
+   "wheel_sha256": "8d0be959b9e909c4cd8f5a0a31ba643ed65bb0bba5aeb254a1bc5608da7abf34",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 30,
@@ -2472,9 +2472,9 @@
     "-m",
     "agentlink_domain_rnd"
    ],
-   "commit": "6277ea8b1b0618ff92096b88a3481fe866a4819a",
+   "commit": "0fa4dbf981c5277d6fb61182b1043cdd29f43255",
    "package_version": "0.2.0",
-   "wheel_sha256": "b1be0401a87946ffbc29d9b1501f6e807328dfc171dd773809c31ef555d74401",
+   "wheel_sha256": "c289a5254b62bb05b1a5cebc6edaf0afbb47ced92dc929302144be012bea6df5",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 17,
@@ -3389,9 +3389,9 @@
     }
    ],
    "core": {
-    "package_version": "0.11.12",
-    "commit": "6d0941435165196787953659a25a9a136355f48e",
-    "wheel_sha256": "f2243a8442b770efe8df22362abbff68bc20fa3b3327e9f6564d2bf375d99910",
+    "package_version": "0.11.15",
+    "commit": "e2e6687c701712362ada49f8999be31e74f54435",
+    "wheel_sha256": "ea283d1740b39fc649605c21fc1fb4ca51b219b30cd031ee75fe0850091458eb",
     "wheel_rebuild_reproducible": true
    }
   },
@@ -3401,9 +3401,9 @@
     "-m",
     "agentlink_domain_subsidy"
    ],
-   "commit": "efea47168688991ff7e04e62afa898166090ab67",
+   "commit": "2707170af7d2801657a30c76a24565ede49b7144",
    "package_version": "0.2.0",
-   "wheel_sha256": "eed09a5f581378c9d52bf0f04f64311db351139306f16a040637155b8ed14207",
+   "wheel_sha256": "a227e7ce0ca04bf8449bbfdafee658f45c16044349d19ee730fb815a8f0bff89",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 19,
@@ -4494,9 +4494,9 @@
     }
    ],
    "core": {
-    "package_version": "0.11.12",
-    "commit": "6d0941435165196787953659a25a9a136355f48e",
-    "wheel_sha256": "f2243a8442b770efe8df22362abbff68bc20fa3b3327e9f6564d2bf375d99910",
+    "package_version": "0.11.15",
+    "commit": "e2e6687c701712362ada49f8999be31e74f54435",
+    "wheel_sha256": "ea283d1740b39fc649605c21fc1fb4ca51b219b30cd031ee75fe0850091458eb",
     "wheel_rebuild_reproducible": true
    }
   },
@@ -4507,9 +4507,9 @@
     "agentlink_labor_hr.server",
     "--no-ledger-input"
    ],
-   "commit": "1b0591a6b881985667c8b41ef6ab03585656cb50",
+   "commit": "a64d60d8ae56463def2d957f685217362da0d250",
    "package_version": "0.1.0",
-   "wheel_sha256": "5c7cb6eacb0b7df3293c72aa1b50d4b14bfd188ae781d791ee3318faf1ecc96d",
+   "wheel_sha256": "685aee5fdca5f5c775ad90d4334fe0d4a87eca3065a88cc3bb6230fafc6d36aa",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 13,
@@ -5252,9 +5252,9 @@
     "-m",
     "agentlink_domain_funds_pfv.pfv.server"
    ],
-   "commit": "762f65458ef6c84536053c7c8ea6fd2e7fe1768c",
+   "commit": "a41aa3c62ba3b0c7365ed71d644f8fbe32623f36",
    "package_version": "0.1.0",
-   "wheel_sha256": "bfc2839e134028e35cc4159b009abd1da11406f608226a61d1afc7271f9359bb",
+   "wheel_sha256": "b528af5dcda886100717c3aadc82deb54edf344c08fae2cf7535171362ffb71a",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 11,
@@ -5815,9 +5815,9 @@
     "-m",
     "agentlink_domain_funds_pfv.funds.server"
    ],
-   "commit": "762f65458ef6c84536053c7c8ea6fd2e7fe1768c",
+   "commit": "a41aa3c62ba3b0c7365ed71d644f8fbe32623f36",
    "package_version": "0.1.0",
-   "wheel_sha256": "bfc2839e134028e35cc4159b009abd1da11406f608226a61d1afc7271f9359bb",
+   "wheel_sha256": "b528af5dcda886100717c3aadc82deb54edf344c08fae2cf7535171362ffb71a",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 8,

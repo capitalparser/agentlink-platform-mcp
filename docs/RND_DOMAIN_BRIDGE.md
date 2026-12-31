@@ -94,7 +94,7 @@ domain-rnd `f4e3542`(Core 0.11.4)부터 `researcher_ref`와 `counterparty_ref`�
 
 연결 시 `tools/list`로 위 13개 필수 도메인 도구가 모두 있고 입력 스키마가 호환되는지 확인합니다. 네 계산 도구는 annotation(`readOnlyHint:true`, `destructiveHint:false`, `idempotentHint:true`, `openWorldHint:false`)도 일치해야 합니다. 하나라도 빠지거나 맞지 않으면 `RND_DOMAIN_TOOL_MISSING` 또는 `RND_DOMAIN_SCHEMA_MISMATCH`로 표시하고 모든 `rnd_` 도구를 비활성으로 둡니다. 따라서 자식은 정산 검토·장비 사전점검·연구비 집행 사전점검·인건비 점검 도구가 모두 있는 `agentlink-domain-rnd`(main `bd75ea8` 이상)여야 합니다. 계산 도구가 두 개뿐인 이전 버전은 연결되지 않습니다.
 
-`rnd_get_workflow_guide`는 선택 도구입니다. 자식 `tools/list`에 같은 이름으로 있고 입력 스키마가 호환되며 annotation이 위 읽기 전용 값과 같을 때만 보입니다. 없으면 이 도구만 숨기고 나머지 13개는 그대로 씁니다. 이 도구는 domain-rnd main `f4e3542`부터 있습니다. 부처별 규정 도구 3개(`search_agency_rules`, `compare_agency_rules`, `get_agency_rule`)도 같은 방식의 선택 도구이고 `6277ea8`부터 있습니다. 지금 검증한 기준은 domain-rnd `6277ea8`(Core `agentlink-processing` 0.11.12, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `6d09414`)이고, 이때 17개 도구가 모두 보입니다. `6277ea8`의 `tools/list` 입력 스키마와 annotation은 브리지 계약과 맞습니다(실제 자식으로 확인). `6106e77`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요.
+`rnd_get_workflow_guide`는 선택 도구입니다. 자식 `tools/list`에 같은 이름으로 있고 입력 스키마가 호환되며 annotation이 위 읽기 전용 값과 같을 때만 보입니다. 없으면 이 도구만 숨기고 나머지 13개는 그대로 씁니다. 이 도구는 domain-rnd main `f4e3542`부터 있습니다. 부처별 규정 도구 3개(`search_agency_rules`, `compare_agency_rules`, `get_agency_rule`)도 같은 방식의 선택 도구이고 `6277ea8`부터 있습니다. 지금 검증한 기준은 domain-rnd `0fa4dbf`(Core `agentlink-processing` 0.11.15, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `e2e6687`)이고, 이때 17개 도구가 모두 보입니다. `0fa4dbf`의 `tools/list` 입력 스키마와 annotation은 브리지 계약과 맞습니다(실제 자식으로 확인). `6106e77`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요.
 
 ## 설정
 
@@ -155,7 +155,7 @@ domain-rnd `6106e77`(Core 0.11.6)부터 달라진 점은 다음과 같습니다.
 - 장비 사전점검의 코드 칸에 9자리 넘게 이어진 숫자를 담은 문자열(`DOC-2026-03-15-0007`)도 `LONG_DIGIT_RUN_PATTERN`으로 거부됩니다.
 - 장비 완료일이 일반 기한보다 앞서면 예외 근거가 `verified`든 아니든 '늘어난 완료 기한 … 기댐' 줄과 검토할 점이 붙지 않고, 근거 미확인으로 멈추지도 않습니다.
 
-domain-rnd `6277ea8`(Core 0.11.12)은 앞 기준 `ff44dcf`에 [부처마다 다른 규정](CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구 3개가 더해졌고, 나머지 14개의 이름과 인자는 같습니다. 연구개발비 사용 기준(제2026-82호)의 시행일을 발령일로 잘못 적던 것도 2027-01-01로 고쳤습니다.
+domain-rnd `0fa4dbf`(Core 0.11.15)는 앞 기준 `6277ea8`과 도구 이름, 입력이 같고 답마다 [어디서 온 자료인지](CONSUMER_CONTRACT.md#답이-어디서-온-자료인지)가 붙습니다. `6277ea8`(Core 0.11.12)은 그 앞 기준 `ff44dcf`에 [부처마다 다른 규정](CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구 3개가 더해졌고, 나머지 14개의 이름과 인자는 같습니다. 연구개발비 사용 기준(제2026-82호)의 시행일을 발령일로 잘못 적던 것도 2027-01-01로 고쳤습니다.
 
 domain-rnd `ff44dcf`(Core 0.11.11)는 그 앞 기준 `dd3b541`(Core 0.11.8)와 도구 이름, 도구 인자가 같습니다. `rnd_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `rnd_get_rule`에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다.
 
@@ -174,4 +174,4 @@ domain-rnd `1f83dc0`(Core 0.11.6)부터 달라진 점은 다음과 같습니다.
 ## 시험
 
 - `tests/rnd/bridge.test.mjs`: 옵트인, 설정 파싱, 가짜 stdio 자식 발견·전달, 도구 누락 시 비활성, 자식 불가 시 세무 유지, 인수 거부, 오류 위치 전달(R10), 업무 안내가 없는 옛 자식(R11), 업무 안내 설명과 전달(R12), 설명과 문서에 남긴 ID 규칙(R13)
-- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(`6277ea8` 이상)와 Core 0.11.12를 설치한 Python을 지정하면 실제 자식으로 17개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름·이름 + 숫자 ID(`HONG-GILDONG`, `GILDONG7`, `hongkd01`: `NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되고 낱말 접두어 ID(`researcher-001`)는 통과하는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지, 정산 문서번호(`EXP-2026-0001` 통과, `2026-0001`·`DOC-2026-03-15-0007` 거부)와 장비 사실의 전화번호가 값 없이 거부되고 모르는 키가 고정 코드로만 돌아오는지도 봅니다. 지정하지 않으면 건너뜁니다.
+- `tests/rnd/e2e.test.mjs`: `AGENTLINK_RND_E2E_PYTHON`에 `agentlink-domain-rnd[mcp]`(`0fa4dbf` 이상)와 Core 0.11.15를 설치한 Python을 지정하면 실제 자식으로 17개 도구 발견과 네 계산 도구를 확인합니다. 집행 0건 정산 검토가 `no_expenses_in_supplied_data`이고 `completed_count`가 전달되는지, 사실이 빈 집행 사전점검과 연구원 0명 인건비 점검이 `ok`가 아닌지, 개인정보 모양 입력과 로마자 이름·이름 + 숫자 ID(`HONG-GILDONG`, `GILDONG7`, `hongkd01`: `NAME_SHAPED_ID`, 위치만 전달)가 값 없이 거부되고 낱말 접두어 ID(`researcher-001`)는 통과하는지, 업무 안내가 `practitioner-answer.v1`이고 `ok`가 아니며 `next_actions`의 도구가 모두 `rnd_` 이름으로 있는지, 정산 문서번호(`EXP-2026-0001` 통과, `2026-0001`·`DOC-2026-03-15-0007` 거부)와 장비 사실의 전화번호가 값 없이 거부되고 모르는 키가 고정 코드로만 돌아오는지도 봅니다. 지정하지 않으면 건너뜁니다.

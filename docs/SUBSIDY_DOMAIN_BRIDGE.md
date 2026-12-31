@@ -2,7 +2,7 @@
 
 [agentlink-domain-subsidy](https://github.com/capitalparser/agentlink-domain-subsidy)의 stdio MCP를 로컬 자식으로 실행하고, 도구를 `subsidy_` 접두사로 보여 줍니다. `AGENTLINK_SUBSIDY_MCP_*` 환경 변수 중 하나라도 설정했을 때만 켜집니다. 설정하지 않으면 도구가 등록되지 않고 `agentlink_bridge_status`의 `subsidy`는 `not_configured`입니다. 세무와 다른 도메인에는 영향을 주지 않습니다.
 
-기준 도메인은 `efea471`(패키지 0.2.0, Core `agentlink-processing` 0.11.12)입니다. 앞 기준 `6534594`(Core 0.11.11)에 [부처마다 다른 규정](CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구 3개가 더해졌고, 나머지 16개의 이름과 인자는 같습니다.
+기준 도메인은 `2707170`(패키지 0.2.0, Core `agentlink-processing` 0.11.15)입니다. 앞 기준 `efea471`(Core 0.11.12)과 도구 이름, 입력이 같고 답마다 [어디서 온 자료인지](CONSUMER_CONTRACT.md#답이-어디서-온-자료인지)가 붙습니다. `efea471`은 앞 기준 `6534594`(Core 0.11.11)에 [부처마다 다른 규정](CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구 3개가 더해졌고, 나머지 16개의 이름과 인자는 같습니다.
 
 `6534594`는 그 앞 기준 `3cf8a26`(Core 0.11.8)와 도구 이름, 도구 인자, annotation은 같습니다. `subsidy_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `subsidy_get_rule`에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `6f93184`와 견주면 `subsidy_search_rules`는 카드의 점검 목록이나 칸 이름에만 있는 낱말로는 더는 찾지 않습니다. 그래서 주제가 다른 규칙이 덜 섞입니다.
 
@@ -116,16 +116,16 @@
 
 ## 설치와 설정
 
-Core 0.11.12는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다. 두 저장소를 먼저 내려받은 뒤, 검증한 커밋의 파일만 꺼내 설치합니다.
+Core 0.11.15는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다. 두 저장소를 먼저 내려받은 뒤, 검증한 커밋의 파일만 꺼내 설치합니다.
 
 ```sh
 git clone https://github.com/capitalparser/agentlink-platform-core.git /path/to/agentlink-platform-core
 git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink-domain-subsidy
 python3.12 -m venv /path/to/subsidy-venv
 mkdir -p /path/to/core-src /path/to/subsidy-src
-git -C /path/to/agentlink-platform-core archive 6d09414 packages/agentlink-processing | tar -xf - -C /path/to/core-src
+git -C /path/to/agentlink-platform-core archive e2e6687 packages/agentlink-processing | tar -xf - -C /path/to/core-src
 /path/to/subsidy-venv/bin/python -m pip install "/path/to/core-src/packages/agentlink-processing[mcp]"
-git -C /path/to/agentlink-domain-subsidy archive efea471 | tar -xf - -C /path/to/subsidy-src
+git -C /path/to/agentlink-domain-subsidy archive 2707170 | tar -xf - -C /path/to/subsidy-src
 /path/to/subsidy-venv/bin/python -m pip install "/path/to/subsidy-src[mcp]"
 ```
 
@@ -174,4 +174,4 @@ node dist/index.js
 ## 시험
 
 - `tests/subsidy/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인과 설정, 가짜 stdio 자식으로 발견·전달, 도구 누락(예전 도메인 포함) 시 비활성, 인수 거부, 개인정보 값을 되풀이하는 도메인 오류의 차단, 자식 환경 변수 제한, 재연결·제한시간
-- `tests/subsidy/e2e.test.mjs`: `AGENTLINK_SUBSIDY_E2E_PYTHON`에 `agentlink-domain-subsidy[mcp]`(`efea471` 이상)와 Core 0.11.12를 설치한 Python을 지정하면 실제 자식으로 19개 도구 연결, 업무 안내와 준비 대조(`result_state` 포함), 빈 지출 점검(`needs_information`), 집행 0건 대조·정산(`population_empty`, `result_state=needs_information`), 점검 보고서, 개정 이력 요약(첫 쪽이 `needs_information`이고 `next_page` 요청이 붙음)과 0건, 잘못된 입력의 `domain_error_code`, 주민등록번호 모양 거래처 ID 거부의 위치(`/case/counterparty_ref`)와 값 미노출, 이름·회사 약칭 거래처 ID(`HONG-GILDONG`, `GILDONG7`, `SAMSUNG-01`, `HANA-BANK`)의 `NAME_SHAPED_ID` 거부와 `V-017` 통과, 일반 필드의 전화번호 모양 값 거부 위치(`PHONE_NUMBER_PATTERN`), 집행이 있어도 보조 금액 목록이 비면 `population_empty`, 개인정보를 키로 넣은 경우 키 미노출을 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/subsidy/e2e.test.mjs`: `AGENTLINK_SUBSIDY_E2E_PYTHON`에 `agentlink-domain-subsidy[mcp]`(`2707170` 이상)와 Core 0.11.15를 설치한 Python을 지정하면 실제 자식으로 19개 도구 연결, 업무 안내와 준비 대조(`result_state` 포함), 빈 지출 점검(`needs_information`), 집행 0건 대조·정산(`population_empty`, `result_state=needs_information`), 점검 보고서, 개정 이력 요약(첫 쪽이 `needs_information`이고 `next_page` 요청이 붙음)과 0건, 잘못된 입력의 `domain_error_code`, 주민등록번호 모양 거래처 ID 거부의 위치(`/case/counterparty_ref`)와 값 미노출, 이름·회사 약칭 거래처 ID(`HONG-GILDONG`, `GILDONG7`, `SAMSUNG-01`, `HANA-BANK`)의 `NAME_SHAPED_ID` 거부와 `V-017` 통과, 일반 필드의 전화번호 모양 값 거부 위치(`PHONE_NUMBER_PATTERN`), 집행이 있어도 보조 금액 목록이 비면 `population_empty`, 개인정보를 키로 넣은 경우 키 미노출을 확인합니다. 지정하지 않으면 건너뜁니다.

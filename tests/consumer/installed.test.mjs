@@ -22,14 +22,18 @@ const PYTHON = {
 };
 const missing = (domain) => (PYTHON[domain] && existsSync(PYTHON[domain]) ? false : `No installed ${domain} Python was given.`);
 const env = Object.fromEntries(Object.keys(PYTHON).filter((domain) => !missing(domain)).map((domain) => [`AGENTLINK_${domain.toUpperCase()}_MCP_COMMAND`, PYTHON[domain]]));
-// The recorded replies are older than the written `answer`. It must now be there as an object, the same in the text
-// and in the data; the rest must still equal the record. Only a plain list, { result: [...] }, has none in full.
+// The recorded replies are older than the written `answer` and `data_basis`. Both must now be there as an object, the same in the text
+// and in the data; the rest must still equal the record. Only a plain list, { result: [...] }, has none in full: it says where
+// its data comes from in `_meta`, which must reach the caller as the domain wrote it.
 const plainList = ({ structuredContent }) => Array.isArray(structuredContent.result) && Object.keys(structuredContent).length === 1;
+const BASIS = 'agentlink/data_basis';
+const sourced = (row) => ['stored', 'live'].includes(row.path) && Boolean(row.label_ko);
 function withoutAnswer(reply, id) {
-  const { answer, ...rest } = reply.structuredContent;
+  const { answer, data_basis: basis, ...rest } = reply.structuredContent;
+  assert.ok(basis.every(sourced), `${id} must say where its data comes from`);
   assert.ok(answer && typeof answer === 'object' && !Array.isArray(answer) && Object.keys(answer).length > 0, `${id} must carry a written answer`);
-  const { answer: written, ...text } = JSON.parse(reply.content[0].text);
-  assert.deepEqual(written, answer, id);
+  const { answer: written, data_basis: told, ...text } = JSON.parse(reply.content[0].text);
+  assert.deepEqual([written, told], [answer, basis], id);
   return { ...reply, content: [{ ...reply.content[0], text: JSON.stringify(text, null, 2) }, ...reply.content.slice(1)], structuredContent: rest };
 }
 const MODULE = { rnd: 'agentlink_domain_rnd', subsidy: 'agentlink_domain_subsidy', tax: 'agentlink_tax.server' };
@@ -44,7 +48,7 @@ async function startDomain(t, domain) {
   return (name, args) => client.callTool({ name: domainNames.get(name), arguments: args });
 }
 /** The same call made again is equal except for its time. */
-const withoutClock = (value) => JSON.parse(JSON.stringify(value).replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|\+00:00)/g, 'TIME'));
+const withoutClock = (value) => JSON.parse(JSON.stringify(value).replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|\+0[09]:00)/g, 'TIME'));
 const at = (value, path) => path.split('.').reduce((node, key) => node?.[key], value);
 
 const cases = readdirSync(ROOT, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
@@ -64,8 +68,14 @@ for (const id of cases) {
       let compared = live[call.id];
       if (!compared.isError) {
         // The written answer is there, and the whole reply is the one that the domain itself gives.
-        if (domain === 'tax' || !plainList(compared)) compared = withoutAnswer(compared, id);
-        const { content, structuredContent } = await direct(call.name, args);
+        const { content, structuredContent, _meta } = await direct(call.name, args);
+        const list = domain !== 'tax' && plainList(compared);
+        if (list) {
+          const { _meta: { [BASIS]: basis, ...meta }, ...rest } = compared;
+          assert.ok(basis.length > 0 && basis.every(sourced), `${id} must say where its data comes from`);
+          assert.deepEqual(withoutClock(basis), withoutClock(_meta[BASIS]), id);
+          compared = Object.keys(meta).length ? { ...rest, _meta: meta } : rest;
+        } else compared = withoutAnswer(compared, id);
         const reply = [live[call.id].content, live[call.id].structuredContent];
         assert.deepEqual(withoutClock(reply), withoutClock([content, structuredContent]), id);
       }

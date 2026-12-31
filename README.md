@@ -152,17 +152,17 @@ claude mcp add agentlink-korea \
 | 인사노무 | `AGENTLINK_LABOR_HR_MCP_*` | [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md) |
 | PFV·펀드 | `AGENTLINK_PFV_MCP_*`, `AGENTLINK_FUNDS_MCP_*` | [PFV·펀드 도메인 브리지](docs/FUNDS_PFV_DOMAIN_BRIDGE.md) |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.12(커밋 `6d09414`), 나머지는 0.11.11(`955abca`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.15(커밋 `e2e6687`), 나머지는 0.11.14(`fe40eee`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
 | 도메인 | 검증한 도메인 커밋 | Core |
 |---|---|---|
-| 세무 | `agentlink-domain-tax` `4a7df3b` | 0.11.11 |
-| 보조금 | `agentlink-domain-subsidy` `efea471` | 0.11.12 |
-| 국가연구개발 | `agentlink-domain-rnd` `6277ea8` | 0.11.12 |
-| 인사노무 | `agentlink-domain-labor-hr` `1b0591a` | 0.11.11 |
-| PFV·펀드 | `agentlink-domain-funds-pfv` `762f654` | 0.11.11 |
+| 세무 | `agentlink-domain-tax` `c800191` | 0.11.14 |
+| 보조금 | `agentlink-domain-subsidy` `2707170` | 0.11.15 |
+| 국가연구개발 | `agentlink-domain-rnd` `0fa4dbf` | 0.11.15 |
+| 인사노무 | `agentlink-domain-labor-hr` `a64d60d` | 0.11.14 |
+| PFV·펀드 | `agentlink-domain-funds-pfv` `a41aa3c` | 0.11.14 |
 
-공시 도메인(`agentlink-domain-disclosure`, `7b7e670`)은 아직 이 서버에 연결하지 않으므로 이 표에 없습니다. 0.11.8은 분야마다 따로 두던 한국어 결론 규칙을 한곳에 모은 판이고, 0.11.10은 규칙마다 닿는 [회계 주제와 업무 주제](docs/CONSUMER_CONTRACT.md#규칙이-닿는-주제)를 더한 판, 0.11.11은 [조문 사이의 관계](docs/CONSUMER_CONTRACT.md#조문-사이의-관계)를 더한 판이라 도구와 입력 형식은 그대로입니다. 0.11.12는 [부처마다 다른 규정](docs/CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구를 더한 판으로, 보조금과 국가연구개발에 도구가 3개씩 늘었습니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
+공시 도메인(`agentlink-domain-disclosure`, `e86c156`)은 아직 이 서버에 연결하지 않으므로 이 표에 없습니다. 0.11.8은 분야마다 따로 두던 한국어 결론 규칙을 한곳에 모은 판이고, 0.11.10은 규칙마다 닿는 [회계 주제와 업무 주제](docs/CONSUMER_CONTRACT.md#규칙이-닿는-주제)를 더한 판, 0.11.11은 [조문 사이의 관계](docs/CONSUMER_CONTRACT.md#조문-사이의-관계)를 더한 판이라 도구와 입력 형식은 그대로입니다. 0.11.12는 [부처마다 다른 규정](docs/CONSUMER_CONTRACT.md#부처마다-다른-규정)을 찾고 견주는 도구를 더한 판으로, 보조금과 국가연구개발에 도구가 3개씩 늘었습니다. 0.11.14와 0.11.15는 답마다 [어디서 온 자료인지](docs/CONSUMER_CONTRACT.md#답이-어디서-온-자료인지)를 붙인 판입니다. 0.11.6에서 사용자가 알아야 할 변화는 아래 [바뀐 입력 형식 (Core 0.11.6)](#바뀐-입력-형식-core-0116)에 모았습니다.
 
 공통 흐름은 같습니다.
 
@@ -257,7 +257,7 @@ Core 0.11.5 때 만들어 보관한 급여 사실 문서를 다시 넣으면 아
 세무 도메인 패키지를 찾지 못했다는 뜻입니다. 도메인을 설치하지 않았다면 정상이며 다른 기능에는 영향이 없습니다. 설치했다면 `AGENTLINK_TAX_MCP_COMMAND`가 패키지를 설치한 가상환경의 Python을 가리키는지 확인하고 서버를 다시 시작하세요. 설정은 그대로이고 잠깐의 시작 문제였다면 `agentlink_bridge_status`를 `{"refresh": true}`로 호출해 다시 연결할 수 있습니다. `agentlink-tax-doctor`(저장소에서 빌드했다면 `node dist/tax-doctor.js`)로 연결과 필수 도구를 한 번에 점검할 수도 있습니다. 이 점검은 외부 제공처를 호출하지 않습니다.
 
 **`labor_health`에서 `legal_figures_registry`가 `unavailable_...`로 나옵니다.**
-인사노무 도메인이 쓰는 공용 처리 패키지(Core `agentlink-processing` 0.11.11)가 설치되지 않았거나 버전이 다릅니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 상태 확인·업무 안내 같은 기본 도구는 그대로 동작합니다. 0.11.6 같은 옛 Core가 깔려 있으면(`unavailable_core_version_mismatch`) Core를 0.11.11으로 바꾸면 됩니다. 멈춘 점검의 오류 코드는 법정 숫자를 찾는 도구면 `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, 그 밖에는 `CORE_VERSION_MISMATCH`입니다. 설치 방법은 [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md)의 표를 보세요.
+인사노무 도메인이 쓰는 공용 처리 패키지(Core `agentlink-processing` 0.11.14)가 설치되지 않았거나 버전이 다릅니다. 이때 점검 도구는 값 없이 `status: stopped`로 멈추고, 상태 확인·업무 안내 같은 기본 도구는 그대로 동작합니다. 0.11.6 같은 옛 Core가 깔려 있으면(`unavailable_core_version_mismatch`) Core를 0.11.14로 바꾸면 됩니다. 멈춘 점검의 오류 코드는 법정 숫자를 찾는 도구면 `LEGAL_FIGURE_REGISTRY_UNAVAILABLE`, 그 밖에는 `CORE_VERSION_MISMATCH`입니다. 설치 방법은 [인사노무 도메인 브리지](docs/LABOR_HR_DOMAIN_BRIDGE.md)의 표를 보세요.
 
 **결과에 `ok`가 아닌 상태(`needs_information`, `stopped`, `invalid`, `not_found` 등)가 나옵니다.**
 오류가 아니라, 받은 자료로는 점검을 끝내지 못했다는 정직한 표시입니다. 이 서버는 도메인 결과를 바꾸지 않고 그대로 전달합니다.
