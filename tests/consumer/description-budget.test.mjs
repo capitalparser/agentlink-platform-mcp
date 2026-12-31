@@ -21,7 +21,7 @@ const EXAMPLE_NOTE = '예시는 지어낸 값이니 그대로 쓰지 마세요.'
 const PERSON_INPUT = [
   'tax_route_question', 'tax_plan_work', 'tax_create_draft_bundle', 'tax_answer_practitioner_question',
   'tax_check_business_status', 'tax_verify_citations', 'tax_build_tax_calendar', 'tax_prepare_vat_return_worksheet',
-  'tax_check_subsidy_deduction', 'tax_check_subsidy_addback', 'tax_check_investment_credit',
+  'tax_check_subsidy_deduction', 'tax_check_subsidy_addback', 'tax_check_investment_credit', 'tax_calculate_tax', 'tax_check_tax_requirements',
   'subsidy_precheck_subsidy_expense', 'subsidy_reconcile_workflow_finances', 'subsidy_review_settlement_finances',
   'rnd_review_settlement_finances', 'rnd_precheck_equipment_purchase', 'rnd_precheck_rnd_expense',
   'rnd_review_researcher_payroll', 'pfv_check_pf_deal_completeness', 'pfv_compute_pf_deal_metrics',

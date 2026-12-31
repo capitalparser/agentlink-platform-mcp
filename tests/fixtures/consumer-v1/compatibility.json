@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "8417b980282d8b87f4c90a51aadbbb95c57e02f1",
+  "base_commit": "72590a948e1c320f18811200eb6b5df4ea74c84f",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -43,8 +43,8 @@
      "bytes": 73694
     },
     "all": {
-     "tools": 113,
-     "bytes": 156375
+     "tools": 115,
+     "bytes": 158778
     }
    },
    "hidden_by_default": [
@@ -55,6 +55,8 @@
     "tax_check_subsidy_deduction",
     "tax_check_subsidy_addback",
     "tax_check_investment_credit",
+    "tax_calculate_tax",
+    "tax_check_tax_requirements",
     "subsidy_check_workflow_readiness",
     "subsidy_build_verification_report",
     "subsidy_precheck_subsidy_expense",
@@ -124,17 +126,23 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2026-12-31",
-   "commit": "abffb7e06d4101f6221cd173e50694d2146f3231",
+   "commit": "d3e3466737a2a1fd31ac8194c1e8cc44c2a3ab5e",
    "package_version": "0.1.0",
-   "wheel_sha256": "2fa6c30b211b0179109c48b478caa38f3870b976b8afa7f420ad405e0f1da8fa",
+   "wheel_sha256": "01f3c3537377cf5f3621b129bede17e6b1e37021e135a4ebbcbc393cd84fe046",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
-   "tool_count": 30,
+   "tool_count": 32,
    "not_provided_by_this_build": [
     "tax_prepare_invoice",
     "tax_get_invoice_status",
     "tax_get_invoice_handoff"
    ],
+   "core": {
+    "package_version": "0.11.21",
+    "commit": "0e3606431819dab9dc76c96ee05ff32c19c329c1",
+    "wheel_sha256": "189bbc987e233ec7036045eb43a2d80ac0032870a55a3ddde493fbeda5faf2d7",
+    "wheel_rebuild_reproducible": true
+   },
    "tools": [
     {
      "name": "tax_route_question",
@@ -2429,6 +2437,117 @@
         ]
        }
       },
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "tax_calculate_tax",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "topic": {
+        "type": "string",
+        "enum": [
+         "entertainment",
+         "depreciation",
+         "bad_debt_allowance",
+         "donation",
+         "retirement",
+         "loss_carryforward"
+        ],
+        "description": "접대비, 감가상각, 대손충당금, 기부금, 퇴직급여, 이월결손금"
+       },
+       "facts": {
+        "description": "칸 이름과 값. 비우면 물을 칸이 나옵니다. 고르는 값, 날짜(YYYY-MM-DD), 원 단위 금액만 넣습니다.",
+        "anyOf": [
+         {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {}
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "topic"
+      ],
+      "additionalProperties": false
+     },
+     "optional_arguments": [
+      "detail"
+     ]
+    },
+    {
+     "name": "tax_check_tax_requirements",
+     "required": false,
+     "read_only": true,
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+     },
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "topic": {
+        "type": "string",
+        "enum": [
+         "bad_debt_write_off"
+        ],
+        "description": "대손금 손금산입"
+       },
+       "facts": {
+        "description": "칸 이름과 값. 비우면 물을 칸이 나옵니다. 고르는 값, 날짜(YYYY-MM-DD), 원 단위 금액만 넣습니다.",
+        "anyOf": [
+         {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {}
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "detail": {
+        "description": "summary는 짧게",
+        "type": "string",
+        "enum": [
+         "full",
+         "summary"
+        ]
+       }
+      },
+      "required": [
+       "topic"
+      ],
       "additionalProperties": false
      },
      "optional_arguments": [
