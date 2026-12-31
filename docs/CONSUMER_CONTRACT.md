@@ -200,7 +200,7 @@ git -C /path/to/agentlink/core archive 34f1bcc packages/agentlink-processing | t
 # 국가연구개발
 mkdir -p /path/to/agentlink/rnd-src
 git clone https://github.com/capitalparser/agentlink-domain-rnd.git /path/to/agentlink/rnd
-git -C /path/to/agentlink/rnd archive 529bb76 | tar -xf - -C /path/to/agentlink/rnd-src
+git -C /path/to/agentlink/rnd archive dd3b541 | tar -xf - -C /path/to/agentlink/rnd-src
 python3.12 -m venv /path/to/agentlink/rnd-venv
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/rnd-src[mcp]"
@@ -300,7 +300,7 @@ node dist/index.js
 | Core | 0.11.8 `34f1bcc` | 0.11.6 `eba66fb` |
 | 세무 | `59ce409` | `64632e3` |
 | 보조금 | `3cf8a26` | `6f93184` |
-| 국가연구개발 | `529bb76` | `29833aa` |
+| 국가연구개발 | `dd3b541` | `29833aa` |
 | 인사노무 | `abc067c` | `94215aa` |
 | PFV·펀드 | `21ce264` | `1766df0` |
 

@@ -158,7 +158,7 @@ claude mcp add agentlink-korea \
 |---|---|
 | 세무 | `agentlink-domain-tax` `59ce409` |
 | 보조금 | `agentlink-domain-subsidy` `3cf8a26` |
-| 국가연구개발 | `agentlink-domain-rnd` `529bb76` |
+| 국가연구개발 | `agentlink-domain-rnd` `dd3b541` |
 | 인사노무 | `agentlink-domain-labor-hr` `abc067c` |
 | PFV·펀드 | `agentlink-domain-funds-pfv` `21ce264` |
 
