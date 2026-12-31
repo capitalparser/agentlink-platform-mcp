@@ -162,7 +162,7 @@ child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(
 
 ### 기준이 된 세무 도메인 버전
 
-도구 정의는 세무 도메인 `64632e3`(Core `agentlink-processing` 0.11.6, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 29개 도구). 바로 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
+도구 정의는 세무 도메인 `59ce409`(Core `agentlink-processing` 0.11.8, [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `34f1bcc`)과 실제 stdio로 연결해 확인했습니다(`npm run test:integration`, 29개 도구). 바로 앞 기준 `64632e3`(Core 0.11.6)과 도구 이름, 인자, 설명이 같습니다. 그 앞 기준 `33cc7d5`와 비교하면 [통합투자세액공제 점검 도구](#통합투자세액공제-점검)가 더해졌고, 이 서버에 보이는 나머지 도구의 이름과 인자는 같습니다. 결과 내용의 차이는 이 서버에서 따로 비교하지 않았습니다.
 
 `33cc7d5`를 연결해도 나머지 28개 도구가 그대로 동작하지만, 통합투자세액공제 점검 도구는 보이지 않습니다.
 
@@ -298,7 +298,7 @@ child가 `check_investment_credit`을 같은 schema와 읽기 전용 annotation(
 ## 오프라인 검사와 필수 라이브 검사
 
 `npm test`와 `npm run test:integration`은 오프라인 회귀 검사입니다. 두 번째 명령은 설치된 wheel을 실제 upper MCP stdio 경로로 실행하지만 외부 법령 조회를 끄고 존재하지 않는 자격증명 경로를 사용합니다. 라이브 승인에 쓸 새 wheel은 세무 도메인 저장소에서 외부 scratch에 빌드하고 새 Python 환경에 비편집 설치합니다.
-`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다. 세무 wheel은 Core `agentlink-processing==0.11.6`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`의 `packages/agentlink-processing`)에 의존합니다. Core는 패키지 색인에 없으므로 아래처럼 세무 wheel보다 먼저 설치해야 합니다. 순서를 바꾸면 `pip`가 `No matching distribution found for agentlink-processing==0.11.6`로 실패합니다.
+`setup.py bdist_wheel`을 실행하는 Python 환경에는 `setuptools`와 `wheel`이 설치되어 있어야 합니다. 세무 wheel은 Core `agentlink-processing==0.11.8`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `34f1bcc`의 `packages/agentlink-processing`)에 의존합니다. Core는 패키지 색인에 없으므로 아래처럼 세무 wheel보다 먼저 설치해야 합니다. 순서를 바꾸면 `pip`가 `No matching distribution found for agentlink-processing==0.11.8`로 실패합니다.
 
 ```sh
 TASK_SCRATCH=/path/to/external-scratch
@@ -309,9 +309,9 @@ python3.12 setup.py egg_info --egg-base "$TASK_SCRATCH/egg-info" \
   build --build-base "$TASK_SCRATCH/build/tax" \
   bdist_wheel --bdist-dir "$TASK_SCRATCH/build/bdist" --dist-dir "$TASK_SCRATCH/wheels"
 python3.12 -m venv "$TASK_SCRATCH/installed"
-# Core 0.11.6을 먼저 설치합니다. 세무 wheel은 agentlink-processing==0.11.6을 요구하는데, Core는 패키지 색인에 없습니다.
+# Core 0.11.8을 먼저 설치합니다. 세무 wheel은 agentlink-processing==0.11.8을 요구하는데, Core는 패키지 색인에 없습니다.
 mkdir -p "$TASK_SCRATCH/core-src"
-git -C /path/to/agentlink-platform-core archive eba66fb packages/agentlink-processing | tar -xf - -C "$TASK_SCRATCH/core-src"
+git -C /path/to/agentlink-platform-core archive 34f1bcc packages/agentlink-processing | tar -xf - -C "$TASK_SCRATCH/core-src"
 "$TASK_SCRATCH/installed/bin/python" -m pip install "$TASK_SCRATCH/core-src/packages/agentlink-processing"
 # 그다음 세무 wheel을 설치합니다.
 "$TASK_SCRATCH/installed/bin/python" -m pip install \

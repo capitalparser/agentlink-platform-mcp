@@ -141,7 +141,7 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 - `JSON.stringify` 결과 UTF-8 262,144바이트 이하
 - 객체가 enumerable own `__proto__` 키를 갖지 않을 것
 
-계약은 [`tests/funds-pfv/fixtures/domain-tools.1766df0.json`](../tests/funds-pfv/fixtures/domain-tools.1766df0.json)에 기록한 funds-pfv `1766df0`(Core 0.11.6)의 실제 `tools/list`와 호환되는지 테스트합니다. `tools/list`는 `fbfc8b2`와 같습니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `1766df0`에서 달라진 점은 위 '오류의 위치'와 '도구 설명에서 옮긴 입력 규칙'에 적었습니다. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
+계약은 [`tests/funds-pfv/fixtures/domain-tools.1766df0.json`](../tests/funds-pfv/fixtures/domain-tools.1766df0.json)에 기록한 funds-pfv `1766df0`(Core 0.11.6)의 실제 `tools/list`와 호환되는지 테스트합니다. 지금 확인한 버전은 `21ce264`(Core 0.11.8)이고 도구 목록은 이 기록과 같습니다. `tools/list`는 `fbfc8b2`와 같습니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `1766df0`에서 달라진 점은 위 '오류의 위치'와 '도구 설명에서 옮긴 입력 규칙'에 적었습니다. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
 
 - 펀드 평가 대사에서 기말 공정가치를 비워 두면 0원으로 보지 않습니다. 순자산을 계산하지 않고(`null`) 빠진 입력으로 묻습니다. 기말 잔액이 정말 없으면 0을 적으세요.
 - PF 구조 점검에서 책임준공의 불가항력 연장 여부를 비워 두면 "없음"으로 보지 않고 빠진 입력으로 묻습니다.
@@ -150,7 +150,7 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 
 ## 설치와 설정
 
-도메인 패키지(Python 3.12, `mcp`, `pydantic`, Core `agentlink-processing==0.11.6`)를 접근 가능한 Python 환경에 설치합니다. Core는 패키지 색인에 없으므로 [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `eba66fb`의 `packages/agentlink-processing`을 먼저 설치합니다. 설치 대신 `*_PYTHONPATH`로 도메인의 `src`를 지정해도 됩니다. 브리지는 패키지를 자동으로 설치하거나 데이터를 내려받지 않습니다. 출처 팩은 패키지에 포함되어 있고 SHA-256으로 고정되어 있습니다.
+도메인 패키지(Python 3.12, `mcp`, `pydantic`, Core `agentlink-processing==0.11.8`)를 접근 가능한 Python 환경에 설치합니다. Core는 패키지 색인에 없으므로 [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) `34f1bcc`의 `packages/agentlink-processing`을 먼저 설치합니다. 설치 대신 `*_PYTHONPATH`로 도메인의 `src`를 지정해도 됩니다. 브리지는 패키지를 자동으로 설치하거나 데이터를 내려받지 않습니다. 출처 팩은 패키지에 포함되어 있고 SHA-256으로 고정되어 있습니다.
 
 | 환경 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -196,5 +196,5 @@ node dist/index.js
 
 - `tests/funds-pfv/bridge.test.mjs`: 기록한 `tools/list`와의 계약, 옵트인, 가짜 stdio 자식으로 발견·전달·안전한 오류, 딜 도구 오류 위치(funds-pfv PR #20 1절 표의 모든 행, 예전 코드만 오는 형식, 허용 목록 밖 경로·사유·글을 버리는 경우, `tests/fixtures/location-cases.mjs`의 이름·번호·지시문 모양 경로를 `#key`로 바꾸거나 버리는지, 위치 11개 이상과 1000 이상 번호. 같은 표를 국가연구개발·보조금·인사노무 시험도 씀), 인수 거부(빈 `topics` 포함), 자식 환경 변수 제한, 인출 점검·상환 배분 설명
 - `tests/stdio/location-fields.test.mjs`: 오류 위치 필드 목록(`src/domains/stdio/location-fields.ts`)의 모든 이름이 그 도메인의 공개 파일(도구 설명, 문서, E2E 요청)에 이미 있는지, 도구 설명과 E2E 요청에 나온 입력 칸이 목록에서 빠지지 않았는지(입력 칸이 아닌 이름은 시험 안의 목록에 따로 적음). 다섯 stdio 도메인 공통.
-- `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.6을 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`·정보 요청·`needs_information`을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지, `P-BANK1`·`HONG-GILDONG`·`GILDONG7`·`hongkd01` 거래처 ID가 값 없이 거부되는지, 딜 도구와 인출 점검·모니터링·펀드 도구의 오류가 위 표의 코드와 위치를 값 없이 돌려주는지, 금액을 비운 트랜치가 `needs_information`이고 0을 채우면 `ok`인지, 검색 0건이 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.
+- `tests/funds-pfv/e2e.test.mjs`: `AGENTLINK_FUNDS_PFV_E2E_PYTHON`(도메인 의존 패키지와 Core 0.11.8을 설치한 Python)과 `AGENTLINK_FUNDS_PFV_E2E_PYTHONPATH`(funds-pfv의 `src`)를 지정하면 실제 자식으로 실행합니다. 도메인의 합성 예시(`examples/pfv-loan-drawdown.synthetic.json`, `examples/pfv-project-monitoring.synthetic.json`)로 인출 전 점검과 월간 모니터링 자료를 만들고, 약정 값을 비운 인출 점검이 `not_supplied`·정보 요청·`needs_information`을 내는지, 기한을 비운 모니터링 자료가 `needs_information`인지, `P-BANK1`·`HONG-GILDONG`·`GILDONG7`·`hongkd01` 거래처 ID가 값 없이 거부되는지, 딜 도구와 인출 점검·모니터링·펀드 도구의 오류가 위 표의 코드와 위치를 값 없이 돌려주는지, 금액을 비운 트랜치가 `needs_information`이고 0을 채우면 `ok`인지, 검색 0건이 `needs_information`인지 확인합니다. 지정하지 않으면 건너뜁니다.
 - `tests/consumer/wrong-inputs.e2e.test.mjs`: 같은 환경 변수로 인사노무, PFV, 펀드 도구에 틀린 입력을 하나씩 넣어, 직접 부른 결과와 이 서버를 거친 결과가 오류 위치의 `#key` 말고는 같은지, 넣은 값과 지어 넣은 칸 이름이 돌아오지 않는지 확인합니다. 칸은 `request` 같은 인자 안과 인자 옆(도구 인자 맨 위)에 모두 넣어 봅니다. 위치가 많거나 길 때도 봅니다.
