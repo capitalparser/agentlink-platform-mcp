@@ -548,12 +548,12 @@ export function registerTaxDomainTools(server: McpServer, client: TaxDomainClien
     .describe("칸 이름과 값. 비우면 물을 칸이 나옵니다. 고르는 값, 날짜(YYYY-MM-DD), 원 단위 금액만 넣습니다.");
   const calculateShape = {
     topic: z.enum(["entertainment", "depreciation", "bad_debt_allowance", "donation", "retirement", "loss_carryforward",
-      "tax_deadline", "unlisted_stock_value", "estate_gift_filing"])
-      .describe("접대비, 감가상각, 대손충당금, 기부금, 퇴직급여, 이월결손금, 불복·경정청구 기한, 비상장주식 평가, 상속·증여세 신고기한"),
+      "tax_deadline", "unlisted_stock_value", "estate_gift_filing", "vat_deemed_input", "vat_common_input"])
+      .describe("접대비, 감가상각, 대손충당금, 기부금, 퇴직급여, 이월결손금, 불복·경정청구 기한, 비상장주식 평가, 상속·증여세 신고기한, 부가세 의제매입세액, 공통매입세액 안분"),
     facts,
   };
   optionalTool("tax_calculate_tax", "calculate_tax", "draft",
-    "법인세 세무조정 한도, 불복 기한, 비상장주식 가액을 조문의 산식대로 계산할 때 씁니다. 예: '중소기업의 올해 접대비 한도는 얼마인가요?' 꼭 필요한 입력: 주제(topic). 주제만 넣으면 물을 값이 나오고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모르는 값은 지어내지 말고 비우세요. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
+    "법인세 세무조정 한도, 불복 기한, 비상장주식 가액, 부가세 의제매입과 공통매입 안분을 조문의 산식대로 계산할 때 씁니다. 예: '중소기업의 올해 접대비 한도는 얼마인가요?' 꼭 필요한 입력: 주제(topic). 주제만 넣으면 물을 값이 나오고, 사용자에게 물어 facts에 채워 다시 부릅니다. 모르는 값은 지어내지 말고 비우세요. 이름이나 주민등록번호는 넣지 마세요. 전문가 검토 전입니다.",
     calculateShape, calculateShape, false);
   const requirementsShape = {
     topic: z.enum(["bad_debt_write_off", "rnd_credit", "employment_credit", "employment_credit_followup", "startup_reduction",
