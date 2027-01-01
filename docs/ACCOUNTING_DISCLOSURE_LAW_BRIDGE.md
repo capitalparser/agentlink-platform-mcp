@@ -4,9 +4,9 @@
 
 | 도메인 | 켜는 변수 | 저장소와 확인한 커밋 | 외부에 묻나 |
 |---|---|---|---|
-| 회계·감사 | `AGENTLINK_ACCOUNTING_MCP_*` | `agentlink-domain-accounting-finance` `bb38e69` | 아니요 |
-| 공시 | `AGENTLINK_DISCLOSURE_MCP_*` | `agentlink-domain-disclosure` `9a331bb` | 거래소 조치 이력 도구만 OpenDART에 물음 |
-| 법령 | `AGENTLINK_LAW_MCP_*` | `agentlink-domain-regulation` `41bc386` | 두 도구 모두 국가법령정보센터에 물음 |
+| 회계·감사 | `AGENTLINK_ACCOUNTING_MCP_*` | `agentlink-domain-accounting-finance` `290fc2b` | 아니요 |
+| 공시 | `AGENTLINK_DISCLOSURE_MCP_*` | `agentlink-domain-disclosure` `f387e37` | 거래소 조치 이력 도구만 OpenDART에 물음 |
+| 법령 | `AGENTLINK_LAW_MCP_*` | `agentlink-domain-regulation` `5e48065` | 두 도구 모두 국가법령정보센터에 물음 |
 
 도구를 보여 주기 전에 자식의 `tools/list`를 읽어 입력 형식과 표시(annotation)가 계약과 정확히 같은지 확인합니다. 외부에 묻는 도구는 `openWorldHint: true`이고, 다른 도구는 `false`입니다. 한 도메인이 실패해도 나머지는 그대로 쓸 수 있습니다.
 

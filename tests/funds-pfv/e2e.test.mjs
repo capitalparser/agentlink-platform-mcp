@@ -32,7 +32,7 @@ test('E2E: real agentlink-domain-funds-pfv PFV and funds servers behind pfv_/fun
   assert.equal(status.pfv.state, 'ready', JSON.stringify(status.pfv));
   assert.equal(status.pfv.verified_tool_count, 11);
   assert.equal(status.funds.state, 'ready', JSON.stringify(status.funds));
-  assert.equal(status.funds.verified_tool_count, 8);
+  assert.equal(status.funds.verified_tool_count, 10);
   const names = (await client.listTools()).tools.map((tool) => tool.name);
 
   const pfvStatus = await client.callTool({ name: 'pfv_status', arguments: {} });
