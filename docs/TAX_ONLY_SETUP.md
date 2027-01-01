@@ -6,7 +6,7 @@ This guide connects the upper MCP server to an installed tax-domain MCP package.
 
 Use the authorized tax-domain Python wheel in a dedicated Python 3.12 environment. The wheel includes the matching canonical registry, so no separate registry artifact is required. Do not use a source checkout or `PYTHONPATH` as the runtime installation.
 
-The tax wheel (domain-tax `95effcf`) depends on the shared processing package `agentlink-processing==0.11.24` (Core). Core is not on a package index, so install it first from [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) commit `8596d6f` (`packages/agentlink-processing`). If you install the tax wheel first, `pip` stops with `No matching distribution found for agentlink-processing==0.11.24`.
+The tax wheel (domain-tax `f2ce3f0`) depends on the shared processing package `agentlink-processing==0.11.24` (Core). Core is not on a package index, so install it first from [agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core) commit `8596d6f` (`packages/agentlink-processing`). If you install the tax wheel first, `pip` stops with `No matching distribution found for agentlink-processing==0.11.24`.
 
 Create the environment, install Core, then install the wheel supplied to you:
 
