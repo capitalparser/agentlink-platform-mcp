@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "2212aa06493928b8a967b888becfdf08f9d40cb9",
+  "base_commit": "f09811ff451012186b49a49042573c3f1a27944c",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -130,9 +130,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2027-01-02",
-   "commit": "cf77f191e67ab54532d949521e849fcdac53e560",
+   "commit": "95effcff2ef6e0c4ee099e91ec26715f4033f74d",
    "package_version": "0.1.0",
-   "wheel_sha256": "1c7725d657ed8b6bf15730ca9076448b121ac08c23056998cd5ea8fd0e756d13",
+   "wheel_sha256": "cc25ef37143bd31e15604c15c0f196513dd5a3e16c348cc17c7f32237c28d3b3",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 33,
@@ -4138,9 +4138,9 @@
     "agentlink_labor_hr.server",
     "--no-ledger-input"
    ],
-   "commit": "7dca19815c861ce5ae1e0425712c96750aa77248",
+   "commit": "0786f93621a7fa7d9e9a98e9fa4645b15d2f6dda",
    "package_version": "0.1.0",
-   "wheel_sha256": "228de23d5fb943411f9b11f61a6501c50565d506ed7ab0d3216481bf6a6c23c2",
+   "wheel_sha256": "570f409bceae89af1bee7842770b7637fbb3d8fe3cea4e43eb0dc104f2d6b8e6",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 13,
