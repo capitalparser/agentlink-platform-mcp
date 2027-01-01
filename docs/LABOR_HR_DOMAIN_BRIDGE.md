@@ -37,7 +37,7 @@
 
 `document`·`request`·`payment_facts`·`statements` 항목의 내부 스키마는 도메인이 검증하고, 실패하면 값 없이 코드와 경로만 담은 `status: invalid` 결과를 돌려줍니다. 브리지는 최상위 필드와 공용 인수 검사(짝 없는 surrogate, 깊이 20, 262,144바이트, own `__proto__`)만 합니다.
 
-지금 확인한 버전은 labor-hr `7dca198`(Core 0.11.14)입니다. 앞 기준 `6995058`과 도구 이름, 입력이 같고, 육아휴직 규칙에 세무 규칙으로 가는 연결이 더해졌습니다. `6995058`은 그 앞 기준 `a64d60d`와 도구 이름, 입력이 같고, 2027-01-01부터의 고용보험 가입 기준과 고용·산재 보수 신고 규칙이 더해졌습니다. `a64d60d`는 `abc067c`(Core 0.11.8)와 도구 목록이 같습니다. `labor_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `labor_search_rules`의 규칙에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `6420525`와 도구 이름·입력·annotation이 같고 `search_rules`가 더해졌으며, 그 입력은 [호환 목록](../tests/fixtures/consumer-v1/compatibility.json)에 있습니다. 계약은 [`tests/labor-hr/fixtures/domain-tools.6420525.json`](../tests/labor-hr/fixtures/domain-tools.6420525.json)에 기록한 labor-hr `6420525`(Core 0.11.6)의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. `tools/list`는 `99a5904`와 같습니다. `ceaf370`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. `6420525`부터는 `request` 같은 인자 안쪽에 사용자가 지어낸 칸 이름을 결과의 오류 위치에서 `#key`로 가립니다. 그 전 버전은 넣은 칸 이름을 그대로 돌려줍니다. 인자 옆(도구 인자 맨 위)에 지어 넣은 칸은 이 서버의 입력 검사가 `#key`로 가립니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `99a5904`에서 점검이 달라진 점은 다음과 같습니다.
+지금 확인한 버전은 labor-hr `0786f93`(Core 0.11.14)입니다. 앞 기준 `7dca198`과 도구 이름, 입력이 같고, 임금명세서와 퇴직금 규칙에 세무의 원천징수 규칙으로 가는 연결이 더해졌습니다. `7dca198`은 그 앞 기준 `6995058`과 도구 이름, 입력이 같고, 육아휴직 규칙에 세무 규칙으로 가는 연결이 더해졌습니다. `6995058`은 그 앞 기준 `a64d60d`와 도구 이름, 입력이 같고, 2027-01-01부터의 고용보험 가입 기준과 고용·산재 보수 신고 규칙이 더해졌습니다. `a64d60d`는 `abc067c`(Core 0.11.8)와 도구 목록이 같습니다. `labor_search_rules`의 규칙마다 닿는 회계 주제(`accounting_topics`)와 업무 주제(`work_topics`)가 붙고, 검색어 `accounting:<주제>`, `work:<주제>`, `work:<업무>`로 이어진 규칙만 찾습니다([규칙이 닿는 주제](CONSUMER_CONTRACT.md#규칙이-닿는-주제)). `labor_search_rules`의 규칙에는 [조문 사이의 관계](CONSUMER_CONTRACT.md#조문-사이의-관계)가 붙습니다. `6420525`와 도구 이름·입력·annotation이 같고 `search_rules`가 더해졌으며, 그 입력은 [호환 목록](../tests/fixtures/consumer-v1/compatibility.json)에 있습니다. 계약은 [`tests/labor-hr/fixtures/domain-tools.6420525.json`](../tests/labor-hr/fixtures/domain-tools.6420525.json)에 기록한 labor-hr `6420525`(Core 0.11.6)의 실제 `tools/list`(`--no-ledger-input`)와 호환되는지 테스트합니다. `tools/list`는 `99a5904`와 같습니다. `ceaf370`과 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. `6420525`부터는 `request` 같은 인자 안쪽에 사용자가 지어낸 칸 이름을 결과의 오류 위치에서 `#key`로 가립니다. 그 전 버전은 넣은 칸 이름을 그대로 돌려줍니다. 인자 옆(도구 인자 맨 위)에 지어 넣은 칸은 이 서버의 입력 검사가 `#key`로 가립니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `99a5904`에서 점검이 달라진 점은 다음과 같습니다.
 
 - 월 기준시간을 0시간으로 적으면 계산하지 않고 `status: invalid`로 칸 위치만 돌려줍니다. 모르면 0 대신 비워 두세요.
 - 급여 지급 건의 퇴사일이 달력에 없는 날짜이면 4대보험 신고 준비가 `status: invalid`로 멈춥니다.
@@ -55,7 +55,7 @@
 ```sh
 python3.12 -m venv /path/to/labor-venv
 git -C /path/to/agentlink-platform-core archive fe40eee packages/agentlink-processing | tar -xf - -C /path/to/core-src
-git -C /path/to/agentlink-domain-labor-hr archive 7dca198 services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
+git -C /path/to/agentlink-domain-labor-hr archive 0786f93 services/labor-hr-mcp | tar -xf - -C /path/to/labor-src
 /path/to/labor-venv/bin/python -m pip install /path/to/core-src/packages/agentlink-processing
 /path/to/labor-venv/bin/python -m pip install /path/to/labor-src/services/labor-hr-mcp
 ```
