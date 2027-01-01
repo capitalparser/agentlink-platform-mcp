@@ -207,7 +207,7 @@ git -C /path/to/agentlink/core archive fe40eee packages/agentlink-processing | t
 # 국가연구개발
 mkdir -p /path/to/agentlink/rnd-src
 git clone https://github.com/capitalparser/agentlink-domain-rnd.git /path/to/agentlink/rnd
-git -C /path/to/agentlink/rnd archive 270522b | tar -xf - -C /path/to/agentlink/rnd-src
+git -C /path/to/agentlink/rnd archive 642c43f | tar -xf - -C /path/to/agentlink/rnd-src
 python3.12 -m venv /path/to/agentlink/rnd-venv
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/core-0.11.15-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/rnd-venv/bin/python -m pip install "/path/to/agentlink/rnd-src[mcp]"
@@ -217,7 +217,7 @@ python3.12 -m venv /path/to/agentlink/rnd-venv
 # 보조금
 mkdir -p /path/to/agentlink/subsidy-src
 git clone https://github.com/capitalparser/agentlink-domain-subsidy.git /path/to/agentlink/subsidy
-git -C /path/to/agentlink/subsidy archive 2ac8a14 | tar -xf - -C /path/to/agentlink/subsidy-src
+git -C /path/to/agentlink/subsidy archive 006ae40 | tar -xf - -C /path/to/agentlink/subsidy-src
 python3.12 -m venv /path/to/agentlink/subsidy-venv
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/core-0.11.15-src/packages/agentlink-processing[mcp]"
 /path/to/agentlink/subsidy-venv/bin/python -m pip install "/path/to/agentlink/subsidy-src[mcp]"
@@ -227,7 +227,7 @@ python3.12 -m venv /path/to/agentlink/subsidy-venv
 # 인사노무
 mkdir -p /path/to/agentlink/labor-src
 git clone https://github.com/capitalparser/agentlink-domain-labor-hr.git /path/to/agentlink/labor
-git -C /path/to/agentlink/labor archive 6995058 | tar -xf - -C /path/to/agentlink/labor-src
+git -C /path/to/agentlink/labor archive 7dca198 | tar -xf - -C /path/to/agentlink/labor-src
 python3.12 -m venv /path/to/agentlink/labor-venv
 /path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/core-src/packages/agentlink-processing
 /path/to/agentlink/labor-venv/bin/python -m pip install /path/to/agentlink/labor-src/services/labor-hr-mcp
@@ -247,7 +247,7 @@ python3.12 -m venv /path/to/agentlink/funds-venv
 # 회계·감사
 mkdir -p /path/to/agentlink/accounting-src
 git clone https://github.com/capitalparser/agentlink-domain-accounting-finance.git /path/to/agentlink/accounting
-git -C /path/to/agentlink/accounting archive 290fc2b | tar -xf - -C /path/to/agentlink/accounting-src
+git -C /path/to/agentlink/accounting archive d73b1c5 | tar -xf - -C /path/to/agentlink/accounting-src
 python3.12 -m venv /path/to/agentlink/accounting-venv
 /path/to/agentlink/accounting-venv/bin/python -m pip install /path/to/agentlink/core-0.11.26-src/packages/agentlink-processing
 /path/to/agentlink/accounting-venv/bin/python -m pip install /path/to/agentlink/accounting-src/services/accounting-mcp
@@ -257,7 +257,7 @@ python3.12 -m venv /path/to/agentlink/accounting-venv
 # 공시
 mkdir -p /path/to/agentlink/disclosure-src
 git clone https://github.com/capitalparser/agentlink-domain-disclosure.git /path/to/agentlink/disclosure
-git -C /path/to/agentlink/disclosure archive f387e37 | tar -xf - -C /path/to/agentlink/disclosure-src
+git -C /path/to/agentlink/disclosure archive 89ca783 | tar -xf - -C /path/to/agentlink/disclosure-src
 python3.12 -m venv /path/to/agentlink/disclosure-venv
 /path/to/agentlink/disclosure-venv/bin/python -m pip install /path/to/agentlink/core-0.11.26-src/packages/agentlink-processing
 /path/to/agentlink/disclosure-venv/bin/python -m pip install /path/to/agentlink/disclosure-src/services/disclosure-mcp
@@ -277,7 +277,7 @@ python3.12 -m venv /path/to/agentlink/law-venv
 # 딜·기업법
 mkdir -p /path/to/agentlink/deal-src
 git clone https://github.com/capitalparser/agentlink-domain-deal-corporate.git /path/to/agentlink/deal
-git -C /path/to/agentlink/deal archive 2db80a8 | tar -xf - -C /path/to/agentlink/deal-src
+git -C /path/to/agentlink/deal archive 70058a0 | tar -xf - -C /path/to/agentlink/deal-src
 python3.12 -m venv /path/to/agentlink/deal-venv
 /path/to/agentlink/deal-venv/bin/python -m pip install /path/to/agentlink/core-0.11.26-src/packages/agentlink-processing
 /path/to/agentlink/deal-venv/bin/python -m pip install /path/to/agentlink/deal-src/services/deal-corporate-mcp
@@ -297,7 +297,7 @@ python3.12 -m venv /path/to/agentlink/nonprofit-venv
 # 외국환
 mkdir -p /path/to/agentlink/finance-src
 git clone https://github.com/capitalparser/agentlink-domain-accounting-finance.git /path/to/agentlink/finance
-git -C /path/to/agentlink/finance archive 290fc2b | tar -xf - -C /path/to/agentlink/finance-src
+git -C /path/to/agentlink/finance archive d73b1c5 | tar -xf - -C /path/to/agentlink/finance-src
 python3.12 -m venv /path/to/agentlink/finance-venv
 /path/to/agentlink/finance-venv/bin/python -m pip install /path/to/agentlink/core-0.11.25-src/packages/agentlink-processing
 /path/to/agentlink/finance-venv/bin/python -m pip install /path/to/agentlink/finance-src/services/finance-mcp
@@ -467,23 +467,23 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `296f425` 다음 판부터 | `296f425` |
-| Core | 인사노무 0.11.14 `fe40eee`, 보조금·국가연구개발 0.11.15 `e2e6687`, 법령 0.11.20 `d8b92be`, 세무 0.11.24 `8596d6f`, 외국환 0.11.25 `981ee64`, 나머지 0.11.26 `0dad761` | PFV·펀드 0.11.14 `fe40eee`, 공시 0.11.20 `d8b92be`, 비영리·공공 감사 0.11.21 `0e36064`, 나머지는 같음 |
-| 세무 | `af7721c` | 같음 |
-| 보조금 | `2ac8a14` | 같음 |
-| 국가연구개발 | `270522b` | `0fa4dbf` |
-| 인사노무 | `6995058` | `a64d60d` |
-| PFV·펀드 | `a8f69c5` | `7289abf` |
-| 회계·감사 | `290fc2b` | `bb38e69` |
-| 공시 | `f387e37` | `9a331bb` |
-| 법령 | `5e48065` | `41bc386` |
-| 딜·기업법 | `2db80a8` | `96e93f7` |
-| 비영리·공공 감사 | `aad9fad` | `40e00ce` |
-| 외국환 | `290fc2b` | 같음 |
+| 상위 서버 | `2212aa0` 다음 판부터 | `2212aa0` |
+| Core | 인사노무 0.11.14 `fe40eee`, 보조금·국가연구개발 0.11.15 `e2e6687`, 법령 0.11.20 `d8b92be`, 세무 0.11.24 `8596d6f`, 외국환 0.11.25 `981ee64`, 나머지 0.11.26 `0dad761` | 같음 |
+| 세무 | `cf77f19` | `af7721c` |
+| 보조금 | `006ae40` | `2ac8a14` |
+| 국가연구개발 | `642c43f` | `270522b` |
+| 인사노무 | `7dca198` | `6995058` |
+| PFV·펀드 | `a8f69c5` | 같음 |
+| 회계·감사 | `d73b1c5` | `290fc2b` |
+| 공시 | `89ca783` | `f387e37` |
+| 법령 | `5e48065` | 같음 |
+| 딜·기업법 | `70058a0` | `2db80a8` |
+| 비영리·공공 감사 | `aad9fad` | 같음 |
+| 외국환 | `d73b1c5` | `290fc2b` |
 | 거래 규제 | `5e48065` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `296f425`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `2212aa0`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 

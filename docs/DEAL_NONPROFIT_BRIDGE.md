@@ -4,7 +4,7 @@
 
 | 도메인 | 켜는 변수 | 확인한 버전 |
 |---|---|---|
-| 딜·기업법 | `AGENTLINK_DEAL_MCP_*` | `agentlink-domain-deal-corporate` `2db80a8` |
+| 딜·기업법 | `AGENTLINK_DEAL_MCP_*` | `agentlink-domain-deal-corporate` `70058a0` |
 | 비영리·공공 감사 | `AGENTLINK_NONPROFIT_MCP_*` | `agentlink-domain-nonprofit-public-audit` `aad9fad` |
 
 도구를 보여 주기 전에 자식의 `tools/list`를 읽어 입력 형식과 표시(annotation)가 계약과 같은지 확인합니다. 한 도메인이 실패해도 나머지는 그대로 쓸 수 있습니다.
