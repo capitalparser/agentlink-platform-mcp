@@ -305,7 +305,7 @@ const BUSINESS_REQUIRED_BASIS = [
     ] },
   { rule_id: "WH-CALC-BUSINESS", law_id: "001565", article: "제129조", locator: "제129조 제1항 제3호·제6호 라목",
     semantics: [
-      { locator: "제129조 제1항 제3호", pattern: /원천징수대상\s*사업소득에\s*대해서는\s*100\s*분의\s*3/u },
+      { locator: "제129조 제1항 제3호", pattern: /원천징수대상\s*사업소득에\s*대해서는\s*100\s*분의\s*2(?!\d)/u },
       { locator: "제129조 제1항 제6호 라목", pattern: /그\s*밖의\s*기타소득에\s*대해서는\s*100\s*분의\s*20/u },
     ] },
   { rule_id: "WH-CALC-BUSINESS", law_id: "001565", article: "제144조", locator: "제144조 제1항",
@@ -344,7 +344,7 @@ const OTHER_REQUIRED_BASIS = [
     ] },
   { rule_id: "WH-CALC-OTHER", law_id: "001565", article: "제129조", locator: "제129조 제1항 제3호·제6호 라목",
     semantics: [
-      { locator: "제129조 제1항 제3호", pattern: /원천징수대상\s*사업소득에\s*대해서는\s*100\s*분의\s*3/u },
+      { locator: "제129조 제1항 제3호", pattern: /원천징수대상\s*사업소득에\s*대해서는\s*100\s*분의\s*2(?!\d)/u },
       { locator: "제129조 제1항 제6호 라목", pattern: /그\s*밖의\s*기타소득에\s*대해서는\s*100\s*분의\s*20/u },
     ] },
   { rule_id: "WH-CALC-OTHER", law_id: "001565", article: "제145조", locator: "제145조 제1항",
@@ -667,10 +667,19 @@ function assertClauseSemantics(documentText, spec) {
 }
 
 test("clause locator parser isolates statutory paragraphs, items, and subitems", () => {
-  const incomeRateArticle = "①\n3. 원천징수대상 사업소득에 대해서는 100분의 3. 다만, 외국인 직업운동가 소득은 100분의 20으로 한다.\n6. 기타소득에 대해서는 다음 각 목에 따른다.\n가. 외국인 직업운동가의 해당 사업소득에 대해서는 100분의 20으로 한다.\n라. 그 밖의 기타소득에 대해서는 100분의 20으로 한다.\n마. 다른 소득은 별도 세율로 한다.\n②\n3. 별도 조항이다.";
+  const incomeRateArticle = "①\n3. 원천징수대상 사업소득에 대해서는 100분의 2. 다만, 다음 각 목의 소득에 대해서는 해당 목에서 정하는 세율로 한다.\n가. 의료보건 용역에서 발생하는 소득: 100분의 3\n나. 모집수당 등을 받는 사업소득: 100분의 3\n다. 외국인 직업운동가가 받는 소득: 100분의 20\n6. 기타소득에 대해서는 다음 각 목에 따른다.\n가. 외국인 직업운동가의 해당 사업소득에 대해서는 100분의 20으로 한다.\n라. 그 밖의 기타소득에 대해서는 100분의 20으로 한다.\n마. 다른 소득은 별도 세율로 한다.\n②\n3. 별도 조항이다.";
   const businessRate = locatorSegments(incomeRateArticle, "제129조 제1항 제3호").join(" ");
   const otherIncomeRate = locatorSegments(incomeRateArticle, "제129조 제1항 제6호 라목").join(" ");
-  must(/100\s*분의\s*3/u.test(businessRate), "The business rate locator must select item 3");
+  must(/100\s*분의\s*2(?!\d)/u.test(businessRate) && !/기타소득/u.test(businessRate),
+    "The business rate locator must select item 3");
+  const rateSpec = BUSINESS_REQUIRED_BASIS.find((spec) => spec.article === "제129조");
+  assertClauseSemantics(incomeRateArticle, rateSpec);
+  for (const rate of ["100분의 3", "100분의 20"]) {
+    let rejected = false;
+    try { assertClauseSemantics(incomeRateArticle.replace("사업소득에 대해서는 100분의 2", `사업소득에 대해서는 ${rate}`), rateSpec); }
+    catch (error) { rejected = error instanceof AcceptanceFailure; }
+    must(rejected, `The general business rate assertion must reject ${rate}`);
+  }
   must(/그\s*밖의\s*기타소득.*100\s*분의\s*20/u.test(otherIncomeRate) &&
     !/외국인\s*직업운동가/u.test(otherIncomeRate),
     "The other-income rate locator must select item 6, subitem 라, and exclude the foreign-athlete clause");
@@ -1037,13 +1046,20 @@ function assertDatedVersionLink(check, document) {
     `Attached source link for ${check.article} must name the version of the basis`);
 }
 
-// A basis row links either to the fetched version itself or to the general page of the same law and article.
+// A basis row links to the fetched version itself, to the general page of the same law and article, or to the dated
+// version whose text was registered. A later version may leave that text unchanged; the hash check covers the text.
 function assertSameArticleLink(check, document) {
   if (document.source_link === check.source_link) return;
   const basis = new URL(check.source_link).searchParams;
-  must(["law", "eflaw"].includes(basis.get("target")) && !basis.has("efYd"),
-    `Basis link for ${check.article} must be the general law page when it is not the fetched version`);
-  same(basis.get("ID"), check.law_id, `Basis link for ${check.article} must name its law`);
+  if (basis.has("efYd")) {
+    must(basis.get("target") === "eflaw" && /^\d+$/.test(basis.get("MST") ?? "") &&
+      /^\d{8}$/.test(basis.get("efYd")) && basis.get("efYd") <= check.effective_date.replaceAll("-", ""),
+    `Basis link for ${check.article} must name a dated version no later than the fetched one`);
+  } else {
+    must(["law", "eflaw"].includes(basis.get("target")),
+      `Basis link for ${check.article} must be an official law page`);
+    same(basis.get("ID"), check.law_id, `Basis link for ${check.article} must name its law`);
+  }
   same(new URL(document.source_link).searchParams.get("JO"), basis.get("JO"),
     `Attached source link for ${check.article} must name the same article`);
   assertDatedVersionLink(check, document);
@@ -1051,8 +1067,8 @@ function assertSameArticleLink(check, document) {
 
 function assertCurrentCalculationDate() {
   const today = kstDate();
-  must(today >= "2026-10-20" && today <= "2026-12-31",
-    "Live withholding calculation acceptance requires the current KST date to be within 2026-10-20 through 2026-12-31");
+  must(today >= "2027-01-01" && today <= "2027-12-31",
+    "Live withholding calculation acceptance requires the current KST date to be within 2027-01-01 through 2027-12-31");
   return today;
 }
 
@@ -1076,6 +1092,7 @@ function lecturePayment(profile, gross, paymentId, paymentDate) {
     single_payment_complete: true,
     expenses_exceed_standard: false,
     activity_continuity: business ? "continuing" : "temporary",
+    ...(business ? { business_rate_category: "general" } : {}),
   };
 }
 
@@ -1089,6 +1106,7 @@ function personalServicePayment(serviceSubtype, gross, paymentId, paymentDate) {
     gross_amount: gross,
     withholding_profile: "business_personal_service",
     service_subtype: serviceSubtype,
+    business_rate_category: "general",
     domestic_payment: true,
     employment_relationship: false,
     independent_service: true,
@@ -1572,13 +1590,13 @@ test("installed wheel returns current law and opted-in withholding evidence thro
         personalServicePayment(serviceSubtype, 1000000, `personal-${serviceSubtype}`, calculationDate));
       personalServicePayments.push(personalServicePayment("translation", 33333,
         "personal-translation-33333", calculationDate));
-      personalServicePayments.at(-1).withheld_amount = "990";
+      personalServicePayments.at(-1).withheld_amount = "660";
       const personalServiceMatter = calculationMatter(personalServicePayments, calculationDate,
         "live-personal-service");
       const personalBoundaryMatter = calculationMatter([
         personalServicePayment("translation", 10000, "personal-translation-10000", calculationDate),
-        personalServicePayment("translation", 333, "personal-translation-333", calculationDate),
-        personalServicePayment("translation", 334, "personal-translation-334", calculationDate),
+        personalServicePayment("translation", 499, "personal-translation-499", calculationDate),
+        personalServicePayment("translation", 500, "personal-translation-500", calculationDate),
       ], calculationDate, "live-personal-service-boundaries");
       const retryBudget = { used: 0 };
       const businessPlan = await planWithBoundedBudgetRetries(call, businessMatter, retryBudget,
@@ -1622,7 +1640,7 @@ test("installed wheel returns current law and opted-in withholding evidence thro
       const personalServicePlan = await planWithBoundedBudgetRetries(call, personalServiceMatter, retryBudget,
         [...personalServicePayments.map((item) => item.payment_id)]);
       const personalBoundaryPlan = await planWithBoundedBudgetRetries(call, personalBoundaryMatter, retryBudget,
-        ["personal-translation-10000", "personal-translation-333", "personal-translation-334"]);
+        ["personal-translation-10000", "personal-translation-499", "personal-translation-500"]);
       equivalent(businessPlan.result.withholding_calculations.map((row) => row.payment_id),
         ["business-33333", "business-10000"], "Business calculation rows must preserve payment input order");
       equivalent(otherPlan.result.withholding_calculations.map((row) => row.payment_id),
@@ -1634,7 +1652,7 @@ test("installed wheel returns current law and opted-in withholding evidence thro
         personalServicePayments.map((item) => item.payment_id),
         "Personal-service calculation rows must preserve payment input order");
       equivalent(personalBoundaryPlan.result.withholding_calculations.map((row) => row.payment_id),
-        ["personal-translation-10000", "personal-translation-333", "personal-translation-334"],
+        ["personal-translation-10000", "personal-translation-499", "personal-translation-500"],
         "Personal-service boundary rows must preserve payment input order");
       same(businessPlan.result.applicability, "not_determined", "Scoped business results must not decide whole-matter applicability");
       same(otherPlan.result.applicability, "not_determined", "Scoped other results must not decide whole-matter applicability");
@@ -1654,16 +1672,16 @@ test("installed wheel returns current law and opted-in withholding evidence thro
         profile: "business_lecture", applicability: "applies",
         values: {
           gross_amount: "33333", expense_rate: null, expense_amount: null, income_amount: "33333", tax_base: "33333",
-          national_rate: "0.03", national_tax: "990", local_rate: "0.1", local_tax: "90",
-          total_withholding: "1080", net_payment: "32253",
+          national_rate: "0.02", national_tax: "660", local_rate: "0.1", local_tax: "60",
+          total_withholding: "720", net_payment: "32613",
         },
       });
       const business10000 = assertComputedRow(businessPlan.result, "business-10000", {
         profile: "business_lecture", applicability: "applies",
         values: {
           gross_amount: "10000", expense_rate: null, expense_amount: null, income_amount: "10000", tax_base: "10000",
-          national_rate: "0.03", national_tax: "300", local_rate: "0.1", local_tax: "30",
-          total_withholding: "330", net_payment: "9670",
+          national_rate: "0.02", national_tax: "200", local_rate: "0.1", local_tax: "20",
+          total_withholding: "220", net_payment: "9780",
         },
       });
       same(business33333.withholding_required, true, "Business applicability remains applies when national withholding is due");
@@ -1671,9 +1689,9 @@ test("installed wheel returns current law and opted-in withholding evidence thro
       const confirmedPayments = businessPlan.result.confirmed_facts.find((fact) => fact.key === "payments")?.value ?? [];
       same(confirmedPayments.find((item) => item.payment_id === "business-33333")?.withheld_amount, "1000",
         "A supplied actual withholding amount must remain unchanged beside the calculation");
-      must(/0\.03|3\s*%|3\s*퍼센트/u.test(business33333.formula) &&
+      must(/0\.02|2\s*%|2\s*퍼센트/u.test(business33333.formula) &&
         /0\.1|10\s*%|10\s*퍼센트/u.test(business33333.formula),
-      "Business formula must state the national 3% and local 10% calculations");
+      "Business formula must state the national 2% and local 10% calculations");
       assertMatchedBasis(businessPlan.result, calculationDate, "business_lecture", businessMatter.facts.payments);
 
       const personalSubtypeRows = new Map();
@@ -1683,13 +1701,13 @@ test("installed wheel returns current law and opted-in withholding evidence thro
           profile: "business_personal_service", serviceSubtype, applicability: "applies",
           values: {
             gross_amount: "1000000", expense_rate: null, expense_amount: null,
-            income_amount: "1000000", tax_base: "1000000", national_rate: "0.03", national_tax: "30000",
-            local_rate: "0.1", local_tax: "3000", total_withholding: "33000", net_payment: "967000",
+            income_amount: "1000000", tax_base: "1000000", national_rate: "0.02", national_tax: "20000",
+            local_rate: "0.1", local_tax: "2000", total_withholding: "22000", net_payment: "978000",
           },
         });
         same(row.withholding_required, true, `${serviceSubtype} must retain the business withholding result`);
-        must(/0\.03|3\s*%|3\s*퍼센트/u.test(row.formula) && /0\.1|10\s*%|10\s*퍼센트/u.test(row.formula),
-          `${serviceSubtype} formula must explain the national 3% and local 10% calculations`);
+        must(/0\.02|2\s*%|2\s*퍼센트/u.test(row.formula) && /0\.1|10\s*%|10\s*퍼센트/u.test(row.formula),
+          `${serviceSubtype} formula must explain the national 2% and local 10% calculations`);
         must(metadata.label.length > 0, `${serviceSubtype} must have a public Korean service label`);
         personalSubtypeRows.set(serviceSubtype, row);
       }
@@ -1697,8 +1715,8 @@ test("installed wheel returns current law and opted-in withholding evidence thro
         profile: "business_personal_service", serviceSubtype: "translation", applicability: "applies",
         values: {
           gross_amount: "33333", expense_rate: null, expense_amount: null, income_amount: "33333", tax_base: "33333",
-          national_rate: "0.03", national_tax: "990", local_rate: "0.1", local_tax: "90",
-          total_withholding: "1080", net_payment: "32253",
+          national_rate: "0.02", national_tax: "660", local_rate: "0.1", local_tax: "60",
+          total_withholding: "720", net_payment: "32613",
         },
       });
       same(personalTranslation33333.withholding_required, true,
@@ -1708,7 +1726,7 @@ test("installed wheel returns current law and opted-in withholding evidence thro
       same(personalConfirmedPayments.find((item) => item.payment_id === "personal-translation-33333")?.service_subtype,
         "translation", "Confirmed facts must preserve the selected subtype");
       same(personalConfirmedPayments.find((item) => item.payment_id === "personal-translation-33333")?.withheld_amount,
-        "990", "A supplied actual withholding amount must remain unchanged beside the personal-service calculation");
+        "660", "A supplied actual withholding amount must remain unchanged beside the personal-service calculation");
       assertMatchedBasis(personalServicePlan.result, calculationDate, "business_personal_service",
         personalServiceMatter.facts.payments);
 
@@ -1716,33 +1734,33 @@ test("installed wheel returns current law and opted-in withholding evidence thro
         profile: "business_personal_service", serviceSubtype: "translation", applicability: "applies",
         values: {
           gross_amount: "10000", expense_rate: null, expense_amount: null, income_amount: "10000", tax_base: "10000",
-          national_rate: "0.03", national_tax: "300", local_rate: "0.1", local_tax: "30",
-          total_withholding: "330", net_payment: "9670",
+          national_rate: "0.02", national_tax: "200", local_rate: "0.1", local_tax: "20",
+          total_withholding: "220", net_payment: "9780",
         },
       });
       same(personalTranslation10000.withholding_required, true,
         "A personal-service national amount below 1,000 won must not receive a waiver");
-      const personalTranslation333 = assertComputedRow(personalBoundaryPlan.result, "personal-translation-333", {
+      const personalTranslation499 = assertComputedRow(personalBoundaryPlan.result, "personal-translation-499", {
         profile: "business_personal_service", serviceSubtype: "translation", applicability: "applies",
         values: {
-          gross_amount: "333", expense_rate: null, expense_amount: null, income_amount: "333", tax_base: "333",
-          national_rate: "0.03", national_tax: "0", local_rate: "0.1", local_tax: "0",
-          total_withholding: "0", net_payment: "333",
+          gross_amount: "499", expense_rate: null, expense_amount: null, income_amount: "499", tax_base: "499",
+          national_rate: "0.02", national_tax: "0", local_rate: "0.1", local_tax: "0",
+          total_withholding: "0", net_payment: "499",
         },
       });
-      same(personalTranslation333.withholding_required, false,
+      same(personalTranslation499.withholding_required, false,
         "A zero rounded tax amount does not require withholding");
-      must(personalTranslation333.reason_codes.includes("rounded_tax_zero"),
+      must(personalTranslation499.reason_codes.includes("rounded_tax_zero"),
         "A zero rounded tax amount must expose its reason code while applicability remains applies");
-      const personalTranslation334 = assertComputedRow(personalBoundaryPlan.result, "personal-translation-334", {
+      const personalTranslation500 = assertComputedRow(personalBoundaryPlan.result, "personal-translation-500", {
         profile: "business_personal_service", serviceSubtype: "translation", applicability: "applies",
         values: {
-          gross_amount: "334", expense_rate: null, expense_amount: null, income_amount: "334", tax_base: "334",
-          national_rate: "0.03", national_tax: "10", local_rate: "0.1", local_tax: "0",
-          total_withholding: "10", net_payment: "324",
+          gross_amount: "500", expense_rate: null, expense_amount: null, income_amount: "500", tax_base: "500",
+          national_rate: "0.02", national_tax: "10", local_rate: "0.1", local_tax: "0",
+          total_withholding: "10", net_payment: "490",
         },
       });
-      same(personalTranslation334.withholding_required, true,
+      same(personalTranslation500.withholding_required, true,
         "A positive national amount after won truncation requires withholding");
       assertMatchedBasis(personalBoundaryPlan.result, calculationDate, "business_personal_service",
         personalBoundaryMatter.facts.payments);
@@ -2550,6 +2568,41 @@ test("installed wheel returns current law and opted-in withholding evidence thro
       must(missingFact.withholding_calculations[0].missing_facts.includes("lecture_to_many"),
         "The missing fact list must identify lecture_to_many");
 
+      for (const [profile, build] of [
+        ["business_lecture", (id) => lecturePayment("business_lecture", 1000, id, calculationDate)],
+        ["business_personal_service", (id) => personalServicePayment("translation", 1000, id, calculationDate)],
+      ]) {
+        for (const category of [undefined, "unknown"]) {
+          const paymentId = `rate-category-${category ?? "missing"}-${profile}`;
+          const ratePayment = build(paymentId);
+          if (category === undefined) delete ratePayment.business_rate_category;
+          else ratePayment.business_rate_category = category;
+          const unansweredRate = await call("tax_plan_work", {
+            matter: calculationMatter([ratePayment], calculationDate, `live-${paymentId}`), include_evidence: false,
+          });
+          assertNoCalculatedAmounts(unansweredRate, [paymentId], "An unconfirmed business rate category must not compute");
+          const row = unansweredRate.withholding_calculations[0];
+          same(row.status, "needs_facts", "An unconfirmed business rate category must be requested");
+          must(row.missing_facts.includes("business_rate_category"),
+            "The missing fact list must identify business_rate_category");
+          must(unansweredRate.questions.some((item) =>
+            item.fact_key === `payments[${paymentId}].business_rate_category`),
+          "An unconfirmed business rate category must create a payment-specific question");
+        }
+      }
+      for (const category of ["medical_health_service", "insurance_solicitation", "door_to_door_sales",
+        "beverage_delivery", "foreign_professional_athlete"]) {
+        const paymentId = `rate-category-${category}`;
+        const ratePayment = lecturePayment("business_lecture", 1000, paymentId, calculationDate);
+        ratePayment.business_rate_category = category;
+        const otherRate = await call("tax_plan_work", {
+          matter: calculationMatter([ratePayment], calculationDate, `live-${paymentId}`), include_evidence: false,
+        });
+        assertNoCalculatedAmounts(otherRate, [paymentId], "A business rate category other than general must not compute");
+        same(otherRate.withholding_calculations[0].status, "unsupported",
+          `${category} must stop instead of using the general rate`);
+      }
+
       const missingPayeePayment = lecturePayment("business_lecture", 1000, "missing-payee-entity", calculationDate);
       delete missingPayeePayment.payee_entity;
       const missingPayeeEntity = await call("tax_plan_work", {
@@ -2760,19 +2813,19 @@ test("installed wheel returns current law and opted-in withholding evidence thro
 
       for (const expected of [
         { paymentId: "business-33333", profile: "business_lecture", applicability: "applies",
-          national: "990", local: "90", formula: business33333.formula,
-          nationalExpression: /10원 단위 절사\(33333\s*×\s*0\.03\)/u, localExpression: /10원 단위 절사\(990\s*×\s*0\.1\)/u,
-          nationalRate: "0.03", localRate: "0.1", total: "1080", net: "32253", actualWithheld: "1000원",
+          national: "660", local: "60", formula: business33333.formula,
+          nationalExpression: /10원 단위 절사\(33333\s*×\s*0\.02\)/u, localExpression: /10원 단위 절사\(660\s*×\s*0\.1\)/u,
+          nationalRate: "0.02", localRate: "0.1", total: "720", net: "32613", actualWithheld: "1000원",
           comparisonOutcome: "comparison_true_candidate", comparisonStatus: "differs_from_national_tax",
           values: { gross_amount: "33333", expense_amount: null, income_amount: "33333", tax_base: "33333",
-            national_tax: "990", local_tax: "90", total_withholding: "1080", net_payment: "32253" } },
+            national_tax: "660", local_tax: "60", total_withholding: "720", net_payment: "32613" } },
         { paymentId: "business-10000", profile: "business_lecture", applicability: "applies",
-          national: "300", local: "30", formula: business10000.formula,
-          nationalExpression: /10원 단위 절사\(10000\s*×\s*0\.03\)/u, localExpression: /10원 단위 절사\(300\s*×\s*0\.1\)/u,
-          nationalRate: "0.03", localRate: "0.1", total: "330", net: "9670", actualWithheld: "미제공",
+          national: "200", local: "20", formula: business10000.formula,
+          nationalExpression: /10원 단위 절사\(10000\s*×\s*0\.02\)/u, localExpression: /10원 단위 절사\(200\s*×\s*0\.1\)/u,
+          nationalRate: "0.02", localRate: "0.1", total: "220", net: "9780", actualWithheld: "미제공",
           comparisonOutcome: "comparison_true_candidate", comparisonStatus: "actual_withheld_not_provided",
           values: { gross_amount: "10000", expense_amount: null, income_amount: "10000", tax_base: "10000",
-            national_tax: "300", local_tax: "30", total_withholding: "330", net_payment: "9670" } },
+            national_tax: "200", local_tax: "20", total_withholding: "220", net_payment: "9780" } },
       ]) {
         assertTypedPaymentAssessments(lectureAnswer, expected);
         assertPractitionerCalculationSection(lectureAnswer, expected);
@@ -2810,34 +2863,34 @@ test("installed wheel returns current law and opted-in withholding evidence thro
       for (const expected of [
         { paymentId: "personal-translation-33333", profile: "business_personal_service",
           serviceSubtype: "translation", serviceSubtypeLabel: PERSONAL_SERVICE_SUBTYPES.translation.label,
-          applicability: "applies", national: "990", local: "90", formula: personalTranslation33333.formula,
-          nationalExpression: /10원 단위 절사\(33333\s*×\s*0\.03\)/u,
-          localExpression: /10원 단위 절사\(990\s*×\s*0\.1\)/u,
-          nationalRate: "0.03", localRate: "0.1", total: "1080", net: "32253", actualWithheld: "990원",
+          applicability: "applies", national: "660", local: "60", formula: personalTranslation33333.formula,
+          nationalExpression: /10원 단위 절사\(33333\s*×\s*0\.02\)/u,
+          localExpression: /10원 단위 절사\(660\s*×\s*0\.1\)/u,
+          nationalRate: "0.02", localRate: "0.1", total: "720", net: "32613", actualWithheld: "660원",
           comparisonOutcome: "comparison_true_candidate", comparisonStatus: "matches_national_tax",
           values: { gross_amount: "33333", expense_amount: null, income_amount: "33333", tax_base: "33333",
-            national_tax: "990", local_tax: "90", total_withholding: "1080", net_payment: "32253" } },
+            national_tax: "660", local_tax: "60", total_withholding: "720", net_payment: "32613" } },
         { paymentId: "personal-authorship", profile: "business_personal_service",
           serviceSubtype: "authorship", serviceSubtypeLabel: PERSONAL_SERVICE_SUBTYPES.authorship.label,
-          applicability: "applies", national: "30000", local: "3000",
+          applicability: "applies", national: "20000", local: "2000",
           formula: personalSubtypeRows.get("authorship").formula,
-          nationalExpression: /10원 단위 절사\(1000000\s*×\s*0\.03\)/u,
-          localExpression: /10원 단위 절사\(30000\s*×\s*0\.1\)/u,
-          nationalRate: "0.03", localRate: "0.1", total: "33000", net: "967000", actualWithheld: "미제공",
+          nationalExpression: /10원 단위 절사\(1000000\s*×\s*0\.02\)/u,
+          localExpression: /10원 단위 절사\(20000\s*×\s*0\.1\)/u,
+          nationalRate: "0.02", localRate: "0.1", total: "22000", net: "978000", actualWithheld: "미제공",
           comparisonOutcome: "comparison_true_candidate", comparisonStatus: "actual_withheld_not_provided",
           values: { gross_amount: "1000000", expense_amount: null, income_amount: "1000000", tax_base: "1000000",
-            national_tax: "30000", local_tax: "3000", total_withholding: "33000", net_payment: "967000" } },
+            national_tax: "20000", local_tax: "2000", total_withholding: "22000", net_payment: "978000" } },
         { paymentId: "personal-entertainment_direction", profile: "business_personal_service",
           serviceSubtype: "entertainment_direction",
           serviceSubtypeLabel: PERSONAL_SERVICE_SUBTYPES.entertainment_direction.label,
-          applicability: "applies", national: "30000", local: "3000",
+          applicability: "applies", national: "20000", local: "2000",
           formula: personalSubtypeRows.get("entertainment_direction").formula,
-          nationalExpression: /10원 단위 절사\(1000000\s*×\s*0\.03\)/u,
-          localExpression: /10원 단위 절사\(30000\s*×\s*0\.1\)/u,
-          nationalRate: "0.03", localRate: "0.1", total: "33000", net: "967000", actualWithheld: "미제공",
+          nationalExpression: /10원 단위 절사\(1000000\s*×\s*0\.02\)/u,
+          localExpression: /10원 단위 절사\(20000\s*×\s*0\.1\)/u,
+          nationalRate: "0.02", localRate: "0.1", total: "22000", net: "978000", actualWithheld: "미제공",
           comparisonOutcome: "comparison_true_candidate", comparisonStatus: "actual_withheld_not_provided",
           values: { gross_amount: "1000000", expense_amount: null, income_amount: "1000000", tax_base: "1000000",
-            national_tax: "30000", local_tax: "3000", total_withholding: "33000", net_payment: "967000" } },
+            national_tax: "20000", local_tax: "2000", total_withholding: "22000", net_payment: "978000" } },
       ]) {
         assertTypedPaymentAssessments(personalServiceAnswer, expected);
         assertPractitionerCalculationSection(personalServiceAnswer, expected);

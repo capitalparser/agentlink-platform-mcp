@@ -53,7 +53,7 @@ ask; ask -H "Authorization: Bearer $K"; grep -c "$K" "$D/server.log" "$D/account
 - 시험 통과만으로 "실제 분야에서 된다"고 말하지 않습니다. 건너뛴 시험 수를 함께 적습니다.
 - 초안 도구가 안 보이면 고장이 아니라 기본값입니다. `AGENTLINK_TOOLSET=all`로 켭니다.
 - 분야 없이 켠 서버에서 도구가 "없다"고 나온 것은 서버용 숨김을 확인한 것이 아닙니다. 그 확인은 `tests/http/`가 합니다.
-- `npm run test:integration:live`는 2027년부터 날짜 때문에 실패합니다(이슈 63).
+- `npm run test:integration:live`는 한국 날짜로 2027년에만 통과합니다. 2028년에는 기간과 기대 세액을 그해 법령에 맞게 고쳐야 합니다.
 
 ## 맥에서만 되는 확인
 
