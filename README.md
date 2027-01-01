@@ -166,20 +166,20 @@ claude mcp add agentlink-korea \
 | 외국환 | `AGENTLINK_FINANCE_MCP_*` | [외국환, 거래 규제 도메인 브리지](docs/FINANCE_TRADE_BRIDGE.md) |
 | 거래 규제 | `AGENTLINK_TRADE_MCP_*` | 위와 같음 |
 
-이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2026-12-31, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.15(커밋 `e2e6687`), 공시와 법령은 0.11.20(`d8b92be`), 비영리·공공 감사는 0.11.21(`0e36064`), 세무는 0.11.24(`8596d6f`), 외국환은 0.11.25(`981ee64`), 회계·감사와 딜·기업법, 거래 규제는 0.11.26(`0dad761`), 나머지는 0.11.14(`fe40eee`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
+이 서버로 실제 도메인을 연결해 시험한 기준은 다음과 같습니다(2027-01-02, Linux. macOS에서는 세무만 앞 버전 `33cc7d5`인 묶음까지 확인했습니다). 도메인은 모두 공용 처리 패키지 Core `agentlink-processing`([agentlink-platform-core](https://github.com/capitalparser/agentlink-platform-core))을 씁니다. 보조금과 국가연구개발은 0.11.15(커밋 `e2e6687`), 인사노무는 0.11.14(`fe40eee`), 법령은 0.11.20(`d8b92be`), 세무는 0.11.24(`8596d6f`), 외국환은 0.11.25(`981ee64`), 나머지는 0.11.26(`0dad761`)이고, 도메인마다 가상환경이 따로라서 함께 써도 됩니다. Core는 패키지 색인에 없으므로 도메인 패키지보다 먼저 설치합니다(각 도메인 문서 참고).
 
 | 도메인 | 검증한 도메인 커밋 | Core |
 |---|---|---|
 | 세무 | `agentlink-domain-tax` `af7721c` | 0.11.24 |
 | 보조금 | `agentlink-domain-subsidy` `2ac8a14` | 0.11.15 |
-| 국가연구개발 | `agentlink-domain-rnd` `0fa4dbf` | 0.11.15 |
-| 인사노무 | `agentlink-domain-labor-hr` `a64d60d` | 0.11.14 |
-| PFV·펀드 | `agentlink-domain-funds-pfv` `7289abf` | 0.11.14 |
-| 회계·감사 | `agentlink-domain-accounting-finance` `bb38e69` | 0.11.26 |
-| 공시 | `agentlink-domain-disclosure` `9a331bb` | 0.11.20 |
-| 법령 | `agentlink-domain-regulation` `41bc386` | 0.11.20 |
-| 딜·기업법 | `agentlink-domain-deal-corporate` `96e93f7` | 0.11.26 |
-| 비영리·공공 감사 | `agentlink-domain-nonprofit-public-audit` `40e00ce` | 0.11.21 |
+| 국가연구개발 | `agentlink-domain-rnd` `270522b` | 0.11.15 |
+| 인사노무 | `agentlink-domain-labor-hr` `6995058` | 0.11.14 |
+| PFV·펀드 | `agentlink-domain-funds-pfv` `a8f69c5` | 0.11.26 |
+| 회계·감사 | `agentlink-domain-accounting-finance` `290fc2b` | 0.11.26 |
+| 공시 | `agentlink-domain-disclosure` `f387e37` | 0.11.26 |
+| 법령 | `agentlink-domain-regulation` `5e48065` | 0.11.20 |
+| 딜·기업법 | `agentlink-domain-deal-corporate` `2db80a8` | 0.11.26 |
+| 비영리·공공 감사 | `agentlink-domain-nonprofit-public-audit` `aad9fad` | 0.11.26 |
 | 외국환 | `agentlink-domain-accounting-finance` `290fc2b` | 0.11.25 |
 | 거래 규제 | `agentlink-domain-regulation` `5e48065` | 0.11.26 |
 
