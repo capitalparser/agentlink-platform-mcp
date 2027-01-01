@@ -4,7 +4,7 @@
 
 | 도메인 | 켜는 변수 | 확인한 버전 |
 |---|---|---|
-| 외국환 | `AGENTLINK_FINANCE_MCP_*` | `agentlink-domain-accounting-finance` `290fc2b`의 `services/finance-mcp` |
+| 외국환 | `AGENTLINK_FINANCE_MCP_*` | `agentlink-domain-accounting-finance` `d73b1c5`의 `services/finance-mcp` |
 | 거래 규제 | `AGENTLINK_TRADE_MCP_*` | `agentlink-domain-regulation` `5e48065`의 `services/trade-mcp` |
 
 회계·감사와 외국환, 법령과 거래 규제는 저장소가 같지만 패키지와 확인한 커밋이 따로입니다. 가상환경도 따로 만듭니다.
