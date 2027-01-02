@@ -4,7 +4,7 @@
  "note": "설치한 도메인을 node dist/index.js 뒤에 붙여 tools/list로 받은 목록입니다. ready는 도구 계약 확인이며, 기관 API 연결 확인이 아닙니다. wheel_sha256은 이 확인 때 해당 커밋에서 로컬로 만든 휠의 값입니다. wheel_rebuild_reproducible이 false인 패키지는 같은 커밋을 다시 빌드해도 해시가 달라지므로 커밋으로 확인합니다. 이 목록은 AGENTLINK_TOOLSET=all로 받은 것입니다. 아무것도 설정하지 않으면 안내 도구만 보이며(기본 목록이 줄어드는 변경), 빠지는 도구는 upper.toolset.hidden_by_default에 있습니다. core는 도메인에 따로 적지 않은 경우의 버전입니다. domains.<이름>.core가 있으면 그 도메인은 그 Core와 함께 확인했습니다. 도메인마다 가상환경이 따로라서 Core 버전이 달라도 함께 쓸 수 있습니다.",
  "upper": {
   "repository": "agentlink-platform-mcp",
-  "base_commit": "a7b2fa63844f0eee84a34d680d8d7fa7f2e43f81",
+  "base_commit": "93e720136b3f6da7cff126e7954a9ef8ffbb99a5",
   "mcp_sdk": "1.32.2",
   "status_tool": {
    "name": "agentlink_bridge_status",
@@ -43,7 +43,7 @@
     },
     "all": {
      "tools": 126,
-     "bytes": 159556
+     "bytes": 159601
     }
    },
    "hidden_by_default": [
@@ -130,9 +130,9 @@
     "agentlink_tax.server"
    ],
    "verified_on": "2027-01-02",
-   "commit": "f2ce3f0a3b6bca596f522e4c78112a77a4f3bd7b",
+   "commit": "f0ada685649ab419fa7d8de2be9bd7668998c6a3",
    "package_version": "0.1.0",
-   "wheel_sha256": "31810559b4fbed1975e60d4100ce4f6f9ee08745104fddb6c167b29a44786e06",
+   "wheel_sha256": "02e5e3a78f8d87d5d6110788dbc3ca2dce860e45d76a6bc16595a3fe12667916",
    "wheel_rebuild_reproducible": false,
    "verified_state": "ready",
    "tool_count": 33,
@@ -2264,6 +2264,7 @@
         "type": "string",
         "enum": [
          "bad_debt_write_off",
+         "treasury_shares",
          "rnd_credit",
          "employment_credit",
          "employment_credit_followup",
@@ -2280,7 +2281,7 @@
          "business_succession_gift_followup",
          "public_interest_corporation"
         ],
-        "description": "대손금, 연구개발 공제, 고용 공제(followup=사후관리), 창업 감면, 공제자산 처분, 경정청구, 불복, 과세전적부심사, 세무조사, 주식 평가방법, 가업상속공제, 가업승계 증여특례, 공익법인"
+        "description": "대손금, 자기주식 처분손익, 연구개발 공제, 고용 공제(followup=사후관리), 창업 감면, 공제자산 처분, 경정청구, 불복, 과세전적부심사, 세무조사, 주식 평가방법, 가업상속공제, 가업승계 증여특례, 공익법인"
        },
        "facts": {
         "description": "칸 이름과 값. 비우면 물을 칸이 나옵니다. 고르는 값, 날짜(YYYY-MM-DD), 원 단위 금액만 넣습니다.",
@@ -6398,9 +6399,9 @@
     "-m",
     "agentlink_deal_corporate.server"
    ],
-   "commit": "70058a0af74d068501d7a3f80b6d4e199a04ec64",
+   "commit": "d8b2b8dd7ddcf7e82102b33c100a6ee0de5fb20d",
    "package_version": "0.1.0",
-   "wheel_sha256": "c77b4e81aa8473f8d78b0f4ac5f598c5d8a2a61eb3735cb0e4ace7fc9e13e117",
+   "wheel_sha256": "52281b4f9b229ff64f13d4f7963da48eb82cd66c4e6f9d9bd067e45addcb2683",
    "wheel_rebuild_reproducible": true,
    "verified_state": "ready",
    "tool_count": 3,
