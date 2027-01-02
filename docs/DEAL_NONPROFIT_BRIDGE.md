@@ -4,7 +4,7 @@
 
 | 도메인 | 켜는 변수 | 확인한 버전 |
 |---|---|---|
-| 딜·기업법 | `AGENTLINK_DEAL_MCP_*` | `agentlink-domain-deal-corporate` `70058a0` |
+| 딜·기업법 | `AGENTLINK_DEAL_MCP_*` | `agentlink-domain-deal-corporate` `d8b2b8d` |
 | 비영리·공공 감사 | `AGENTLINK_NONPROFIT_MCP_*` | `agentlink-domain-nonprofit-public-audit` `aad9fad` |
 
 도구를 보여 주기 전에 자식의 `tools/list`를 읽어 입력 형식과 표시(annotation)가 계약과 같은지 확인합니다. 한 도메인이 실패해도 나머지는 그대로 쓸 수 있습니다.
@@ -16,7 +16,7 @@
 | 도구 | 묶음 | 하는 일 | 입력 |
 |---|---|---|---|
 | `deal_find_deal_rules` | 안내 | 합병, 분할, 영업양수도, 현물출자, 상장사 합병 가액, 회생, 기업결합 신고 규칙 찾기. `cards`는 찾은 규칙, `card`는 가장 가까운 규칙의 전체 | 선택 `query`, `card_id`, `as_of`, `limit`(1~50), `offset` |
-| `deal_check_deal_requirement` | 초안 | 딜 요건 12가지를 받은 사실에 대어 충족, 미충족, 모름으로 점검 | 선택 `check_id`, `facts` |
+| `deal_check_deal_requirement` | 초안 | 딜 요건과 자기주식 소각 기한 13가지를 받은 사실에 대어 충족, 미충족, 모름으로 점검 | 선택 `check_id`, `facts` |
 | `deal_plan_due_diligence` | 초안 | 재무, 세무, 노무, 법무 실사 점검표. 거래에 맞는 항목, 할 일, 요청할 자료와 볼 규칙의 번호 | 선택 `facts`, `area`(`financial`, `tax`, `labor`, `legal`), `received` |
 | `nonprofit_find_audit_duty_rule` | 안내 | 외부감사법 밖의 회계감사 의무, 보조금 정산보고서 검증, 기업진단 규칙 찾기 | 선택 `query`, `card_id`, `as_of`, `limit`(1~50), `offset` |
 | `nonprofit_check_audit_duty` | 초안 | 회계감사나 정산 검증을 받아야 하는지 10가지로 점검 | 선택 `check_id`, `facts` |

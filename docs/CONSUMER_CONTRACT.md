@@ -150,7 +150,7 @@
 | `plan_type`(퇴직급여 제도) | `labor_prepare_labor_audit_workpaper` | `severance_pay`, `defined_benefit`, `defined_contribution`, `mixed`, `unknown` |
 | `period_unit`(기간 단위) | `pfv_compute_pf_deal_metrics`의 `cash_flows` | `month`, `quarter`, `year` |
 | `topic`(주제) | `tax_calculate_tax` | `entertainment`, `depreciation`, `bad_debt_allowance`, `donation`, `retirement`, `loss_carryforward`, `tax_deadline`, `unlisted_stock_value`, `estate_gift_filing`, `vat_deemed_input`, `vat_common_input` |
-| `topic`(주제) | `tax_check_tax_requirements` | `bad_debt_write_off`, `rnd_credit`, `employment_credit`, `employment_credit_followup`, `startup_reduction`, `credit_asset_disposal`, `amended_claim`, `tax_appeal`, `pre_assessment_review`, `tax_audit_procedure`, `stock_valuation_method`, `business_succession_deduction`, `business_succession_followup`, `business_succession_gift`, `business_succession_gift_followup`, `public_interest_corporation` |
+| `topic`(주제) | `tax_check_tax_requirements` | `bad_debt_write_off`, `treasury_shares`, `rnd_credit`, `employment_credit`, `employment_credit_followup`, `startup_reduction`, `credit_asset_disposal`, `amended_claim`, `tax_appeal`, `pre_assessment_review`, `tax_audit_procedure`, `stock_valuation_method`, `business_succession_deduction`, `business_succession_followup`, `business_succession_gift`, `business_succession_gift_followup`, `public_interest_corporation` |
 | `schema_version`(입력 형식 버전) | `request`나 `deal`을 받는 도구 | 각 도구의 입력 설명에 적힌 `.v1`로 끝나는 이름(예: `pf-deal-input.v1`) |
 
 ### 결론(`answer`)과 짧은 결과(`detail`)
@@ -277,7 +277,7 @@ python3.12 -m venv /path/to/agentlink/law-venv
 # 딜·기업법
 mkdir -p /path/to/agentlink/deal-src
 git clone https://github.com/capitalparser/agentlink-domain-deal-corporate.git /path/to/agentlink/deal
-git -C /path/to/agentlink/deal archive 70058a0 | tar -xf - -C /path/to/agentlink/deal-src
+git -C /path/to/agentlink/deal archive d8b2b8d | tar -xf - -C /path/to/agentlink/deal-src
 python3.12 -m venv /path/to/agentlink/deal-venv
 /path/to/agentlink/deal-venv/bin/python -m pip install /path/to/agentlink/core-0.11.26-src/packages/agentlink-processing
 /path/to/agentlink/deal-venv/bin/python -m pip install /path/to/agentlink/deal-src/services/deal-corporate-mcp
@@ -467,23 +467,23 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `a7b2fa6` 다음 판부터 | `a7b2fa6` |
+| 상위 서버 | `93e7201` 다음 판부터 | `93e7201` |
 | Core | 인사노무 0.11.14 `fe40eee`, 보조금·국가연구개발 0.11.15 `e2e6687`, 법령 0.11.20 `d8b92be`, 세무 0.11.24 `8596d6f`, 외국환 0.11.25 `981ee64`, 나머지 0.11.26 `0dad761` | 같음 |
-| 세무 | `f2ce3f0` | 같음 |
+| 세무 | `f0ada68` | `f2ce3f0` |
 | 보조금 | `006ae40` | 같음 |
 | 국가연구개발 | `642c43f` | 같음 |
 | 인사노무 | `0786f93` | 같음 |
-| PFV·펀드 | `9b86a2e` | `a8f69c5` |
+| PFV·펀드 | `9b86a2e` | 같음 |
 | 회계·감사 | `d73b1c5` | 같음 |
 | 공시 | `89ca783` | 같음 |
 | 법령 | `5e48065` | 같음 |
-| 딜·기업법 | `70058a0` | 같음 |
+| 딜·기업법 | `d8b2b8d` | `70058a0` |
 | 비영리·공공 감사 | `aad9fad` | 같음 |
 | 외국환 | `d73b1c5` | 같음 |
 | 거래 규제 | `5e48065` | 같음 |
 
 1. 직전 묶음을 **새 가상환경**에 설치합니다. 지금 가상환경은 지우지 않습니다.
-2. 상위 서버를 `b1b1be7`에서 `npm ci && npm run build`로 만듭니다.
+2. 상위 서버를 `93e7201`에서 `npm ci && npm run build`로 만듭니다.
 3. `..._MCP_COMMAND`를 새 가상환경으로 바꾸고 서버를 재시작합니다. `refresh`로는 바뀌지 않습니다.
 4. `agentlink_bridge_status`가 `ready`이고 필요한 도구가 `verified_tool_names`에 있는지 확인합니다.
 
