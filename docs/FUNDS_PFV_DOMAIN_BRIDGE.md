@@ -32,6 +32,20 @@
 | `funds_search_fund_rules` | `search_fund_rules` | 선택 `query` 200자까지, `topic`(`valuation` / `nav` / `reporting` / `disclosure` / `audit`), `fund_type`(`public` / `general_private_professional` / `general_private_retail` / `institutional_private`), `as_of`, `limit` 1–50 (기본 5), `offset` |
 | `funds_search_fund_standards` | `search_fund_standards` | 선택 `query` 200자까지, `binding_force`, `applies_to`, `limit` 1–50 (기본 10), `offset` |
 
+### 회계 판단은 기준서 문단만 가리킴 (funds-pfv `9b86a2e`부터)
+
+연결 검토, 손상 신호, 감사 포인트는 회계와 감사 판단을 담지 않습니다. 입력한 사실과 읽을 기준서 번호, 문단만 냅니다. 기준서의 해석과 그 안의 숫자는 이 도구에서 읽지 말고 기준서를 가진 쪽에서 확인하세요.
+
+| 바뀐 곳 | 앞 버전 | `9b86a2e`부터 |
+|---|---|---|
+| 손상 결과의 연체 신호 | `past_due_over_30_days`, `past_due_over_90_days` | 1일 이상이면 `past_due`. 일수는 `exposures[].days_past_due`와 `items[].detail.days_past_due` |
+| 손상 결과의 `measurement_note_ko` | 있음 | 없음 |
+| 연결 검토의 `items[].detail.read` | 없음 | 읽을 기준서 문단 목록 |
+| 근거의 `label` | 풀어 쓴 제목 | `K-IFRS 제1110호 문단 B58~B72`, `자본시장법 제240조 제3항`처럼 번호만 |
+| `questions[].question_ko` | 기준서의 판단 요소를 푼 질문 | 확인할 사실 |
+
+도구 이름, 입력, 경고 코드는 그대로입니다. 문단으로 이으려면 `references[].standard`와 `references[].paragraphs`를 쓰세요.
+
 끝의 두 도구는 funds-pfv `7289abf`부터 있는 선택 도구입니다. 앞 버전을 연결하면 이 도구만 보이지 않습니다. 규칙은 요건, 효과, 예외, 기한, 한도로 나뉘어 조문 구절과 함께 나오고 사람이 확인하기 전입니다. 갖고 있지 않은 판의 날짜를 `as_of`에 넣으면 답하지 않고 그렇게 알립니다. 0건은 의무나 기준이 없다는 뜻이 아닙니다.
 
 ### 업무 안내(`get_workflow_guide`)
@@ -145,7 +159,7 @@ funds-pfv `1eff285`(Core 0.11.5)부터는 이름에 숫자를 붙인 값(`GILDON
 - `JSON.stringify` 결과 UTF-8 262,144바이트 이하
 - 객체가 enumerable own `__proto__` 키를 갖지 않을 것
 
-계약은 [`tests/funds-pfv/fixtures/domain-tools.7289abf.json`](../tests/funds-pfv/fixtures/domain-tools.7289abf.json)에 기록한 funds-pfv `7289abf`(Core 0.11.14)의 실제 `tools/list`와 호환되는지 테스트합니다. 지금 확인한 버전은 `a8f69c5`(Core 0.11.26)이고 도구 이름, 입력, annotation이 이 기록과 같습니다. 그 앞 버전 `a41aa3c`와 비교하면 펀드 도구 2개(`search_fund_rules`, `search_fund_standards`)가 더해졌고 나머지는 같습니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `1766df0`에서 달라진 점은 위 '오류의 위치'와 '도구 설명에서 옮긴 입력 규칙'에 적었습니다. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
+계약은 [`tests/funds-pfv/fixtures/domain-tools.7289abf.json`](../tests/funds-pfv/fixtures/domain-tools.7289abf.json)에 기록한 funds-pfv `7289abf`(Core 0.11.14)의 실제 `tools/list`와 호환되는지 테스트합니다. 지금 확인한 버전은 `9b86a2e`(Core 0.11.26)이고 도구 이름, 입력, annotation이 이 기록과 같습니다. 그 앞 버전 `a41aa3c`와 비교하면 펀드 도구 2개(`search_fund_rules`, `search_fund_standards`)가 더해졌고 나머지는 같습니다. `9c707db`와 비교하면 모든 도구에 선택 입력 `detail`이 더해졌고, 나머지 입력과 annotation은 같습니다. 결과 맨 앞의 한국어 결론 `answer`와 `detail`(`full` 기본값, `summary`)은 [소비자 연동 안내](CONSUMER_CONTRACT.md#결론answer과-짧은-결과detail)를 보세요. `1766df0`에서 달라진 점은 위 '오류의 위치'와 '도구 설명에서 옮긴 입력 규칙'에 적었습니다. `fbfc8b2`에서 계산이 달라진 점은 다음과 같습니다.
 
 - 펀드 평가 대사에서 기말 공정가치를 비워 두면 0원으로 보지 않습니다. 순자산을 계산하지 않고(`null`) 빠진 입력으로 묻습니다. 기말 잔액이 정말 없으면 0을 적으세요.
 - PF 구조 점검에서 책임준공의 불가항력 연장 여부를 비워 두면 "없음"으로 보지 않고 빠진 입력으로 묻습니다.

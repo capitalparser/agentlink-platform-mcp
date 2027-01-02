@@ -237,7 +237,7 @@ python3.12 -m venv /path/to/agentlink/labor-venv
 # PFV와 펀드 (패키지 하나를 같이 씀)
 mkdir -p /path/to/agentlink/funds-src
 git clone https://github.com/capitalparser/agentlink-domain-funds-pfv.git /path/to/agentlink/funds
-git -C /path/to/agentlink/funds archive a8f69c5 | tar -xf - -C /path/to/agentlink/funds-src
+git -C /path/to/agentlink/funds archive 9b86a2e | tar -xf - -C /path/to/agentlink/funds-src
 python3.12 -m venv /path/to/agentlink/funds-venv
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/core-0.11.26-src/packages/agentlink-processing
 /path/to/agentlink/funds-venv/bin/python -m pip install /path/to/agentlink/funds-src
@@ -467,13 +467,13 @@ Core 0.11.11 묶음부터 `subsidy_get_rule`, `rnd_get_rule`, `labor_search_rule
 
 | | 지금 묶음 | 직전 묶음 |
 |---|---|---|
-| 상위 서버 | `b1b1be7` 다음 판부터 | `b1b1be7` |
+| 상위 서버 | `a7b2fa6` 다음 판부터 | `a7b2fa6` |
 | Core | 인사노무 0.11.14 `fe40eee`, 보조금·국가연구개발 0.11.15 `e2e6687`, 법령 0.11.20 `d8b92be`, 세무 0.11.24 `8596d6f`, 외국환 0.11.25 `981ee64`, 나머지 0.11.26 `0dad761` | 같음 |
-| 세무 | `f2ce3f0` | `95effcf` |
+| 세무 | `f2ce3f0` | 같음 |
 | 보조금 | `006ae40` | 같음 |
 | 국가연구개발 | `642c43f` | 같음 |
 | 인사노무 | `0786f93` | 같음 |
-| PFV·펀드 | `a8f69c5` | 같음 |
+| PFV·펀드 | `9b86a2e` | `a8f69c5` |
 | 회계·감사 | `d73b1c5` | 같음 |
 | 공시 | `89ca783` | 같음 |
 | 법령 | `5e48065` | 같음 |

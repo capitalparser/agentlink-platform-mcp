@@ -203,6 +203,14 @@ test('funds: a blank value gives null, not 0 won', { skip: skipFor('funds') }, a
   assert.ok(amounts.every((key) => typeof zero[key] === 'number'), 'a written 0 is a value');
 });
 
+test('funds: accounting judgement is pointed at by standard and paragraph, and days past due carry no threshold', { skip: skipFor('funds') }, async (t) => {
+  const { both } = await connect(t, 'funds');
+  const { exposures: [exposure] } = await both('list_impairment_indicators', { request: {
+    schema_version: 'fund-impairment-input.v1', exposures: [{ exposure_id: 'X-1', kind: 'pf_loan', days_past_due: 45 }] } });
+  assert.deepEqual([exposure.signals_present, exposure.days_past_due], [['past_due'], 45]);
+  assert.ok(exposure.references.length && exposure.references.every((r) => r.standard && r.paragraphs.length && r.label.startsWith(r.standard)));
+});
+
 test('pfv: a blank yes/no in the completion part is a question, not read as no', { skip: skipFor('pfv') }, async (t) => {
   const { both } = await connect(t, 'pfv');
   const deal = example('pf-deal-input.v1');
